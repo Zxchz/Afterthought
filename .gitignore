@@ -1,0 +1,26 @@
+.DS_Store
+DerivedData/
+.build/
+xcuserdata/
+*.xcuserstate
+*.mobileprovision
+*.p12
+*.ipa
+*.xcarchive
+.env*
+*.sqlite*
+*.m4a
+*.wav
+*.aiff
+*.mp3
+*.atbk
+*.partial
+*.jsonl
+Afterthought Export*.json
+GoogleService-Info.plist
+*.xcconfig
+!Config/Base.xcconfig
+__pycache__/
+Builds/
+# Screenshots are kept local until reviewed for personal data.
+Screenshots/

@@ -1,0 +1,7 @@
+// Shared build settings for the Afterthought target.
+// Put personal values in Config/Local.xcconfig, which git ignores, for example:
+//   DEVELOPMENT_TEAM = ABCDE12345
+//   GOOGLE_IOS_CLIENT_ID = 1234-abc.apps.googleusercontent.com
+DEVELOPMENT_TEAM =
+GOOGLE_IOS_CLIENT_ID =
+#include? "Local.xcconfig"
