@@ -14,7 +14,10 @@ Brief: prompts/production-pass.md. Branch: production-pass. Re-read both after c
 ## Surprises
 - The Apple on-device FoundationModels model is available on this Mac (macOS 27.2.1), so the Memo eval can score real answers from the app's default model.
 
-## Next
+## Next (stopped here at the usage limit, 18 Dec)
+- Tests/Fixtures/library.json is written: 5 recordings, 42 lines, memories, a note, a chat and a reminder. Still to do: a loader compiled only under DEBUG or FIXTURES (App/ is a synchronized group, so new files join the target automatically), plus the AFTERTHOUGHT_FIXTURE_LIBRARY env switch in Store.open.
+- The four code-audit agents were stopped before they finished. Rerun them, using the prompts recorded in this log's history (areas: memo, design, production, accessibility), and check prompts/audit/ for any partial output.
+- Eval plan: extract routing (localReply), retrieval (Store+Memo.retrieve/context) and the system prompt (Store+Chat.instructions) into Core. Then Tests/MemoEval.swift runs the real on-device model over the fixture, scoring routing, evidence recall, keywords, abstention and citations.
 - Debug-only synthetic library fixture (Tests/Fixtures) for the Simulator walk and the eval.
 - Simulator walk agent. Then a verifier agent, then merging everything into prompts/backlog.json.
 - Memo eval harness, with a baseline score taken before any behaviour change.
