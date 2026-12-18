@@ -39,8 +39,7 @@ struct Drawer: View {
               Text(c.title)
                 .font(Typeface.callout)
                 .foregroundStyle(c.id == conversation ? Palette.ink : Palette.secondary)
-                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-                .hyphenationOff()
+                .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .padding(.horizontal, Space.s)
                 .background(c.id == conversation ? Palette.raised : .clear, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
@@ -66,7 +65,7 @@ struct Drawer: View {
           Text(String((store.name.isEmpty ? "You" : store.name).prefix(1)).uppercased())
             .font(Typeface.label).foregroundStyle(Palette.canvas)
             .frame(width: avatar, height: avatar).background(Palette.secondary, in: Circle())
-          Text(store.name.isEmpty ? "Settings" : store.name).font(Typeface.body)
+          Text(store.name.isEmpty ? "Settings" : store.name).font(Typeface.body).hyphenationOff()
           Spacer()
           if store.backup.failure != nil { Image(systemName: "exclamationmark.triangle").foregroundStyle(Palette.caution) }
           Image(systemName: "gearshape").foregroundStyle(Palette.secondary)
@@ -115,5 +114,6 @@ struct Drawer: View {
 private extension View {
   /// Single-word labels must never break mid-word at large text sizes.
   /// Shrinks a long word to fit rather than letting the layout hyphenate it.
-  func hyphenationOff() -> some View { self.minimumScaleFactor(0.6) }
+  /// One-word labels shrink to fit instead of breaking mid-word at large text sizes.
+  func hyphenationOff() -> some View { self.lineLimit(1).minimumScaleFactor(0.5) }
 }

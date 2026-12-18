@@ -227,10 +227,12 @@ struct Root: View {
   /// with touches disabled underneath it.
   @GestureState private var dragging = false
   @Environment(\.accessibilityReduceMotion) private var reduce
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
     GeometryReader { geo in
-      let width = min(geo.size.width * 0.82, 340)
+      // Accessibility text sizes need nearly the whole width for labels to stay readable.
+      let width = typeSize.isAccessibilitySize ? geo.size.width * 0.92 : min(geo.size.width * 0.82, 340)
       let open = drawer ? width : 0
       let offset = max(0, min(width, open + drag))
       ZStack(alignment: .leading) {

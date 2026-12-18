@@ -475,7 +475,12 @@ struct HeardRow: View {
     let item = heard.item
     let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs)) : AnyLayout(HStackLayout(spacing: Space.s))
     layout {
-      if let date = item.date {
+      if let date = item.date, typeSize.isAccessibilitySize {
+        // A fixed tile can't hold accessibility sizes; the date reads as text instead.
+        Text(date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
+          .font(Typeface.meta.weight(.semibold)).foregroundStyle(Palette.ember)
+          .accessibilityHidden(true)
+      } else if let date = item.date {
         VStack(spacing: 0) {
           Text(date.formatted(.dateTime.weekday(.abbreviated)).uppercased())
             .font(.caption2.weight(.semibold)).foregroundStyle(Palette.ember)
@@ -485,7 +490,7 @@ struct HeardRow: View {
         .frame(width: 40, height: 44)
         .background(Palette.raised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .accessibilityHidden(true)
-      } else {
+      } else if !typeSize.isAccessibilitySize {
         Image(systemName: item.sort == .promise ? "arrow.uturn.right" : "person.wave.2")
           .font(.body).foregroundStyle(Palette.ember)
           .frame(width: 40, height: 44)

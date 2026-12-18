@@ -227,10 +227,10 @@
    "impact": "One tap in an overflow menu destroys good topic titles and fragments a lecture into one-line sections; the user cannot get the old structure back.",
    "fix": "Preview the new split and ask before applying, keep user-named or model-named titles when boundaries survive, give the new sections topic titles rather than timestamps, and offer Undo after applying.",
    "check": "Reorganize on the fixture lecture shows a preview; Cancel leaves both named chapters; after applying, Undo restores them.",
-   "status": "fixed-pending-check",
+   "status": "partly-fixed",
    "source": "prompts/audit/simulator.json",
    "rank": 14,
-   "resolution": "Library.swift: Reorganize now opens a confirmationDialog saying it replaces current conversations including edited titles and cannot be undone. Preview/Undo/keeping titles need Core (Store.organize) and are NOT done."
+   "resolution": "Reorganize asks first and warns edited titles are replaced. Open: preview, keeping edited titles, undo (Store.organize)."
   },
   {
    "id": "SIM-11",
@@ -278,10 +278,10 @@
    "impact": "Owner concern USER-02: faint video audio is treated as real people and events; the user cannot tell Memo to ignore it.",
    "fix": "Show unclear lines dimmed with an 'Unclear' marker; classify mostly-unclear recordings as 'Background audio' instead of 'Conversation'; add 'Background audio (ignore)' to the speaker sheet and an 'Ignore this recording' action that removes it from briefs, memory and people.",
    "check": "Fixture reels recording shows lines dimmed and labelled; choosing 'Background audio' for Speaker 2 removes the Flight item from Home.",
-   "status": "fixed-pending-check",
+   "status": "partly-fixed",
    "source": "prompts/audit/simulator.json",
    "rank": 17,
-   "resolution": "Library.swift Line + transcriptLine: unclear lines (Clarity.isClear false) in Palette.tertiary with VoiceOver prefix \"Unclear\"; one Status line \"Mostly unclear background audio\" when Clarity.mostlyUnclear. Speaker-sheet \"Background audio\" choice, reclassifying kind and Ignore action are NOT done (need Core/SpeakerSheet)."
+   "resolution": "Unclear lines dimmed and read as Unclear; mostly unclear recordings are classed Background audio with a status line (Screenshots/fixed/reels-unclear-light.png). Open: an \"Ignore this recording\" action and a Background audio speaker choice."
   },
   {
    "id": "SIM-29",
@@ -312,10 +312,10 @@
    "impact": "The user is told to look in the wrong place (the fix is iOS Settings, not the Apps screen) with jargon ('requested operation'), and the retry loops.",
    "fix": "Map EventKit denial to 'Afterthought can’t add reminders. Allow access in Settings.' with an 'Open Settings' button (UIApplication.openSettingsURLString); keep the request pending and retry automatically when access changes.",
    "check": "Deny Reminders, approve a request: the card names Settings and its button opens the app's Settings page.",
-   "status": "partly-fixed",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/simulator.json",
    "rank": 19,
-   "resolution": "Store.accessDenied text tells the owner to allow access in Settings; connection-off text names Apps (6aac721). Open Settings button on the card still to add (Components.swift)."
+   "resolution": "Refused access: message says allow in Settings, card offers Open Settings (Components.swift) plus Review again."
   },
   {
    "id": "SIM-40",
@@ -366,7 +366,7 @@
    "status": "fixed-pending-check",
    "source": "prompts/audit/simulator.json",
    "rank": 22,
-   "resolution": "Drawer.swift: chat and item labels wrap at accessibility sizes, minimumScaleFactor 0.6 to avoid mid-word hyphenation; list already scrolls above the footer. Drawer width is set in Root.swift (not mine) and still needs widening at AX sizes."
+   "resolution": "Drawer one-word labels shrink on one line; drawer is 92% wide at accessibility sizes (Drawer.swift, Root.swift). Verified at AX5: Screenshots/fixed/ax5-drawer-dark.png."
   },
   {
    "id": "SIM-53",
@@ -383,7 +383,7 @@
    "status": "fixed-pending-check",
    "source": "prompts/audit/simulator.json",
    "rank": 23,
-   "resolution": "MemoView.swift HeardRow and People.swift TopicRow: at accessibility sizes the tile/time stacks above the text and lineLimits are removed. LibraryRow already did so. Home follow-up rows live in Root/Home (not mine), not checked."
+   "resolution": "Home rows show the date as text and wrap titles at accessibility sizes (MemoView.swift HeardRow). Verified at AX5: Screenshots/fixed/ax5-home-dark.png."
   },
   {
    "id": "A11Y-01",
@@ -1197,9 +1197,10 @@
    "impact": "The app doesn't follow iOS dark mode or automatic switching, which users expect by default.",
    "fix": "Add 'System' as the first, default option; store nil for system and apply .preferredColorScheme only for explicit choices.",
    "check": "Fresh install with simulator in dark shows the dark app; the control shows System selected.",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/simulator.json",
-   "rank": 74
+   "rank": 74,
+   "resolution": "Appearance: Automatic (default), Light, Dark; Info.plist no longer forces dark. Verified: Screenshots/fixed/home-dark-automatic.png."
   },
   {
    "id": "SIM-45",
