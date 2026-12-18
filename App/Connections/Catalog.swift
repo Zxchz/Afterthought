@@ -33,6 +33,8 @@ nonisolated struct CatalogItem: Identifiable, Hashable, Sendable {
 }
 
 nonisolated enum Catalog {
+  static let tickTickEndpoint = "https://mcp.ticktick.com/"
+
   static let items: [CatalogItem] = [
     CatalogItem(
       id: "activepieces", name: "Activepieces",
@@ -64,7 +66,11 @@ nonisolated enum Catalog {
       id: "todoist", name: "Todoist", summary: "Tasks and projects.", group: .work,
       setup: .oauth("https://ai.todoist.net/mcp"), symbol: "checkmark.circle"),
     CatalogItem(
-      id: "ticktick", name: "TickTick", summary: "Tasks with verified delivery to a private list.",
+      id: "ticktick-mcp", name: "TickTick",
+      summary: "Sign in to TickTick to find and manage tasks.",
+      group: .work, setup: .oauth(tickTickEndpoint), symbol: "checklist"),
+    CatalogItem(
+      id: "ticktick", name: "TickTick with API token", summary: "Tasks with verified delivery to a private list.",
       group: .work, setup: .ticktick, symbol: "checklist"),
     CatalogItem(
       id: "notion", name: "Notion", summary: "Search and update pages and databases.", group: .notes,

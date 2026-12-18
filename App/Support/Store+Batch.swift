@@ -1,5 +1,6 @@
 import BackgroundTasks
 import Foundation
+import UIKit
 
 /// Saving is separate from transcription. Imports commit each recording as soon as its protected
 /// copy is verified. One worker then transcribes saved recordings, one at a time, from their
@@ -13,25 +14,18 @@ extension Store {
   /// One line for Home: what the import is doing, with counts and no recording names.
   var importLine: String? {
     if let b = batch {
-      let total = max(b.saved, b.transcribed + b.pending.count)
-      let counts = total == 0 ? "" : " · \(b.transcribed) of \(total) transcribed"
-      if b.paused { return "Import paused" + counts }
-      var line: String
-      if copying || (b.downloading && checkingPlaud) {
-        line = (b.origin == .plaud ? "Downloading from Plaud" : "Saving recordings") + counts
-      } else if scanning != nil {
-        line = "Transcribing \(min(b.transcribed + 1, max(total, 1))) of \(max(total, 1))"
-        if stage == "Transcribing" && progress > 0 { line += " · " + progress.formatted(.percent.precision(.fractionLength(0))) }
-        else if !stage.isEmpty && stage != "Transcribing" { line += " · " + stage }
-      } else if !canProcess || b.downloading {
-        line = "Import waiting to resume" + counts
-      } else {
-        line = "Import waiting" + counts
-      }
-      if backgroundLimited { line += " · Keep Afterthought open to finish" }
-      return line
+      return b.statusLine(
+        copying: copying, canProcess: canProcess, checkingDownload: checkingPlaud,
+        scanning: scanning != nil, stage: stage, progress: progress,
+        backgroundLimited: backgroundLimited, detail: plaudStatus)
     }
     return copying ? "Saving recording" : nil
+  }
+
+  /// The owner did not pause, but the Plaud download is not running.
+  var importStalled: Bool {
+    guard let b = batch, !b.paused, b.downloading else { return false }
+    return canProcess && !checkingPlaud && !copying && scanning == nil
   }
 
   /// Saved and waiting for the worker, as opposed to paused for the owner.
@@ -51,6 +45,7 @@ extension Store {
       held.removeAll()
     }
     beginBackground()
+    requestProcessing()
   }
 
   func pauseBatch() {
@@ -78,6 +73,7 @@ extension Store {
       var state = PlaudHistory(UserDefaults.standard)
       state.pending.removeAll()
       state.save(UserDefaults.standard)
+      UserDefaults.standard.removeObject(forKey: PlaudHistory.modeKey)
     }
     batch = nil
     workerTask?.cancel()
@@ -85,9 +81,16 @@ extension Store {
   }
 
   /// Resumes one recording from the Library.
-  func resumeRecording(_ e: Entry) async {
-    held.remove(e.id)
-    await scan(e)
+  func resumeRecording(_ e: Entry, usingApple: Bool = false) async {
+    guard canProcess, !restoring, !busy, entry(e.id) == e else { return }
+    var item = e
+    if usingApple {
+      item.speechEngine = RecordingSpeech.apple.rawValue
+      guard commit([item]), let saved = entry(item.id) else { return }
+      item = saved
+    }
+    held.remove(item.id)
+    await scan(item)
   }
 
   /// Updates batch counts after a recording changes state, and ends the batch when nothing is left.
@@ -106,29 +109,45 @@ extension Store {
 
   // MARK: Worker
 
-  /// Starts the single transcription worker if it isn't running. Never starts a second one.
+  /// Starts the single transcription worker if it isn't running. A request made while the
+  /// previous worker is cancelling is remembered and starts again as soon as that worker exits.
   func requestProcessing() {
-    workerAgain = true
+    workerRequest &+= 1
     guard workerTask == nil else { return }
+    workerTick &+= 1
+    let tick = workerTick
+    let started = workerRequest
     workerTask = Task {
-      while workerAgain && !Task.isCancelled {
-        workerAgain = false
+      var seen = started
+      while !Task.isCancelled {
         await drainQueue()
+        if Task.isCancelled || workerRequest == seen { break }
+        seen = workerRequest
       }
+      let restart = ImportResume.restart(
+        requested: workerRequest != seen, canProcess: canProcess, paused: batchPaused)
+      guard workerTick == tick else { return }
       workerTask = nil
       settleBatch()
-      if batch == nil || batchPaused || !canProcess { finishBackground(success: batch == nil) }
+      if restart {
+        requestProcessing()
+      } else if batch == nil || batchPaused || !canProcess {
+        finishBackground(success: batch == nil)
+      }
     }
   }
 
   private func drainQueue() async {
+    var skipped = Set<String>()
     while canProcess, !restoring, !recording, !busy, !Task.isCancelled {
-      guard let next = ImportQueue.next(recordings, batch: batch, held: held) else { return }
+      guard let next = ImportQueue.next(recordings.filter { !skipped.contains($0.id) }, batch: batch, held: held) else { return }
       let before = next.offset
+      let state = next.state
       await scan(next)
       settleBatch()
-      // No progress (speech unavailable, storage full): stop instead of retrying in a loop.
-      if let now = entry(next.id), now.state == .processing, now.offset == before { return }
+      guard canProcess, !Task.isCancelled else { return }
+      // One recording that cannot move (speech unavailable, missing audio) must not freeze the rest.
+      if let now = entry(next.id), now.state == state, now.offset == before { skipped.insert(next.id) }
     }
   }
 
@@ -145,22 +164,7 @@ extension Store {
   func beginBackground() {
     guard batch != nil, !bgRequested, bgTask == nil else { return }
     let id = Store.backgroundIdentifier
-    if !bgRegistered {
-      bgRegistered = BGTaskScheduler.shared.register(forTaskWithIdentifier: id, using: .main) { [weak self] task in
-        guard let task = task as? BGContinuedProcessingTask else { task.setTaskCompleted(success: false); return }
-        MainActor.assumeIsolated {
-          guard let self, self.batch != nil else { task.setTaskCompleted(success: true); return }
-          self.bgTask = task
-          task.progress.totalUnitCount = 100
-          task.expirationHandler = { [weak self] in
-            Task { @MainActor in self?.backgroundExpired() }
-          }
-          self.reportBackgroundProgress()
-          self.requestProcessing()
-        }
-      }
-    }
-    guard bgRegistered else { backgroundLimited = true; return }
+    guard BackgroundImport.registered else { backgroundLimited = true; return }
     let request = BGContinuedProcessingTaskRequest(
       identifier: id, title: "Importing recordings", subtitle: "Saving and transcribing on this iPhone")
     request.strategy = .queue
@@ -174,10 +178,32 @@ extension Store {
     }
   }
 
-  /// iOS ended the time it gave. Stop promptly and complete the task exactly once.
+  /// iOS ended the continued-processing task. Finish that task once. Keep transcribing if
+  /// Afterthought is open and the library is readable; otherwise stop at the last checkpoint.
   func backgroundExpired() {
-    workerTask?.cancel()
     finishBackground(success: false)
+    let foreground = UIApplication.shared.applicationState == .active && canProcess && !batchPaused
+    if foreground {
+      requestProcessing()
+    } else {
+      workerTask?.cancel()
+    }
+  }
+
+  func receiveBackground(_ task: BGContinuedProcessingTask) {
+    guard batch != nil, !batchPaused, UIApplication.shared.isProtectedDataAvailable else {
+      task.setTaskCompleted(success: false)
+      return
+    }
+    bgTask = task
+    bgRequested = true
+    backgroundLimited = false
+    task.progress.totalUnitCount = 100
+    task.expirationHandler = { [weak self] in
+      Task { @MainActor in self?.backgroundExpired() }
+    }
+    reportBackgroundProgress()
+    start()
   }
 
   func finishBackground(success: Bool) {
@@ -196,5 +222,22 @@ extension Store {
     let fraction = (Double(b.transcribed) + current) / Double(total)
     task.progress.completedUnitCount = Int64(min(99, fraction * 100))
     task.updateTitle("Importing recordings", subtitle: "\(b.transcribed) of \(total) transcribed")
+  }
+}
+
+/// Registered at launch so iOS can deliver the continued-processing task even after a relaunch.
+enum BackgroundImport {
+  static weak var store: Store?
+  private(set) static var registered = false
+
+  static func register() {
+    guard !registered else { return }
+    registered = BGTaskScheduler.shared.register(forTaskWithIdentifier: Store.backgroundIdentifier, using: .main) { task in
+      MainActor.assumeIsolated {
+        guard let task = task as? BGContinuedProcessingTask else { task.setTaskCompleted(success: false); return }
+        guard let store else { task.setTaskCompleted(success: false); return }
+        store.receiveBackground(task)
+      }
+    }
   }
 }

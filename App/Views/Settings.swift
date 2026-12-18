@@ -7,6 +7,7 @@ struct SettingsView: View {
   @AppStorage("appearance") private var appearance = Appearance.dark.rawValue
   @AppStorage("lock") private var lock = false
   @AppStorage("voices.enabled") private var voices = false
+  @AppStorage(RecordingSpeech.preferenceKey) private var speechEngine = RecordingSpeech.apple
   @State private var confirmErase = false
   @State private var exportURL: URL?
 
@@ -23,7 +24,7 @@ struct SettingsView: View {
           SettingRow("NotePin and imports", symbol: "waveform.badge.plus", value: store.plaudID != nil ? "Plaud" : store.folderName == nil ? "Set up" : store.folderPaused ? "Paused" : "On")
         }
         NavigationLink { TranscriptionView() } label: {
-          SettingRow("Transcription", symbol: "text.word.spacing", value: "On this iPhone")
+          SettingRow("Transcription", symbol: "text.word.spacing", value: speechEngine.title)
         }
         NavigationLink(value: Route.voices) {
           SettingRow("Speaker recognition", symbol: "person.wave.2", value: voices ? "On" : "Off")
@@ -541,38 +542,44 @@ struct RecorderView: View {
           }
           if store.batchPaused {
             Button("Resume import") { store.resumeBatch() }
+          } else if store.importStalled {
+            Button("Resume import") { Task { await store.syncPlaud(resume: true) } }
+              .disabled(store.checkingPlaud)
           } else {
             Button("Pause import") { store.pauseBatch() }
           }
           Button("Stop import", role: .destructive) { store.stopBatch() }
+          if let status = store.plaudStatus, status != store.importLine {
+            Text(status).font(Typeface.meta).foregroundStyle(Palette.secondary)
+          }
         }
       }
       Section {
         if store.plaudID != nil {
           if store.plaudConnection != nil {
-            Button("Check now") { Task { await store.syncPlaud() } }
+            Button("Check now") { store.startPlaudImport() }
               .disabled(store.checkingPlaud)
             Button("Import existing recordings") { confirmHistory = true }
               .disabled(store.checkingPlaud)
               .confirmationDialog("Import your personal Plaud library?", isPresented: $confirmHistory, titleVisibility: .visible) {
-                Button("Import existing recordings") { Task { await store.syncPlaud(history: true) } }
+                Button("Import existing recordings") { store.startPlaudImport(history: true) }
               } message: {
                 Text("Downloads older audio from all devices, including recordings you may have removed locally. Matching audio is skipped. Older requests stay in review. If you switch apps, it continues while iOS allows and resumes when you return.")
               }
-            Button("Import latest recording") { Task { await store.syncPlaud(latest: true) } }
+            Button("Import latest recording") { store.startPlaudImport(latest: true) }
               .disabled(store.checkingPlaud)
           } else {
             Text("Reconnect Plaud in Apps and check list_files and get_file permissions.")
           }
           Button("Stop automatic imports") { store.resetPlaud() }
         } else if store.plaudConnection != nil {
-          Button("Start automatic imports") { Task { await store.syncPlaud(start: true) } }
+          Button("Start automatic imports") { store.startPlaudImport(start: true) }
             .disabled(store.checkingPlaud)
         } else {
           Text("Connect Plaud in Apps with recording and audio access. Leave list_files and get_file available.")
         }
         if let status = store.plaudStatus, store.batch == nil {
-          Text(status).font(Typeface.meta).foregroundStyle(Palette.secondary)
+          Text(status).font(Typeface.callout).foregroundStyle(Palette.secondary)
         }
         // The cost warning stays visible where the decision is made.
         Text("Turn off Plaud generation rules and Routines to avoid using minutes.")
@@ -664,41 +671,80 @@ struct RecorderView: View {
 
 // MARK: Transcription
 
-/// One engine, explained. Apple's recognizer is the default because it is free, private, fast and
-/// managed by iOS. Alternatives were measured and are documented in research/TRANSCRIPTION.md.
 struct TranscriptionView: View {
   @Environment(Store.self) private var store
-  @State private var status: String?
+  @AppStorage(RecordingSpeech.preferenceKey) private var engine = RecordingSpeech.apple
+  @State private var downloading: RecordingSpeech?
+  @State private var error: String?
+  @State private var appleStatus: String?
 
   var body: some View {
     Form {
       Section {
-        LabeledContent("Engine", value: "Apple Speech")
-        LabeledContent("Language", value: "English (US)")
-        LabeledContent("Where it runs", value: "On this iPhone")
-        LabeledContent("Speech model", value: status ?? "Checking…")
-      } footer: {
-        Text("Free, works offline and never uploads audio. iOS downloads and updates the speech model for you.")
-      }
-      Section {
-        LabeledContent("Names it listens for", value: "\(store.vocabulary.count)")
-      } footer: {
-        Text("Your request phrase and the people you’ve named help the recognizer spell names correctly. They’re never added to a transcript by themselves.")
-      }
-      Section {
-        DisclosureGroup("Why not Whisper or Parakeet?") {
-          Text("Both run on iPhone and can be slightly more accurate on some recordings, but they need a separate 0.5 to 1.5 GB download, use more battery and don’t update with iOS. In published tests Apple’s recognizer is as accurate as small Whisper models and faster. Afterthought will add another engine only if your own recordings show a clear difference.")
-            .font(Typeface.callout).foregroundStyle(Palette.secondary)
+        ForEach(RecordingSpeech.allCases) { option in
+          Button {
+            choose(option)
+          } label: {
+            HStack {
+              VStack(alignment: .leading, spacing: 4) {
+                Text(option.title)
+                Text(detail(option)).font(Typeface.caption).foregroundStyle(Palette.secondary)
+              }
+              Spacer()
+              if downloading == option {
+                ProgressView().accessibilityLabel("Downloading speech model")
+              } else if engine == option {
+                Image(systemName: "checkmark").accessibilityHidden(true)
+              } else if !option.installed {
+                Image(systemName: "arrow.down.circle").accessibilityHidden(true)
+              }
+            }
+          }
+          .accessibilityAddTraits(engine == option ? .isSelected : [])
+          .disabled(downloading != nil || !store.canProcess)
         }
-        DisclosureGroup("Getting the best transcript") {
-          Text("Wear the NotePin facing out, close to the person speaking. Steady background noise matters less than overlapping voices. Very long recordings are processed in five-minute parts and resume if interrupted.")
-            .font(Typeface.callout).foregroundStyle(Palette.secondary)
+        if let error { Text(error).font(Typeface.callout) }
+      } header: {
+        Text("Speech recognizer")
+      } footer: {
+        Text("All three run on this iPhone without paid transcription credits. Downloads contain model files only. Your choice applies to new transcripts.")
+      }
+
+      Section {
+        LabeledContent("Apple Speech model", value: appleStatus ?? "Checking…")
+        if engine != .apple {
+          Link("Parakeet model and license", destination: engine == .parakeetEnglish
+            ? URL(string: "https://huggingface.co/FluidInference/parakeet-tdt-0.6b-v2-coreml")!
+            : URL(string: "https://huggingface.co/FluidInference/parakeet-tdt-0.6b-v3-coreml")!)
         }
+      } footer: {
+        Text("Parakeet English is the accuracy choice based on our short English test. Long-recording speed and battery use vary by device. If Parakeet fails during a recording, Afterthought resumes that portion with Apple Speech.")
       }
     }
     .formStyle()
     .navigationTitle("Transcription")
     .navigationBarTitleDisplayMode(.inline)
-    .task { status = await Audio.modelStatus() }
+    .task { appleStatus = await Audio.modelStatus() }
+  }
+
+  private func detail(_ option: RecordingSpeech) -> String {
+    if option == .apple || option.installed { return option.purpose }
+    return option.purpose + " · Large download"
+  }
+
+  private func choose(_ option: RecordingSpeech) {
+    error = nil
+    if option.installed { engine = option; return }
+    downloading = option
+    Task {
+      defer { downloading = nil }
+      do {
+        try await option.install()
+        guard store.canProcess else { return }
+        engine = option
+      } catch {
+        self.error = "Couldn’t download the speech model. Check your connection and free storage, then try again."
+      }
+    }
   }
 }

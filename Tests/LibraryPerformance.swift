@@ -130,6 +130,26 @@ import Foundation
     var downloading = ImportBatch(origin: .plaud, downloading: true)
     downloading.settle([:])
     check(!downloading.finished, "a batch with downloads left isn't finished")
+    check(ImportResume.restart(requested: true, canProcess: true, paused: false), "resume after a cancelled worker starts again")
+    check(!ImportResume.restart(requested: true, canProcess: true, paused: true), "a pause stays paused")
+    check(!ImportResume.restart(requested: false, canProcess: true, paused: false), "a finished pass does not start work by itself")
+    check(downloading.statusLine(
+      copying: false, canProcess: true, checkingDownload: false, scanning: false,
+      stage: "", progress: 0, backgroundLimited: false, detail: nil
+    ) == "Starting Plaud import", "an open app starts a stalled Plaud download")
+    check(downloading.statusLine(
+      copying: false, canProcess: true, checkingDownload: false, scanning: false,
+      stage: "", progress: 0, backgroundLimited: false,
+      detail: "Plaud needs you to sign in again in Apps."
+    ) == "Plaud needs you to sign in again in Apps.", "a stalled download shows the reason")
+    check(downloading.statusLine(
+      copying: false, canProcess: false, checkingDownload: false, scanning: false,
+      stage: "", progress: 0, backgroundLimited: false, detail: nil
+    ) == "Import waiting to resume", "a locked phone still waits to resume")
+    check(downloading.statusLine(
+      copying: false, canProcess: true, checkingDownload: true, scanning: false,
+      stage: "", progress: 0, backgroundLimited: false, detail: nil
+    ) == "Downloading from Plaud", "an active Plaud check says it is downloading")
 
     print("LibraryPerformance passed")
   }

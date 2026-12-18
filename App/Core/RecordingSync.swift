@@ -28,6 +28,21 @@ nonisolated struct PlaudHistory {
     defaults.set(Array(completed), forKey: "plaud.completed")
     defaults.set(Array(pending), forKey: "plaud.pending")
   }
+
+  static let modeKey = "plaud.importMode"
+
+  /// An automatic follow-up must not forget that the owner asked for the full library or the newest file.
+  static func mode(start: Bool, latest: Bool, history: Bool, saved: String?) -> String {
+    if history { return "history" }
+    if latest { return "latest" }
+    if start { return "automatic" }
+    return saved ?? "automatic"
+  }
+
+  /// Plaud’s list order is not guaranteed. ISO-8601 timestamps sort chronologically.
+  static func newest(_ items: [(id: String, created: String?)]) -> String? {
+    items.max { ($0.created ?? "") < ($1.created ?? "") }?.id
+  }
 }
 
 nonisolated enum SpeakerOverlap {
@@ -45,10 +60,10 @@ nonisolated enum SpeakerOverlap {
     return rows.filter { $0.kind == .recording && $0.state == .ready && $0.evidence != nil && candidates.contains($0.id) }.map(\.id)
   }
 
-  static func dominant(_ totals: [String: Double]) -> String? {
+  static func dominant(_ totals: [String: Double], duration: Double) -> String? {
     let ranked = totals.sorted { $0.value > $1.value }
-    guard let first = ranked.first, first.value > 0,
-          ranked.count == 1 || first.value > ranked[1].value else { return nil }
+    guard let first = ranked.first, duration > 0, first.value >= duration * 0.70,
+          ranked.count == 1 || ranked[1].value <= duration * 0.15 else { return nil }
     return first.key
   }
 }

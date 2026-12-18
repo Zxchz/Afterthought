@@ -7,26 +7,24 @@ nonisolated extension Memory {
 }
 
 nonisolated enum MemoryScan {
-  static let version = 1
+  static let version = 2
 
   static func candidates(_ recording: Entry, spans: [Entry], alias: String, ownerName: String?) -> [Memory] {
     var result = [Memory]()
-    for s in spans {
+    for s in spans where (s.speechConfidence ?? 1) >= 0.35 {
       let basis: Basis
       var subject: String?
-      if s.speaker == nil {
-        // Speaker labels off: never guess. One-speaker files recorded here are probably the owner,
-        // but that is still shown as unidentified until the owner confirms the memory.
-        basis = .heardUnattributed
-      } else if s.speaker == "You" || s.speaker == ownerName {
+      if s.speaker == "You" || (s.speaker != nil && s.speaker == ownerName) {
         basis = .heardFromYou
       } else if let name = s.speaker, !Segmenter.isAnonymous(name) {
         basis = .heardFromOther
         subject = name
       } else {
-        basis = .heardUnattributed
+        continue
       }
-      for (text, kind) in Extract.memories(s.text, spoken: true, alias: alias) {
+      for (text, kind) in Extract.memories(s.text, spoken: true, alias: alias)
+      where kind != .preference || s.text.lowercased().hasPrefix("i prefer ") {
+        if kind == .fact && subject != nil { continue }
         let phrased = subject.map { name in
           Extract.thirdPerson(s.text.split(whereSeparator: { ".!?".contains($0) })
             .map { $0.trimmingCharacters(in: .whitespaces) }
@@ -69,8 +67,10 @@ nonisolated enum MemoryScan {
       guard !dismissed.contains(id), !corrected.contains(id),
             !corrected.contains(key(candidate.text, span)) else { continue }
       if var memory = known[id] {
-        guard memory.status == .suggested, !memory.sources.contains(where: { $0.entry == span }) else { continue }
-        memory.sources.append(source)
+        guard memory.status == .suggested else { continue }
+        if memory.effectiveBasis == .heardUnattributed { memory.basis = candidate.basis }
+        if !memory.sources.contains(where: { $0.entry == span }) { memory.sources.append(source) }
+        guard memory != known[id] else { continue }
         known[id] = memory
         changed[id] = memory
       } else {

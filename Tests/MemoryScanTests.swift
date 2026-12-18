@@ -6,12 +6,30 @@ import Foundation
     defer { try? FileManager.default.removeItem(at: root) }
     let first = Entry(kind: .recording, text: "Old recording")
     let second = Entry(kind: .recording, text: "Another recording")
-    let quotes = ["I prefer early mornings.", "I prefer hot tea.", "I like long walks.", "I love making pottery.", "I love making pottery."]
+    let quotes = ["I prefer early mornings.", "I prefer hot tea.", "I prefer long walks.", "I prefer making pottery.", "I prefer making pottery."]
     let lines = quotes.enumerated().map { i, text in
-      Entry(kind: .span, text: text, source: first.id, offset: Double(i), speaker: "Speaker 2")
+      Entry(kind: .span, text: text, source: first.id, offset: Double(i), speaker: "You")
     }
-    let next = Entry(kind: .span, text: "I love making pottery.", source: second.id, speaker: "You")
+    let next = Entry(kind: .span, text: "I prefer making pottery.", source: second.id, speaker: "You")
     let named = Entry(kind: .span, text: "I prefer evening walks.", source: second.id, speaker: "Alex")
+    let rejected: [(String, String?)] = [
+      ("I hate this board game.", nil),
+      ("I like all of you guys.", "Speaker 2"),
+      ("I prefer traveling by train, but I.", "You"),
+      ("I prefer long morning walks?", "You"),
+      ("I hate this board game.", "You"),
+      ("Memo, remember that the gym opens early.", "Alex")
+    ]
+    for (quote, speaker) in rejected {
+      let line = Entry(kind: .span, text: quote, source: first.id, speaker: speaker)
+      precondition(MemoryScan.candidates(first, spans: [line], alias: "Memo", ownerName: nil).isEmpty)
+    }
+    var unclear = Entry(kind: .span, text: "I prefer early mornings.", source: first.id, speaker: "You")
+    unclear.speechConfidence = 0.2
+    precondition(MemoryScan.candidates(first, spans: [unclear], alias: "Memo", ownerName: nil).isEmpty)
+    var old = Memory(text: "Example")
+    old.basis = .heardUnattributed
+    precondition(!old.reviewable)
     let candidates = MemoryScan.candidates(first, spans: lines, alias: "Memo", ownerName: nil)
     precondition(candidates.count == 5)
     var corrected = candidates[0]
@@ -28,7 +46,7 @@ import Foundation
       try vault.put(corrected)
       try vault.put(confirmed)
       let updates = MemoryScan.changes(candidates, existing: try vault.all(Memory.self), dismissed: dismissed)
-      precondition(updates.count == 1 && updates[0].sources.count == 2 && updates[0].effectiveBasis == .heardUnattributed)
+      precondition(updates.count == 1 && updates[0].sources.count == 2 && updates[0].effectiveBasis == .heardFromYou)
       let saved = try vault.load().first { $0.id == first.id }!
       var stale = saved
       stale.revision += 1

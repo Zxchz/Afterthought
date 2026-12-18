@@ -214,7 +214,20 @@ private struct ImportLine: View {
       .buttonStyle(.press)
       .accessibilityHint("Opens import settings, where you can pause or stop")
       .animation(Motion.fade, value: line)
+      .task(id: importResume) {
+        guard store.canProcess, !store.batchPaused, store.batch != nil else { return }
+        store.requestProcessing()
+      }
     }
+  }
+
+  /// Restarts a stalled import when the app can work again. Omits the in-flight flag so
+  /// starting the download does not cancel it.
+  private var importResume: String {
+    [
+      store.canProcess, store.recording, store.restoring, store.batchPaused,
+      store.batch != nil, store.batch?.downloading == true
+    ].map { $0 ? "1" : "0" }.joined()
   }
 }
 
@@ -256,6 +269,9 @@ private struct Home: View {
   let draft: () -> Void
   let example: () -> Void
   let ask: (String) -> Void
+  /// Home staggers in once per launch, not every time it comes back into view.
+  private static var played = false
+  @State private var shown = Home.played
 
   private var greeting: String {
     let hour = Calendar.current.component(.hour, from: Date())
@@ -277,10 +293,11 @@ private struct Home: View {
         Text(empty ? "Meet Memo" : greeting).font(.title.weight(.semibold))
           .accessibilityAddTraits(.isHeader)
         if empty {
-          Text("Turn a recording into a searchable transcript, a memory or a task you can review.")
+          Text("Ask about what you heard, find any moment and see what’s coming up.")
             .font(Typeface.body).foregroundStyle(Palette.secondary).fixedSize(horizontal: false, vertical: true)
         }
       }.padding(.top, Space.s)
+      .entrance(shown)
 
       if empty {
         VStack(spacing: 0) {
@@ -298,6 +315,8 @@ private struct Home: View {
         }.buttonStyle(.press)
       }
 
+      if !empty { Heard(ask: ask).entrance(shown, delay: 0.1) }
+
       if store.folderName != nil && (store.folderPaused || store.checkingFolder || recent.isEmpty || store.folderStatus?.contains("waiting") == true || store.folderStatus?.contains("unavailable") == true) {
         NavigationLink(value: Route.recorder) {
           StartRow("NotePin imports", "folder", detail: store.folderPaused ? "Paused" : store.checkingFolder ? "Checking folder…" : store.folderStatus)
@@ -307,7 +326,7 @@ private struct Home: View {
       if review > 0 {
         NavigationLink(value: Route.activity) {
           StartRow(review == 1 ? "1 request to review" : "\(review) requests to review", "tray",
-                   detail: "Check each one in Activity before anything is sent")
+                   detail: "Nothing is sent until you approve")
         }.buttonStyle(.press)
       }
       if let receipt = store.entry(store.latestReceipt), receipt.state == .verified {
@@ -349,6 +368,7 @@ private struct Home: View {
             if t.id != conversations.last?.id { Hairline() }
           }
         }
+        .entrance(shown, delay: 0.2)
       }
       let others = unorganized.filter { $0.id != store.scanning }
       if !others.isEmpty {
@@ -376,6 +396,129 @@ private struct Home: View {
         }.buttonStyle(.press)
       }
     }.frame(maxWidth: .infinity, alignment: .leading)
+    .onAppear {
+      Home.played = true
+      shown = true
+    }
+  }
+}
+
+/// What Memo noticed in recent recordings: questions worth asking, dates that were mentioned and
+/// what someone asked of you. Everything links to the moment it was said. Found without a model.
+private struct Heard: View {
+  @Environment(Store.self) private var store
+  let ask: (String) -> Void
+
+  var body: some View {
+    let questions = store.suggestedQuestions()
+    let coming = store.comingUp()
+    let asks = store.openAsks()
+    if !questions.isEmpty || !coming.isEmpty || !asks.isEmpty {
+      VStack(alignment: .leading, spacing: Space.xl) {
+        if !questions.isEmpty {
+          VStack(alignment: .leading, spacing: Space.xs) {
+            ForEach(questions, id: \.self) { q in
+              Button { ask(q) } label: {
+                HStack(spacing: Space.xs) {
+                  Image(systemName: "sparkle").font(.footnote.weight(.semibold)).foregroundStyle(Palette.ember)
+                    .accessibilityHidden(true)
+                  Text(q).font(Typeface.callout.weight(.medium)).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.leading)
+                  Spacer(minLength: 0)
+                }
+                .padding(.horizontal, Space.m).padding(.vertical, Space.s)
+                .frame(minHeight: 44)
+                .background(Palette.raised, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+                .contentShape(Rectangle())
+              }
+              .buttonStyle(.press)
+              .accessibilityHint("Asks Memo")
+            }
+          }
+        }
+        if !coming.isEmpty {
+          VStack(alignment: .leading, spacing: 0) {
+            Text("Coming up").font(Typeface.headline).padding(.bottom, Space.xxs)
+              .accessibilityAddTraits(.isHeader)
+            ForEach(coming) { h in
+              NavigationLink(value: Route.passage(h.recording.id, h.item.offset)) { HeardRow(heard: h) }
+                .buttonStyle(.press)
+              if h.id != coming.last?.id { Hairline() }
+            }
+          }
+        }
+        if !asks.isEmpty {
+          VStack(alignment: .leading, spacing: 0) {
+            Text("Follow-ups").font(Typeface.headline).padding(.bottom, Space.xxs)
+              .accessibilityAddTraits(.isHeader)
+            ForEach(asks) { h in
+              NavigationLink(value: Route.passage(h.recording.id, h.item.offset)) { HeardRow(heard: h) }
+                .buttonStyle(.press)
+              if h.id != asks.last?.id { Hairline() }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+/// One heard date, ask or promise: a small calendar tile or symbol, the label, and where it was said.
+struct HeardRow: View {
+  @Environment(Store.self) private var store
+  let heard: Store.HeardItem
+  /// Off inside the recording itself, where its title would repeat.
+  var showSource = true
+
+  var body: some View {
+    let item = heard.item
+    HStack(spacing: Space.s) {
+      if let date = item.date {
+        VStack(spacing: 0) {
+          Text(date.formatted(.dateTime.weekday(.abbreviated)).uppercased())
+            .font(.caption2.weight(.semibold)).foregroundStyle(Palette.ember)
+          Text(date.formatted(.dateTime.day())).font(.title3.weight(.semibold).monospacedDigit())
+            .foregroundStyle(Palette.ink)
+        }
+        .frame(width: 40, height: 44)
+        .background(Palette.raised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .accessibilityHidden(true)
+      } else {
+        Image(systemName: item.sort == .promise ? "arrow.uturn.right" : "person.wave.2")
+          .font(.body).foregroundStyle(Palette.ember)
+          .frame(width: 40, height: 44)
+          .accessibilityHidden(true)
+      }
+      VStack(alignment: .leading, spacing: 2) {
+        Text(title).font(Typeface.body.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(2)
+        Text(detail).font(Typeface.meta).foregroundStyle(Palette.secondary).lineLimit(1)
+      }
+      Spacer(minLength: 0)
+    }
+    .padding(.vertical, Space.s)
+    .contentShape(Rectangle())
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel([title, heard.item.date.map { $0.formatted(.dateTime.weekday(.wide).month(.wide).day()) }, detail]
+      .compactMap { $0 }.joined(separator: ", "))
+    .accessibilityHint("Opens the moment it was said")
+  }
+
+  /// The tile already shows the date, so the title is just what happens.
+  private var title: String { heard.item.label }
+
+  private var detail: String {
+    let item = heard.item
+    let who: String? = item.sort == .promise ? "You said" : item.speaker.map { store.isOwner($0) ? "You" : $0 }
+    return [item.date.map(Self.relative), who, showSource ? heard.recording.text : nil, Entry.stamp(item.offset)]
+      .compactMap { $0 }.joined(separator: " · ")
+  }
+
+  static func relative(_ date: Date) -> String {
+    let calendar = Calendar.current
+    if calendar.isDateInToday(date) { return "Today" }
+    if calendar.isDateInTomorrow(date) { return "Tomorrow" }
+    let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: .now), to: calendar.startOfDay(for: date)).day ?? 0
+    return days > 0 && days < 14 ? "In \(days) days" : date.formatted(.dateTime.month(.abbreviated).day())
   }
 }
 
@@ -447,9 +590,10 @@ private struct Bubble: View {
       }
     } else {
       VStack(alignment: .leading, spacing: Space.s) {
-        let draft = store.drafts[message.id]
+        // Only the reply being written reads the live draft, so each streamed word redraws one
+        // bubble instead of every message in the chat.
         let streaming = store.thinking == message.id
-        let body = draft ?? message.text
+        let body = streaming ? (store.drafts[message.id] ?? message.text) : message.text
         if streaming && body.isEmpty {
           HStack(spacing: Space.xs) {
             MemoMark(size: 9, active: true)
@@ -468,7 +612,7 @@ private struct Bubble: View {
         ForEach(message.actions, id: \.self) { id in ActionCard(id: id) }
         if !message.citations.isEmpty { Sources(citations: message.citations) }
         // Older replies also listed memories they only read; a save always has this chat as a source.
-        let saved = store.memories.filter { m in message.used.contains(m.id) && m.sources.contains { $0.label == "Chat" } }
+        let saved = message.used.isEmpty ? [] : store.memories.filter { m in message.used.contains(m.id) && m.sources.contains { $0.label == "Chat" } }
         if !saved.isEmpty {
           NavigationLink(value: saved.count == 1 ? Route.fact(saved[0].id) : Route.memory) {
             Status(text: saved.contains(where: { $0.status == .suggested }) ? "Review suggested memory" : "Saved to memory", symbol: "circle.dotted.circle", tone: .neutral)
@@ -526,6 +670,8 @@ private struct Sources: View {
   }
   private func route(_ c: Citation) -> Route {
     if c.kind == "memory" { return .fact(c.id) }
+    if c.kind == "chat" { return .chatSource(c.id) }
+    if c.kind == "topic" { return .topic(c.id) }
     if c.kind == "app" { return .connection("apple") }
     if let e = store.entry(c.id) {
       if e.kind == .recording { return .recording(e.id) }

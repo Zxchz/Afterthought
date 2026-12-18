@@ -74,10 +74,10 @@ nonisolated enum ConversationIntent {
     return pairs
   }
 
-  enum Scope: String { case library, notes, recordings, memories }
+  enum Scope: String { case library, notes, recordings, memories, chats }
 
   static func search(_ prompt: String) -> (scope: Scope, query: String)? {
-    guard let prefix = prompt.range(of: #"(?i)^(?:search|find in) (?:my )?(?:library|recordings|notes|memories)(?: for)?[: ]+"#, options: .regularExpression),
+    guard let prefix = prompt.range(of: #"(?i)^(?:search|find in) (?:my )?(?:library|recordings|notes|memories|chats)(?: for)?[: ]+"#, options: .regularExpression),
           let scope = prompt[prefix].lowercased().split(whereSeparator: { !$0.isLetter })
             .compactMap({ Scope(rawValue: String($0)) }).first else { return nil }
     let query = String(prompt[prefix.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -88,5 +88,77 @@ nonisolated enum ConversationIntent {
 
   static func data(_ text: String) -> String {
     text.replacingOccurrences(of: "<", with: "‹").replacingOccurrences(of: ">", with: "›")
+  }
+}
+
+/// Selects live records for a bounded prompt. Older assistant replies never become evidence.
+nonisolated enum MemoRecall {
+  static func followsUp(_ question: String) -> Bool {
+    let text = question.lowercased()
+    return text.range(of: #"\b(that|it|those|them|he|she|they|previous|earlier|the same)\b"#, options: .regularExpression) != nil
+      && Vault.terms(question).count <= 7
+  }
+
+  static func query(_ prompt: String, history: [Message]) -> String {
+    guard followsUp(prompt),
+          let previous = history.last(where: { $0.role == .user }) else { return prompt }
+    // Current words take priority under FTS's term cap.
+    return prompt + " " + Vault.terms(previous.text).prefix(6).joined(separator: " ")
+  }
+
+  static func olderOwnerTurns(_ history: [Message], query: String, small: Bool) -> [Message] {
+    let words = Set(Vault.terms(query))
+    guard !words.isEmpty else { return [] }
+    return history.dropLast(small ? 4 : 10).reversed().compactMap { turn -> (Message, Int)? in
+      guard turn.role == .user, Guards.explicitFact(turn.text) == nil,
+            ConversationIntent.explicitSearch(turn.text) == nil else { return nil }
+      let matches = words.intersection(Vault.terms(turn.text)).count
+      return matches > 0 ? (turn, matches) : nil
+    }.sorted {
+      $0.1 == $1.1 ? $0.0.created > $1.0.created : $0.1 > $1.1
+    }.prefix(small ? 2 : 4).map(\.0)
+  }
+
+  /// Quotations cover bounded windows across the timeline, with explicit gaps.
+  static func recordingEvidence(_ lines: [String], budget: Int) -> (text: String, indices: Set<Int>) {
+    let full = lines.joined(separator: "\n")
+    if full.utf8.count <= budget { return (full, Set(lines.indices)) }
+    guard !lines.isEmpty else { return ("", []) }
+    let sections = min(lines.count, budget >= 10_000 ? 10 : 5)
+    let omission = "[Transcript omitted]\n"
+    let allowance = max(0, budget / sections - omission.utf8.count - 1)
+    var chosen = [Int]()
+    for part in 0..<sections {
+      let low = part * lines.count / sections
+      let high = (part + 1) * lines.count / sections
+      let middle = part == 0 ? low : part == sections - 1 ? high - 1 : (low + high) / 2
+      var left = middle
+      var right = middle
+      var used = lines[middle].utf8.count + 1
+      guard used <= allowance else { continue }
+      while left > low || right + 1 < high {
+        let growLeft = left > low && (right + 1 == high || middle - left < right - middle)
+        let next = growLeft ? left - 1 : right + 1
+        let cost = lines[next].utf8.count + 1
+        guard used + cost <= allowance else { break }
+        used += cost
+        if growLeft { left = next } else { right = next }
+      }
+      chosen.append(contentsOf: left...right)
+    }
+    var last: Int?
+    let text = chosen.map { index in
+      defer { last = index }
+      return (last == index - 1 || (last == nil && index == 0) ? "" : omission) + lines[index]
+    }.joined(separator: "\n")
+    return (text, Set(chosen))
+  }
+
+  /// Deterministic time coverage for the bounded semantic scan. Lexical search covers all rows.
+  static func distributed<T>(_ items: [T], limit: Int) -> [T] {
+    guard limit > 0 else { return [] }
+    guard items.count > limit else { return items }
+    guard limit > 1 else { return Array(items.prefix(1)) }
+    return (0..<limit).map { items[$0 * (items.count - 1) / (limit - 1)] }
   }
 }

@@ -199,16 +199,9 @@ extension Store {
       try? FileManager.default.removeItem(at: sample)
       // A matching display name must never replace a different person's profile.
       var v = voices.first(where: { owner ? $0.isOwner : (!$0.isOwner && $0.name == name) }) ?? Voice(name: name)
-      if v.embedding.count == e.count, v.samples > 0 {
-        // Running average of normalized embeddings, renormalized.
-        let n = Float(v.samples)
-        v.embedding = VoiceEngine.mean([v.embedding.map { $0 * n }, e])
-      } else {
-        v.embedding = e
-      }
+      v.learn(e, fromRecording: false)
       v.name = name
       v.isOwner = owner
-      v.samples += 1
       v.enrolled = Date()
       v.consent = v.consent ?? Date()
       guard put(v) else { throw Issue.storage }

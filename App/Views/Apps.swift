@@ -234,7 +234,7 @@ struct ConnectSheet: View {
             }
           }
         } footer: {
-          Text("Create a token in TickTick › Settings › Account › API. It stays in this iPhone’s Keychain. Pick a private list for tasks from Memo.")
+          Text("On TickTick’s website, open Settings › Account & Security › API Token. It stays in this iPhone’s Keychain. Pick a private list for tasks from Memo.")
         }
         Section {
           Button(projects.isEmpty ? "Find my lists" : "Connect") { Task { await ticktick() } }
@@ -273,7 +273,7 @@ struct ConnectSheet: View {
       } label: {
         HStack(spacing: Space.s) {
           if working { ProgressView().tint(Palette.canvas) }
-          Text(working ? "Connecting…" : "Connect")
+          Text(working ? "Connecting…" : item.id == "ticktick-mcp" ? "Sign in to TickTick" : "Connect")
         }
       }
       .disabled(working || !ready)
@@ -368,7 +368,7 @@ struct ConnectSheet: View {
     }
     do {
       projects = try await TickTick(token).projects()
-      if projects.isEmpty { failure = "No lists found. Create a private list in TickTick first." }
+      if projects.isEmpty { failure = "TickTick returned no lists. Create a private list in the same account and try again." }
     } catch {
       failure = "TickTick didn’t accept this token."
     }

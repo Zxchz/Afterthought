@@ -271,6 +271,8 @@ nonisolated enum OAuth {
     guard methods == nil || methods!.contains("S256") else {
       throw MCPError.server("This service doesn’t support secure sign-in for apps (PKCE).")
     }
+    let isTickTick = endpoint.host == "mcp.ticktick.com"
+    let grants = isTickTick ? ["authorization_code"] : ["authorization_code", "refresh_token"]
     let issuerKey = "oauth.client." + (authorize.host ?? "")
     var clientID = Secrets.get(issuerKey)
     if clientID == nil {
@@ -283,7 +285,7 @@ nonisolated enum OAuth {
       r.setValue("application/json", forHTTPHeaderField: "Content-Type")
       r.httpBody = try JSONSerialization.data(withJSONObject: [
         "client_name": "Afterthought", "redirect_uris": [redirect],
-        "grant_types": ["authorization_code", "refresh_token"], "response_types": ["code"],
+        "grant_types": grants, "response_types": ["code"],
         "token_endpoint_auth_method": "none", "application_type": "native",
       ])
       let (d, res) = try await Net.session.data(for: r)
@@ -306,7 +308,8 @@ nonisolated enum OAuth {
       .init(name: "code_challenge_method", value: "S256"), .init(name: "state", value: state),
       .init(name: "resource", value: resource),
     ]
-    let scopes = scope
+    // TickTick advertises its task scopes in resource metadata rather than the 401 challenge.
+    let scopes = scope ?? (isTickTick ? "tasks:read tasks:write" : nil)
     if let scopes, !scopes.isEmpty { items.append(.init(name: "scope", value: scopes)) }
     c.queryItems = items
     guard let url = c.url else { throw MCPError.address }

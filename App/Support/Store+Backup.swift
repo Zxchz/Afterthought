@@ -30,15 +30,16 @@ extension Store {
     }
   }
 
-  func enableBackup(key: String) {
+  func enableBackup(key: String) -> Bool {
     guard canProcess, !backupWorking, (try? RecoveryKey.parse(key)) != nil,
       Secrets.set(Self.backupKey, key), Secrets.get(Self.backupKey) == key
     else {
       backup.failure = BackupError.key.rawValue
-      return
+      return false
     }
     backup.enabled = true
     startBackup(force: true)
+    return true
   }
 
   func connectDrive(_ grant: OAuthTokens) throws {
@@ -217,6 +218,7 @@ extension Store {
       provider = ProviderConfig()
       ProviderConfig.current = provider
       defaults.set(false, forKey: "voices.enabled")
+      defaults.removeObject(forKey: Store.wearerHintsKey)
       for k in ProviderKind.allCases { defaults.removeObject(forKey: "profile." + k.rawValue) }
       try reload()
       Task { await backfillMemories() }

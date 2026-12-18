@@ -15,6 +15,10 @@ actor VoiceEngine {
     var end: Double
     var label: String
     var owner: Bool
+    /// Speech level in dBFS, for telling the wearer from people farther away.
+    var level: Float = -120
+    /// True for the speaker who sounded clearly closest to the recorder in this window.
+    var closest = false
   }
 
   var isReady: Bool { manager != nil }
@@ -67,13 +71,27 @@ actor VoiceEngine {
     guard let manager else { throw Issue.unavailable }
     var samples = [Float]()
     // Longest lines first: they are least likely to include someone else's voice at the edges.
-    for r in ranges.sorted(by: { $0.1 - $0.0 > $1.1 - $1.0 }) where samples.count < 16000 * 60 {
+    for r in ranges.sorted(by: { $0.1 - $0.0 > $1.1 - $1.0 }) {
       let length = r.1 - r.0
       guard length >= 1.5 else { continue }
-      samples += try VoiceEngine.samples(url, from: r.0 + 0.2, seconds: min(length - 0.4, 60 - Double(samples.count) / 16000))
+      // Stop once about a minute is gathered. Asking the converter for a sliver of audio returns
+      // nothing and throws, which used to fail the whole voice for anyone who spoke over a minute.
+      let room = 60 - Double(samples.count) / 16000
+      guard room >= 1 else { break }
+      samples += try VoiceEngine.samples(url, from: r.0 + 0.2, seconds: min(length - 0.4, room))
     }
     guard samples.count > 16000 * 4 else { throw Issue.audio }
     return try pooled(samples, manager: manager)
+  }
+
+  /// Typical speech level of the given ranges, for comparing how close speakers were.
+  func level(_ url: URL, ranges: [(Double, Double)]) -> Float {
+    var parts = [(level: Float, seconds: Double)]()
+    for r in ranges.sorted(by: { $0.1 - $0.0 > $1.1 - $1.0 }).prefix(40) where r.1 - r.0 >= 0.5 {
+      guard let s = try? VoiceEngine.samples(url, from: r.0, seconds: min(r.1 - r.0, 30)), !s.isEmpty else { continue }
+      parts.append((Proximity.level(s[...]), r.1 - r.0))
+    }
+    return Proximity.median(parts)
   }
 
   /// Labels speech in a file. Works in ten-minute windows so a long recording never holds more
@@ -96,18 +114,36 @@ actor VoiceEngine {
       let result = try manager.performCompleteDiarization(samples, sampleRate: 16000, atTime: start)
       var clusters = [String: [[Float]]]()
       for s in result.segments where !s.embedding.isEmpty { clusters[s.speakerId, default: []].append(s.embedding) }
+      // How loud each speaker was. The wearer's voice reaches a pinned recorder far louder.
+      var segmentLevels = [String: [(level: Float, seconds: Double)]]()
+      var levelOf = [Int: Float]()
+      for (index, s) in result.segments.enumerated() {
+        let low = max(0, min(samples.count, Int((Double(s.startTimeSeconds) - start) * 16_000)))
+        let high = max(low, min(samples.count, Int((Double(s.endTimeSeconds) - start) * 16_000)))
+        let level = Proximity.level(samples[low..<high])
+        levelOf[index] = level
+        segmentLevels[s.speakerId, default: []].append((level, Double(s.endTimeSeconds - s.startTimeSeconds)))
+      }
+      let measured = segmentLevels.map { id, list in
+        Proximity.Cluster(label: id, seconds: list.reduce(0) { $0 + $1.seconds }, level: Proximity.median(list))
+      }
+      let closest = Proximity.wearer(measured)
+      let loudest = measured.filter { $0.seconds >= Proximity.minimumSpeech }.map(\.level).max() ?? measured.map(\.level).max() ?? -120
       var names = [String: (String, Bool)]()
       // The diarizer already decided these clusters are different people. Linking to earlier
       // windows must never fold two of them into one label, so each label is used once per window.
       var taken = Set<String>()
       for (id, list) in clusters.sorted(by: { $0.value.count > $1.value.count }) {
         let centroid = VoiceEngine.mean(list)
-        names[id] = VoiceEngine.identify(centroid, voices: voices, unknown: &unknown, excluding: taken)
+        let level = measured.first { $0.label == id }?.level ?? loudest
+        names[id] = VoiceEngine.identify(centroid, voices: voices, unknown: &unknown, excluding: taken,
+                                         level: level, loudest: loudest, wearer: id == closest)
         taken.insert(names[id]!.0)
       }
-      for s in result.segments {
+      for (index, s) in result.segments.enumerated() {
         let n = names[s.speakerId] ?? ("Speaker", false)
-        turns.append(Turn(start: Double(s.startTimeSeconds), end: Double(s.endTimeSeconds), label: n.0, owner: n.1))
+        turns.append(Turn(start: Double(s.startTimeSeconds), end: Double(s.endTimeSeconds), label: n.0, owner: n.1,
+                          level: levelOf[index] ?? -120, closest: s.speakerId == closest))
       }
       start += window
     }
@@ -116,15 +152,26 @@ actor VoiceEngine {
 
   /// A known name only for a clear match: above the threshold and clearly ahead of the runner-up.
   /// Anything less stays an anonymous label, which the owner can name. Wrong names are worse.
-  static func identify(_ e: [Float], voices: [Voice], unknown: inout [[Float]], excluding: Set<String> = []) -> (String, Bool) {
+  /// For the owner, how close the voice sounded also counts (`Proximity.isOwner`): the wearer
+  /// may match a little more weakly, and a far quieter voice is never the wearer.
+  static func identify(_ e: [Float], voices: [Voice], unknown: inout [[Float]], excluding: Set<String> = [],
+                       level: Float = 0, loudest: Float = 0, wearer: Bool = false) -> (String, Bool) {
     let scored = voices.filter { !$0.embedding.isEmpty }
       .map { ($0, Fuse.cosine(e, $0.embedding)) }.sorted { $0.1 > $1.1 }
-    if let best = scored.first, best.1 >= 0.72,
-      scored.count < 2 || best.1 - scored[1].1 >= 0.08
-    {
+    if let best = scored.first {
+      let lead = scored.count < 2 ? nil : best.1 - scored[1].1
+      let matched = best.0.isOwner
+        ? Proximity.isOwner(similarity: best.1, lead: lead, level: level, loudest: loudest, wearer: wearer)
+        : best.1 >= 0.72 && (lead ?? 1) >= 0.08
+      guard matched else { return anonymous(e, unknown: &unknown, excluding: excluding) }
       let label = best.0.isOwner ? "You" : best.0.name
       if !excluding.contains(label) { return (label, best.0.isOwner) }
     }
+    return anonymous(e, unknown: &unknown, excluding: excluding)
+  }
+
+  /// "Speaker N", linked to an earlier window's speaker when the voices clearly match.
+  static func anonymous(_ e: [Float], unknown: inout [[Float]], excluding: Set<String>) -> (String, Bool) {
     if let i = unknown.indices.filter({ !excluding.contains("Speaker \($0 + 1)") })
       .max(by: { Fuse.cosine(unknown[$0], e) < Fuse.cosine(unknown[$1], e) }),
       Fuse.cosine(unknown[i], e) >= 0.72
@@ -153,10 +200,10 @@ actor VoiceEngine {
       let converter = AVAudioConverter(from: input, to: target)
     else { throw Issue.audio }
     guard from < Double(file.length) / input.sampleRate else { return [] }
-    let first = AVAudioFramePosition(from * input.sampleRate)
+    let first = AVAudioFramePosition((from * input.sampleRate).rounded())
     guard first < file.length else { return [] }
     file.framePosition = first
-    let total = min(AVAudioFrameCount(seconds * input.sampleRate), AVAudioFrameCount(file.length - first))
+    let total = AVAudioFrameCount(min(AVAudioFramePosition((seconds * input.sampleRate).rounded()), file.length - first))
     var out = [Float]()
     out.reserveCapacity(Int(seconds * 16000))
     var remaining = total
@@ -177,7 +224,9 @@ actor VoiceEngine {
         return inBuf
       }
       if let err { throw err }
-      if status == .error || outBuf.frameLength == 0 { throw Issue.audio }
+      if status == .error { throw Issue.audio }
+      // A few input frames can convert to none while the resampler fills. That is not damage.
+      if outBuf.frameLength == 0 { continue }
       if let ch = outBuf.floatChannelData?[0] {
         out.append(contentsOf: UnsafeBufferPointer(start: ch, count: Int(outBuf.frameLength)))
       } else {

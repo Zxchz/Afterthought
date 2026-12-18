@@ -81,6 +81,10 @@ nonisolated struct Entry: Identifiable, Codable, Hashable, Sendable {
   var reason: String?
   // Added in schema 3. Where a transcript line ends, when the recognizer reported it.
   var until: Double?
+  /// Minimum reported word confidence when the recognizer provides it.
+  var speechConfidence: Double?
+  /// Local engine used for recording checkpoints and transcript spans.
+  var speechEngine: String?
   /// Missing on recordings saved before the local memory pass.
   var memoryScanVersion: Int?
   /// Fingerprint of the import source (never its name), saved in the same transaction as the
@@ -451,7 +455,11 @@ nonisolated final class Vault {
   func lexical(_ query: String, limit: Int = 40) -> [Hit] {
     let terms = Vault.terms(query)
     guard !terms.isEmpty else { return [] }
-    let match = terms.map { "\"\($0)\"*" }.joined(separator: " OR ")
+    return lexical(match: terms.map { "\"\($0)\"*" }.joined(separator: " OR "), limit: limit)
+  }
+
+  /// Runs an FTS5 match expression built from quoted terms only.
+  func lexical(match: String, limit: Int) -> [Hit] {
     var p: OpaquePointer?
     guard
       sqlite3_prepare_v2(

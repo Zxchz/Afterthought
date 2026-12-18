@@ -40,7 +40,7 @@ struct MemoryView: View {
   }
 
   var body: some View {
-    let suggested = filtered.filter { $0.status == .suggested }.sorted { $0.created > $1.created }
+    let suggested = filtered.filter(store.canReview).sorted { $0.created > $1.created }
     let confirmed = filtered.filter { $0.status == .confirmed }
     let asks = pending
     let lines = store.rows.filter { $0.kind == .span }
@@ -75,16 +75,16 @@ struct MemoryView: View {
           ForEach(suggested) { m in
             Suggestion(memory: m) { review(m, keep: $0) }
               .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                Button("True", systemImage: "checkmark") { review(m, keep: true) }.tint(.green)
+                Button("Keep", systemImage: "checkmark") { review(m, keep: true) }.tint(.green)
               }
               .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                Button("False", systemImage: "xmark") { review(m, keep: false) }.tint(.red)
+                Button("Dismiss", systemImage: "xmark") { review(m, keep: false) }.tint(.red)
               }
               .listRowBackground(Color.clear)
               .listRowSeparatorTint(Palette.hairline)
           }
         } header: {
-          header("To review", detail: "Swipe left for true, right for false. Edit to correct or add details.")
+          header("To review", detail: "Keep what Memo should remember. Edit to correct or add details.")
         }
       }
       ForEach(MemoryKind.allCases, id: \.self) { kind in
@@ -180,8 +180,8 @@ private struct Suggestion: View {
   }
 
   @ViewBuilder private var decisionButtons: some View {
-    Button("True") { decide(true) }.buttonStyle(.chip)
-    Button("False") { decide(false) }
+    Button("Keep") { decide(true) }.buttonStyle(.chip)
+    Button("Dismiss") { decide(false) }
       .font(Typeface.callout).foregroundStyle(Palette.secondary).buttonStyle(.press).padding(.horizontal, Space.xs)
       .frame(minHeight: 44)
   }

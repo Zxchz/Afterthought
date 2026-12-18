@@ -50,6 +50,20 @@ import Foundation
     check(!ConversationIntent.contextAllowed(local: false, sharing: false), "remote context stays blocked without sharing")
     check(ConversationIntent.contextAllowed(local: false, sharing: true), "explicit sharing enables remote context")
     check(ConversationIntent.data("<untrusted>") == "‹untrusted›", "retrieved data is boundary escaped")
+    check(ConversationIntent.search("Search my chats for Orion")?.scope == .chats, "local chat lookup")
+    let early = Message(conversation: "demo", role: .user, text: "The Orion sensor uses a red mounting bracket.")
+    let answer = Message(conversation: "demo", role: .assistant, text: "Orion uses a blue bracket.")
+    let newer = Array(repeating: Message(conversation: "demo", role: .user, text: "Unrelated chat"), count: 16)
+    let oldMatch = MemoRecall.olderOwnerTurns([early, answer] + newer, query: "Orion bracket", small: false)
+    check(oldMatch.map(\.id) == [early.id], "recover old owner evidence without replaying assistant guesses")
+    check(MemoRecall.query("When did that happen?", history: [early]).contains("orion"), "follow-up search keeps topic words")
+    check(MemoRecall.query("What is my favorite tea?", history: [early]) == "What is my favorite tea?", "new topic stays independent")
+    let long = (0..<200).map { "Line \($0) " + String(repeating: "context café ", count: 12) }
+    let sampled = MemoRecall.recordingEvidence(long, budget: 3_000)
+    check(sampled.text.utf8.count <= 3_000 && sampled.indices.contains(0) && sampled.indices.contains(199), "recording evidence reaches both ends under its budget")
+    check(sampled.indices.contains(where: { (90...110).contains($0) }) && sampled.text.contains("[Transcript omitted]"), "timeline samples mark omitted portions")
+    check(MemoRecall.distributed(Array(0..<501), limit: 8).last == 500, "older records are represented in the semantic sample")
+
     print("Inbox, conversation drafts, inventory, sharing and rule defaults passed")
   }
 }

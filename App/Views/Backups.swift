@@ -214,16 +214,14 @@ private struct KeySetup: View {
                     return
                   }
                   guard store.canProcess else { return }
-                  store.enableBackup(key: entered)
-                  dismiss()
+                  finishSetup()
                 }
                 return
               } else if key != (try? RecoveryKey.parse(generated)) {
                 problem = "Keys don’t match. Check your saved copy."
                 return
               }
-              store.enableBackup(key: entered)
-              dismiss()
+              finishSetup()
             }
             if let problem { Text(problem).foregroundStyle(Palette.caution) }
           } footer: {
@@ -251,5 +249,10 @@ private struct KeySetup: View {
       .navigationBarTitleDisplayMode(.inline)
       .toolbar { Button("Cancel") { dismiss() } }
     }
+  }
+
+  private func finishSetup() {
+    if store.enableBackup(key: entered) { dismiss() }
+    else { problem = BackupError.key.rawValue }
   }
 }

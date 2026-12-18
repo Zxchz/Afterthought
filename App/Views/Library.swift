@@ -202,6 +202,8 @@ struct RecordingView: View {
   @State private var titleText = ""
   @State private var confirmDelete = false
   @State private var confirmation: Confirmation?
+  @State private var transcriptPreview: TranscriptPreview.Selection?
+  @State private var dismissedHint = false
 
   var body: some View {
     if let e = store.entry(id) {
@@ -216,6 +218,7 @@ struct RecordingView: View {
     let current = parts.first { $0.id == topic }
     let all = store.spans(of: e)
     let spans = current.map { t in all.filter { t.contains($0.offset) } } ?? all
+    let engines = RecordingSpeech.allCases.filter { engine in spans.contains(where: { ($0.speechEngine ?? "apple") == engine.rawValue }) }
     let speakers = Array(Set(spans.compactMap(\.speaker))).sorted { (store.isOwner($0) ? 0 : 1, $0) < (store.isOwner($1) ? 0 : 1, $1) }
     let requests = store.rows.filter { ($0.kind == .task || $0.kind == .action) && $0.source == e.id && (current?.contains($0.offset) ?? true) }
     let bookmarks = Set(store.rows.filter { $0.kind == .bookmark && $0.source == e.id }.map(\.offset))
@@ -238,9 +241,21 @@ struct RecordingView: View {
               Text(e.text).font(Typeface.title).foregroundStyle(Palette.ink)
                 .onTapGesture { titleText = e.text; editingTitle = true }
                 .accessibilityHint("Double tap to rename")
-              Text(meta(e, speakers: speakers.count)).font(Typeface.meta).foregroundStyle(Palette.secondary)
+              Text(meta(e, speakers: speakers.count, kind: store.brief(of: e)?.kind)).font(Typeface.meta).foregroundStyle(Palette.secondary)
+            }
+            if !engines.isEmpty {
+              Text(engines.map(\.title).joined(separator: " + "))
+                .font(Typeface.meta).foregroundStyle(Palette.secondary)
+                .accessibilityLabel("Transcribed with " + engines.map(\.title).joined(separator: " and "))
             }
             AudioStorageRow(entry: e)
+            if current == nil, !dismissedHint, let near = store.wearerHint(in: e) {
+              WearerQuestion(speaker: near, confirm: { Task { await store.confirmWearer(near, in: e) } },
+                             decline: {
+                               store.wearerHints[e.id] = nil
+                               dismissedHint = true
+                             }, open: { identifying = near })
+            }
             if e.state == .ready, e.evidence != nil, store.ownerName != nil,
                speakers.contains(where: { $0.hasPrefix("Speaker ") }),
                UserDefaults.standard.bool(forKey: "voices.enabled") {
@@ -257,6 +272,32 @@ struct RecordingView: View {
                 Button("Resume") { Task { await store.resumeRecording(e) } }.buttonStyle(.chip).disabled(store.busy)
               }
               .padding(.top, Space.xxs)
+              if (e.speechEngine.flatMap(RecordingSpeech.init(rawValue:))
+                  ?? (e.offset > 0 ? .apple : RecordingSpeech.preferred)) != .apple {
+                Button("Resume with Apple Speech") {
+                  Task { await store.resumeRecording(e, usingApple: true) }
+                }
+                .buttonStyle(.chip)
+                .disabled(store.busy)
+              }
+            }
+          }
+
+          if let brief = current == nil ? store.brief(of: e) : nil, !brief.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+              SectionLabel("Heard in this recording").padding(.bottom, Space.xxs)
+              let items = Array((brief.dates + brief.asks + brief.promises).sorted { $0.offset < $1.offset }.prefix(8))
+              ForEach(items) { item in
+                Button {
+                  focusedSpan = item.line
+                  withAnimation(Motion.panel) { proxy.scrollTo(item.line, anchor: .center) }
+                } label: {
+                  HeardRow(heard: Store.HeardItem(item: item, recording: e), showSource: false)
+                }
+                .buttonStyle(.press)
+                .accessibilityHint("Shows the line in the transcript")
+                if item.id != items.last?.id { Hairline() }
+              }
             }
           }
 
@@ -374,6 +415,17 @@ struct RecordingView: View {
             }
           }
           if let url = store.file(e) {
+            if e.state == .ready {
+              Menu("Preview transcript", systemImage: "text.magnifyingglass") {
+                ForEach(RecordingSpeech.allCases.filter(\.installed)) { engine in
+                  Button(engine.title) {
+                    let start = max(0, min(max(player.time, current?.start ?? 0), (e.duration ?? .infinity) - 1))
+                    transcriptPreview = .init(engine: engine, start: start)
+                  }
+                }
+              }
+              .disabled(store.busy || store.recording)
+            }
             ShareLink(item: url) { Label("Share audio", systemImage: "square.and.arrow.up") }
           }
           ShareLink(item: transcript(e, spans)) { Label("Share transcript", systemImage: "text.quote") }
@@ -389,6 +441,9 @@ struct RecordingView: View {
       }
     }
     .confirmation($confirmation)
+    .sheet(item: $transcriptPreview) { selection in
+      TranscriptPreview(recordingID: e.id, selection: selection)
+    }
     .onChange(of: e.evidence) { player.stop(); player = Player() }
     .onDisappear { player.stop() }
     .sheet(item: Binding(get: { identifying.map(Speaking.init) }, set: { identifying = $0?.id })) { s in
@@ -454,9 +509,10 @@ struct RecordingView: View {
     }
   }
 
-  private func meta(_ e: Entry, speakers: Int) -> String {
+  private func meta(_ e: Entry, speakers: Int, kind: Brief.Kind? = nil) -> String {
     let source = e.origin == "Recorded here" ? "" : e.captured == nil ? "Imported " : "Estimated "
     var parts = [source + (e.captured ?? e.created).formatted(date: .abbreviated, time: .shortened)]
+    if let kind, kind != .recording { parts.insert(kind.title, at: 0) }
     if let d = e.duration { parts.append(Duration.seconds(d).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated, maximumUnitCount: 2))) }
     if speakers > 1 { parts.append("\(speakers) speakers") }
     if let o = e.origin, o != "Imported" { parts.append(o) }
@@ -620,5 +676,92 @@ struct NoteView: View {
     var c = current
     c.text = t
     store.commit([c])
+  }
+}
+
+
+private struct TranscriptPreview: View {
+  struct Selection: Identifiable {
+    let id = UUID()
+    let engine: RecordingSpeech
+    let start: Double
+  }
+
+  @Environment(Store.self) private var store
+  @Environment(\.dismiss) private var dismiss
+  let recordingID: String
+  let selection: Selection
+  @State private var spans: [Entry]?
+  @State private var failed = false
+
+  var body: some View {
+    NavigationStack {
+      List {
+        Section {
+          if failed {
+            Text("Couldn’t preview this audio with \(selection.engine.title).")
+          } else if let spans {
+            if spans.isEmpty { Text("No speech was transcribed in this excerpt.") }
+            ForEach(spans) { span in
+              VStack(alignment: .leading, spacing: 4) {
+                Text(span.stamp).font(Typeface.meta).foregroundStyle(Palette.secondary)
+                Text(span.text).textSelection(.enabled)
+              }
+            }
+          } else {
+            ProgressView("Transcribing excerpt")
+          }
+        } header: {
+          Text(selection.engine.title + " · from " + Entry.stamp(selection.start))
+        } footer: {
+          Text("This local preview covers up to one minute. The saved transcript stays as it was.")
+        }
+      }
+      .navigationTitle("Transcript preview")
+      .navigationBarTitleDisplayMode(.inline)
+      .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+      .task {
+        do {
+          spans = try await store.previewTranscript(recordingID, start: selection.start, engine: selection.engine)
+        } catch {
+          if !Task.isCancelled { failed = true }
+        }
+      }
+      .onChange(of: store.canProcess) { _, available in
+        if !available { spans = nil; dismiss() }
+      }
+    }
+  }
+}
+
+/// Asks whether the speaker who sounded closest to the NotePin was the owner. One tap names them
+/// in this recording and teaches Memo the owner's voice as the NotePin hears it.
+private struct WearerQuestion: View {
+  @Environment(Store.self) private var store
+  let speaker: String
+  let confirm: () -> Void
+  let decline: () -> Void
+  let open: () -> Void
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: Space.s) {
+      Button(action: open) {
+        VStack(alignment: .leading, spacing: 2) {
+          Text("Is \(speaker) you?").font(Typeface.body.weight(.medium)).foregroundStyle(Palette.ink)
+          Text("Their voice was closest to the NotePin.").font(Typeface.meta).foregroundStyle(Palette.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(.press)
+      .accessibilityHint("Shows their lines and other choices")
+      HStack(spacing: Space.xs) {
+        Button("Yes, that’s me", action: confirm).buttonStyle(.chip)
+        Button("No", action: decline).buttonStyle(.chip)
+      }
+      .disabled(store.busy)
+    }
+    .padding(Space.m)
+    .background(Palette.raised, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
   }
 }

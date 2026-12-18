@@ -29,6 +29,37 @@ nonisolated struct ImportBatch: Codable, Equatable, Sendable {
 
   var finished: Bool { pending.isEmpty && !downloading }
 
+  /// Home’s one import line. A download that is not actually running says why, instead of
+  /// looking paused while the app is open and able to continue.
+  func statusLine(
+    copying: Bool, canProcess: Bool, checkingDownload: Bool, scanning: Bool,
+    stage: String, progress: Double, backgroundLimited: Bool, detail: String?
+  ) -> String {
+    let total = max(saved, transcribed + pending.count)
+    let counts = total == 0 ? "" : " · \(transcribed) of \(total) transcribed"
+    if paused { return "Import paused" + counts }
+    var line: String
+    if copying || (downloading && checkingDownload) {
+      line = (origin == .plaud ? "Downloading from Plaud" : "Saving recordings") + counts
+    } else if scanning {
+      line = "Transcribing \(min(transcribed + 1, max(total, 1))) of \(max(total, 1))"
+      if stage == "Transcribing" && progress > 0 {
+        line += " · " + progress.formatted(.percent.precision(.fractionLength(0)))
+      } else if !stage.isEmpty && stage != "Transcribing" {
+        line += " · " + stage
+      }
+    } else if !canProcess {
+      line = "Import waiting to resume" + counts
+    } else if downloading {
+      let reason = detail?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+      line = reason.isEmpty ? "Starting Plaud import" + counts : reason
+    } else {
+      line = "Import waiting" + counts
+    }
+    if backgroundLimited { line += " · Keep Afterthought open to finish" }
+    return line
+  }
+
   mutating func add(_ id: String) {
     guard !pending.contains(id) else { return }
     pending.append(id)
@@ -42,6 +73,14 @@ nonisolated struct ImportBatch: Codable, Equatable, Sendable {
       if e.state == .ready { transcribed += 1; return true }
       return e.state != .processing || e.evidence == nil
     }
+  }
+}
+
+enum ImportResume {
+  /// Pause and a device lock stop the worker. Leaving the app does not: the import keeps the
+  /// checkpoint and continues while the phone stays unlocked.
+  static func restart(requested: Bool, canProcess: Bool, paused: Bool) -> Bool {
+    requested && canProcess && !paused
   }
 }
 

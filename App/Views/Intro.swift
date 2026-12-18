@@ -162,7 +162,7 @@ private struct Progress: View {
       }
     }
     // Reduce Motion: the steps cross-fade instead of stretching.
-    .animation(reduce ? Motion.fade : .spring(duration: 0.45, bounce: 0.3), value: current)
+    .animation(reduce ? Motion.fade : .spring(duration: 0.45, bounce: 0), value: current)
     .accessibilityElement()
     .accessibilityLabel("Step \(current) of \(IntroStep.allCases.count - 1)")
   }
@@ -322,13 +322,13 @@ private struct WelcomePage: View {
             MoveKeyframe(0.8)
             LinearKeyframe(0.75, duration: 0.42)
             CubicKeyframe(1.6, duration: 0.06)
-            SpringKeyframe(1, duration: 0.6, spring: .init(duration: 0.4, bounce: 0.6))
+            SpringKeyframe(1, duration: 0.6, spring: .init(duration: 0.4, bounce: 0))
           }
           KeyframeTrack(\.sy) {
             MoveKeyframe(1.3)
             LinearKeyframe(1.35, duration: 0.42)
             CubicKeyframe(0.5, duration: 0.06)
-            SpringKeyframe(1, duration: 0.6, spring: .init(duration: 0.4, bounce: 0.6))
+            SpringKeyframe(1, duration: 0.6, spring: .init(duration: 0.4, bounce: 0))
           }
         }
     }
@@ -382,8 +382,8 @@ private struct DemoPage: View {
 
   var body: some View {
     Page(
-      title: "Talk normally. Memo catches requests.",
-      message: "Say “\(store.alias),” then what you need. When a recording arrives, Memo finds the request and waits for your OK. Try it."
+      title: "Ask about anything you heard.",
+      message: "What’s on the exam, what a friend asked, what you promised. Say “\(store.alias),” mid-conversation and Memo also finds the request, then waits for your OK. Try it."
     ) {
       VStack(spacing: Space.m) {
         ZStack {
@@ -394,7 +394,7 @@ private struct DemoPage: View {
             .scaleEffect(phase == .listening ? 0.2 : 1)
             .opacity(phase == .listening ? 0 : 1)
         }
-        .animation(reduce ? .easeOut(duration: 0.2) : .spring(duration: 0.6, bounce: 0.45), value: phase == .listening)
+        .animation(reduce ? .easeOut(duration: 0.2) : .spring(duration: 0.6, bounce: 0), value: phase == .listening)
         Text(phase == .listening ? "Transcribing on this iPhone" : "Request found")
           .font(Typeface.label)
           .foregroundStyle(phase == .listening ? Palette.secondary : Palette.ember)
@@ -492,7 +492,7 @@ private struct DemoPage: View {
       content.scaleEffect(s)
     } keyframes: { _ in
       CubicKeyframe(1.035, duration: 0.12)
-      SpringKeyframe(1, duration: 0.5, spring: .init(duration: 0.4, bounce: 0.5))
+      SpringKeyframe(1, duration: 0.5, spring: .init(duration: 0.4, bounce: 0))
     }
     .sensoryFeedback(.success, trigger: celebrate)
   }
@@ -526,7 +526,7 @@ private struct DemoPage: View {
     try? await Task.sleep(for: .seconds(0.25))
     withAnimation(.easeOut(duration: 0.3)) { phase = .found }
     try? await Task.sleep(for: .seconds(0.7))
-    withAnimation(.spring(duration: 0.6, bounce: 0.35)) { phase = .proposed }
+    withAnimation(.spring(duration: 0.6, bounce: 0)) { phase = .proposed }
   }
 }
 
@@ -555,7 +555,7 @@ private struct NamePage: View {
           .font(Typeface.greeting)
           .foregroundStyle(Palette.ink)
           .contentTransition(.numericText())
-          .animation(.spring(duration: 0.35, bounce: 0.25), value: greeting)
+          .animation(.spring(duration: 0.35, bounce: 0), value: greeting)
           .lineLimit(2)
       }
       .frame(minHeight: 80)
@@ -676,7 +676,7 @@ private struct Journey: View {
           ForEach(0..<4, id: \.self) { n in
             let near = !reduce && abs(leg - Double(n)) < 0.14
             node(n).scaleEffect(near ? 1.12 : 1)
-              .animation(.spring(duration: 0.3, bounce: 0.5), value: near)
+              .animation(.spring(duration: 0.3, bounce: 0), value: near)
               .position(x: xs[n], y: y)
             Text(stops[n].0).font(Typeface.caption).foregroundStyle(Palette.secondary)
               .position(x: xs[n], y: y + 44)
@@ -719,7 +719,7 @@ private struct Journey: View {
           .transition(reduce ? .opacity : .scale(scale: 0.25).combined(with: .opacity))
       }
     }
-    .animation(reduce ? Motion.fade : .spring(duration: 0.45, bounce: 0.45), value: connected)
+    .animation(reduce ? Motion.fade : .spring(duration: 0.45, bounce: 0), value: connected)
   }
 }
 
@@ -782,7 +782,7 @@ private struct VoicePage: View {
         .fill(state == .learned ? Palette.positive : Palette.ember)
         .frame(width: 64, height: 64)
         .scaleEffect(state == .recording && !reduce ? 1 + CGFloat(rec.level) * 0.5 : 1)
-        .animation(.spring(duration: 0.18, bounce: 0.45), value: rec.level)
+        .animation(.spring(duration: 0.18, bounce: 0), value: rec.level)
         .phaseAnimator([false, true], trigger: state == .learning) { content, phase in
           content.scaleEffect(state == .learning && !reduce && phase ? 0.82 : 1)
         } animation: { _ in .easeInOut(duration: 0.6) }
@@ -795,7 +795,7 @@ private struct VoicePage: View {
       if !reduce { Burst(trigger: done, reach: 1.3).frame(width: 220, height: 220) }
     }
     .frame(height: 170)
-    .animation(.spring(duration: 0.5, bounce: 0.4), value: state)
+    .animation(.spring(duration: 0.5, bounce: 0), value: state)
     .accessibilityElement()
     .accessibilityLabel(state == .recording ? "Recording, \(Int(rec.elapsed)) of 20 seconds" : "Voice sample")
   }
@@ -1010,7 +1010,7 @@ private struct ReadyRow: View {
       Spacer(minLength: 0)
     }
     .padding(.vertical, 10)
-    .animation(.spring(duration: 0.4, bounce: 0.3), value: item.pending)
+    .animation(.spring(duration: 0.4, bounce: 0), value: item.pending)
     .entrance(shown, delay: delay)
     .onAppear { shown = true }
     .accessibilityElement(children: .combine)

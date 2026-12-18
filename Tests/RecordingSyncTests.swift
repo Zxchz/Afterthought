@@ -19,8 +19,18 @@ import Foundation
     for key in resumed.pending { resumed.finish(key) }
     resumed.includeHistory(keys)
     precondition(resumed.pending.isEmpty && resumed.completed == keys && !resumed.seen.contains("new"))
-    precondition(SpeakerOverlap.dominant(["You": 2.1, "Speaker 2": 1.9]) == "You")
-    precondition(SpeakerOverlap.dominant(["You": 1, "Speaker 2": 1]) == nil)
+    precondition(PlaudHistory.mode(start: false, latest: false, history: true, saved: "automatic") == "history")
+    precondition(PlaudHistory.mode(start: false, latest: true, history: false, saved: "history") == "latest")
+    precondition(PlaudHistory.mode(start: false, latest: false, history: false, saved: "history") == "history")
+    precondition(PlaudHistory.newest([
+      ("older", "2026-01-01T00:00:00Z"),
+      ("newer", "2026-12-01T00:00:00Z"),
+      ("blank", nil)
+    ]) == "newer")
+    precondition(SpeakerOverlap.dominant(["You": 2.1, "Speaker 2": 1.9], duration: 4) == nil)
+    precondition(SpeakerOverlap.dominant(["You": 1, "Speaker 2": 1], duration: 2) == nil)
+    precondition(SpeakerOverlap.dominant(["You": 3.6, "Speaker 2": 0.4], duration: 4) == "You")
+    precondition(SpeakerOverlap.dominant(["You": 0.4], duration: 4) == nil)
     var library = [Entry]()
     var expected = [String]()
     for label: String? in ["Speaker 1", "You", "Unidentified", "Robin", nil] {

@@ -71,6 +71,7 @@ nonisolated struct Memory: Record, Hashable {
   /// Added in 0.5. Optional so older rows and backups decode unchanged.
   var basis: Basis?
   var searchable: String? { text + (subject.map { " " + $0 } ?? "") }
+  var reviewable: Bool { status == .suggested && effectiveBasis != .heardUnattributed }
   /// Older memories were saved before attribution existed. Confirmed ones were approved by the owner.
   var effectiveBasis: Basis { basis ?? (sources.contains { $0.entry == nil } ? .told : .heardUnattributed) }
 }
@@ -297,4 +298,28 @@ nonisolated struct Voice: Record, Hashable {
   var samples = 0
   var enrolled: Date?
   var consent: Date?
+  /// Samples taken from recordings rather than the iPhone microphone. The NotePin hears a voice
+  /// differently, so once there is one, phone samples no longer shape the profile.
+  var recordingSamples: Int?
+}
+
+nonisolated extension Voice {
+  /// Adds a sample. The first recording sample replaces a profile made only from phone samples;
+  /// a phone sample never changes a profile that has recording samples.
+  mutating func learn(_ e: [Float], fromRecording: Bool) {
+    let recorded = recordingSamples ?? 0
+    if !fromRecording && recorded > 0 { return }
+    let phoneOnly = samples > 0 && recorded == 0
+    if fromRecording && phoneOnly || embedding.count != e.count || samples == 0 {
+      embedding = e
+      samples = 1
+    } else {
+      // Running average of normalized embeddings, renormalized.
+      let weighted = zip(embedding, e).map { $0 * Float(samples) + $1 }
+      let norm = weighted.reduce(0) { $0 + $1 * $1 }.squareRoot()
+      embedding = norm > 0 ? weighted.map { $0 / norm } : weighted
+      samples += 1
+    }
+    if fromRecording { recordingSamples = recorded + 1 }
+  }
 }

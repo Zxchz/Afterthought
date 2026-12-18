@@ -124,7 +124,8 @@ nonisolated enum Extract {
   /// and other people's words, so it gets stricter filters and never the "remember that" command
   /// unless the request phrase introduces it.
   static func memories(_ text: String, spoken: Bool = false, alias: String = "Memo") -> [(String, MemoryKind)] {
-    let sentences = text.split(whereSeparator: { ".!?\n".contains($0) }).map {
+    let sentences = text.replacingOccurrences(of: "?", with: "?\n")
+      .split(whereSeparator: { $0.isNewline || ".!".contains($0) }).map {
       $0.trimmingCharacters(in: .whitespaces)
     }
     var found = [(String, MemoryKind)]()
@@ -170,6 +171,8 @@ nonisolated enum Extract {
     if lower.range(of: #"\b(joking|kidding|jk|lol|haha|yeah right|as if|sarcastic|oh great|oh sure|just love|totally love|so much fun)\b"#, options: .regularExpression) != nil { return true }
     // Questions, negated decisions and things that are no longer true.
     if lower.hasSuffix("?") || lower.range(of: #"\b(used to|no longer|anymore|haven't decided|not sure|don't know yet)\b"#, options: .regularExpression) != nil { return true }
+    if spoken && lower.range(of: #"\b(?:but|and|or|because|although|unless|i|you|we|they|he|she)\s*[.!?,;:…-]*$"#,
+                             options: .regularExpression) != nil { return true }
     // In speech, very short fragments are usually cut off mid-thought.
     if spoken && s.split(separator: " ").count < 4 { return true }
     return false

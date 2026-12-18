@@ -86,7 +86,7 @@ nonisolated enum Audio {
     return await modelStatus()
   }
 
-  static func scan(_ url: URL, start: Double, dictation: Bool = false, vocabulary: [String] = []) async throws -> (
+  static func scan(_ url: URL, start: Double, dictation: Bool = false, vocabulary: [String] = [], seconds: Double = 300) async throws -> (
     [Entry], Double, Bool
   ) {
     #if DEBUG && targetEnvironment(simulator)
@@ -113,7 +113,7 @@ nonisolated enum Audio {
     guard file.length > 0 else { throw Issue.audio }
     let source = file.processingFormat
     let rate = source.sampleRate
-    guard start.isFinite, start >= 0, rate.isFinite, rate > 0,
+    guard start.isFinite, start >= 0, rate.isFinite, rate > 0, seconds.isFinite, seconds > 0, seconds <= 300,
       start < Double(file.length) / rate
     else { throw Issue.audio }
     let locale = Locale(identifier: "en_US")
@@ -123,7 +123,9 @@ nonisolated enum Audio {
     if !dictation, SpeechTranscriber.isAvailable,
       let supported = await SpeechTranscriber.supportedLocale(equivalentTo: locale)
     {
-      module = SpeechTranscriber(locale: supported, preset: .timeIndexedTranscriptionWithAlternatives)
+      var preset = SpeechTranscriber.Preset.timeIndexedTranscriptionWithAlternatives
+      preset.attributeOptions.insert(.transcriptionConfidence)
+      module = SpeechTranscriber(locale: supported, preset: preset)
     } else if let supported = await DictationTranscriber.supportedLocale(equivalentTo: locale) {
       module = DictationTranscriber(locale: supported, preset: .timeIndexedLongDictation)
     } else {
@@ -138,8 +140,8 @@ nonisolated enum Audio {
     let first = Int64((start * rate).rounded())
     guard first < file.length else { throw Issue.audio }
     file.framePosition = first
-    let end = min(first + Int64(rate * 300), file.length)
-    // One five-minute slice, converted to the analyzer's format.
+    let end = min(first + Int64(rate * seconds), file.length)
+    // One checkpoint, converted to the analyzer's format.
     let temp = url.deletingLastPathComponent().appending(path: UUID().uuidString + ".slice.caf")
     defer { try? FileManager.default.removeItem(at: temp) }
     do {
@@ -203,16 +205,22 @@ nonisolated enum Audio {
     }
     async let result: [Entry] = {
       var list = [Entry]()
-      func span(_ text: String, _ range: CMTimeRange) -> Entry {
-        var e = Entry(kind: .span, text: text, offset: start + range.start.seconds)
+      func span(_ text: AttributedString, _ range: CMTimeRange) -> Entry {
+        var e = Entry(kind: .span, text: String(text.characters), offset: start + range.start.seconds)
+        e.speechConfidence = text.runs.compactMap { run -> Double? in
+          guard text[run.range].characters.contains(where: { $0.isLetter || $0.isNumber }),
+                let value = run.transcriptionConfidence, (0...1).contains(value)
+          else { return nil }
+          return value
+        }.min()
         let end = range.end.seconds
         if end.isFinite, end > range.start.seconds { e.until = start + end }
         return e
       }
       if let t = module as? SpeechTranscriber {
-        for try await r in t.results where r.isFinal { list.append(span(String(r.text.characters), r.range)) }
+        for try await r in t.results where r.isFinal { list.append(span(r.text, r.range)) }
       } else if let t = module as? DictationTranscriber {
-        for try await r in t.results where r.isFinal { list.append(span(String(r.text.characters), r.range)) }
+        for try await r in t.results where r.isFinal { list.append(span(r.text, r.range)) }
       }
       return list.filter { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }
     }()
@@ -222,24 +230,29 @@ nonisolated enum Audio {
 
   /// The system returns phrase fragments ("Memo, remind" … "me to send"). Spans are merged into
   /// sentences so a spoken request stays in one line with the timestamp where it began.
-  static func sentences(_ parts: [Entry]) -> [Entry] {
+  static func sentences(_ parts: [Entry], pause: Double = 2) -> [Entry] {
     var out = [Entry]()
     var current: Entry?
     var last = 0.0
     for p in parts {
       let piece = p.text.trimmingCharacters(in: .whitespacesAndNewlines)
       guard !piece.isEmpty else { continue }
-      if var c = current, p.offset - last < 2.0, c.text.count < 400 {
+      if var c = current, p.offset - last < pause,
+         c.speaker == p.speaker, c.text.count + piece.count < 400 {
         c.text += " " + piece
         c.until = p.until ?? c.until
+        if let confidence = p.speechConfidence {
+          c.speechConfidence = min(c.speechConfidence ?? confidence, confidence)
+        }
         current = c
       } else {
         if let c = current { out.append(c) }
         current = Entry(kind: .span, text: piece, offset: p.offset)
         current?.until = p.until
         current?.speaker = p.speaker
+        current?.speechConfidence = p.speechConfidence
       }
-      last = p.offset
+      last = p.until ?? p.offset
       if let c = current, let end = c.text.last, ".?!".contains(end), !Review.abbreviated(c.text) {
         out.append(c)
         current = nil

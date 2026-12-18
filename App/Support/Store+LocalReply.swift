@@ -3,7 +3,9 @@ import Foundation
 extension Store {
   /// Local operations stay available even when there is no model or network.
   func localReply(_ prompt: String, history: [Message], into reply: inout Message) -> Bool {
-    if PeopleIndex.key(prompt).hasPrefix("who ") {
+    // "Who is Sam?" can come straight from confirmed memories. "Who said…" or "who was at…" asks
+    // what happened, which only the recordings can answer.
+    if PeopleIndex.key(prompt).hasPrefix("who "), !Store.asksAboutEvents(prompt) {
       let wanted = PeopleIndex.terms(prompt)
       let matches = memories.filter {
         $0.status == .confirmed && $0.subject != nil && !wanted.isEmpty
@@ -20,6 +22,20 @@ extension Store {
       }
     }
     if let (scope, query) = ConversationIntent.search(prompt) {
+      if scope == .chats {
+        let cited = messages.reversed().filter {
+          $0.role == .user && $0.text.localizedCaseInsensitiveContains(query)
+            && ConversationIntent.explicitSearch($0.text) == nil
+        }.prefix(6)
+        reply.citations = cited.map { turn in
+          Citation(id: turn.id, label: "Owner message", detail: turn.created.formatted(date: .abbreviated, time: .shortened), kind: "chat")
+        }
+        reply.text = cited.enumerated().map {
+          "“" + String($0.element.text.prefix(300)) + "” [\($0.offset + 1)]"
+        }.joined(separator: "\n\n")
+        if cited.isEmpty { reply.text = "No earlier messages you wrote contain “\(query)”." }
+        return true
+      }
       if scope == .memories {
         let facts = memories.filter { $0.status == .confirmed && $0.text.localizedCaseInsensitiveContains(query) }
           .sorted { $0.updated > $1.updated }.prefix(5)
@@ -105,3 +121,13 @@ extension Store {
 extension Context {
   var citation: Citation { Citation(id: id, label: label, detail: detail, kind: kind) }
 }
+
+extension Store {
+  static func asksAboutEvents(_ prompt: String) -> Bool {
+    let lower = prompt.lowercased()
+    return ["said", "say", "told", "tell", "asked", "talked", "mentioned", "was at", "were at", "was in",
+            "called", "texted", "today", "yesterday", "tonight", "last ", "class", "lecture", "meeting",
+            "recording", "conversation", "ago"].contains { lower.contains($0) }
+  }
+}
+

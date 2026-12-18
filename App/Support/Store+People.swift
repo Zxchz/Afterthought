@@ -186,10 +186,8 @@ extension Store {
       let e = try await VoiceEngine.shared.embedding(url, ranges: ranges)
       let owner = name == Store.ownerLabel
       var v = voices.first { owner ? $0.isOwner : (!$0.isOwner && $0.name == name) } ?? Voice(name: name)
-      v.embedding = v.embedding.count == e.count && v.samples > 0
-        ? VoiceEngine.mean([v.embedding.map { $0 * Float(v.samples) }, e]) : e
+      v.learn(e, fromRecording: true)
       v.isOwner = owner
-      v.samples += 1
       v.enrolled = Date()
       v.consent = v.consent ?? Date()
       guard canProcess, !restoring, voices == before, UserDefaults.standard.bool(forKey: "voices.enabled"),
@@ -264,34 +262,24 @@ extension Store {
     }
   }
 
-  /// Better titles and short summaries, on device by default. A title the transcript can't support
+  /// Better titles and short summaries, on device. A title the transcript can't support
   /// is discarded in favour of the literal keyword title.
   private func label(_ made: [Topic], lines: [Segmenter.Line]) async {
-    let p = provider
-    let remote = p.kind.leavesDevice && p.processRecordings
-    guard remote || (!UserDefaults.standard.bool(forKey: "summaries.off") && OnDeviceLabels.ready) else { return }
+    guard !UserDefaults.standard.bool(forKey: "summaries.off"), OnDeviceLabels.ready else { return }
     for topic in made {
-      guard canProcess, provider == p, let current = topics.first(where: { $0.id == topic.id }), !current.edited else { continue }
+      guard canProcess, let current = topics.first(where: { $0.id == topic.id }), !current.edited else { continue }
       let inRange = lines.filter { topic.contains($0.start) }
-      let text = Store.excerpt(inRange, limit: remote ? 12_000 : 2_400)
+      let text = Store.excerpt(inRange, limit: 2_400)
       guard text.count > 40 else { continue }
       do {
-        let result: (title: String, summary: String?)?
-        if remote {
-          let out = try await Models.make(p).run(
-            system: Prompts.topicSystem, history: [], prompt: Prompts.topic(text), tools: [],
-            onText: { _ in }, execute: { _ in "" })
-          result = Prompts.topicReply(out)
-        } else {
-          let l = try await OnDeviceLabels.topic(text)
-          result = (l.title, l.summary)
-        }
-        guard let result, var fresh = topics.first(where: { $0.id == topic.id }), !fresh.edited else { continue }
+        let result = try await OnDeviceLabels.topic(text)
+        guard canProcess, !UserDefaults.standard.bool(forKey: "summaries.off"),
+              var fresh = topics.first(where: { $0.id == topic.id }), !fresh.edited else { continue }
         if Segmenter.grounded(result.title, in: text) {
           fresh.title = result.title
           fresh.generated = true
         }
-        fresh.summary = result.summary.map { String($0.prefix(400)) }
+        fresh.summary = String(result.summary.prefix(400))
         fresh.updated = Date()
         put(fresh)
       } catch { continue }
@@ -395,14 +383,33 @@ extension Store {
     }, by: { $0.speaker ?? "" })
     var matches = Set<String>()
     var compared = 0
+    var measured = [(speaker: String, vector: [Float], cluster: Proximity.Cluster)]()
     for (speaker, lines) in groups {
       guard canProcess, !Task.isCancelled, voices == profiles, !restoring,
             UserDefaults.standard.bool(forKey: "voices.enabled") else { return }
       let ranges = lines.map { ($0.start, $0.end) }
       guard let vector = try? await VoiceEngine.shared.embedding(url, ranges: ranges) else { continue }
+      let level = await VoiceEngine.shared.level(url, ranges: ranges)
+      let seconds = ranges.reduce(0) { $0 + max(0, $1.1 - $1.0) }
+      measured.append((speaker, vector, Proximity.Cluster(label: speaker, seconds: seconds, level: level)))
       compared += 1
+    }
+    // How close each group sounded supports or vetoes a voice match (see Proximity). Lines
+    // already marked as the owner's take part, so a quieter look-alike can't pass as them.
+    var clusters = measured.map(\.cluster)
+    let ownLines = Segmenter.lines(original).filter { isOwner($0.speaker) }.map { ($0.start, $0.end) }
+    if !ownLines.isEmpty {
+      let level = await VoiceEngine.shared.level(url, ranges: ownLines)
+      clusters.append(Proximity.Cluster(label: Store.ownerLabel, seconds: ownLines.reduce(0) { $0 + max(0, $1.1 - $1.0) }, level: level))
+    }
+    let closest = Proximity.wearer(clusters)
+    let loudest = clusters.filter { $0.seconds >= Proximity.minimumSpeech }.map(\.level).max() ?? clusters.map(\.level).max() ?? -120
+    for m in measured {
       var unknown = [[Float]]()
-      if VoiceEngine.identify(vector, voices: profiles, unknown: &unknown).1 { matches.insert(speaker) }
+      if VoiceEngine.identify(m.vector, voices: profiles, unknown: &unknown,
+                              level: m.cluster.level, loudest: loudest, wearer: m.speaker == closest).1 {
+        matches.insert(m.speaker)
+      }
     }
     guard canProcess, !Task.isCancelled, voices == profiles, !restoring,
           UserDefaults.standard.bool(forKey: "voices.enabled"),

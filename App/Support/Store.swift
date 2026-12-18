@@ -16,6 +16,8 @@ import SwiftUI
   var voices = [Voice]() { didSet { derived.people = nil } }
   var topics = [Topic]() { didSet { derived.topicsChanged(); revision &+= 1 } }
   @ObservationIgnored var derived = Derived()
+  /// Recording briefs by recording, with the transcript signature they were made from.
+  @ObservationIgnored var briefCache = [String: (key: Int, brief: Brief.Result?)]()
   /// Changes with every committed change to entries or conversations. Keys search work.
   var revision = 0
 
@@ -95,11 +97,14 @@ import SwiftUI
   @ObservationIgnored var clients = [String: MCPClient]()
   @ObservationIgnored var meter: Timer?
   @ObservationIgnored var bgTask: BGContinuedProcessingTask?
-  @ObservationIgnored var bgRegistered = false
   @ObservationIgnored var bgRequested = false
   @ObservationIgnored var workerTask: Task<Void, Never>?
-  @ObservationIgnored var workerAgain = false
-  @ObservationIgnored var vectors = [String: [Double]]()
+  @ObservationIgnored var workerTick = 0
+  /// Increments on every request. The worker restarts after a cancellation when this moved.
+  @ObservationIgnored var workerRequest = 0
+  /// Survives the import button’s view being rebuilt, which was cancelling the download.
+  @ObservationIgnored var plaudJob: Task<Void, Never>?
+  @ObservationIgnored var vectors = [String: (input: String, value: [Double])]()
   @ObservationIgnored var startTask: Task<Void, Never>?
   @ObservationIgnored var monitoring = false
   /// `PRAGMA data_version` when memory last matched the store, on the owner's connection.
@@ -117,7 +122,11 @@ import SwiftUI
   func start() {
     guard !restoring, UIApplication.shared.isProtectedDataAvailable else { return }
     canProcess = true
-    guard startTask == nil else { return }
+    BackgroundImport.store = self
+    guard startTask == nil else {
+      Task { await resumeInterrupted() }
+      return
+    }
     do {
       if vault == nil {
         // Native backups contain a sealed recovery file and may bring back
@@ -133,6 +142,7 @@ import SwiftUI
           ProviderConfig.current = provider
           for k in ProviderKind.allCases { UserDefaults.standard.removeObject(forKey: "profile." + k.rawValue) }
           UserDefaults.standard.set(false, forKey: "voices.enabled")
+          UserDefaults.standard.removeObject(forKey: Store.wearerHintsKey)
           try? Access.clear()
           Secrets.removeAll()
         }
@@ -147,7 +157,9 @@ import SwiftUI
             let online = path.status == .satisfied
             Task { @MainActor in
               self?.connected = online
-              if online { await self?.drain() }
+              guard let self, online else { return }
+              await self.drain()
+              if self.batch?.downloading == true { await self.syncPlaud(resume: true) }
             }
           }
           monitor.start(queue: DispatchQueue(label: "Connectivity"))
@@ -187,6 +199,9 @@ import SwiftUI
     // Let the first usable frame and the first tap through before optional work starts.
     await Task.yield()
     Task { await backfillMemories() }
+    #if DEBUG
+    Task { await speakerReportIfRequested() }
+    #endif
     Task {
       await drain()
       await processShared()
@@ -359,12 +374,13 @@ import SwiftUI
     if pending?.conversation == id { cancelReply() }
     do {
       guard let vault else { throw Issue.storage }
+      let removed = thread(id)
       try vault.transaction {
-        for message in thread(id) { try vault.remove(Message.self, id: message.id) }
+        try redactReplies(citing: Set(removed.map(\.id)))
+        for message in removed { try vault.remove(Message.self, id: message.id) }
         try vault.remove(Conversation.self, id: id)
       }
-      messages.removeAll { $0.conversation == id }
-      conversations.removeAll { $0.id == id }
+      try reload()
       scheduleBackup()
     } catch { self.error = Issue.storage.rawValue }
   }
@@ -591,13 +607,30 @@ import SwiftUI
       workFinished()
     }
     var item = initial
+    var engine = item.speechEngine.flatMap(RecordingSpeech.init(rawValue:))
+      ?? (item.offset > 0 ? .apple : RecordingSpeech.preferred)
+    let recognizer = RecordingRecognizer()
     do {
       while item.finished == nil {
-        let (parts, next, done) = try await Audio.scan(url, start: item.offset, vocabulary: vocabulary)
+        let result: ([Entry], Double, Bool)
+        do {
+          result = try await recognizer.scan(url, start: item.offset, engine: engine, vocabulary: vocabulary)
+        } catch {
+          guard engine != .apple, canProcess, !Task.isCancelled, !(error is CancellationError),
+                !batchHolds(item.id) else { throw error }
+          notice = "Parakeet couldn’t finish this recording. Continuing with Apple Speech."
+          engine = .apple
+          result = try await recognizer.scan(url, start: item.offset, engine: engine, vocabulary: vocabulary)
+        }
+        let (parts, next, done) = result
         // Paused, locked or out of background time: discard this unit, keep the last checkpoint.
         guard canProcess, !Task.isCancelled, !batchHolds(item.id), entry(item.id) != nil else { return }
         var fresh = parts
-        for i in fresh.indices { fresh[i].source = item.id }
+        for i in fresh.indices {
+          fresh[i].source = item.id
+          fresh[i].speechEngine = engine.rawValue
+        }
+        item.speechEngine = engine.rawValue
         item.offset = next
         item.state = .processing
         if done { item.finished = Date() }
@@ -607,6 +640,7 @@ import SwiftUI
         item = saved
         if done { break }
       }
+      await recognizer.reset()
       await afterTranscript(item)
     } catch {
       // An interruption is not a failure: the recording resumes from its checkpoint.
@@ -615,6 +649,23 @@ import SwiftUI
       commit([item])
       self.error = (error as? Issue)?.rawValue ?? "Transcription paused. Check speech availability and storage, then resume in Library."
     }
+  }
+
+  /// A read-only transcription sample from an existing recording. Never indexes, dispatches or enriches.
+  func previewTranscript(_ recordingID: String, start: Double, engine: RecordingSpeech) async throws -> [Entry] {
+    guard canProcess, !restoring, !busy, !recording,
+          let item = entry(recordingID), item.state == .ready, let url = file(item),
+          engine.installed else { throw Issue.unavailable }
+    busy = true
+    defer {
+      busy = false
+      workFinished()
+    }
+    let (lines, _, _) = try await RecordingRecognizer().scan(
+      url, start: start, engine: engine, vocabulary: vocabulary, preview: true)
+    try Task.checkCancellation()
+    guard canProcess, !restoring, entry(recordingID) == item else { throw Issue.unavailable }
+    return lines
   }
 
   /// Resumes saved work: a batch the owner started at any age, other recordings within a day.
@@ -639,7 +690,8 @@ import SwiftUI
     stage = "Finding requests"
     let spans = spans(of: recording)
     var found = Review.suggestions(spans, prior: [], source: recording.id, alias: alias)
-    if recording.origin != "Plaud history" {
+    if recording.origin != "Plaud history",
+       spans.allSatisfy({ $0.speechEngine == nil || $0.speechEngine == RecordingSpeech.apple.rawValue }) {
       found = found.map { applyRules(to: $0, recording: recording, spans: spans) }.flatMap { $0 }
     }
     guard var complete = entry(recording.id) else { return }
@@ -673,13 +725,19 @@ import SwiftUI
         for t in turns where t.end > s.offset && t.start < end {
           totals[t.label, default: 0] += min(t.end, end) - max(t.start, s.offset)
         }
-        if let best = SpeakerOverlap.dominant(totals), best != s.speaker {
+        if let best = SpeakerOverlap.dominant(totals, duration: end - s.offset), best != s.speaker {
           var copy = s
           copy.speaker = best
           updated.append(copy)
         }
       }
       guard commit(updated) else { return }
+      // Remember who sounded closest to the recorder, so the recording can ask whether it was the
+      // owner. A suggestion only: nothing is relabelled until the owner answers.
+      if let near = turns.first(where: \.closest)?.label, Segmenter.isAnonymous(near),
+         !turns.contains(where: \.owner) {
+        wearerHints[recording.id] = near
+      }
       if library {
         await checkOwner(in: recording, library: true)
         refreshPeople(in: recording.id)
@@ -692,6 +750,33 @@ import SwiftUI
   }
 
   var ownerName: String? { voices.first(where: \.isOwner)?.name }
+
+  static let wearerHintsKey = "voices.wearerHints"
+  /// By recording, the unnamed speaker who sounded closest to the recorder. A local preference,
+  /// cleared on erase and restore. It only chooses which speaker to ask the owner about.
+  var wearerHints: [String: String] {
+    get { UserDefaults.standard.dictionary(forKey: Store.wearerHintsKey) as? [String: String] ?? [:] }
+    set { UserDefaults.standard.set(newValue, forKey: Store.wearerHintsKey) }
+  }
+
+  /// The speaker to ask about in a recording, if it still has no owner lines.
+  func wearerHint(in recording: Entry) -> String? {
+    guard let hint = wearerHints[recording.id] else { return nil }
+    let lines = spans(of: recording)
+    guard !lines.contains(where: { isOwner($0.speaker) }), lines.contains(where: { $0.speaker == hint }) else { return nil }
+    return hint
+  }
+
+  /// "Yes, that's me": names the speaker as the owner in this recording and learns the owner's
+  /// voice from those lines, as recorded by the NotePin.
+  func confirmWearer(_ speaker: String, in recording: Entry) async {
+    let ranges = Segmenter.lines(spans(of: recording)).filter { $0.speaker == speaker }.map { ($0.start, $0.end) }
+    wearerHints[recording.id] = nil
+    identify(speaker, as: Store.ownerLabel, in: recording.id)
+    guard let fresh = entry(recording.id) else { return }
+    _ = await rememberVoice(of: Store.ownerLabel, in: fresh, ranges: ranges)
+    queueVoiceChecks()
+  }
 
   /// Turns a detected request into either an automatic action, a preview or a review row.
   private func applyRules(to suggestion: Entry, recording: Entry, spans: [Entry]) -> [Entry] {
@@ -1095,12 +1180,13 @@ import SwiftUI
     catch { self.error = "Couldn’t erase the library. Unlock the phone and try again."; start(); return }
     Secrets.removeAll()
     try? Access.clear()
-    for k in ["folder", "folder.name", "folder.seen", "folder.fingerprints", "alias", "provider", "onboarded", "voices.enabled", "name", "summaries.off", "keep"] {
+    for k in ["folder", "folder.name", "folder.seen", "folder.fingerprints", "alias", "provider", "onboarded", "voices.enabled", Store.wearerHintsKey, "name", "summaries.off", "keep"] {
       UserDefaults.standard.removeObject(forKey: k)
     }
     clients = [:]
     for k in ProviderKind.allCases { UserDefaults.standard.removeObject(forKey: "profile." + k.rawValue) }
     provider = ProviderConfig()
+    briefCache = [:]
     rows = []
     memories = []
     conversations = []

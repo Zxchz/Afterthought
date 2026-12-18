@@ -9,7 +9,6 @@ struct Derived {
   var items: [Entry]?
   var recentTopics: [Topic]?
   var topicsByRecording: [String: [Topic]]?
-  var suggested: Int?
   var chats: [Conversation]?
   var people: [Person]?
   var libraryDays: [LibraryDay]?
@@ -30,7 +29,6 @@ struct Derived {
     libraryDays = nil
   }
   mutating func memoriesChanged() {
-    suggested = nil
     people = nil
   }
 }
@@ -138,12 +136,17 @@ extension Store {
     return await withTaskCancellationHandler { await work.value } onCancel: { work.cancel() }
   }
 
+  func canReview(_ memory: Memory) -> Bool {
+    guard memory.reviewable else { return false }
+    guard memory.effectiveBasis == .summarized else { return true }
+    return memory.sources.contains { source in
+      guard let id = source.entry, let span = entry(id), span.kind == .span else { return false }
+      return isOwner(span.speaker)
+    }
+  }
+
   var suggestedMemories: Int {
-    _ = memories
-    if let cached = derived.suggested { return cached }
-    let count = memories.filter { $0.status == .suggested }.count
-    derived.suggested = count
-    return count
+    memories.filter(canReview).count
   }
 
   /// Chats, most recently updated first, for the drawer.
