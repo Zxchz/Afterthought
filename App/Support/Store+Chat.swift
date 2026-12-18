@@ -120,7 +120,7 @@ extension Store {
         ? "I’ve prepared “\(waiting[0].text)” for \(waiting[0].destination(self)). Approve it below."
         : "I’ve prepared \(waiting.count) changes. Approve the ones you want below."
     }
-    if waiting.isEmpty && !reply.failed && reply.text.range(of: #"(?i)\b(?:i(?:’ve|'ve| have)? (?:sent|added|scheduled|created|deleted|saved|updated|booked)|it(?:’s|'s| is) (?:in|on) your (?:calendar|list|reminders))\b"#, options: .regularExpression) != nil {
+    if waiting.isEmpty && !reply.failed && Guards.unquoted(reply.text).range(of: #"(?i)\b(?:i(?:’ve|'ve| have)? (?:sent|added|scheduled|created|deleted|saved|updated|booked)|it(?:’s|'s| is) (?:in|on) your (?:calendar|list|reminders))\b"#, options: .regularExpression) != nil {
       reply.text = "I don’t have a verified receipt for that change. Check Activity before trying again."
     }
     (reply.text, reply.citations) = Guards.keepCited(reply.text, reply.citations)

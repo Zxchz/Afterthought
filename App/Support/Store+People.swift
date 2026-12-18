@@ -117,6 +117,8 @@ extension Store {
           }
           try vault.put(t)
         }
+        // Replies that quoted the forgotten memories go with them.
+        try redactReplies(citing: removed)
       }
       try reload()
       // Anonymous speakers aren't listed on topics, so recount after naming them.

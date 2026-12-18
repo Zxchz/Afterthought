@@ -13,8 +13,19 @@ nonisolated enum Guards {
       let range = Range(m.range(at: 1), in: p)
     else { return nil }
     var fact = String(p[range]).trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: ".!")))
+    // "Remember what Sam said…" asks a question; "remember to…" asks for a reminder.
+    let first = fact.lowercased().split(separator: " ").first.map(String.init) ?? ""
+    if ["what", "who", "whom", "where", "when", "why", "how", "which", "whether", "if", "to", "anything", "everything"].contains(first) { return nil }
     if let first = fact.first, fact.lowercased().hasPrefix("i ") == false { fact = first.uppercased() + fact.dropFirst() }
     return fact
+  }
+
+  /// Text outside quotation marks and reported speech ("Sam said he added…"), so a check for
+  /// Memo's own claims doesn't fire on what someone in a recording said.
+  static func unquoted(_ text: String) -> String {
+    var out = text.replacingOccurrences(of: #"[“"][^”"]*[”"]"#, with: " ", options: .regularExpression)
+    out = out.replacingOccurrences(of: #"(?i)\b(?:said|says|told|mentioned|asked|wrote)\b[^.!?\n]*"#, with: " ", options: .regularExpression)
+    return out
   }
 
   /// The day range a calendar question refers to, or nil when it isn't about the calendar.
