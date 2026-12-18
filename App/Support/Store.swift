@@ -1002,7 +1002,7 @@ import SwiftUI
           guard item.state == .queued else { continue }
           guard connections.contains(where: { $0.kind == .apple && $0.enabled && $0.tools.contains { $0.name == item.tool && $0.permission != .off && !$0.changed } }) else {
             item.state = .blocked
-            item.result = "Enable the requested operation in Apps and review again."
+            item.result = "Memo isn’t allowed to do this in Apps. Turn it on in Apps, then review again."
             commit([item])
             continue
           }
@@ -1027,7 +1027,12 @@ import SwiftUI
             item.result = AppleConnector.Unverified().errorDescription
           } catch {
             item.state = .blocked
-            item.result = error.localizedDescription
+            let calendar = item.tool == "create_event"
+            if !(calendar ? apple.calendarAccess : apple.reminderAccess) {
+              item.result = Store.accessDenied(calendar: calendar)
+            } else {
+              item.result = error.localizedDescription
+            }
           }
           commit([item])
         case (.action, "note"):
@@ -1108,6 +1113,11 @@ import SwiftUI
   }
 
   /// An ambiguous dispatch never transitions back to queued.
+  /// The blocked-action text when iOS access was refused. The action card offers Open Settings.
+  static func accessDenied(calendar: Bool) -> String {
+    "Afterthought can’t add \(calendar ? "events" : "reminders"). Allow access in Settings, then review again."
+  }
+
   func retry(_ e: Entry) {
     guard e.state == .blocked, entry(e.id) == e else { return }
     var copy = e

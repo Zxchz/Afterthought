@@ -53,13 +53,18 @@ extension Store {
     return names.map { name in
       Person(
         name: name, voice: voices.first { !$0.isOwner && $0.name == name }, lastHeard: heard[name],
-        conversations: topics.filter { $0.people.contains(name) }.count,
+        conversations: conversations(with: name).count,
         memories: memories.filter { $0.status == .confirmed && $0.subject == name }.count)
     }.sorted { ($0.lastHeard ?? .distantPast, $0.name) > ($1.lastHeard ?? .distantPast, $1.name) }
   }
 
+  /// Conversations tagged with the person or in which they speak, so the page agrees with "Last heard".
   func conversations(with name: String) -> [Topic] {
-    topics.filter { $0.people.contains(name) }.sorted { date(of: $0) > date(of: $1) }
+    let spoken = rows.filter { $0.kind == .span && $0.speaker == name }
+    let bySource = Dictionary(grouping: spoken, by: { $0.source ?? "" })
+    return topics.filter { t in
+      t.people.contains(name) || (bySource[t.recording]?.contains { t.contains($0.offset) } ?? false)
+    }.sorted { date(of: $0) > date(of: $1) }
   }
 
   func date(of t: Topic) -> Date {
@@ -117,8 +122,6 @@ extension Store {
           }
           try vault.put(t)
         }
-        // Replies that quoted the forgotten memories go with them.
-        try redactReplies(citing: removed)
       }
       try reload()
       // Anonymous speakers aren't listed on topics, so recount after naming them.
@@ -171,6 +174,8 @@ extension Store {
           t.unidentified += 1
           try vault.put(t)
         }
+        // Replies that quoted the forgotten memories go with them.
+        try redactReplies(citing: removed)
       }
       try reload()
     } catch { self.error = error.localizedDescription }

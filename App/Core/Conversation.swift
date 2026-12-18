@@ -63,13 +63,24 @@ nonisolated enum ConversationIntent {
   static func recent(_ history: [Message], small: Bool) -> [Message] {
     var pairs = [Message]()
     var question: Message?
-    for turn in history.suffix(small ? 4 : 10) {
+    let window = Array(history.suffix(small ? 4 : 10))
+    let lastAnswer = window.lastIndex { $0.role == .assistant }
+    for (index, turn) in window.enumerated() {
       if turn.role == .user { question = turn; continue }
       defer { question = nil }
-      guard let question, !turn.failed, !turn.text.isEmpty, turn.actions.isEmpty,
-        turn.citations.isEmpty, turn.used.isEmpty, turn.contextIDs?.isEmpty != false, turn.provider != nil,
+      guard let question, !turn.failed, !turn.text.isEmpty, turn.actions.isEmpty, turn.provider != nil,
         explicitSearch(question.text) == nil, Guards.explicitFact(question.text) == nil else { continue }
-      pairs.append(contentsOf: [question, turn])
+      let grounded = !turn.citations.isEmpty || !turn.used.isEmpty || turn.contextIDs?.isEmpty == false
+      if grounded {
+        // Only the latest grounded answer, so "Why?" has something to refer to. Its markers point
+        // at an earlier evidence list, so they go; the evidence itself is retrieved again.
+        guard index == lastAnswer else { continue }
+        var plain = turn
+        plain.text = turn.text.replacingOccurrences(of: #"\s?\[\d+\]"#, with: "", options: .regularExpression)
+        pairs.append(contentsOf: [question, plain])
+      } else {
+        pairs.append(contentsOf: [question, turn])
+      }
     }
     return pairs
   }
@@ -95,8 +106,10 @@ nonisolated enum ConversationIntent {
 nonisolated enum MemoRecall {
   static func followsUp(_ question: String) -> Bool {
     let text = question.lowercased()
-    return text.range(of: #"\b(that|it|those|them|he|she|they|previous|earlier|the same)\b"#, options: .regularExpression) != nil
-      && Vault.terms(question).count <= 7
+    let terms = Vault.terms(question).count
+    if terms <= 7, text.range(of: #"\b(that|it|those|them|he|she|they|his|her|their|previous|earlier|the same)\b"#, options: .regularExpression) != nil { return true }
+    // "Why?", "And Priya?", "What about Tuesday?"
+    return terms <= 4 && text.range(of: #"^\s*(why|how come|and\b|what about|how about|what else|who else|when\b|where\b|really)"#, options: .regularExpression) != nil
   }
 
   static func query(_ prompt: String, history: [Message]) -> String {

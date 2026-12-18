@@ -109,7 +109,7 @@ import UniformTypeIdentifiers
         MemoryImportView(file: store.memoryImportFile)
       }
       .alert(
-        "Something went wrong",
+        "Couldn’t finish that",
         isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })
       ) {
         Button("OK") {}

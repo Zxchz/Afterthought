@@ -16,8 +16,10 @@ nonisolated enum MemoRoute: Equatable, Sendable {
   /// The model answers.
   case model
 
-  static func decide(_ prompt: String, previous: Message?, memories: [Memory], alias: String) -> MemoRoute {
-    if PeopleIndex.key(prompt).hasPrefix("who "), !asksAboutEvents(prompt) {
+  /// - Parameter modelReady: a model can answer. Then "Who is Sam?" goes to the model with Sam's
+  ///   memories and what Sam said; the memory-only answer is the fallback without a model.
+  static func decide(_ prompt: String, previous: Message?, memories: [Memory], alias: String, modelReady: Bool = false) -> MemoRoute {
+    if !modelReady, PeopleIndex.key(prompt).hasPrefix("who "), !asksAboutEvents(prompt) {
       let wanted = PeopleIndex.terms(prompt)
       let matches = memories.filter {
         $0.status == .confirmed && $0.subject != nil && !wanted.isEmpty

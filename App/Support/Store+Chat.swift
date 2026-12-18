@@ -41,6 +41,20 @@ extension Store {
       return
     }
     if localReply(prompt, history: history, into: &reply) { finish(reply); return }
+    // No model: answer from the library itself instead of failing. Search works without a model.
+    if !modelReady {
+      let found = await retrieve(prompt, budget: 4_000, question: prompt)
+      guard canProcess, !Task.isCancelled, thinking == reply.id, provider == p else { return }
+      let top = Array(found.filter { $0.kind != "chat" }.prefix(3))
+      reply.citations = top.map(\.citation)
+      let fix = p.kind == .onDevice ? (AppleModel.onDeviceProblem ?? "Memo’s model isn’t available right now.") : "Memo’s model isn’t available right now."
+      reply.text = top.isEmpty
+        ? "I couldn’t find that in your recordings or memories. " + fix
+        : "Here’s what I found. " + fix + "\n\n" + top.enumerated().map { "• " + String($0.element.text.prefix(220)) + " [\($0.offset + 1)]" }.joined(separator: "\n")
+      reply.provider = p.label
+      finish(reply)
+      return
+    }
     let shared = ConversationIntent.contextAllowed(local: !p.kind.leavesDevice, sharing: p.shareContext)
     let person = shared ? conversations.first { $0.id == reply.conversation }?.person : nil
     var context = [Context]()
@@ -128,6 +142,15 @@ extension Store {
     reply.used = state.used
     reply.provider = p.label
     finish(reply)
+  }
+
+  /// Whether the selected provider can answer now. Cloud providers report problems when they run.
+  var modelReady: Bool {
+    switch provider.kind {
+    case .onDevice: AppleModel.onDeviceReady
+    case .privateCloud: AppleModel.cloudReady
+    default: true
+    }
   }
 
   /// Reads the calendar or reminders before the model runs when a question plainly asks about

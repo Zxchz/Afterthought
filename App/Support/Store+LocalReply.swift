@@ -3,7 +3,7 @@ import Foundation
 extension Store {
   /// Local operations stay available even when there is no model or network.
   func localReply(_ prompt: String, history: [Message], into reply: inout Message) -> Bool {
-    let route = MemoRoute.decide(prompt, previous: history.last, memories: memories, alias: alias)
+    let route = MemoRoute.decide(prompt, previous: history.last, memories: memories, alias: alias, modelReady: modelReady)
     if route == .model { return false }
     // "Who is Sam?" can come straight from confirmed memories. "Who said…" or "who was at…" asks
     // what happened, which only the recordings can answer.
@@ -117,7 +117,9 @@ extension Store {
 }
 
 extension Context {
-  var citation: Citation { Citation(id: id, label: label, detail: detail, kind: kind) }
+  var citation: Citation {
+    Citation(id: id, label: label, detail: shown ?? detail.replacingOccurrences(of: "Background · ", with: ""), kind: kind)
+  }
 }
 
 extension Store {

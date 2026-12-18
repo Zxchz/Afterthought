@@ -40,7 +40,7 @@ import FoundationModels
     var results = [Result]()
     let only = ProcessInfo.processInfo.environment["MEMO_EVAL_ONLY"].map { Set($0.split(separator: ",").map(String.init)) }
     for q in questions where only?.contains(q.id) ?? true {
-      let route = MemoRoute.decide(q.q, previous: nil, memories: shelf.memories, alias: "Memo")
+      let route = MemoRoute.decide(q.q, previous: nil, memories: shelf.memories, alias: "Memo", modelReady: true)
       let name: String = switch route {
       case .who: "who"
       case .search: "search"

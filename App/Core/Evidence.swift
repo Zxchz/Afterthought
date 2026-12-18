@@ -6,7 +6,10 @@ nonisolated struct Context: Hashable, Sendable {
   var kind: String
   var text: String
   var label: String
+  /// What the model reads about the item, including retrieval notes.
   var detail: String
+  /// What the owner sees under a source: date and time only. Nil uses `detail`.
+  var shown: String? = nil
 }
 
 /// A heard item with the recording it came from.
@@ -221,7 +224,8 @@ nonisolated enum Evidence {
         detail += " · " + b.digest(stamp: Recall.stamp)
       }
       let title = library.topics(in: rec.id).first { $0.contains(first.offset) }?.title
-      passages.append(Context(id: first.id, kind: "span", text: text, label: title.map { rec.text + " · " + $0 } ?? rec.text, detail: detail))
+      passages.append(Context(id: first.id, kind: "span", text: text, label: title.map { rec.text + " · " + $0 } ?? rec.text, detail: detail,
+                              shown: source.date.formatted(date: .abbreviated, time: .shortened) + " · " + Recall.stamp(first.offset)))
     }
     // Questions about what's coming up get the dates heard in recent recordings: a few hundred
     // bytes that often answer without reading any transcript.
