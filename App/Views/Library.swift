@@ -201,6 +201,7 @@ struct RecordingView: View {
   @State private var editingTitle = false
   @State private var titleText = ""
   @State private var confirmDelete = false
+  @State private var confirmReorganize = false
   @State private var confirmation: Confirmation?
   @State private var transcriptPreview: TranscriptPreview.Selection?
   @State private var dismissedHint = false
@@ -222,8 +223,10 @@ struct RecordingView: View {
     let speakers = Array(Set(spans.compactMap(\.speaker))).sorted { (store.isOwner($0) ? 0 : 1, $0) < (store.isOwner($1) ? 0 : 1, $1) }
     let requests = store.rows.filter { ($0.kind == .task || $0.kind == .action) && $0.source == e.id && (current?.contains($0.offset) ?? true) }
     let bookmarks = Set(store.rows.filter { $0.kind == .bookmark && $0.source == e.id }.map(\.offset))
+    let mostlyUnclear = Clarity.mostlyUnclear(all)
+    let title: String = current?.title ?? e.text
     let starts = current == nil && parts.count > 1 ? Dictionary(parts.map { ($0.start, $0) }, uniquingKeysWith: { a, _ in a }) : [:]
-    return ScrollViewReader { proxy in
+    let scroll = AnyView(ScrollViewReader { proxy in
       ScrollView {
         VStack(alignment: .leading, spacing: Space.xl) {
           VStack(alignment: .leading, spacing: Space.xs) {
@@ -262,25 +265,7 @@ struct RecordingView: View {
               Button("Check my voice again") { Task { await store.checkOwner(in: e) } }
                 .buttonStyle(.chip).disabled(store.busy || store.recording)
             }
-            if store.scanning == e.id {
-              Status(text: store.stage + (store.progress > 0 && store.stage == "Transcribing" ? " · " + store.progress.formatted(.percent.precision(.fractionLength(0))) : ""), symbol: "waveform", tone: .live)
-                .padding(.top, Space.xxs)
-            } else if e.evidence != nil && (e.state == .failed || e.state == .processing) {
-              HStack {
-                Status(text: "Transcription paused at \(e.stamp)", symbol: "pause.circle", tone: .caution)
-                Spacer()
-                Button("Resume") { Task { await store.resumeRecording(e) } }.buttonStyle(.chip).disabled(store.busy)
-              }
-              .padding(.top, Space.xxs)
-              if (e.speechEngine.flatMap(RecordingSpeech.init(rawValue:))
-                  ?? (e.offset > 0 ? .apple : RecordingSpeech.preferred)) != .apple {
-                Button("Resume with Apple Speech") {
-                  Task { await store.resumeRecording(e, usingApple: true) }
-                }
-                .buttonStyle(.chip)
-                .disabled(store.busy)
-              }
-            }
+            scanStatus(e)
           }
 
           if let brief = current == nil ? store.brief(of: e) : nil, !brief.isEmpty {
@@ -308,13 +293,107 @@ struct RecordingView: View {
             }
           }
 
+          summarySection(e, current: current, parts: parts)
+
+          conversationsSection(current: current, parts: parts)
+
+          speakersSection(speakers)
+
+          LazyVStack(alignment: .leading, spacing: 0) {
+            SectionLabel("Transcript").padding(.bottom, Space.xs)
+            if mostlyUnclear {
+              Status(text: "Mostly unclear background audio", symbol: "waveform.slash", tone: .caution)
+                .padding(.bottom, Space.xs)
+            }
+            if spans.isEmpty {
+              Text(store.scanning == e.id ? "The transcript appears here as each part finishes." : e.state == .ready ? "No speech was found." : "Not transcribed yet.")
+                .font(Typeface.callout).foregroundStyle(Palette.secondary)
+            }
+            ForEach(Array(spans.enumerated()), id: \.element.id) { index, s in
+              transcriptLine(index, s, spans: spans, parts: parts, starts: starts, bookmarks: bookmarks, in: e)
+            }
+          }
+        }
+        .padding(.horizontal, Space.page)
+        .padding(.top, Space.s)
+        .padding(.bottom, Space.l)
+      }
+      .onAppear {
+        if let focusOffset, let span = spans.min(by: { abs($0.offset - focusOffset) < abs($1.offset - focusOffset) }) {
+          focusedSpan = span.id
+          proxy.scrollTo(span.id, anchor: .center)
+        }
+      }
+    })
+    return scroll
+    .canvas()
+    .navigationBarTitleDisplayMode(.inline)
+    .navigationTitle(title)
+    // A solid bar, so the transcript scrolls under it and Back and More are always hit-testable.
+    .toolbarBackground(.visible, for: .navigationBar)
+    .toolbarBackground(Palette.canvas, for: .navigationBar)
+    .toolbar {
+      ToolbarItem(placement: .topBarTrailing) {
+        Menu {
+          moreItems(e, current: current, parts: parts, all: all, spans: spans)
+        } label: { Image(systemName: "ellipsis") }
+          .accessibilityLabel("More")
+      }
+    }
+    .safeAreaInset(edge: .bottom) {
+      if let file = store.file(e), FileManager.default.fileExists(atPath: file.path) {
+        PlayerBar(player: player).onAppear { player.load(store.file(e)) }
+      }
+    }
+    .confirmation($confirmation)
+    .sheet(item: $transcriptPreview) { selection in
+      TranscriptPreview(recordingID: e.id, selection: selection)
+    }
+    .onChange(of: e.evidence) { player.stop(); player = Player() }
+    .onDisappear { player.stop() }
+    .sheet(item: Binding(get: { identifying.map(Speaking.init) }, set: { identifying = $0?.id })) { s in
+      SpeakerSheet(speaker: s.id, recording: e)
+    }
+    .confirmationDialog("Reorganize conversations?", isPresented: $confirmReorganize, titleVisibility: .visible) {
+      Button("Reorganize", role: .destructive) { Task { await store.organize(e, force: true) } }
+      Button("Cancel", role: .cancel) {}
+    } message: {
+      Text("Memo splits this recording again and replaces the current conversations, including titles you edited. This can’t be undone.")
+    }
+    .alert("Rename conversation", isPresented: $renamingTopic) {
+      TextField("Title", text: $topicTitle)
+      Button("Cancel", role: .cancel) {}
+      Button("Save") { if let current { store.rename(topic: current, to: topicTitle) } }
+    }
+    .alert("Rename recording", isPresented: $editingTitle) {
+      TextField("Title", text: $titleText)
+      Button("Cancel", role: .cancel) {}
+      Button("Save") {
+        var c = e
+        let t = titleText.trimmingCharacters(in: .whitespaces)
+        if !t.isEmpty { c.text = t; store.commit([c]) }
+      }
+    }
+    .confirmationDialog("Delete this recording?", isPresented: $confirmDelete, titleVisibility: .visible) {
+      Button("Delete recording and transcript", role: .destructive) {
+        store.delete(e)
+        if store.entry(e.id) == nil { dismiss() }
+      }
+    } message: {
+      Text("Removes the audio, transcript and memories that came only from it. Anything already sent to other apps stays there.")
+    }
+  }
+
+  @ViewBuilder private func summarySection(_ e: Entry, current: Topic?, parts: [Topic]) -> some View {
           if let s = current?.summary ?? (parts.count > 1 ? nil : e.summary), !s.isEmpty {
             VStack(alignment: .leading, spacing: Space.xs) {
               SectionLabel(current == nil && e.summaryPartial == true ? "Summary of the opening · written by Memo" : "Summary · written by Memo")
               Text(s).font(Typeface.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
             }
           }
+  }
 
+  @ViewBuilder private func conversationsSection(current: Topic?, parts: [Topic]) -> some View {
           if current == nil && parts.count > 1 {
             VStack(alignment: .leading, spacing: 0) {
               SectionLabel("\(parts.count) conversations").padding(.bottom, Space.xxs)
@@ -325,7 +404,9 @@ struct RecordingView: View {
               }
             }
           }
+  }
 
+  @ViewBuilder private func speakersSection(_ speakers: [String]) -> some View {
           if !speakers.isEmpty {
             VStack(alignment: .leading, spacing: Space.xs) {
               SectionLabel("Speakers")
@@ -346,14 +427,31 @@ struct RecordingView: View {
               .scrollIndicators(.hidden)
             }
           }
+  }
 
-          LazyVStack(alignment: .leading, spacing: 0) {
-            SectionLabel("Transcript").padding(.bottom, Space.xs)
-            if spans.isEmpty {
-              Text(store.scanning == e.id ? "The transcript appears here as each part finishes." : e.state == .ready ? "No speech was found." : "Not transcribed yet.")
-                .font(Typeface.callout).foregroundStyle(Palette.secondary)
+  @ViewBuilder private func scanStatus(_ e: Entry) -> some View {
+            if store.scanning == e.id {
+              Status(text: store.stage + (store.progress > 0 && store.stage == "Transcribing" ? " · " + store.progress.formatted(.percent.precision(.fractionLength(0))) : ""), symbol: "waveform", tone: .live)
+                .padding(.top, Space.xxs)
+            } else if e.evidence != nil && (e.state == .failed || e.state == .processing) {
+              HStack {
+                Status(text: "Transcription paused at \(e.stamp)", symbol: "pause.circle", tone: .caution)
+                Spacer()
+                Button("Resume") { Task { await store.resumeRecording(e) } }.buttonStyle(.chip).disabled(store.busy)
+              }
+              .padding(.top, Space.xxs)
+              if (e.speechEngine.flatMap(RecordingSpeech.init(rawValue:))
+                  ?? (e.offset > 0 ? .apple : RecordingSpeech.preferred)) != .apple {
+                Button("Resume with Apple Speech") {
+                  Task { await store.resumeRecording(e, usingApple: true) }
+                }
+                .buttonStyle(.chip)
+                .disabled(store.busy)
+              }
             }
-            ForEach(Array(spans.enumerated()), id: \.element.id) { index, s in
+  }
+
+  @ViewBuilder private func transcriptLine(_ index: Int, _ s: Entry, spans: [Entry], parts: [Topic], starts: [Double: Topic], bookmarks: Set<Double>, in e: Entry) -> some View {
               let end = index + 1 < spans.count ? spans[index + 1].offset : player.duration
               if let t = starts.first(where: { $0.key <= s.offset && (index == 0 || $0.key > spans[index - 1].offset) })?.value, index > 0 || t.start > 0 || parts.count > 1 {
                 NavigationLink(value: Route.topic(t.id)) {
@@ -371,7 +469,7 @@ struct RecordingView: View {
               }
               let turn = index == 0 || spans[index - 1].speaker != s.speaker || starts.keys.contains { $0 > spans[index - 1].offset && $0 <= s.offset }
                 || s.offset - spans[index - 1].offset > 30
-              Line(span: s, active: player.playing ? player.time >= s.offset && player.time < end : focusedSpan == s.id, marked: bookmarks.contains(s.offset), turn: turn, owner: store.isOwner(s.speaker)) {
+              Line(span: s, active: player.playing ? player.time >= s.offset && player.time < end : focusedSpan == s.id, marked: bookmarks.contains(s.offset), turn: turn, owner: store.isOwner(s.speaker), clear: Clarity.isClear(s)) {
                 guard let file = store.file(e), FileManager.default.fileExists(atPath: file.path) else {
                   store.error = "Import the matching audio file to play this timestamp."
                   return
@@ -382,25 +480,9 @@ struct RecordingView: View {
               .background(focusedSpan == s.id && !player.playing ? Palette.ember.opacity(0.09) : .clear, in: RoundedRectangle(cornerRadius: 10))
               .id(s.id)
               .contextMenu { menu(for: s, in: e) }
-            }
-          }
-        }
-        .padding(.horizontal, Space.page)
-        .padding(.top, Space.s)
-        .padding(.bottom, Space.l)
-      }
-      .onAppear {
-        if let focusOffset, let span = spans.min(by: { abs($0.offset - focusOffset) < abs($1.offset - focusOffset) }) {
-          focusedSpan = span.id
-          proxy.scrollTo(span.id, anchor: .center)
-        }
-      }
-    }
-    .canvas()
-    .navigationBarTitleDisplayMode(.inline)
-    .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
-        Menu {
+  }
+
+  @ViewBuilder private func moreItems(_ e: Entry, current: Topic?, parts: [Topic], all: [Entry], spans: [Entry]) -> some View {
           if let current {
             Button("Rename conversation", systemImage: "pencil") { topicTitle = current.title; renamingTopic = true }
             if parts.last?.id != current.id {
@@ -411,66 +493,31 @@ struct RecordingView: View {
           } else {
             Button("Rename", systemImage: "pencil") { titleText = e.text; editingTitle = true }
             if e.state == .ready && !all.isEmpty {
-              Button("Reorganize conversations", systemImage: "rectangle.split.3x1") { Task { await store.organize(e, force: true) } }
+              Button("Reorganize conversations", systemImage: "rectangle.split.3x1") { confirmReorganize = true }
             }
           }
           if let url = store.file(e) {
             if e.state == .ready {
-              Menu("Preview transcript", systemImage: "text.magnifyingglass") {
-                ForEach(RecordingSpeech.allCases.filter(\.installed)) { engine in
-                  Button(engine.title) {
-                    let start = max(0, min(max(player.time, current?.start ?? 0), (e.duration ?? .infinity) - 1))
-                    transcriptPreview = .init(engine: engine, start: start)
-                  }
-                }
-              }
-              .disabled(store.busy || store.recording)
+              previewMenu(for: e, current: current)
             }
             ShareLink(item: url) { Label("Share audio", systemImage: "square.and.arrow.up") }
           }
           ShareLink(item: transcript(e, spans)) { Label("Share transcript", systemImage: "text.quote") }
           Divider()
           Button("Delete recording", systemImage: "trash", role: .destructive) { confirmDelete = true }
-        } label: { Image(systemName: "ellipsis") }
-          .accessibilityLabel("More")
+  }
+
+  private func previewMenu(for e: Entry, current: Topic?) -> some View {
+    Menu("Preview transcript", systemImage: "text.magnifyingglass") {
+      ForEach(RecordingSpeech.allCases.filter(\.installed)) { engine in
+        Button(engine.title) {
+          let floor: Double = max(player.time, current?.start ?? 0)
+          let ceiling: Double = (e.duration ?? .infinity) - 1
+          transcriptPreview = .init(engine: engine, start: max(0, min(floor, ceiling)))
+        }
       }
     }
-    .safeAreaInset(edge: .bottom) {
-      if let file = store.file(e), FileManager.default.fileExists(atPath: file.path) {
-        PlayerBar(player: player).onAppear { player.load(store.file(e)) }
-      }
-    }
-    .confirmation($confirmation)
-    .sheet(item: $transcriptPreview) { selection in
-      TranscriptPreview(recordingID: e.id, selection: selection)
-    }
-    .onChange(of: e.evidence) { player.stop(); player = Player() }
-    .onDisappear { player.stop() }
-    .sheet(item: Binding(get: { identifying.map(Speaking.init) }, set: { identifying = $0?.id })) { s in
-      SpeakerSheet(speaker: s.id, recording: e)
-    }
-    .alert("Rename conversation", isPresented: $renamingTopic) {
-      TextField("Title", text: $topicTitle)
-      Button("Cancel", role: .cancel) {}
-      Button("Save") { if let current { store.rename(topic: current, to: topicTitle) } }
-    }
-    .alert("Rename recording", isPresented: $editingTitle) {
-      TextField("Title", text: $titleText)
-      Button("Cancel", role: .cancel) {}
-      Button("Save") {
-        var c = e
-        let t = titleText.trimmingCharacters(in: .whitespaces)
-        if !t.isEmpty { c.text = t; store.commit([c]) }
-      }
-    }
-    .confirmationDialog("Delete this recording?", isPresented: $confirmDelete, titleVisibility: .visible) {
-      Button("Delete recording and transcript", role: .destructive) {
-        store.delete(e)
-        dismiss()
-      }
-    } message: {
-      Text("Removes the audio, transcript and memories that came only from it. Anything already sent to other apps stays there.")
-    }
+    .disabled(store.busy || store.recording)
   }
 
   @ViewBuilder private func menu(for s: Entry, in e: Entry) -> some View {
@@ -540,6 +587,7 @@ private struct Line: View {
   let marked: Bool
   var turn = true
   var owner = false
+  var clear = true
   let play: () -> Void
   var body: some View {
     Button(action: play) {
@@ -557,7 +605,7 @@ private struct Line: View {
             }
           }
         }
-        Text(span.text).font(Typeface.body).foregroundStyle(active ? Palette.ember : Palette.ink)
+        Text(span.text).font(Typeface.body).foregroundStyle(active ? Palette.ember : clear ? Palette.ink : Palette.tertiary)
           .multilineTextAlignment(.leading)
           .fixedSize(horizontal: false, vertical: true)
       }
@@ -567,7 +615,7 @@ private struct Line: View {
       .contentShape(Rectangle())
     }
     .buttonStyle(.press)
-    .accessibilityLabel((span.speaker.map { (owner ? "You" : $0) + ", " } ?? "") + span.text)
+    .accessibilityLabel((span.speaker.map { (owner ? "You" : $0) + ", " } ?? "") + (clear ? "" : "Unclear, ") + span.text)
     .accessibilityHint("Plays from \(span.stamp). Touch and hold for more.")
   }
 }
@@ -622,6 +670,7 @@ struct NoteView: View {
   @State private var text = ""
   @State private var loaded = false
   @State private var confirmation: Confirmation?
+  @State private var confirmDelete = false
 
   var body: some View {
     Group {
@@ -652,10 +701,7 @@ struct NoteView: View {
                 }
                 ShareLink(item: text) { Label("Share", systemImage: "square.and.arrow.up") }
                 Divider()
-                Button("Delete note", systemImage: "trash", role: .destructive) {
-                  store.delete(e)
-                  dismiss()
-                }
+                Button("Delete note", systemImage: "trash", role: .destructive) { confirmDelete = true }
               } label: { Image(systemName: "ellipsis") }
                 .accessibilityLabel("More")
             }
@@ -665,6 +711,16 @@ struct NoteView: View {
       }
     }
     .confirmation($confirmation)
+    .confirmationDialog("Delete this note?", isPresented: $confirmDelete, titleVisibility: .visible) {
+      Button("Delete note", role: .destructive) {
+        if let e = store.entry(id) {
+          store.delete(e)
+          if store.entry(id) == nil { dismiss() }
+        }
+      }
+    } message: {
+      Text("Anything already sent to other apps stays there.")
+    }
     .canvas()
     .navigationTitle("Note")
     .navigationBarTitleDisplayMode(.inline)

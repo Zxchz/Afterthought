@@ -469,10 +469,12 @@ struct HeardRow: View {
   let heard: HeardItem
   /// Off inside the recording itself, where its title would repeat.
   var showSource = true
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
     let item = heard.item
-    HStack(spacing: Space.s) {
+    let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs)) : AnyLayout(HStackLayout(spacing: Space.s))
+    layout {
       if let date = item.date {
         VStack(spacing: 0) {
           Text(date.formatted(.dateTime.weekday(.abbreviated)).uppercased())
@@ -490,8 +492,8 @@ struct HeardRow: View {
           .accessibilityHidden(true)
       }
       VStack(alignment: .leading, spacing: 2) {
-        Text(title).font(Typeface.body.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(2)
-        Text(detail).font(Typeface.meta).foregroundStyle(Palette.secondary).lineLimit(1)
+        Text(title).font(Typeface.body.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+        Text(detail).font(Typeface.meta).foregroundStyle(Palette.secondary).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
       }
       Spacer(minLength: 0)
     }
@@ -643,6 +645,7 @@ private struct Sources: View {
           Image(systemName: "chevron.right").imageScale(.small).rotationEffect(.degrees(open ? 90 : 0))
         }
         .font(Typeface.label).foregroundStyle(Palette.secondary)
+        .frame(minHeight: 44).contentShape(Rectangle())
       }
       .buttonStyle(.press)
       .accessibilityHint(open ? "Hides sources" : "Shows sources")

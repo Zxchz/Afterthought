@@ -303,18 +303,20 @@ struct TopicRow: View {
   let topic: Topic
   var query = ""
   var showDate = false
+  @Environment(\.dynamicTypeSize) private var typeSize
   var body: some View {
     VStack(alignment: .leading, spacing: 3) {
-      HStack(alignment: .firstTextBaseline) {
-        Text(topic.title).font(Typeface.body).foregroundStyle(Palette.ink).lineLimit(2)
-        Spacer(minLength: Space.s)
+      let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+      layout {
+        Text(topic.title).font(Typeface.body).foregroundStyle(Palette.ink).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+        if !typeSize.isAccessibilitySize { Spacer(minLength: Space.s) }
         Text(showDate ? store.date(of: topic).relative : Entry.stamp(topic.start))
           .font(Typeface.mono).foregroundStyle(Palette.tertiary)
       }
       if let line = quote {
-        Text(LibraryRow.highlighted("“" + line + "”", query)).font(Typeface.meta).foregroundStyle(Palette.secondary).lineLimit(2)
+        Text(LibraryRow.highlighted("“" + line + "”", query)).font(Typeface.meta).foregroundStyle(Palette.secondary).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
       } else if !detail.isEmpty {
-        Text(detail).font(Typeface.meta).foregroundStyle(Palette.secondary).lineLimit(2)
+        Text(detail).font(Typeface.meta).foregroundStyle(Palette.secondary).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
       }
     }
     .padding(.vertical, 4)

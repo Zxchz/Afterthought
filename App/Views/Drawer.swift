@@ -8,12 +8,14 @@ struct Drawer: View {
   /// Symbol column and initial scale with text, so large sizes never clip them.
   @ScaledMetric(relativeTo: .body) private var symbolWidth: CGFloat = 24
   @ScaledMetric(relativeTo: .body) private var avatar: CGFloat = 30
+  @Environment(\.dynamicTypeSize) private var typeSize
+  @State private var deleting: Conversation?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: Space.xs) {
         MemoMark(size: 9)
-        Text("Afterthought").font(Typeface.headline)
+        Text("Afterthought").font(Typeface.headline).hyphenationOff()
       }
       .padding(.horizontal, Space.page)
       .padding(.top, Space.s)
@@ -37,7 +39,8 @@ struct Drawer: View {
               Text(c.title)
                 .font(Typeface.callout)
                 .foregroundStyle(c.id == conversation ? Palette.ink : Palette.secondary)
-                .lineLimit(1)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                .hyphenationOff()
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .padding(.horizontal, Space.s)
                 .background(c.id == conversation ? Palette.raised : .clear, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
@@ -45,7 +48,7 @@ struct Drawer: View {
             }
             .buttonStyle(.press)
             .contextMenu {
-              Button("Delete chat", systemImage: "trash", role: .destructive) { delete(c) }
+              Button("Delete chat", systemImage: "trash", role: .destructive) { deleting = c }
             }
           }
           if store.conversations.isEmpty {
@@ -77,6 +80,12 @@ struct Drawer: View {
     }
     .frame(maxHeight: .infinity, alignment: .top)
     .background(Palette.canvas)
+    .confirmationDialog("Delete this chat?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible, presenting: deleting) { c in
+      Button("Delete chat", role: .destructive) { delete(c) }
+      Button("Cancel", role: .cancel) {}
+    } message: { _ in
+      Text("The conversation is removed from this iPhone. This can’t be undone.")
+    }
   }
 
   private func item(_ title: String, _ symbol: String, count: Int? = nil, action: @escaping () -> Void) -> some View {
@@ -84,6 +93,7 @@ struct Drawer: View {
       HStack(spacing: Space.s) {
         Image(systemName: symbol).frame(width: symbolWidth).foregroundStyle(Palette.secondary)
         Text(title).font(Typeface.body).foregroundStyle(Palette.ink)
+          .lineLimit(1).hyphenationOff()
         Spacer()
         if let count, count > 0 {
           Text("\(count)").font(Typeface.mono).foregroundStyle(Palette.secondary)
@@ -100,4 +110,10 @@ struct Drawer: View {
     store.deleteConversation(c.id)
     if conversation == c.id { conversation = nil }
   }
+}
+
+private extension View {
+  /// Single-word labels must never break mid-word at large text sizes.
+  /// Shrinks a long word to fit rather than letting the layout hyphenate it.
+  func hyphenationOff() -> some View { self.minimumScaleFactor(0.6) }
 }

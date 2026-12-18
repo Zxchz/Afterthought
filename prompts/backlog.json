@@ -40,9 +40,10 @@
    "impact": "A user tapping Google Calendar hits a dead end that tells them to edit a build setting; Plaud setup names raw MCP tool identifiers.",
    "fix": "Hide catalog items whose build prerequisites are missing (or show 'Not available in this version' with no action). Replace tool identifiers with user words ('file list and download permissions').",
    "check": "grep -n 'SETUP.md\\|GOOGLE_IOS_CLIENT_ID\\|list_files\\|get_file' App/Views returns no user-visible strings; Google row absent or disabled without build hint in a build lacking the client ID.",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/design.json",
-   "rank": 3
+   "rank": 3,
+   "resolution": "Apps.swift:8-14,46,81: catalog hides Google Calendar when GoogleCalendarAccess.client is nil (sheet fallback now plain 'not available in this version', no build hint); Settings.swift RecorderView no longer names list_files/get_file; ToolRow accessibility label uses tool.label."
   },
   {
    "id": "DESIGN-02",
@@ -56,9 +57,10 @@
    "impact": "Every settings screen reads like a policy document; the brief's 'at most one short sentence under a control' is violated on nearly every footer.",
    "fix": "Copy pass: one short sentence per footer; move policy detail to a single 'How Afterthought handles data' page or drop it. Keep only what changes a decision.",
    "check": "Script counting string literals >90 chars in App/Views reports <=10 total, each justified (confirmation dialogs).",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/design.json",
-   "rank": 4
+   "rank": 4,
+   "resolution": "Copy pass across Settings.swift, Apps.swift, Intro.swift, Backups.swift, Automations.swift, AudioStorage.swift: footers cut to one short sentence. Strings >90 chars now: Settings 7 (2 URLs, rest dialogs/footers), Intro 2 (sample dialogue/script), Backups 2, Automations 1, AudioStorage 2. Erase dialog Settings.swift:~100 shortened."
   },
   {
    "id": "DESIGN-03",
@@ -72,9 +74,10 @@
    "impact": "The screen every NotePin owner must use is the hardest to read; the wake phrase setting is undiscoverable.",
    "fix": "Split into state-driven layout: show only the active import path with one status row and its action; move help to a single linked help page; move Request phrase to Settings › Memo.",
    "check": "Simulator screenshot of NotePin imports at default size fits Plaud-connected state in one screen; 'Request phrase' found under Memo section.",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/design.json",
-   "rank": 5
+   "rank": 5,
+   "resolution": "Settings.swift RecorderView: state-driven Plaud section (Connect Plaud / Reconnect link to Apps, or actions), disclosures merged into one 'Help with exports', Request phrase moved to Settings > Memo section (Settings.swift:~44)."
   },
   {
    "id": "DESIGN-04",
@@ -88,9 +91,10 @@
    "impact": "Users cannot tell blocked items from waiting ones, and failed imports/transcriptions never surface in Activity.",
    "fix": "Group by Needs attention (blocked, checking), Pending (review, queued), Suggestions, Verified (collapsed DisclosureGroup); add a header status line for last source check, missing audio and paused transcriptions with one recovery action each.",
    "check": "Simulator with synthetic fixture shows four group headers in that order, Verified collapsed, and a paused transcription listed with Resume.",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/design.json",
-   "rank": 6
+   "rank": 6,
+   "resolution": "Automations.swift ActivityView: groups Needs attention (blocked, checking, paused transcriptions with Resume), Pending, Suggestions (memory), collapsed Verified, Recent, and a Source check line (import/Plaud/folder status). Missing-file and unscanned-minute counts not shown: no store API available in my files."
   },
   {
    "id": "DESIGN-05",
@@ -104,9 +108,10 @@
    "impact": "Errors interrupt whatever screen is open, say nothing about what to do, and offer no recovery action; brief requires 'Errors say what happened and what to do next'.",
    "fix": "Route errors to the screen that caused them (inline Status with retry), keep a modal only for blocking failures, and title alerts with the specific failure.",
    "check": "grep 'Something went wrong' App/Views returns nothing; forcing an import failure shows an inline message with a Retry/Open action on the import line.",
-   "status": "open",
+   "status": "partly-fixed",
    "source": "prompts/audit/design.json",
-   "rank": 7
+   "rank": 7,
+   "resolution": "Partial: alert titled \"Couldn’t finish that\"; Issue/BackupError texts already give a next step. Routing errors inline per screen still open."
   },
   {
    "id": "MEMO-01",
@@ -137,9 +142,10 @@
    "impact": "Memo appears to forget what was just discussed; short follow-ups get generic or off-topic answers.",
    "fix": "Always include the last owner question (and a short summary of the last answer, labelled as Memo's earlier reply, not evidence) for short follow-ups; broaden followsUp to short messages without a new named entity; carry the previous citations as reference evidence.",
    "check": "Eval: two-turn conversations (\"What did Ms. Rivera say about the midterm?\" then \"Why?\" / \"And the essay?\") answer about the same recording and cite it.",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/memo.json",
-   "rank": 9
+   "rank": 9,
+   "resolution": "ConversationIntent.recent keeps the latest grounded pair without markers; followsUp covers Why?/And X?/What about… (6aac721)."
   },
   {
    "id": "MEMO-05",
@@ -153,9 +159,10 @@
    "impact": "On iPhones without Apple Intelligence (or with it off) Memo looks broken on first use, contradicting the AGENTS.md local-path invariant.",
    "fix": "Check model availability before retrieval; if none, return a non-failed local answer: best-matching passages with timestamps and sources, plus one line on how to enable a model. Hide Try again when the cause is configuration.",
    "check": "Simulator with Apple Intelligence unavailable: asking \"What did we cover in class today?\" shows cited passages, no 'Didn't finish' badge.",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/memo.json",
-   "rank": 10
+   "rank": 10,
+   "resolution": "No model: Store+Chat answers from retrieve() with sources and AppleModel.onDeviceProblem, not failed (6aac721)."
   },
   {
    "id": "MEMO-09",
@@ -203,9 +210,10 @@
    "impact": "One accidental full swipe permanently forgets a confirmed memory (and redacts every Memo answer that cited it) with no undo. Deleting a note whose deliveries are pending shows an error on a screen that has already been dismissed, so it looks deleted but isn't.",
    "fix": "Disable full swipe for destructive actions, add a confirmation dialog or a short Undo snackbar (as Memory review already has) for every destructive path, and dismiss the note only when delete succeeds (return Bool from delete).",
    "check": "Full-swipe a confirmed memory: nothing is deleted until confirmed, or an Undo restores it. Delete a note with an in-flight action: the note stays open with the error.",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/production.json",
-   "rank": 13
+   "rank": 13,
+   "resolution": "Memory.swift: Forget swipe and voice Delete swipe have allowsFullSwipe false and a confirmationDialog; Drawer.swift: Delete chat confirms; Library.swift NoteView: Delete note confirms and dismisses only if the entry is gone (RecordingView delete too). Automations rule delete is not mine."
   },
   {
    "id": "SIM-10",
@@ -219,9 +227,10 @@
    "impact": "One tap in an overflow menu destroys good topic titles and fragments a lecture into one-line sections; the user cannot get the old structure back.",
    "fix": "Preview the new split and ask before applying, keep user-named or model-named titles when boundaries survive, give the new sections topic titles rather than timestamps, and offer Undo after applying.",
    "check": "Reorganize on the fixture lecture shows a preview; Cancel leaves both named chapters; after applying, Undo restores them.",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/simulator.json",
-   "rank": 14
+   "rank": 14,
+   "resolution": "Library.swift: Reorganize now opens a confirmationDialog saying it replaces current conversations including edited titles and cannot be undone. Preview/Undo/keeping titles need Core (Store.organize) and are NOT done."
   },
   {
    "id": "SIM-11",
@@ -235,9 +244,10 @@
    "impact": "Speaker names are hidden under controls, and at some scroll positions Back does not work, a navigation dead end.",
    "fix": "Use a standard navigation bar (inline title showing the recording name once scrolled) with a material background so content scrolls beneath a bar, not beneath free-floating circles.",
    "check": "Scroll the lecture: no text or chip is drawn under Back or More, and the recording title shows in the bar after scrolling.",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/simulator.json",
-   "rank": 15
+   "rank": 15,
+   "resolution": "Library.swift RecordingView: solid navigation bar (toolbarBackground visible, Palette.canvas) plus inline recording/conversation title, so content scrolls under a bar, not under free-floating buttons."
   },
   {
    "id": "SIM-18",
@@ -251,9 +261,10 @@
    "impact": "The flagship 'understands my life' question gets a one-line lookup; it looks like a canned shortcut, not an assistant.",
    "fix": "Person questions gather the person's confirmed memories plus recent cited recording excerpts and open requests, then answer in two or three cited sentences. Pattern shortcuts only when no model is available.",
    "check": "Eval case 'Who is Sam?' expects roommate + Denver move + hike photos, each cited.",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/simulator.json",
-   "rank": 16
+   "rank": 16,
+   "resolution": "MemoRoute.decide(modelReady:) sends who-questions to the model when ready; memory-only reply is the no-model fallback (6aac721). Eval q20/q21 pass via model."
   },
   {
    "id": "SIM-23",
@@ -267,9 +278,10 @@
    "impact": "Owner concern USER-02: faint video audio is treated as real people and events; the user cannot tell Memo to ignore it.",
    "fix": "Show unclear lines dimmed with an 'Unclear' marker; classify mostly-unclear recordings as 'Background audio' instead of 'Conversation'; add 'Background audio (ignore)' to the speaker sheet and an 'Ignore this recording' action that removes it from briefs, memory and people.",
    "check": "Fixture reels recording shows lines dimmed and labelled; choosing 'Background audio' for Speaker 2 removes the Flight item from Home.",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/simulator.json",
-   "rank": 17
+   "rank": 17,
+   "resolution": "Library.swift Line + transcriptLine: unclear lines (Clarity.isClear false) in Palette.tertiary with VoiceOver prefix \"Unclear\"; one Status line \"Mostly unclear background audio\" when Clarity.mostlyUnclear. Speaker-sheet \"Background audio\" choice, reclassifying kind and Ignore action are NOT done (need Core/SpeakerSheet)."
   },
   {
    "id": "SIM-29",
@@ -283,9 +295,10 @@
    "impact": "The person page contradicts itself and hides the very conversations the user wants; it looks broken.",
    "fix": "List recordings where the person is a labelled speaker or is named in the title/transcript, plus their open requests and suggestions. Derive 'Last heard' from the same query so they never disagree.",
    "check": "Fixture: Sam's page lists Lunch with Sam and the hike-photos follow-up.",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/simulator.json",
-   "rank": 18
+   "rank": 18,
+   "resolution": "conversations(with:) includes topics in which the person speaks; People count uses it (6aac721)."
   },
   {
    "id": "SIM-35",
@@ -299,9 +312,10 @@
    "impact": "The user is told to look in the wrong place (the fix is iOS Settings, not the Apps screen) with jargon ('requested operation'), and the retry loops.",
    "fix": "Map EventKit denial to 'Afterthought can’t add reminders. Allow access in Settings.' with an 'Open Settings' button (UIApplication.openSettingsURLString); keep the request pending and retry automatically when access changes.",
    "check": "Deny Reminders, approve a request: the card names Settings and its button opens the app's Settings page.",
-   "status": "open",
+   "status": "partly-fixed",
    "source": "prompts/audit/simulator.json",
-   "rank": 19
+   "rank": 19,
+   "resolution": "Store.accessDenied text tells the owner to allow access in Settings; connection-off text names Apps (6aac721). Open Settings button on the card still to add (Components.swift)."
   },
   {
    "id": "SIM-40",
@@ -315,9 +329,10 @@
    "impact": "Debug text in the product; the citation points at the wrong line, so users can't verify the claim.",
    "fix": "Render citations from the cited span only: recording title, timestamp and the quoted line. Keep retrieval summaries out of UI. Jump to the span that supports the sentence.",
    "check": "Flight answer's source row reads 'Recording · 4:20 · “My flight to Chicago is on Friday the ninth.”' and opens at 4:20.",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/simulator.json",
-   "rank": 20
+   "rank": 20,
+   "resolution": "Context.shown carries date and time for passages; citations never show retrieval notes or \"Background\" (6aac721)."
   },
   {
    "id": "SIM-44",
@@ -331,9 +346,10 @@
    "impact": "The core onboarding path for the target recorder reads like developer notes; users can't tell what to tap.",
    "fix": "Lead with one primary action ('Connect Plaud' → Apps detail, or 'Choose a folder'), show current state (connected, last check, next check), and move the manual export steps into a collapsed help item. Never show tool identifiers.",
    "check": "Copy review: no snake_case identifiers; every referenced button exists on screen.",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/simulator.json",
-   "rank": 21
+   "rank": 21,
+   "resolution": "Settings.swift RecorderView: 'Connect Plaud' NavigationLink to Apps replaces tool-name text; steps no longer reference a nonexistent Check now; help collapsed."
   },
   {
    "id": "SIM-52",
@@ -347,9 +363,10 @@
    "impact": "Navigation is hard to read and partly unreachable for users who need large text.",
    "fix": "At accessibility sizes, widen the drawer to full width, put the count under the label, let the list scroll above the footer, and disable mid-word hyphenation for single-word labels.",
    "check": "At AX5 every drawer item reads whole and Settings/Apps are reachable.",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/simulator.json",
-   "rank": 22
+   "rank": 22,
+   "resolution": "Drawer.swift: chat and item labels wrap at accessibility sizes, minimumScaleFactor 0.6 to avoid mid-word hyphenation; list already scrolls above the footer. Drawer width is set in Root.swift (not mine) and still needs widening at AX sizes."
   },
   {
    "id": "SIM-53",
@@ -363,9 +380,10 @@
    "impact": "At large text, Home and Heard rows lose the very words that identify them.",
    "fix": "At accessibility sizes stack the badge above the text (or show the date inline as text), remove lineLimit on titles, and let metadata wrap.",
    "check": "At AX5 Home shows full follow-up titles and readable dates.",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/simulator.json",
-   "rank": 23
+   "rank": 23,
+   "resolution": "MemoView.swift HeardRow and People.swift TopicRow: at accessibility sizes the tile/time stacks above the text and lineLimits are removed. LibraryRow already did so. Home follow-up rows live in Root/Home (not mine), not checked."
   },
   {
    "id": "A11Y-01",
@@ -1259,9 +1277,10 @@
    "impact": "Small tap targets across the app, against the 44 pt rule in SPEC.md.",
    "fix": "Give text buttons a minimum 44 pt hit area (contentShape + frame(minHeight: 44)).",
    "check": "Inspect: no tappable element shorter than 44 pt.",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/simulator.json",
-   "rank": 79
+   "rank": 79,
+   "resolution": "Memory.swift decisionButtons: minHeight 44 moved inside the Dismiss label; MemoView.swift \"N sources\" button now 44 pt. Skip setup is in Intro.swift (not mine)."
   },
   {
    "id": "A11Y-10",
@@ -2359,7 +2378,8 @@
    "check": "Erase and restore dialogs' messages are <= 2 short sentences.",
    "status": "duplicate",
    "source": "prompts/audit/design.json",
-   "rank": 148
+   "rank": 148,
+   "resolution": "Covered by DESIGN-02 copy pass."
   },
   {
    "id": "SIM-49",
@@ -2375,7 +2395,8 @@
    "check": "Copy audit: no footer longer than one sentence.",
    "status": "duplicate",
    "source": "prompts/audit/simulator.json",
-   "rank": 149
+   "rank": 149,
+   "resolution": "Covered by DESIGN-02 copy pass."
   }
  ]
 }

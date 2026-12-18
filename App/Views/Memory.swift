@@ -11,6 +11,7 @@ struct MemoryView: View {
   @State private var questions = [PersonQuestion]()
   @State private var lastReview: Memory?
   @State private var accepted = false
+  @State private var forgetting: Memory?
 
   private func review(_ m: Memory, keep: Bool) {
     guard store.memories.contains(m) else { return }
@@ -106,8 +107,8 @@ struct MemoryView: View {
               }
               .listRowBackground(Color.clear)
               .listRowSeparatorTint(Palette.hairline)
-              .swipeActions {
-                Button("Forget", systemImage: "trash", role: .destructive) { store.remove(Memory.self, m.id) }
+              .swipeActions(allowsFullSwipe: false) {
+                Button("Forget", systemImage: "trash", role: .destructive) { forgetting = m }
               }
             }
           } header: {
@@ -137,6 +138,12 @@ struct MemoryView: View {
     }
     .searchable(text: $query, prompt: "Search memory")
     .navigationTitle("Memory")
+    .confirmationDialog("Forget this memory?", isPresented: Binding(get: { forgetting != nil }, set: { if !$0 { forgetting = nil } }), titleVisibility: .visible, presenting: forgetting) { m in
+      Button("Forget", role: .destructive) { store.remove(Memory.self, m.id) }
+      Button("Cancel", role: .cancel) {}
+    } message: { _ in
+      Text("Memo stops using it, and answers that cited it are redacted. This can’t be undone.")
+    }
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
@@ -203,9 +210,10 @@ private struct Suggestion: View {
 
   @ViewBuilder private var decisionButtons: some View {
     Button("Keep") { decide(true) }.buttonStyle(.chip)
-    Button("Dismiss") { decide(false) }
-      .font(Typeface.callout).foregroundStyle(Palette.secondary).buttonStyle(.press).padding(.horizontal, Space.xs)
-      .frame(minHeight: 44)
+    Button { decide(false) } label: {
+      Text("Dismiss").frame(minHeight: 44).contentShape(Rectangle())
+    }
+    .font(Typeface.callout).foregroundStyle(Palette.secondary).buttonStyle(.press).padding(.horizontal, Space.xs)
   }
 
   private var editLink: some View {
@@ -367,6 +375,7 @@ struct VoicesView: View {
   @Environment(Store.self) private var store
   @AppStorage("voices.enabled") private var enabled = false
   @State private var enrolling: Enrollment?
+  @State private var deletingVoice: Voice?
 
   struct Enrollment: Identifiable {
     let id = UUID()
@@ -402,8 +411,8 @@ struct VoicesView: View {
         Section("Other people") {
           ForEach(store.voices.filter { !$0.isOwner }) { v in
             Row(v.name, detail: "\(v.samples) sample\(v.samples == 1 ? "" : "s")")
-              .swipeActions {
-                Button("Delete", systemImage: "trash", role: .destructive) { store.remove(Voice.self, v.id) }
+              .swipeActions(allowsFullSwipe: false) {
+                Button("Delete", systemImage: "trash", role: .destructive) { deletingVoice = v }
               }
           }
           Button("Add someone") { enrolling = Enrollment(owner: false) }
@@ -422,6 +431,12 @@ struct VoicesView: View {
     .formStyle()
     .navigationTitle("Voices")
     .navigationBarTitleDisplayMode(.inline)
+    .confirmationDialog("Delete this voice profile?", isPresented: Binding(get: { deletingVoice != nil }, set: { if !$0 { deletingVoice = nil } }), titleVisibility: .visible, presenting: deletingVoice) { v in
+      Button("Delete", role: .destructive) { store.remove(Voice.self, v.id) }
+      Button("Cancel", role: .cancel) {}
+    } message: { v in
+      Text("Memo stops recognising \(v.name) by voice.")
+    }
     .sheet(item: $enrolling) { e in EnrollSheet(owner: e.owner) }
   }
 }
