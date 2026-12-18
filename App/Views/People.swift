@@ -57,7 +57,7 @@ struct PeopleView: View {
         .padding(.horizontal, Space.page)
       }
     }
-    .searchable(text: $query, prompt: "Name, role, or something you talked about")
+    .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Name, role, or something you talked about")
     .task(id: SearchInput(names: all.map(\.name), memories: store.memories, topics: store.topics, rows: store.rows)) {
       documents = [:]
       results = []
@@ -230,7 +230,7 @@ struct PersonView: View {
       .listRowSeparatorTint(Palette.hairline)
     }
     .plainRows()
-    .searchable(text: $query, prompt: "Search conversations with \(name)")
+    .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search conversations with \(name)")
     .navigationTitle(name)
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {

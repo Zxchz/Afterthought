@@ -132,7 +132,7 @@ struct AppsView: View {
       }
     }
     .plainRows()
-    .searchable(text: $query, prompt: "Find an app or server")
+    .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Find an app or server")
     .onChange(of: query) { requestedRegistry = "" }
     .task(id: requestedRegistry) { await search() }
     .navigationTitle("Apps")

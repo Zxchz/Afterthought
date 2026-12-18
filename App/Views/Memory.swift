@@ -94,7 +94,7 @@ struct MemoryView: View {
               .listRowSeparatorTint(Palette.hairline)
           }
         } header: {
-          header("To review", detail: "Keep what Memo should remember. Edit to correct or add details.")
+          header("To review", detail: "Keep what Memo should remember.")
         }
       }
       ForEach(MemoryKind.allCases, id: \.self) { kind in
@@ -136,7 +136,7 @@ struct MemoryView: View {
       let found = await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
       if !Task.isCancelled && store.canProcess { questions = found }
     }
-    .searchable(text: $query, prompt: "Search memory")
+    .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search memory")
     .navigationTitle("Memory")
     .confirmationDialog("Forget this memory?", isPresented: Binding(get: { forgetting != nil }, set: { if !$0 { forgetting = nil } }), titleVisibility: .visible, presenting: forgetting) { m in
       Button("Forget", role: .destructive) { store.remove(Memory.self, m.id) }
