@@ -1,3 +1,24 @@
+# Afterthought 0.5 · Production pass: clarity, grounded Memo, memory import · 18 December 2026
+
+Brief: `prompts/production-pass.md`. Branch `production-pass`. Audit, verdicts and ranked backlog: `prompts/backlog.json`. Schema 4: no table change. Older apps refuse the store, because memories may now carry the new `imported` basis. Export format is unchanged. `SourceRef.batch` is optional, so older rows decode.
+
+- **Background speech (owner report).** New `Clarity` scores each line from recognizer confidence (at least 0.4) and text coherence. Unclear lines make no dates, asks, promises, task suggestions, memories or people questions, and they are left out of Memo's evidence. The transcript dims them, and a mostly unclear recording is classed as Background audio.
+- **People questions (owner report).** Filler words, interjections, question words, and assistant or product names (Claude, ChatGPT, Alexa, Siri, Memo) are never asked about.
+- **Briefs.** A date binds to an event in the same clause. "Saturday the tenth" uses the day number. Practice exams and "time to test" are not events. "Before then" names the day. Follow-ups end at a word boundary.
+- **Memo.** Retrieval and routing moved to Core and run off the main actor. New instructions: cite item numbers, name the speaker, abstain when the items don't answer, and make at most one specific offer. Citation lists, ranges and bracketed times are normalised. "Who is Sam?" uses the model when one is ready. With no model, Memo answers from search instead of failing. Questions that start with "Remember what…" are no longer saved as facts. Quoted speech no longer triggers the false-receipt guard. Follow-ups keep the last grounded answer. Sources show the date and time only.
+- **Memory import.** Memory: + › Import from another assistant. You copy a prompt, then paste the reply or open a text, Markdown or JSON export (also from Files or another app). Parsing uses rules only. Instructions and secrets are held back, and conflicts show the existing memory. Items arrive as suggestions labelled "Imported from ChatGPT" and linked to their batch. You can keep all of a batch or remove it in one action. Re-imports and restarts add nothing twice, and the pasted text isn't kept.
+- **Screens.** Settings, Apps and NotePin copy is cut to one sentence per control, with no developer identifiers. Activity groups Needs attention, Pending, Suggestions and Verified. The recording screen has a solid bar. Destructive actions ask first and have no full-swipe. Refused iOS access offers Open Settings. Appearance offers Automatic. Accessibility text sizes stack Home rows and keep drawer labels whole.
+
+| Check | Observed |
+| --- | --- |
+| All suites | 22 passed in one run (README commands plus new `ClarityTests` with 35 checks and `MemoryImportTests` with 52). The Debug Simulator build succeeded. |
+| Memo eval (`Tests/MemoEval.swift`, 36 synthetic questions, Apple on-device model on this Mac) | Baseline 29/36 all checks (routing 36, evidence 22/26, answers 23/26, abstentions 4/7, cited 10/24). After: 33/36 (routing 36, evidence 26/26, answers 25/26, abstentions 5/7, cited 15/26). Still failing: q27 (a name from background audio), q33 (attribution), q35 (repeats an injected line). |
+| iOS 27 Simulator, synthetic library | Home shows the right dates and follow-ups and no reels items. The import flow works from paste to review to suggestions. The reels recording is dimmed and labelled. Automatic follows dark mode. AX5 Home and drawer have no truncation. Screenshots are in `Screenshots/fixed/` (gitignored). |
+
+**Not verified.** No physical device in this pass. Clarity thresholds aren't calibrated on real NotePin audio, and Parakeet lines carry no confidence, so for them only the text check applies. VoiceOver was checked by tree reads, not by listening. Medium and low backlog items are mostly still open. The trust setting and cloud-by-default answering wait for the owner (DEC-01, DEC-02). No release gate advanced.
+
+---
+
 # Afterthought 0.4 · Recording briefs and a daily Home · 18 December 2026
 
 Steps 2 and 4 of the [product review](research/2026-12-17-product-review.md), model-free first. No schema, export or policy change: briefs are derived from transcripts on demand, cached in memory by a transcript signature, cleared on erase, and never stored or backed up. Heard asks are suggestions and never become actions on their own.
