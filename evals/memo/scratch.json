@@ -1,0 +1,27 @@
+{
+  "date" : "2026-12-18T16:59:58Z",
+  "label" : "scratch",
+  "model" : "Apple on-device (macOS Version 27.2.1 (Build 26B131)), greedy, no tools",
+  "results" : [
+    {
+      "answer" : "- The speaker said the midterm covers chapters four through seven [1].\n- You said you would read chapter seven before Tuesday [1].",
+      "answerOK" : false,
+      "citeOK" : false,
+      "evidenceBytes" : 3328,
+      "evidenceOK" : true,
+      "id" : "q33",
+      "question" : "Who said the midterm covers chapter seven?",
+      "route" : "model",
+      "routeOK" : true,
+      "seconds" : 2.0121160745620728
+    }
+  ],
+  "summary" : {
+    "abstentions" : "n/a",
+    "all checks" : "0/1",
+    "answers" : "0/1",
+    "cited expected evidence" : "0/1",
+    "evidence recall" : "1/1",
+    "routing" : "1/1"
+  }
+}

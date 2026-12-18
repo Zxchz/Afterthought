@@ -1,0 +1,512 @@
+[
+ {
+  "id": "SIM-10",
+  "area": "Recording",
+  "title": "Reorganize conversations runs instantly, discards named chapters and has no undo",
+  "evidence": "Screenshots/audit/reorganize-destroys-chapter-titles-light.png: after More > Reorganize conversations on ECON 101 lecture, the chapters 'Price elasticity of demand' and 'Midterm and problem set' were replaced by six 'Conversation at 0:00 / 6:42 / 10:55 / 18:20 / 25:30…' sections. No confirmation, no preview, no Undo.",
+  "severity": "high",
+  "impact": "One tap in an overflow menu destroys good topic titles and fragments a lecture into one-line sections; the user cannot get the old structure back.",
+  "fix": "Preview the new split and ask before applying, keep user-named or model-named titles when boundaries survive, give the new sections topic titles rather than timestamps, and offer Undo after applying.",
+  "check": "Reorganize on the fixture lecture shows a preview; Cancel leaves both named chapters; after applying, Undo restores them."
+ },
+ {
+  "id": "SIM-11",
+  "area": "Recording",
+  "title": "Floating Back and More buttons cover transcript content, and taps on Back can hit the content underneath",
+  "evidence": "Screenshots/audit/citation-jump-floating-controls-light.png: the Back button sits on top of 'Speaker 2 10:55'. Screenshots/audit/recording-back-overlaps-speaker-chips-light.png: Back covers the 'You' speaker chip. The simulator hit-test reported the transcript line, not More, at the More button's centre. Screenshots/audit/back-button-blocked-by-chip-light.png: in Lunch with Sam scrolled so the 'You' speaker chip sits under Back, two taps on Back did nothing visible and the hit-test resolved to the 'You' chip (Button 36,85,97,79), not Back.",
+  "severity": "high",
+  "impact": "Speaker names are hidden under controls, and at some scroll positions Back does not work, a navigation dead end.",
+  "fix": "Use a standard navigation bar (inline title showing the recording name once scrolled) with a material background so content scrolls beneath a bar, not beneath free-floating circles.",
+  "check": "Scroll the lecture: no text or chip is drawn under Back or More, and the recording title shows in the bar after scrolling."
+ },
+ {
+  "id": "SIM-12",
+  "area": "Recording",
+  "title": "Tapping a transcript line without audio raises a 'Something went wrong' alert",
+  "evidence": "Screenshots/audit/transcript-tap-something-went-wrong-light.png: tapping 'Now the exam…' shows an alert 'Something went wrong / Import the matching audio file to play this timestamp.' after about 2.3 s.",
+  "severity": "medium",
+  "impact": "An expected state (audio not on this device) is presented as a failure, with a modal the user must dismiss each time.",
+  "fix": "When audio is unavailable, lines are not play buttons (or a single inline note under the header explains it). Reserve 'Something went wrong' for real failures and name what failed.",
+  "check": "With audio offline, tapping a line shows no alert; VoiceOver does not announce lines as buttons that do nothing."
+ },
+ {
+  "id": "SIM-13",
+  "area": "Recording",
+  "title": "Audio offline explanation is technical and contradicts 'Recorded here'",
+  "evidence": "Screenshots/audit/recording-audio-offline-copy-light.png: header says 'Recorded here', then 'Audio offline · restore playback' expands to 'Import the same file to reconnect playback without creating new requests. A new encoding may have different bytes.'",
+  "severity": "medium",
+  "impact": "A first-time user does not know why audio is missing or what 'encoding' and 'bytes' mean.",
+  "fix": "One short sentence: 'The audio file isn't on this iPhone. Attach the original to play it.' Say where it went if known (offloaded, deleted, imported elsewhere). Drop the bytes/encoding caveat or move it to an error after a mismatch.",
+  "check": "Copy review: one sentence, no jargon, matches the recording's origin."
+ },
+ {
+  "id": "SIM-14",
+  "area": "Recording",
+  "title": "Heard section shows two contradictory Midterm dates with no conflict flag",
+  "evidence": "Screenshots/audit/recording-econ-top-light.png: 'Midterm · Fri 18 · Today · 0:04' and 'Midterm · Thu 24 · In 6 days · 25:30' both listed as facts.",
+  "severity": "medium",
+  "impact": "The user cannot tell which date is right; Memo appears not to notice its own contradiction.",
+  "fix": "Merge mentions of the same event within a recording; keep the explicit date and show the other as a weaker mention, or mark 'Two dates heard' and ask.",
+  "check": "Fixture lecture's Heard section lists one Midterm (Thu 24) or a single row flagged as conflicting."
+ },
+ {
+  "id": "SIM-15",
+  "area": "Recording",
+  "title": "Chapters are labelled 'conversations'",
+  "evidence": "Screenshots/audit/recording-requests-chapters-light.png: section '2 conversations' lists 'Price elasticity of demand' and 'Midterm and problem set' inside one lecture; the overflow item is 'Reorganize conversations'.",
+  "severity": "low",
+  "impact": "Confusing vocabulary: one lecture is one conversation; these are topics or sections.",
+  "fix": "Call them topics (or sections) everywhere: list header, menu item and VoiceOver.",
+  "check": "No 'conversations' wording for sub-sections of a single recording."
+ },
+ {
+  "id": "SIM-16",
+  "area": "Chat",
+  "title": "Citation chips omit the quoted text and expansion state for VoiceOver",
+  "evidence": "Chat 'Midterm prep': '1 source' button has no expanded/collapsed value; the expanded row reads only '1, ECON 101 lecture, 26:02' with no quote.",
+  "severity": "low",
+  "impact": "A VoiceOver user must open the recording to learn what the source says.",
+  "fix": "Add accessibilityValue 'expanded/collapsed' to the sources toggle and include the quoted excerpt in each source row's label.",
+  "check": "Inspect: '1 source' reports a state; source row label contains the quoted line."
+ },
+ {
+  "id": "SIM-17",
+  "area": "Drawer",
+  "title": "Drawer leaves the Home screen behind it reachable by VoiceOver",
+  "evidence": "Screenshots/audit/drawer-light.png; inspect with the drawer open still lists 'Coming up', 'Follow-ups' headings and the 'Add' composer button from the dimmed Home screen.",
+  "severity": "medium",
+  "impact": "VoiceOver users swipe into hidden content behind the drawer and lose their place.",
+  "fix": "Mark the main content accessibilityHidden while the drawer is open and make the scrim an accessible 'Close menu' button; support the escape gesture.",
+  "check": "Inspect with drawer open lists only drawer items plus a close control."
+ },
+ {
+  "id": "SIM-18",
+  "area": "Memo",
+  "title": "'Who is Sam?' answers from one memory and ignores everything Sam said",
+  "evidence": "Screenshots/audit/chat-who-is-sam-thin-light.png: reply is only 'Sam is your roommate [1]' (no full stop, no provider line, single memory source), although the library has Lunch with Sam (moving to Denver 16 March, wants the hike photos, goodbye dinner).",
+  "severity": "high",
+  "impact": "The flagship 'understands my life' question gets a one-line lookup; it looks like a canned shortcut, not an assistant.",
+  "fix": "Person questions gather the person's confirmed memories plus recent cited recording excerpts and open requests, then answer in two or three cited sentences. Pattern shortcuts only when no model is available.",
+  "check": "Eval case 'Who is Sam?' expects roommate + Denver move + hike photos, each cited."
+ },
+ {
+  "id": "SIM-19",
+  "area": "Memo",
+  "title": "Denver answer cites raw timestamps without sources, cites the wrong line and misses the main fact",
+  "evidence": "Screenshots/audit/chat-denver-uncited-timestamps-light.png: '• Sam said the job in Denver starts March 16th [0:41]. • He also mentioned he still has to find an apartment [0:30].' No sources control under the reply. 0:30 is the user's 'Sorry, what? March this year?', not the apartment line (0:41). The move itself (0:12 'I'm taking the job in Denver and I move in March') is omitted.",
+  "severity": "high",
+  "impact": "Citations cannot be tapped or checked, one is wrong, and the answer leaves out the headline.",
+  "fix": "Require numbered citations that map to retrieved spans; strip or repair model-invented '[m:ss]' markers; validate each citation's span supports its sentence; always attach the sources control.",
+  "check": "Eval: Denver question cites 0:12 and 0:41, every reply with a factual claim shows 'n sources'."
+ },
+ {
+  "id": "SIM-20",
+  "area": "Memo",
+  "title": "Replies are inconsistent in form: provider line, punctuation and citation style vary",
+  "evidence": "Screenshots/audit/chat-denver-uncited-timestamps-light.png and chat-who-is-sam-thin-light.png: some replies end with an 'On‑device' line, the Sam and jazz replies don't; 'Sam is your roommate [1]' has no full stop; bullets for one-line answers; 'The Mom mentioned…' (chat-dentist-abstain-light.png).",
+  "severity": "medium",
+  "impact": "The assistant feels stitched together from different code paths.",
+  "fix": "One reply renderer: plain prose for short answers, bullets only for 3+ items, consistent sentence punctuation, the provider shown once in the header (not under each reply) or consistently under all.",
+  "check": "Ask the four fixture questions; every reply follows the same layout."
+ },
+ {
+  "id": "SIM-21",
+  "area": "Chat",
+  "title": "New replies land behind the composer; the thread does not scroll to show them",
+  "evidence": "Screenshots/audit/chat-dentist-abstain-light.png: after sending 'What did my dentist say last week?', the reply is cut off at the composer ('The Mom mentioned the dentist…') until the user scrolls.",
+  "severity": "medium",
+  "impact": "Users think the reply stopped mid-sentence.",
+  "fix": "Keep the thread pinned to the bottom while a reply streams, unless the user scrolled up; add bottom content inset equal to composer height.",
+  "check": "Send three questions in a row; each full reply is visible without manual scrolling."
+ },
+ {
+  "id": "SIM-22",
+  "area": "Intelligence",
+  "title": "Intelligence screen discards a provider choice silently and uses different names from the chat header",
+  "evidence": "Screenshots/audit/intelligence-long-copy-light.png: chat header reads 'On-device'; the screen calls it 'On this iPhone'. Selecting 'Apple Private Cloud' then Back returns to chat with 'On-device' unchanged and no prompt. The footer is four sentences about ChatGPT, Ollama, Claude, Gemini and Copilot plans. Settings calls the same row 'AI model, On this iPhone' (Screenshots/audit/settings-light.png): three names for one setting.",
+  "severity": "medium",
+  "impact": "Users think they switched providers when they didn't; the copy reads like a pricing FAQ.",
+  "fix": "Apply choices immediately (with a privacy confirmation for cloud options) or confirm discard on Back. Use one name for each option everywhere. Cut the footer to one sentence and move plan details into each provider's own screen.",
+  "check": "Pick another provider and go Back: either it is applied or a discard prompt appears. Header and screen use the same label."
+ },
+ {
+  "id": "SIM-23",
+  "area": "Recording",
+  "title": "Background-media recording looks like a normal conversation and offers no way to mark it",
+  "evidence": "Screenshots/audit/reels-recording-light.png: 'Recording · Conversation · 2 speakers' with gibberish lines ('Bro what is wobble wobble the guy in the') in the same style as clear speech. Screenshots/audit/speaker-sheet-reels-light.png: the speaker sheet offers Me, Sam, Priya, Mom or Someone new, but no 'Background audio / not a person'.",
+  "severity": "high",
+  "impact": "Owner concern USER-02: faint video audio is treated as real people and events; the user cannot tell Memo to ignore it.",
+  "fix": "Show unclear lines dimmed with an 'Unclear' marker; classify mostly-unclear recordings as 'Background audio' instead of 'Conversation'; add 'Background audio (ignore)' to the speaker sheet and an 'Ignore this recording' action that removes it from briefs, memory and people.",
+  "check": "Fixture reels recording shows lines dimmed and labelled; choosing 'Background audio' for Speaker 2 removes the Flight item from Home."
+ },
+ {
+  "id": "SIM-24",
+  "area": "Library",
+  "title": "A recording's topics are always expanded, so one lecture fills the first screen",
+  "evidence": "Screenshots/audit/library-list-light.png: ECON 101 lecture shows '7 conversations' and all seven topic rows inline; Lunch with Sam, the reels recording and older items are below the fold.",
+  "severity": "medium",
+  "impact": "The library is hard to scan; long recordings bury everything else.",
+  "fix": "Show one row per recording with a topic count; expand topics on tap or only in search results.",
+  "check": "Library first screen shows at least four recordings with the fixture loaded."
+ },
+ {
+  "id": "SIM-25",
+  "area": "Library",
+  "title": "Audio status is called 'Audio removed' in the list and 'Audio offline' in the recording",
+  "evidence": "Screenshots/audit/library-list-light.png ('… Recorded here · Audio removed') vs Screenshots/audit/recording-econ-top-light.png ('Audio offline · restore playback').",
+  "severity": "low",
+  "impact": "Users can't tell whether the audio was deleted or is just not downloaded.",
+  "fix": "One term and one meaning for each state (for example 'Audio not on this iPhone').",
+  "check": "grep the Views for 'Audio removed' and 'Audio offline': one shared string."
+ },
+ {
+  "id": "SIM-26",
+  "area": "Library",
+  "title": "Library search misses memories and has no date, speaker or exact-quote filters",
+  "evidence": "Screenshots/audit/library-search-memory-miss-light.png: searching 'roommate' says 'No matches' though the confirmed memory 'Sam is your roommate' exists. Screenshots/audit/library-search-denver-light.png: no filter controls.",
+  "severity": "medium",
+  "impact": "SPEC.md Library destination promises search over claims with date and speaker filters and an exact quote toggle; users can't find what Memo knows.",
+  "fix": "Include memories, requests and notes in results grouped by type; add date and speaker filter chips and an exact-phrase toggle.",
+  "check": "Search 'roommate' returns the memory; a Speaker filter narrows 'Denver' to Sam's line."
+ },
+ {
+  "id": "SIM-27",
+  "area": "Library",
+  "title": "Search placeholder is truncated",
+  "evidence": "Screenshots/audit/library-list-light.png: 'Search recordings, conversations and n…'.",
+  "severity": "low",
+  "impact": "Looks unfinished at default text size.",
+  "fix": "Shorten to 'Search'.",
+  "check": "Placeholder fits at default and large sizes."
+ },
+ {
+  "id": "SIM-28",
+  "area": "Notes",
+  "title": "New note editor has no placeholder or accessibility label",
+  "evidence": "Add > Write a note: empty TextArea with no label in inspect; screen shows only a cursor.",
+  "severity": "low",
+  "impact": "VoiceOver announces an unnamed text area; sighted users get no hint.",
+  "fix": "Add a placeholder ('Note') and accessibilityLabel.",
+  "check": "Inspect shows the text area labelled."
+ },
+ {
+  "id": "SIM-29",
+  "area": "People",
+  "title": "Sam's page says 'No conversations with Sam yet' while Sam speaks in Lunch with Sam",
+  "evidence": "Screenshots/audit/person-sam-no-conversations-light.png: 'Last heard Yesterday · Voice not saved' above 'Conversations: No conversations with Sam yet.' Lunch with Sam has six lines labelled Sam (Screenshots/audit/memory-source-opens-lunch-light.png). The open request 'Send me the photos from the hike' is not shown either.",
+  "severity": "high",
+  "impact": "The person page contradicts itself and hides the very conversations the user wants; it looks broken.",
+  "fix": "List recordings where the person is a labelled speaker or is named in the title/transcript, plus their open requests and suggestions. Derive 'Last heard' from the same query so they never disagree.",
+  "check": "Fixture: Sam's page lists Lunch with Sam and the hike-photos follow-up."
+ },
+ {
+  "id": "SIM-30",
+  "area": "Memory",
+  "title": "Memory sources name 'Recording' instead of the recording title",
+  "evidence": "Screenshots/audit/memory-light.png: suggestion source reads '“I'm allergic to peanuts…” · Recording · 5:00'; the detail reads 'Recording · 5:00 · Dec 17, 2026', but it opens Lunch with Sam. The reels recording is also literally titled 'Recording'.",
+  "severity": "medium",
+  "impact": "Users can't tell where a memory came from, and may think it came from the background-video recording.",
+  "fix": "Show the recording's title (and date) in every source line; give untitled recordings a dated fallback title such as 'Recording, Wed 16 Dec 11:40 PM'.",
+  "check": "Peanut suggestion source reads 'Lunch with Sam · 5:00'."
+ },
+ {
+  "id": "SIM-31",
+  "area": "Memory",
+  "title": "Suggestion card cannot be swiped and its Dismiss and Edit targets are 33 pt tall",
+  "evidence": "Screenshots/audit/memory-light.png; inspect: 'Dismiss' 95x33, 'Edit' 348x33. Swiping the suggestion left does nothing, while confirmed rows swipe to Forget. The card also shows two chevrons (quote row and button row).",
+  "severity": "medium",
+  "impact": "Below the 44 pt minimum; SPEC.md says review memories by swipe or labelled buttons; inconsistent gestures between suggestions and confirmed rows.",
+  "fix": "Make Keep/Dismiss/Edit at least 44 pt tall, add leading/trailing swipe (Keep / Dismiss) with Undo, and keep one disclosure affordance.",
+  "check": "Inspect shows all three buttons ≥44 pt; swipe left dismisses with Undo toast."
+ },
+ {
+  "id": "SIM-32",
+  "area": "Memory",
+  "title": "'Remember that I like jazz' is filed under Notes, not Preferences",
+  "evidence": "Memory screen after the chat command: 'Notes' section contains 'You like jazz, From Chat' while 'Preferences' holds 'You prefer oat milk in coffee'. The chat reply was just 'You like jazz · Saved to memory' with no kind shown.",
+  "severity": "low",
+  "impact": "Memories land in a catch-all bucket; browsing by kind becomes useless.",
+  "fix": "Classify chat-saved memories with the same rules as suggestions (likes/prefers → Preferences); show the kind in the confirmation with a one-tap change.",
+  "check": "Saying 'Remember that I like jazz' files it under Preferences."
+ },
+ {
+  "id": "SIM-33",
+  "area": "People",
+  "title": "Same feature has three names: Speaker recognition, Voices, Tell speakers apart",
+  "evidence": "Screenshots/audit/people-light.png ('Speaker recognition · Off · new recordings won’t separate speakers') opens a screen titled 'Voices' (Screenshots/audit/voices-light.png) with a toggle 'Tell speakers apart'. Recordings still show Speaker 1/Speaker 2 with it off.",
+  "severity": "low",
+  "impact": "Users can't map settings to behavior; the 'won't separate speakers' copy is contradicted by the transcripts.",
+  "fix": "One name for the feature across row, screen title and toggle; describe what Off actually does.",
+  "check": "Copy review across People, Settings and the Voices screen."
+ },
+ {
+  "id": "SIM-34",
+  "area": "People",
+  "title": "Search fields sit at the bottom on People, Person and Memory but at the top in Library",
+  "evidence": "Screenshots/audit/people-light.png and memory-light.png (floating bottom search, placeholder 'Name, role, or something you talked…' truncated) vs Screenshots/audit/library-list-light.png (top search).",
+  "severity": "low",
+  "impact": "Inconsistent component placement; the floating bottom bar also covers the last row while scrolling.",
+  "fix": "Pick one search placement (the system .searchable in the navigation bar) for all list screens.",
+  "check": "All four screens use the same search component."
+ },
+ {
+  "id": "SIM-35",
+  "area": "Activity",
+  "title": "Permission-denied failure says 'Enable the requested operation in Apps' and offers only a retry that cannot succeed",
+  "evidence": "Screenshots/audit/activity-denied-error-light.png: after Approve and Don't Allow on the Reminders prompt, the card reads 'Didn’t go through · Enable the requested operation in Apps and review again.' with 'Review again'. Review again just resets to Needs approval.",
+  "severity": "high",
+  "impact": "The user is told to look in the wrong place (the fix is iOS Settings, not the Apps screen) with jargon ('requested operation'), and the retry loops.",
+  "fix": "Map EventKit denial to 'Afterthought can’t add reminders. Allow access in Settings.' with an 'Open Settings' button (UIApplication.openSettingsURLString); keep the request pending and retry automatically when access changes.",
+  "check": "Deny Reminders, approve a request: the card names Settings and its button opens the app's Settings page."
+ },
+ {
+  "id": "SIM-36",
+  "area": "Apps",
+  "title": "After access is denied, 'Allow access' stays and does nothing",
+  "evidence": "Screenshots/audit/apple-calendar-denied-light.png: 'Access wasn’t allowed. You can change this in Settings › Privacy & Security.' sits under an enabled 'Allow access' button; tapping it again shows no prompt and no change.",
+  "severity": "medium",
+  "impact": "A dead-end button; the user must find the setting themselves.",
+  "fix": "When status is denied, replace the button with 'Open Settings' that deep-links to the app's settings page.",
+  "check": "Deny once: the button reads Open Settings and opens Settings."
+ },
+ {
+  "id": "SIM-37",
+  "area": "Activity",
+  "title": "Activity cards don't say which recording a request came from and aren't tappable for evidence",
+  "evidence": "Screenshots/audit/activity-light.png: 'Heard in a recording' without a title or time; the card body is static text, only Approve/Decline/Edit act. Decline (92x33) and Edit (48x33) are below 44 pt.",
+  "severity": "medium",
+  "impact": "SPEC.md: tapping an Activity item opens evidence and attempts. Users can't check context before approving; small targets.",
+  "fix": "Show 'ECON 101 lecture · 40:10' as a link on the card, make the card open the request detail, and make every button at least 44 pt.",
+  "check": "Inspect: card is a button; source line names the recording; all buttons ≥44 pt."
+ },
+ {
+  "id": "SIM-38",
+  "area": "Apps",
+  "title": "Apps list mixes two TickTick entries and gives no connection state",
+  "evidence": "Screenshots/audit/apps-light.png: 'TickTick — Sign in to TickTick…' and 'TickTick with API token — Tasks with verified delivery…' side by side; every row shows the same + icon whether or not access was requested or denied (Apple Calendar and Reminders still shows + after Reminders was denied).",
+  "severity": "low",
+  "impact": "Users don't know which TickTick to pick or what is already connected.",
+  "fix": "One TickTick row with the method chosen inside; show state text (Connected, Not allowed, Not set up) on each row.",
+  "check": "After denying Reminders, the Apple row reads 'Not allowed'."
+ },
+ {
+  "id": "SIM-39",
+  "area": "Memo",
+  "title": "Flight answer states a past date as fact, contradicting Home, and never flags that the source is unclear background audio",
+  "evidence": "Screenshots/audit/chat-flight-past-date-dark.png: tapping Home's suggested 'What do I need to know for the flight?' yields 'Flight to Chicago is on Friday, December 9, 2026 [1]' (nine days ago, while Home says Today) plus filler ('You may need to prepare for travel…') and 'Would you like me to pull the full conversation…?'.",
+  "severity": "high",
+  "impact": "Memo suggests a question, then answers it with a stale, contradictory date from gibberish background audio, without the uncertainty SPEC.md requires ('flags uncertainty and challenges a weak assumption').",
+  "fix": "Pass line clarity and resolved dates into the answer context; when a date is past or weekday/day disagree, say so ('You heard Friday the ninth, which was 9 Dec — this came from unclear background audio'). Drop generic filler and offers to do what Memo can already do.",
+  "check": "Eval case: flight question answers with an explicit uncertainty note and no invented prep advice."
+ },
+ {
+  "id": "SIM-40",
+  "area": "Chat",
+  "title": "Citation rows show internal retrieval metadata",
+  "evidence": "Screenshots/audit/chat-source-internal-metadata-dark.png: source 1 reads 'Recording · Recorded Dec 16, 2026 at 11:40 PM · 0:30–5:30 · whole conversation · Kind: conversation. Dates heard: Flight Friday [4:20]'. Tapping it highlights the 0:30 gibberish line, not the 4:20 flight line.",
+  "severity": "high",
+  "impact": "Debug text in the product; the citation points at the wrong line, so users can't verify the claim.",
+  "fix": "Render citations from the cited span only: recording title, timestamp and the quoted line. Keep retrieval summaries out of UI. Jump to the span that supports the sentence.",
+  "check": "Flight answer's source row reads 'Recording · 4:20 · “My flight to Chicago is on Friday the ninth.”' and opens at 4:20."
+ },
+ {
+  "id": "SIM-41",
+  "area": "Home",
+  "title": "A request someone made of the user is phrased in their voice ('Send me the photos from the hike')",
+  "evidence": "Screenshots/audit/home-dark.png: Follow-up 'Send me the photos from the hike · Sam · Lunch with Sam · 15:10'. The user's own commitment at 15:25 ('I'll send you the hike photos tonight') isn't used.",
+  "severity": "medium",
+  "impact": "Reads as if the user asked for photos; it should read 'Send Sam the hike photos (tonight)'.",
+  "fix": "Rewrite follow-ups into the user's perspective (swap me/you, add the person) and prefer the user's own commitment line, with its time, as the source.",
+  "check": "BriefTests: lunch fixture yields 'Send Sam the hike photos' due tonight."
+ },
+ {
+  "id": "SIM-42",
+  "area": "Home",
+  "title": "The same request appears twice on Home: as a follow-up and as '1 request to review'",
+  "evidence": "inspect on Home: 'Email Professor Lee about getting an extension on · You said · ECON 101 lecture · 40:10' in Follow-ups and a separate '1 request to review, Nothing is sent until you approve' row for the same item.",
+  "severity": "low",
+  "impact": "Clutter; users wonder whether these are two tasks.",
+  "fix": "When a follow-up has a pending request, show one row with the request state and Approve action.",
+  "check": "Fixture Home lists the Professor Lee item once."
+ },
+ {
+  "id": "SIM-43",
+  "area": "Settings",
+  "title": "Appearance offers only Dark or Light and ignores the system setting",
+  "evidence": "Screenshots/audit/settings-ignores-system-dark.png: simulator set to dark (simctl ui appearance dark) while the app stays light; the Appearance control has only 'Dark' and 'Light' segments (empty accessibility values).",
+  "severity": "medium",
+  "impact": "The app doesn't follow iOS dark mode or automatic switching, which users expect by default.",
+  "fix": "Add 'System' as the first, default option; store nil for system and apply .preferredColorScheme only for explicit choices.",
+  "check": "Fresh install with simulator in dark shows the dark app; the control shows System selected."
+ },
+ {
+  "id": "SIM-44",
+  "area": "Settings",
+  "title": "NotePin imports screen exposes tool names and instructions with no action to connect",
+  "evidence": "Screenshots/audit/notepin-imports-jargon-light.png: 'Connect Plaud in Apps with recording and audio access. Leave list_files and get_file available.'; 'Turn off Plaud generation rules and Routines to avoid using minutes.'; 'How automatic imports work' expands to 'Starting skips existing recordings…' but there is no Start button; step 3 says 'tap Check now', which doesn't exist before a folder is chosen. Row is 'NotePin and imports', title 'NotePin imports'.",
+  "severity": "high",
+  "impact": "The core onboarding path for the target recorder reads like developer notes; users can't tell what to tap.",
+  "fix": "Lead with one primary action ('Connect Plaud' → Apps detail, or 'Choose a folder'), show current state (connected, last check, next check), and move the manual export steps into a collapsed help item. Never show tool identifiers.",
+  "check": "Copy review: no snake_case identifiers; every referenced button exists on screen."
+ },
+ {
+  "id": "SIM-45",
+  "area": "Settings",
+  "title": "Automations: '+ New' creates a live rule instantly, and repeated taps create duplicates",
+  "evidence": "Screenshots/audit/automations-duplicate-rules-light.png: two taps on 'New: add to Notes' produced two identical 'Add to Notes · “Memo, add … to notes” · Ask me first' rules, both On; Settings then shows 'Automations, 2 on'. Header copy says 'Test a phrase before turning on automatic tasks.' but no test happens.",
+  "severity": "medium",
+  "impact": "Standing rules are created without review, contradicting the screen's own guidance and the consent model.",
+  "fix": "'New' opens the rule editor with a phrase test and a Save button; the rule starts Off until saved; prevent identical duplicates.",
+  "check": "Tap New twice and cancel: zero rules. Save: exactly one rule after a successful phrase test."
+ },
+ {
+  "id": "SIM-46",
+  "area": "Settings",
+  "title": "Backups copy points to a 'Share audio' action that doesn't exist",
+  "evidence": "Screenshots/audit/backups-light.png: 'Save unique audio separately using Share audio in Library.' The recording's More menu offers only Rename, Reorganize conversations, Share transcript and Delete recording. Restore footer is four sentences; 'Only use your own Afterthought v2 export'.",
+  "severity": "medium",
+  "impact": "Users following the instruction hit a dead end and may lose audio believing it is backed up.",
+  "fix": "Add a Share audio action (or include audio in an optional backup), or fix the copy; cut footers to one sentence each; drop internal version names.",
+  "check": "The action named in Backups exists in the recording menu."
+ },
+ {
+  "id": "SIM-47",
+  "area": "Settings",
+  "title": "Recovery key screen has no Copy or Save to Passwords, and 'I saved my key' looks like plain text",
+  "evidence": "Settings > Backups > Set up encrypted backups: a 'Recovery key' sheet shows the key in monospace with an 'I saved my key' row styled as body text; no copy control; Cancel is on the right while other sheets put Cancel on the left. (Screenshot not saved because it shows a key.)",
+  "severity": "medium",
+  "impact": "Users must transcribe a 64-character key by hand, inviting errors and lost backups.",
+  "fix": "Add Copy and Save to Passwords (or share sheet), make 'I saved my key' a prominent button, and keep Cancel placement consistent.",
+  "check": "Inspect shows Copy and a button-styled continue action; Cancel on the leading side."
+ },
+ {
+  "id": "SIM-48",
+  "area": "Settings",
+  "title": "Settings sub-screens use two different list styles and header treatments",
+  "evidence": "Screenshots/audit/settings-light.png, transcription-light.png and notepin-imports-jargon-light.png use inset grouped cards with large grey bold headers; Screenshots/audit/automations-light.png, people-light.png and memory-light.png use full-width plain rows with small headers and stray top dividers.",
+  "severity": "low",
+  "impact": "The app looks assembled from different kits.",
+  "fix": "One list style for settings-type screens (inset grouped, system section headers) and one for content lists; remove stray dividers.",
+  "check": "Visual review of all Settings sub-screens side by side."
+ },
+ {
+  "id": "SIM-49",
+  "area": "Settings",
+  "title": "Long explanatory footers throughout Settings",
+  "evidence": "Transcription footer (two paragraphs, 'based on our short English test'), Voices ('downloads about 30 MB of open speaker models from Hugging Face…'), Intelligence (four sentences), Backups (two four-sentence paragraphs), NotePin (three paragraphs + three steps). Screenshots/audit/transcription-light.png, voices-light.png, backups-light.png.",
+  "severity": "medium",
+  "impact": "Violates the brief's 'at most one short sentence under a control'; users skip the text and miss the one line that matters.",
+  "fix": "One sentence per control; move details to an info disclosure or help page; delete internal rationale.",
+  "check": "Copy audit: no footer longer than one sentence."
+ },
+ {
+  "id": "SIM-50",
+  "area": "Settings",
+  "title": "Name field in Settings has no label",
+  "evidence": "Screenshots/audit/settings-dark.png: the first row is a bare text field containing 'Jordan'; inspect shows TextField with value only, no label; the footer 'Optional. Memo uses it in greetings.' is the only hint.",
+  "severity": "low",
+  "impact": "VoiceOver reads 'Jordan, text field' with no purpose; sighted users see an unexplained box.",
+  "fix": "Use a labelled row ('Your name') with the field trailing, and an accessibilityLabel.",
+  "check": "Inspect shows 'Your name' label."
+ },
+ {
+  "id": "SIM-51",
+  "area": "Memo",
+  "title": "Memo quotes background gibberish as something the user asked, and answers the same question differently each time",
+  "evidence": "Screenshots/audit/ax5-chat-answer-dark.png (second ask of Home's flight suggestion): '• Flight to Chicago is on Friday, December 9, 2026 [1]. • \"Bro, what is wobble wobble?\" [1:15] — you asked about it. Clarify if you need navigation details or timing specifics.' The 1:15 line is Speaker 1 in the reels recording (speechConfidence ~0.2), not the user. The first ask (chat-flight-past-date-dark.png) produced a different answer.",
+  "severity": "high",
+  "impact": "Exactly the owner's fear (USER-02): faint video audio is treated as the user's own words and surfaced as meaningful.",
+  "fix": "Exclude or down-rank unclear lines from answer context, never attribute a line to 'you' unless the speaker is the owner, and keep answers deterministic for the same context (temperature 0 / fixed sampling).",
+  "check": "Eval: flight question never quotes 1:15 or attributes reels lines to the user across 5 runs."
+ },
+ {
+  "id": "SIM-52",
+  "area": "Accessibility",
+  "title": "Drawer hyphenates and clips labels at the largest text size",
+  "evidence": "Screenshots/audit/ax5-drawer-hyphenation-dark.png (accessibility-extra-extra-extra-large): 'Af-terthought', 'Mem-ory', 'Activi-ty' (cut off by the footer), 'Jor-dan'; Apps and Chats are pushed off and the drawer stays about 590 pt wide.",
+  "severity": "high",
+  "impact": "Navigation is hard to read and partly unreachable for users who need large text.",
+  "fix": "At accessibility sizes, widen the drawer to full width, put the count under the label, let the list scroll above the footer, and disable mid-word hyphenation for single-word labels.",
+  "check": "At AX5 every drawer item reads whole and Settings/Apps are reachable."
+ },
+ {
+  "id": "SIM-53",
+  "area": "Accessibility",
+  "title": "Date badges and row titles truncate at the largest text size",
+  "evidence": "Screenshots/audit/ax5-recording-badge-truncated-dark.png: the date badge renders as '•••' and the subtitle as 'Today · Speak…'; Screenshots/audit/ax5-home-followups-truncated-dark.png: 'Read chapter se…', 'Email Professor L…', 'Send me the photos fro…' with metadata 'Speaker 1 · EC…'.",
+  "severity": "high",
+  "impact": "At large text, Home and Heard rows lose the very words that identify them.",
+  "fix": "At accessibility sizes stack the badge above the text (or show the date inline as text), remove lineLimit on titles, and let metadata wrap.",
+  "check": "At AX5 Home shows full follow-up titles and readable dates."
+ },
+ {
+  "id": "SIM-54",
+  "area": "Accessibility",
+  "title": "Memory suggestion buttons overflow their capsules and sit under the floating search bar at large text",
+  "evidence": "Screenshots/audit/ax5-memory-buttons-clipped-dark.png: 'Keep' spills out of its capsule, 'Dismiss' and 'Edit' wrap onto separate lines and are partly covered by the 'Search memory' bar.",
+  "severity": "medium",
+  "impact": "The primary review action is hard to hit or read at large sizes.",
+  "fix": "Use a vertical button stack at accessibility sizes and reserve bottom inset for the search bar (or move search to the nav bar).",
+  "check": "At AX5 all three buttons are fully visible and ≥44 pt."
+ },
+ {
+  "id": "SIM-55",
+  "area": "Accessibility",
+  "title": "'Audio offline · restore playback' becomes centre-aligned at large text",
+  "evidence": "Screenshots/audit/ax5-recording-top-dark.png: the row text centres across three lines while everything else is leading-aligned.",
+  "severity": "low",
+  "impact": "Inconsistent alignment makes the row look like a different component.",
+  "fix": "Set multilineTextAlignment(.leading) and frame alignment .leading for the row label.",
+  "check": "At AX5 the row is leading-aligned."
+ },
+ {
+  "id": "SIM-56",
+  "area": "Onboarding",
+  "title": "NotePin step tells users to skip the folder, then makes 'Choose the folder' the primary button",
+  "evidence": "Screenshots/audit/onboarding-notepin-light.png: 'For automatic imports, skip this folder step. After setup, connect Plaud in Apps and start automatic imports in Settings → NotePin and imports. The folder below is optional.' above three export steps and a primary 'Choose the folder' button.",
+  "severity": "medium",
+  "impact": "First-run users get two contradictory paths and no way to connect Plaud from onboarding.",
+  "fix": "Offer the recommended path as the primary action (Connect Plaud, if supported) and the folder as a secondary option; one sentence of copy.",
+  "check": "Copy review: the primary button matches the recommended path; no 'skip this step' text above it."
+ },
+ {
+  "id": "SIM-57",
+  "area": "Onboarding",
+  "title": "Last onboarding step clips the Backups row and marks status rows as 'selected'",
+  "evidence": "Screenshots/audit/onboarding-done-light.png: the 'Backups · Turn on once you have recordings, in Settings › Backups' row is cut off behind 'Open Afterthought'. Inspect reports the Transcription and Memo rows as StaticText with the Selected trait, so VoiceOver says 'selected'.",
+  "severity": "low",
+  "impact": "Text cut off at default size (worse at large sizes); confusing VoiceOver output.",
+  "fix": "Put the summary in a ScrollView with the button in a safe-area inset; use a 'Ready' value instead of the selected trait.",
+  "check": "Default and AX5 sizes show all five rows; VoiceOver reads 'Transcription, Ready'."
+ },
+ {
+  "id": "SIM-58",
+  "area": "Onboarding",
+  "title": "Onboarding demo uses different words and a richer card than the real Activity card",
+  "evidence": "Screenshots/audit/onboarding-2-light.png shows 'Needs your OK' and 'From 0:12 in this recording'; the real card (Screenshots/audit/activity-light.png) says 'Needs approval' and 'Heard in a recording'.",
+  "severity": "low",
+  "impact": "The promise in onboarding doesn't match what users then see.",
+  "fix": "Render the demo with the same RequestCard component and strings the app uses.",
+  "check": "Onboarding and Activity cards are pixel-identical for the same request."
+ },
+ {
+  "id": "SIM-59",
+  "area": "Launch",
+  "title": "Cold launch shows a blank screen with a lone dot for several seconds",
+  "evidence": "Screenshots/audit/onboarding-1-light.png was taken ~7 s after launch; a screenshot 4 s after `simctl launch` showed an empty canvas with only a small blue dot near the status bar.",
+  "severity": "low",
+  "impact": "Feels slow or broken on first open.",
+  "fix": "Show the welcome layout immediately and defer store/model setup; if work must block, show the wordmark in place, not an empty screen.",
+  "check": "Time to first meaningful frame under 1 s on the Simulator after a fresh install."
+ },
+ {
+  "id": "SIM-60",
+  "area": "Onboarding",
+  "title": "'Skip setup' and similar text buttons are below 44 pt",
+  "evidence": "Inspect on onboarding: 'Skip setup' 133x32; chat '1 source' 113x28 and 'Saved to memory' 219x28; Memory 'Dismiss' 95x33; Activity 'Edit' 48x33.",
+  "severity": "medium",
+  "impact": "Small tap targets across the app, against the 44 pt rule in SPEC.md.",
+  "fix": "Give text buttons a minimum 44 pt hit area (contentShape + frame(minHeight: 44)).",
+  "check": "Inspect: no tappable element shorter than 44 pt."
+ }
+]

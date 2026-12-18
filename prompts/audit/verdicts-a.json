@@ -1,0 +1,524 @@
+[
+ {
+  "id": "SIM-10",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "Library.swift:414 calls store.organize(e, force: true) with no confirmation; Store+People.swift:220-240 deletes all existing topics (even edited ones when force) and replaces them; no undo path."
+ },
+ {
+  "id": "SIM-12",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Library.swift:376 sets store.error = \"Import the matching audio file…\", which Root.swift:103 presents as the global 'Something went wrong' alert."
+ },
+ {
+  "id": "SIM-13",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "AudioStorage.swift:18/27 copy 'Audio offline · restore playback' and 'A new encoding may have different bytes' is present verbatim."
+ },
+ {
+  "id": "SIM-15",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "Library.swift:320 SectionLabel(\"\\(parts.count) conversations\") and :414 'Reorganize conversations' label topics within one recording as conversations."
+ },
+ {
+  "id": "SIM-25",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "Components.swift:263 appends 'Audio removed' while AudioStorage.swift:18 says 'Audio offline · restore playback' for the same missing-file state."
+ },
+ {
+  "id": "SIM-35",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "Store.swift:1003 writes 'Enable the requested operation in Apps and review again.'; Components.swift:142 'Review again' calls Store.retry (Store.swift:1109) which only resets to .review, so it loops while the iOS permission stays denied."
+ },
+ {
+  "id": "SIM-43",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Theme.swift:7-11 Appearance has only dark/light; Root.swift:46/53 always applies preferredColorScheme, default .dark, so the system setting is never followed."
+ },
+ {
+  "id": "SIM-01",
+  "verdict": "fixed-pending-check",
+  "severity": "high",
+  "note": "Store+Brief.swift:21 and Evidence.swift:72 now pass clear: Clarity.isClear(line); Brief.swift:88 skips unclear lines, and the reels lines (confidence 0.18-0.35) fall below Clarity.minimumConfidence 0.4. Needs a Simulator recheck of Home."
+ },
+ {
+  "id": "SIM-02",
+  "verdict": "fixed-pending-check",
+  "severity": "high",
+  "note": "Brief.date now works per clause and ignores weak words ('today', 'tonight') more than four words from the event noun (Brief.swift:197-200), so 'Today we're finishing… midterm' should no longer date the midterm."
+ },
+ {
+  "id": "SIM-03",
+  "verdict": "fixed-pending-check",
+  "severity": "medium",
+  "note": "Brief.when now parses '<weekday> the <ordinal>' and lets the day number decide (Brief.swift:265-277). Recheck: said on Fri 18 Dec, 'Friday the ninth' now resolves to 9 Jan, still a guess. The reels source is also dropped by Clarity."
+ },
+ {
+  "id": "SIM-04",
+  "verdict": "fixed-pending-check",
+  "severity": "medium",
+  "note": "Brief.notEvents now includes 'practice', 'mock', 'sample' and others, so 'practice exam' no longer counts as an Exam (Brief.swift:181,193)."
+ },
+ {
+  "id": "SIM-05",
+  "verdict": "fixed-pending-check",
+  "severity": "medium",
+  "note": "Brief.phrase now keeps up to 12 words, trims dangling words and adds an ellipsis, and replaces 'before then' with the weekday said in the same line or drops it (Brief.swift:382-401)."
+ },
+ {
+  "id": "SIM-14",
+  "verdict": "fixed-pending-check",
+  "severity": "medium",
+  "note": "The 'Midterm · Today · 0:04' item is the SIM-02 false positive, which the clause/weak-word change removes. The broader point stands: nothing flags two conflicting dates for one event."
+ },
+ {
+  "id": "SIM-19",
+  "verdict": "fixed-pending-check",
+  "severity": "high",
+  "note": "Guards.normalizeMarkers turns '[0:41]' into '(at 0:41)', and the new Prompts.memo requires [n] item markers, so sources show again. Choosing the right line and the headline fact still depends on the model and needs an eval recheck."
+ },
+ {
+  "id": "SIM-39",
+  "verdict": "fixed-pending-check",
+  "severity": "high",
+  "note": "The flight item came from the reels recording, which Clarity now removes from briefs (Home suggestion) and from Evidence.gather (Evidence.swift:185,195). The prompt also tells the model to flag weak sources. Recheck in the Simulator."
+ },
+ {
+  "id": "SIM-51",
+  "verdict": "fixed-pending-check",
+  "severity": "high",
+  "note": "Same root as SIM-39: unclear spans are now filtered out of Memo's evidence (Evidence.swift:185,195), and the prompt says to use 'you said' only for lines labelled You. Run-to-run variance is not addressed."
+ },
+ {
+  "id": "SIM-18",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "MemoRoute.decide (Routing.swift:10-17) still answers 'who is X' from confirmed memories before any model runs, and Store+LocalReply.swift:10-19 formats them with no full stop and no transcript evidence. The brief says shortcuts should handle only unmistakable commands."
+ },
+ {
+  "id": "SIM-20",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Only model replies set reply.provider (Store+Chat.swift:129); local routes (who, remember, search) have none and are formatted by hand. The new prompt fixes speaker naming ('The Mom'), not the different code paths."
+ },
+ {
+  "id": "SIM-21",
+  "verdict": "partly",
+  "severity": "low",
+  "note": "The cited screenshot chat-dentist-abstain-light.png shows the whole reply above the composer. MemoView.swift:50-54 scrolls to the end on count change and pins the bottom on size changes, so the bug, if real, is transient and unproven."
+ },
+ {
+  "id": "SIM-22",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "The chat header uses provider.label 'On‑device' (Provider.swift:104), the Intelligence screen uses kind.name 'On this iPhone' (Provider.swift:50), and Settings.swift:36 labels the row 'AI model'. I did not verify the silent revert of Private Cloud in code; Settings.swift:431 gates it on AppleModel.cloudReady."
+ },
+ {
+  "id": "SIM-23",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "Clarity now keeps unclear lines out of memory, briefs and evidence, but no view uses Clarity or speechConfidence (grep App/Views): lines are not marked unclear, and the speaker sheet still has no 'background audio' choice."
+ },
+ {
+  "id": "SIM-36",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Apps.swift:210 'Allow access' stays enabled after apple() sets failure (Apps.swift:356). Once iOS has denied access, enableApple cannot prompt again."
+ },
+ {
+  "id": "SIM-40",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "Context.citation copies the detail (Store+LocalReply.swift:120), and Evidence.swift:556-563 builds it from 'whole conversation', 'X said N% of it' and Brief.digest 'Kind: … Dates heard: …'. MemoView.swift:657 shows it under each source."
+ },
+ {
+  "id": "DESIGN-01",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "The Apps.swift:221 build-setting text is shown verbatim when GoogleCalendarAccess.client is nil. The Settings Plaud copy names list_files/get_file."
+ },
+ {
+  "id": "SIM-24",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Library.swift:40-50 renders every topic of a recording as its own indented TopicRow in the day list. Nothing collapses them."
+ },
+ {
+  "id": "SIM-26",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Library.swift:85 says 'Nothing in your recordings or notes contains…', and store.librarySearch covers recordings and notes only. Library.swift:92 is a bare .searchable with no date, speaker or exact-quote filter."
+ },
+ {
+  "id": "SIM-27",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "The Library.swift:92 prompt 'Search recordings, conversations and notes' is too long for a navigationBarDrawer search field at default size."
+ },
+ {
+  "id": "SIM-29",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "'Last heard' comes from span speakers (Store+People.swift:44-49), but conversations(with:) only filters topics by topic.people (Store+People.swift:61-62). A recording whose topics were never tagged, or have no topics, shows 'No conversations' while Sam speaks in it."
+ },
+ {
+  "id": "SIM-30",
+  "verdict": "partly",
+  "severity": "low",
+  "note": "Production code labels sources with recording.text (MemoryScan.swift:33, Store+Memo.swift:182). The 'Recording' label comes from the fixture (SyntheticLibrary.swift:80 hard-codes label: \"Recording\"). Untitled recordings default to 'Recording' (Store.swift:552,603), and source labels are a snapshot that renames don't update."
+ },
+ {
+  "id": "SIM-31",
+  "verdict": "partly",
+  "severity": "low",
+  "note": "Memory.swift:77-82 does attach leading and trailing swipeActions to suggestions, so 'cannot be swiped' contradicts the code (it may be a gesture conflict with the inner buttons). Dismiss puts .frame(minHeight: 44) outside the Button (Memory.swift:185-187), so its hit area stays at text height. Edit is 44 in code."
+ },
+ {
+  "id": "SIM-32",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "Store+LocalReply.swift:61 calls remember() with the default kind .fact (Store+Memo.swift:67), and MemoryKind.fact is labelled 'Notes' (Records.swift:15). Nothing classifies 'I like jazz' as a preference."
+ },
+ {
+  "id": "SIM-37",
+  "verdict": "partly",
+  "severity": "medium",
+  "note": "Non-compact ActionCard (Activity, Automations.swift:193) has no link to the source passage; only the compact variant does (Components.swift:84-89). The 'Heard in a recording' text is the fixture's reason (SyntheticLibrary.swift:115). Decline/Edit put minHeight 44 inside the label, so the 33 pt measurement is doubtful."
+ },
+ {
+  "id": "SIM-60",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "'Skip setup' (Intro.swift:86-89) and Memory 'Dismiss' put .frame(minHeight:44) outside the Button, so the button's own frame stays at text height. The '1 source' button (MemoView.swift:637-648) and the 'Saved to memory' link have no minimum height."
+ },
+ {
+  "id": "DESIGN-18",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Memory.swift:77-82: trailing full swipe = Keep (.green), leading = Dismiss. Memory.swift:100-102: Forget calls store.remove immediately, with no confirmation and no undo."
+ },
+ {
+  "id": "DESIGN-25",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "Memory.swift:78/81 use .tint(.green)/.tint(.red) instead of Palette tokens."
+ },
+ {
+  "id": "DESIGN-06",
+  "verdict": "duplicate-of:SIM-26",
+  "severity": "medium",
+  "note": "Same missing date, speaker and exact-quote filters in Library.swift:92. SIM-26 also covers memories missing from search."
+ },
+ {
+  "id": "SIM-11",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "back-button-blocked-by-chip-light.png shows the speaker chips 'You'/'Sam' visible behind the floating Back and More glass buttons. The transcript scrolls under a transparent bar, and the reported hit-test fell through to the chip, a navigation dead end."
+ },
+ {
+  "id": "SIM-17",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Root.swift:258 sets .accessibilityHidden(drawer) on the NavigationStack, but the audit's inspect still listed Home elements. The comment at Root.swift:241-242 records that hiding alone leaked on iOS 27, and the same fix (.accessibilityElement(children: .ignore)) was not applied to the stack."
+ },
+ {
+  "id": "SIM-41",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Brief asks take the words after 'can you' verbatim, so 'Can you send me the photos from the hike' becomes 'Send me the photos…'. The phrase change in Brief.swift:382 does not change perspective or link the owner's promise at 15:25 (visible in back-button-blocked-by-chip-light.png)."
+ },
+ {
+  "id": "SIM-42",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "MemoView.swift:324-329 adds a 'N requests to review' row while Heard lists the same request under Follow-ups. Nothing de-duplicates the two."
+ },
+ {
+  "id": "SIM-16",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "The Sources button (MemoView.swift:637-648) has only a hint and no accessibilityValue for expanded/collapsed. Rows show the label and detail only, no quoted text."
+ },
+ {
+  "id": "DESIGN-08",
+  "verdict": "partly",
+  "severity": "low",
+  "note": "The naming clash is real (Drawer 'New chat'/'Chats' vs MemoView 'New conversation' vs topics called conversations). The empty-check bug is not: store.chats is just conversations sorted (Store+Index.swift:153-157), so the drawer's isEmpty check is equivalent."
+ },
+ {
+  "id": "DESIGN-15",
+  "verdict": "partly",
+  "severity": "low",
+  "note": "Most .system(size:) uses size SF Symbols inside fixed circular buttons (MemoView.swift:135-171, Library.swift:584), which is acceptable. Real misses: the Intro wordmark at 40 pt (Intro.swift:270), Intro text at 16/19 pt, and the greeting's .title.weight(.semibold) (MemoView.swift:293) instead of Typeface.greeting."
+ },
+ {
+  "id": "DESIGN-16",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "Literal radii 10/20/28 (Library.swift:382, MemoView.swift:484,589, Root.swift:262,373) and many numeric paddings and spacings exist outside the Space/Radius tokens. Polish, not medium."
+ },
+ {
+  "id": "DESIGN-14",
+  "verdict": "partly",
+  "severity": "medium",
+  "note": "MemoView.swift:289-400 can stack the greeting, Heard, imports row, review row, receipt, scanning, recent conversations, recent, an add row and a memory row. Most are conditional and content-backed, not filler, but the hierarchy is busy and SIM-42 duplicates within it."
+ },
+ {
+  "id": "SIM-28",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "NoteSheet's TextEditor (MemoView.swift:693) has no placeholder and no accessibilityLabel. Only the nav title 'New note' gives context."
+ },
+ {
+  "id": "SIM-33",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "The row is 'Speaker recognition' (People.swift:26, Settings.swift:30), the screen is titled 'Voices' (Memory.swift:401) and the toggle says 'Tell speakers apart' (Memory.swift:357). People.swift:103's 'won't separate speakers' conflicts with the Speaker 1/2 labels."
+ },
+ {
+  "id": "SIM-34",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "Library uses placement .navigationBarDrawer (Library.swift:92). Memory.swift:129, People.swift:60/233 and Apps.swift:127 use the default placement, which is the bottom toolbar on iOS 26+."
+ },
+ {
+  "id": "SIM-44",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "Without a Plaud connection, RecorderView shows only the text 'Connect Plaud in Apps… Leave list_files and get_file available.' (Settings.swift:579), with no link or button to Apps. The Start button appears only once connected (Settings.swift:575), and the step-3 'Check now' exists only after a folder is chosen."
+ },
+ {
+  "id": "SIM-45",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Each tap on 'New: add to X' calls store.put(Rule(...)) straight away (Automations.swift:31-35), with no sheet and no de-duplication. The header 'Test a phrase…' (Automations.swift:9) offers no test. The rule asks first, so this is not an authority breach."
+ },
+ {
+  "id": "SIM-46",
+  "verdict": "partly",
+  "severity": "low",
+  "note": "'Share audio' exists in the recording's More menu, but only when the audio file is present (Library.swift:428-429), which is why the audited audio-offline recording lacked it. Backups.swift:49 wrongly places it 'in Library'."
+ },
+ {
+  "id": "SIM-47",
+  "verdict": "partly",
+  "severity": "medium",
+  "note": "The key Text has .textSelection(.enabled) (Backups.swift:232), so a long-press copy works, but there is no visible Copy or Save to Passwords control. 'I saved my key' is a plain Form Button. Avoiding the clipboard may be deliberate; record the choice."
+ },
+ {
+  "id": "SIM-50",
+  "verdict": "partly",
+  "severity": "low",
+  "note": "TextField(\"Your name\") (Settings.swift:17) has a title that SwiftUI uses as placeholder and label, but once filled no visible label remains. The audit's inspect showed a value only, so VoiceOver context is weak."
+ },
+ {
+  "id": "SIM-56",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Intro.swift:600 says 'skip this folder step… The folder below is optional', then Intro.swift:616 makes 'Choose the folder' the .primary button. Onboarding has no Plaud connect action."
+ },
+ {
+  "id": "SIM-57",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "ReadyRow combines children (Intro.swift:1015). The Transcription and Memo rows are exactly the ones that use the 'checkmark' symbol, which explains the reported Selected trait. The five rows plus header can overflow above the primary button."
+ },
+ {
+  "id": "SIM-58",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "Intro.swift:466 'Needs your OK' and :475 'From 0:12 in this recording' vs Components.swift:7 'Needs approval'. The card text in the audit came from the fixture reason."
+ },
+ {
+  "id": "SIM-49",
+  "verdict": "duplicate-of:DESIGN-02",
+  "severity": "medium",
+  "note": "Same long footers (Transcription, Voices Memory.swift:359, Intelligence Settings.swift:229, Backups.swift:75/79, NotePin). DESIGN-02's per-file counts check out exactly: Settings 31, Apps 12, Intro 12, Backups 9."
+ },
+ {
+  "id": "DESIGN-02",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "A regex count of string literals over 90 characters in App/Views gives exactly the reported numbers: Settings 31, Apps 12, Intro 12, Backups 9, Automations 6, AudioStorage/Library/Memory/People 3, Onboarding 1."
+ },
+ {
+  "id": "DESIGN-24",
+  "verdict": "duplicate-of:DESIGN-02",
+  "severity": "medium",
+  "note": "Same strings (Settings.swift:92,229; Backups.swift:49,75,79,111,240) already counted in DESIGN-02. The new detail is only the erase confirmation's length."
+ },
+ {
+  "id": "DESIGN-03",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "RecorderView (Settings.swift:536-647) has the Plaud Cloud, Audio inbox and Optional folder setup sections, three disclosures and two Plaud links, plus 'Request phrase' (Settings.swift:640) unrelated to imports. Closely related to SIM-44 (same screen, different defect)."
+ },
+ {
+  "id": "DESIGN-13",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Verified: Apps.swift:70,104,107,123 'MCP', Memory.swift:359 'Hugging Face', Settings.swift:229 'Claude Console', :269 'Cloud-tagged Ollama models', AudioStorage.swift:52 'compare bytes'."
+ },
+ {
+  "id": "DESIGN-17",
+  "verdict": "partly",
+  "severity": "low",
+  "note": "Intro.swift has many literal, ungated animations (130, 342, 355, 501, 529, 877, 886), but most are bounce-0 springs or ease-outs on state and opacity changes. The confetti Burst/Ripple is gated on reduce (Intro.swift:915). The tempo drift is real; the Reduce Motion risk is smaller than stated."
+ },
+ {
+  "id": "DESIGN-20",
+  "verdict": "duplicate-of:SIM-56",
+  "severity": "medium",
+  "note": "The NotePin half duplicates SIM-56. The TickTick half is refuted: Apps.swift:240 is one primary button whose label changes from 'Find my lists' to 'Connect', not two."
+ },
+ {
+  "id": "DESIGN-31",
+  "verdict": "partly",
+  "severity": "low",
+  "note": "The Settings.swift:295 'You’re using your ChatGPT plan' alert exists. The ReadyPage Burst/Ripple (Intro.swift:915-917) is gated on Reduce Motion. Cheerleading is a matter of taste: low."
+ },
+ {
+  "id": "SIM-38",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "Catalog.swift:70-73 lists two TickTick entries ('TickTick' sign-in and 'TickTick with API token'). Unconnected catalog rows always show plus.circle (Apps.swift:54), and a denied Apple connection has no state of its own."
+ },
+ {
+  "id": "SIM-48",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "Settings and RecorderView use Form/.formStyle() (inset grouped), while Automations, People and Memory use List with .plainRows() and Activity uses ScrollView+LazyVStack (Automations.swift:184). Overlaps DESIGN-21."
+ },
+ {
+  "id": "SIM-52",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "ax5-drawer-hyphenation-dark.png shows 'Af-terthought', 'Mem-ory', 'Activi-ty' cut off by the footer and 'Jor-dan'. Apps and Chats are not visible."
+ },
+ {
+  "id": "SIM-53",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "ax5-home-followups-truncated-dark.png shows 'Read chapter se…', 'Email Professor L…', 'Send me the photos fro…' and the metadata 'Speaker 1 · EC…': titles are line-limited even at accessibility sizes."
+ },
+ {
+  "id": "SIM-54",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "ax5-memory-buttons-clipped-dark.png shows 'Keep' overflowing its capsule, 'Dismiss' clipped and 'Edit' underneath the floating 'Search memory' bar."
+ },
+ {
+  "id": "SIM-55",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "AudioStorage.swift:18 uses a DisclosureGroup title string. At AX5 the label wraps, and the screenshot shows centred multi-line text, an alignment the code never sets."
+ },
+ {
+  "id": "SIM-59",
+  "verdict": "partly",
+  "severity": "low",
+  "note": "MemoView.swift:30-31 deliberately shows Color.clear until the first read finishes, so a blank screen is expected. The 4 to 7 s timing is a single Simulator cold launch (Debug, low memory) and may not reflect a device."
+ },
+ {
+  "id": "DESIGN-04",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "ActivityView (Automations.swift:178-223) has only 'Open' and 'Recent' (prefix 40): no Needs attention/Pending/Suggestions split, no collapsed Verified, and no source-check, missing-file or interrupted-job rows as SPEC requires."
+ },
+ {
+  "id": "DESIGN-05",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "Root.swift:102-109 shows one global alert 'Something went wrong' with an OK button and store.error as the message. Every store.error assignment (e.g. Library.swift:376, Backups.swift:180, Store+People.swift:241) lands there with no recovery action. SIM-12 is one instance."
+ },
+ {
+  "id": "DESIGN-07",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Verified: Settings.swift:24 'NotePin and imports' vs title 'NotePin imports' (Settings.swift:647); :36 'AI model' vs 'Intelligence' vs header 'Choose intelligence'; :39 'Connected apps' vs Apps; 'Speaker recognition' vs 'Voices'. Overlaps SIM-22 and SIM-33, which cover single instances."
+ },
+ {
+  "id": "DESIGN-09",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Memory.swift:51 'Memory confirmed', swipe 'Keep' (:78), header 'To review' (:87), MemoView 'Review a suggested memory', and Route.fact titled 'Memory'. The verbs differ for one action."
+ },
+ {
+  "id": "DESIGN-10",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Components.swift:6-20 badges include 'Read complete', 'Past receipt', 'Restored · inactive' and 'Preview · would run'; Components.swift:132 has 'Mark handled without verification'."
+ },
+ {
+  "id": "DESIGN-11",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "Reassurance repeats: MemoView.swift:326 'Nothing is sent until you approve', Apps.swift:213 'always ask first… read back', Intro.swift:410-411 'Nothing in this example was sent', Memory.swift:378 'Recorded requests always need review'. Copy noise: low."
+ },
+ {
+  "id": "DESIGN-12",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Verified: Automations.swift:9 first row 'Test a phrase…', :114 'build trust', :126 'Only direct chat can run automatically…', Memory.swift:69 and :87 section explainers, Settings.swift:79 'FluidAudio (Apache 2.0)'."
+ },
+ {
+  "id": "DESIGN-19",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "PlayerBar is a floating raised Capsule in safeAreaInset (Library.swift:607-613, 438-442). ConfirmationOverlay is a Capsule padded 72 pt from the bottom over content (Components.swift:298-303). SPEC forbids controls floating over transcripts; related to but distinct from SIM-11."
+ },
+ {
+  "id": "DESIGN-21",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Theme Row exists, yet Activity builds its own row (Automations.swift:196-208, padding 8), Drawer items use minHeight 46/60, ReadyRow uses padding 10, and lists alternate between List+plainRows, ScrollView+LazyVStack and Form."
+ },
+ {
+  "id": "DESIGN-22",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Settings.swift:23 uses a closure NavigationLink { RecorderView() } while Route.recorder exists. Route.recorder is linked from 6 places (Library.swift:32,98; MemoView.swift:131,209,305,321). The header shows chevron.down but is a NavigationLink to Route.intelligence (MemoView.swift:66-72), and the trailing button swaps Library and New conversation (:80-86)."
+ },
+ {
+  "id": "DESIGN-23",
+  "verdict": "partly",
+  "severity": "low",
+  "note": "The registry has an offline message ('Couldn’t reach the MCP Registry. Check your connection.', Apps.swift:145), so 'no offline copy' is overstated. Library's first search shows an empty list for about 120 ms while results is nil (Library.swift:19,69), and the Memory questions task has no indicator."
+ },
+ {
+  "id": "DESIGN-26",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "Onboarding.swift:13 hard-codes '“Memo, remind me to send Morgan…”', ignoring store.alias. Intro's DemoPage is a separate script."
+ },
+ {
+  "id": "DESIGN-27",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "Library.swift:232 and :242 attach .onTapGesture to title Text to open rename, with no visible affordance."
+ },
+ {
+  "id": "DESIGN-28",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "The enrollment script is duplicated with drift: Intro.swift:740 ends at 'follow through.', and Memory.swift:476 adds ', without me having to type everything out later.'"
+ },
+ {
+  "id": "DESIGN-29",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "Library.swift:83 is a two-sentence empty state with NotePin export instructions. Memory.swift:115 and the Automations.swift:188 'Nothing to do' explanation also exceed one sentence."
+ },
+ {
+  "id": "DESIGN-30",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "MemoView.swift:293 uses .title.weight(.semibold) while Theme.swift:71 defines Typeface.greeting = title2 semibold. Overlaps DESIGN-15."
+ }
+]

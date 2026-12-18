@@ -1,0 +1,350 @@
+[
+ {
+  "id": "MEMO-01",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "Routing.swift:29-31 sends any Guards.explicitFact match to .remember before .model, and Guards.swift:9-10 only rejects a trailing '?'. So \"Remember what Sam said about the budget\" (no '?') is saved as a confirmed memory by Store+LocalReply.swift:58-64. The eval item q28 passes only because it ends in '?'. One overstatement: the saved text is echoed as the reply, so it isn't fully silent."
+ },
+ {
+  "id": "MEMO-02",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Routing.swift:34-37 plus Conversation.swift:32-39 accept any 'actually, ' prefix with no '?'. Store+LocalReply.swift:80-86 offers to replace the single cited memory with the whole message, with no check that the two share a subject."
+ },
+ {
+  "id": "MEMO-03",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Routing.swift:20-27 returns .who before the model whenever confirmed person memories match, regardless of whether a model is available. That conflicts with the brief's rule to use shortcuts only for unmistakable commands or when no model is available. The eval (q20/q21 route 'who') encodes this behaviour."
+ },
+ {
+  "id": "MEMO-04",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "Conversation.swift:69-71 still drops every assistant turn that has citations, used memories or contextIDs. MemoRecall.followsUp (Conversation.swift:96-100) needs a pronoun, so 'Why?' and 'And Jordan?' get neither history nor references (Store+Chat.swift:61-65)."
+ },
+ {
+  "id": "MEMO-05",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "Store+Chat.swift never checks AppleModel.onDeviceReady before retrieval. AppleModel.run throws ModelError.unavailable (Apple.swift:47-49), and Store+Chat.swift:104-111 marks the reply failed with 'Closest matches' cut to 180 chars. MemoView.swift:608-609 then shows 'Didn't finish' with a Try again that repeats the same failure. The message text itself is specific (onDeviceProblem)."
+ },
+ {
+  "id": "MEMO-06",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Store+Chat.swift:106 still maps every non-ModelError, including URLError offline, to 'Check Intelligence or try again'. Provider.swift:225 .incomplete always mentions Activity. Line numbers in the finding are stale (was 110)."
+ },
+ {
+  "id": "MEMO-07",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Store+Chat.swift:96 streams only when tools.isEmpty, and toolset (Store+Chat.swift:302ff) always starts with Store.builtins (search_library, read_more) whenever sharing is allowed. So replies with context never stream."
+ },
+ {
+  "id": "MEMO-08",
+  "verdict": "partly",
+  "severity": "low",
+  "note": "The early guard returns do exist (Store+Chat.swift:26,50,68,81,113). The cited trigger is wrong, though: protected-data loss calls store.cancelReply() (Root.swift:76-81), which clears thinking, and so do the provider change, deletions and reset. What remains is that the owner's message is left with no reply or reason; no permanent spinner was found."
+ },
+ {
+  "id": "MEMO-09",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "The regex at Store+Chat.swift:123 makes the contraction optional, so a plain quoted 'I added', 'I sent' or 'I saved' in a correct cited answer replaces the whole reply with the receipt warning. keepCited then drops all sources. The new system prompt (Prompts.swift:82) does not change the guard."
+ },
+ {
+  "id": "MEMO-10",
+  "verdict": "partly",
+  "severity": "medium",
+  "note": "Guards.normalizeMarkers (Guards.swift:57-81, called from keepCited) now handles [1, 3], [2-3], [1 and 2] and bracketed times. Still open: '(source 2)' is not parsed, and an answer with no markers still loses every source, because keepCited returns only cited ones (Guards.swift:52)."
+ },
+ {
+  "id": "MEMO-11",
+  "verdict": "partly",
+  "severity": "medium",
+  "note": "Prompts.memo (Prompts.swift:72) now says to speak to the user as 'you' and gives attribution phrasings. Still open: the prompt calls the user 'the owner' throughout, evidence is labelled 'Confirmed memory <id>' (Prompts.swift:97) and 'memory id' (search_library), 'Owner request:' remains, and Brief.digest still says 'Asked of the owner' (Brief.swift:70-73). There is also no rule against exposing ids."
+ },
+ {
+  "id": "MEMO-12",
+  "verdict": "fixed-pending-check",
+  "severity": "medium",
+  "note": "Prompts.swift:83-84 now allows 'say you couldn't find it in their recordings or memories' and asks for one specific closing offer grounded in a deadline, promise or conflict. Line 88 handles the case with no evidence. The eval still has to confirm it, and the prompt still doesn't say how many recordings were searched."
+ },
+ {
+  "id": "MEMO-13",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "With sharing off, Store+Chat.swift:44-48 skips retrieval and 82 gives no tools. Prompts.swift:88 now tells the model to 'say you couldn't find anything about it yet', which wrongly implies the library was searched. It is still not a privacy-setting notice."
+ },
+ {
+  "id": "MEMO-14",
+  "verdict": "fixed-pending-check",
+  "severity": "high",
+  "note": "Clarity.swift is new (confidence below 0.4 or incoherent text). Evidence.gather filters span hits and source lines through Clarity.isClear (Evidence.swift:185,195). Brief.Line.clear gates asks, promises and dates (Brief.swift:88; Store+Brief.swift:21), and memory extraction uses it too (MemoryScan.swift:14, Store+Memo.swift:175). Not yet filtered: focus(on:) via mentions(of:) (Store+Chat.swift:230), and the evidence doesn't mark lines 'low confidence'."
+ },
+ {
+  "id": "MEMO-15",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Store+Memo.swift remember() dedupes only by exact case-insensitive text and subject. The explicit-fact path confirms at once (Store+LocalReply.swift:61), and there is no conflict check against same-kind confirmed memories."
+ },
+ {
+  "id": "MEMO-16",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "forget(person:) (Store+People.swift:151-174) collects 'removed' memory ids but never calls redactReplies, unlike remove(Memory) and delete(_:) (Store.swift:370-378, 444). Replies that quote those memories survive in chat and backups. redactReplies is also private to Store.swift, so the fix needs a visibility change."
+ },
+ {
+  "id": "MEMO-17",
+  "verdict": "partly",
+  "severity": "low",
+  "note": "The main retrieval now runs detached on a read-only Shelf (Store+Memo.swift:34-47, Evidence.gather), and briefs are cached (Store+Brief.swift:19-24). Still on the main actor: focus(on:) and mentions(of:), profile(), context() for references, and Home's comingUp/openAsks/suggestedQuestions on a cold cache."
+ },
+ {
+  "id": "MEMO-18",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "retry (Store+Chat.swift:181-189) removes both messages and resends. Local offer() (Store+LocalReply.swift:110-116) commits a new action each time, and the 120 s repeat check exists only in directRule (Store+Chat.swift:198)."
+ },
+ {
+  "id": "MEMO-19",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "Apple.swift:32-35 still folds history into '<data>Earlier conversation…</data>', limited to 4 turns of 360 chars on device. Prompts.swift:74 says items in <data> are 'everything you know about the owner's life' and 85 calls earlier replies information. The history block is not distinguished as the thread to continue."
+ },
+ {
+  "id": "PROD-01",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "remove(), delete(_:) and forget(person:) end with a synchronous reload() of vault.snapshot() on the main actor (Store.swift:369-381, 416ff; Core.swift:225-238), while refresh() decodes off-main (Store.swift:227-246). This is a stall on each delete, not a dead end, so medium rather than high."
+ },
+ {
+  "id": "PROD-02",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Memory.swift:46 filters every span in body, and :122 .task(id: lines) compares the full [Entry] array on each render. The scan itself is detached. The cost is real but grows with library size, so it's a performance issue rather than high."
+ },
+ {
+  "id": "PROD-03",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "cancelReply() runs unconditionally in delete(_:) (Store.swift:428) and forget(person:) (Store+People.swift:153). remove() calls it only for memories (Store.swift:372), not for every type as the finding says. The owner's message is left with no reply or reason."
+ },
+ {
+  "id": "PROD-04",
+  "verdict": "confirmed",
+  "severity": "high",
+  "note": "Each delete has no confirmation or undo. Full-swipe Forget is at Memory.swift:100-101 (allowsFullSwipe defaults to true), voice delete at :383-384, rule swipe-delete at Automations.swift:22-24 and Delete chat at Drawer.swift:47-48,99-100. 'Delete note' (Library.swift:655-657) calls store.delete then dismiss() even when delete refuses. Recordings confirm via pendingDelete (Library.swift:117)."
+ },
+ {
+  "id": "PROD-05",
+  "verdict": "duplicate-of:MEMO-16",
+  "severity": "high",
+  "note": "Same defect as MEMO-16: forget(person:) collects removed memory ids but never calls redactReplies (Store+People.swift:151-174)."
+ },
+ {
+  "id": "PROD-06",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Player.load uses try? AVAudioPlayer (Library.swift:141), and toggle() returns silently when player is nil (:146). PlayerBar is shown whenever the file exists (:439-440), so a corrupt or unsupported file gives a live Play button that does nothing. It's a silent failure but rare, so medium."
+ },
+ {
+  "id": "PROD-07",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "People.swift:61 keys .task on SearchInput with the whole memories, topics and rows arrays (Equatable at :95). Any row change re-runs the index build."
+ },
+ {
+  "id": "PROD-08",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "People.swift:296 and :325 scan store.rows per topic or row in body. :161 calls store.mentions(of:), which filters and sorts every span with PeopleIndex.mentions (Store+Review.swift:4-7)."
+ },
+ {
+  "id": "PROD-09",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "content(_:) computes the topics, requests and bookmarks filters over store.rows (Library.swift:217-225), and the same body reads player.time at :374 and :422. The 0.25 s timer (:154-156) therefore re-evaluates the whole content during playback."
+ },
+ {
+  "id": "PROD-10",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Heard (MemoView.swift:413-415) calls suggestedQuestions, comingUp and openAsks in body. brief(of:) hashes every line on every call before the cache check (Store+Brief.swift:5-19). This overlaps the Home part of MEMO-17."
+ },
+ {
+  "id": "PROD-11",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "scheduleBackup delays by max(10, 3600-age) (Store+Backup.swift:83-84), and startBackup requires the app to be active (:93-94). The device copy is marked isExcludedFromBackup=false (:120-122), so a deleted recording can survive in the device copy and an iCloud device backup for up to an hour."
+ },
+ {
+  "id": "PROD-12",
+  "verdict": "fixed-pending-check",
+  "severity": "medium",
+  "note": "Review.suggestions now skips lines where Clarity.isClear is false (Core.swift:560-561), and PeopleIndex.questions does the same (PeopleIndex.swift:53), plus a plausibleName filter. The speaker part (requests from non-owner speakers) is not addressed, and the threshold is now 0.4, not 0.35."
+ },
+ {
+  "id": "PROD-13",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Apps.swift:583 `guard let callback = try? await webAuth.authenticate(...) else { return }` swallows real failures along with cancellation. The Google path just above it already distinguishes CancellationError."
+ },
+ {
+  "id": "PROD-14",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "startBackup opens a read-write Vault(dir) inside Task.detached (Store+Backup.swift:107). Vault.init runs the PRAGMAs, CREATE TABLE IF NOT EXISTS and migrate() (Core.swift:197-200), against the 'one connection per owner' comment (Core.swift:168). Vault(reading:) exists and could be used."
+ },
+ {
+  "id": "PROD-15",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "MemoView.swift:616 filters store.memories with a linear message.used.contains for every assistant message on each render."
+ },
+ {
+  "id": "PROD-16",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "AudioStorage.swift:56 `guard let url = try? result.get() else { return }` silently drops importer errors."
+ },
+ {
+  "id": "PROD-17",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "Subscriptions.swift:122 force-unwraps the first UIWindowScene, but only on the fallback when no key window exists. In practice that's unreachable while a sign-in is presenting."
+ },
+ {
+  "id": "PROD-18",
+  "verdict": "fixed-pending-check",
+  "severity": "low",
+  "note": "Passage assembly moved to Evidence.gather, which uses `guard let first = lines.first, let last = lines.last` (Evidence.swift:203). There are no force unwraps left in Store+Memo.swift or Evidence.swift."
+ },
+ {
+  "id": "PROD-19",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "briefCache is cleared only on erase (Store.swift:1200) and at 400 entries (Store+Brief.swift:23). delete(_:) leaves the brief derived from a deleted recording in memory until restart. That's a minor in-memory deletion-propagation gap."
+ },
+ {
+  "id": "A11Y-01",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Apps.swift:460 shows 'Ask first' for an MCP tool with .allow, but :466 speaks tool.permission.label ('Allow') and the raw tool.name. The mismatch is real. It's limited to MCP tools stored as .allow (the menu doesn't offer Allow for MCP), so medium."
+ },
+ {
+  "id": "A11Y-02",
+  "verdict": "partly",
+  "severity": "medium",
+  "note": "Root.swift:258 relies only on .accessibilityHidden(drawer) for the NavigationStack, and the comment at :241-243 records that hiding alone leaked UIKit-backed content for the drawer. There's no modal or escape action. The leak itself is inferred, not observed, and needs a VoiceOver check in the Simulator."
+ },
+ {
+  "id": "A11Y-03",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Library.swift:232-233 and :242-243 put .onTapGesture on plain Text with a 'Double tap to rename' hint, with no .isButton trait and no named action."
+ },
+ {
+  "id": "A11Y-04",
+  "verdict": "partly",
+  "severity": "medium",
+  "note": "The active line differs only by Palette.ember colour (Library.swift:553,559), and the label replacement at :569 drops 'Bookmarked'. Neither adds .isSelected. The timestamp is not lost: the hint at :570 says 'Plays from <stamp>'."
+ },
+ {
+  "id": "A11Y-05",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "MemoView.swift:476-483 places caption2 and title3 Dynamic Type text in a fixed .frame(width: 40, height: 44), so it clips at accessibility sizes. The tile is accessibilityHidden, so VoiceOver isn't affected."
+ },
+ {
+  "id": "A11Y-06",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Row (Theme.swift:310-321) is a fixed HStack with lineLimit(lines) on the title and lineLimit(2) on the detail, with no layout fallback at AX sizes. Memory rows use lines: 3 (Memory.swift:96)."
+ },
+ {
+  "id": "A11Y-07",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "The Play/Pause button is .frame(width: 40, height: 40) with a fixed .system(size: 16) glyph and no larger contentShape (Library.swift:581-589)."
+ },
+ {
+  "id": "A11Y-08",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "The Press style (Theme.swift:94-104) sets no minimum height, so the Sources toggle (MemoView.swift:635-645), Try again (:609), 'Set all' (Apps.swift:418-422) and the SectionLabel trailing button (Theme.swift:232-235) are text-height targets."
+ },
+ {
+  "id": "A11Y-09",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Drawer.swift:37-44 marks the current chat only by foreground colour and a Palette.raised fill (computed 1.12:1 dark, 1.09:1 light against canvas). There's no .isSelected trait."
+ },
+ {
+  "id": "A11Y-10",
+  "verdict": "partly",
+  "severity": "low",
+  "note": "The ratios check out: hairline 1.19:1 dark and 1.23:1 light, raised against canvas 1.12:1 and 1.09:1. However, WCAG 1.4.11 doesn't require boundaries for buttons identified by their text label. It matters mainly for the composer field's edge."
+ },
+ {
+  "id": "A11Y-11",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Intro.swift:688 Burst has no !reduce guard, unlike :490, :795 and :915-917. The keyframeAnimator scale at :491-495 runs regardless of Reduce Motion."
+ },
+ {
+  "id": "A11Y-12",
+  "verdict": "confirmed",
+  "severity": "medium",
+  "note": "Intro.swift:680-681 positions the caption-font stop labels absolutely, inside .frame(height: 96) (:692). They overlap or clip at large text. The view is a single labelled accessibility element, so VoiceOver is fine."
+ },
+ {
+  "id": "A11Y-13",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "lineLimit(1) appears at Library.swift:361 (topic header), MemoView.swift:656 (citation label), :348 (scanning title) and :494 (Heard detail). These are truncations at large sizes, not missing content, so low."
+ },
+ {
+  "id": "A11Y-14",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "The Sources toggle (MemoView.swift:635-645) shows state only by chevron rotation and the hint text. It has no accessibilityValue or expanded state."
+ },
+ {
+  "id": "A11Y-15",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "Recomputed: light tertiary on fill is 4.40:1, critical on fill 4.44:1, tertiary on raised 4.77:1, and dark tertiary on fill 5.29:1. Disabled opacity is 0.35 to 0.4 (Theme.swift:118,135), though WCAG exempts disabled controls."
+ },
+ {
+  "id": "A11Y-16",
+  "verdict": "partly",
+  "severity": "low",
+  "note": "With Reduce Motion, MemoMark (Theme.swift:280-289) switches from scale to an opacity pulse. An opacity change is Apple's recommended substitute under Reduce Motion, so this is arguably compliant. Only the indefinite repeat is debatable."
+ },
+ {
+  "id": "A11Y-17",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "The composer uses fixed .system(size: 17/15) glyphs (MemoView.swift:135,160,171) in fixed circles, and Intro also uses fixed symbol sizes."
+ },
+ {
+  "id": "A11Y-18",
+  "verdict": "partly",
+  "severity": "low",
+  "note": "Delete chat exists only in .contextMenu (Drawer.swift:47-48). VoiceOver does expose SwiftUI context menus through its actions, so it's reachable, though hard to discover and without confirmation (see PROD-04)."
+ },
+ {
+  "id": "A11Y-19",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "Drawer.swift:89 shows a bare Text(\"\\(count)\") with no label, so VoiceOver reads 'Memory, 3' with no noun."
+ },
+ {
+  "id": "A11Y-20",
+  "verdict": "confirmed",
+  "severity": "low",
+  "note": "The trailing plus.circle at Apps.swift:54 and :92 is not accessibilityHidden, so VoiceOver reads it as part of the button label, and the button has no hint."
+ }
+]

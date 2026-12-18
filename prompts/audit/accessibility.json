@@ -1,0 +1,202 @@
+[
+ {
+  "id": "A11Y-01",
+  "area": "Accessibility",
+  "title": "VoiceOver reads a different permission than the screen shows for MCP tools",
+  "evidence": "App/Views/Apps.swift:459 visible text is `connection.kind == .mcp && tool.permission == .allow ? \"Ask first\" : tool.permission.label`, but :466 `.accessibilityLabel(\"\\(tool.name): \\(tool.permission.label)\")` always speaks the raw permission and the internal tool identifier.",
+  "severity": "high",
+  "impact": "A VoiceOver user hears that a write tool is set to Allow (and hears a snake_case name like create_task) while sighted users see Ask first; they cannot tell what Memo may do without asking.",
+  "fix": "Derive one displayed permission label used by both the Text and the accessibility value; label the control with the tool's title and expose the permission as accessibilityValue.",
+  "check": "VoiceOver on an MCP tool set to allow reads '<Tool title>, Ask first, pop-up button'."
+ },
+ {
+  "id": "A11Y-02",
+  "area": "Accessibility",
+  "title": "Navigation stack toolbar (Menu, Library) and composer may stay reachable while the drawer is open",
+  "evidence": "App/Views/Root.swift:258 hides the NavigationStack with `.accessibilityHidden(drawer)` only; the drawer itself needed `.accessibilityElement(children: .ignore)` because hiding alone left UIKit-backed content readable (comment Root.swift:241-243). The UIKit navigation bar items (MemoView.swift:61-87 Menu/Library) and the composer Add menu (MemoView.swift:126-138) are hosted the same way. No accessibilityViewIsModal, no focus move into the drawer and no `.accessibilityAction(.escape)` to close it.",
+  "severity": "high",
+  "impact": "With the drawer open, VoiceOver swipes can land on the hidden Menu button or Add menu behind it; there is no two-finger scrub to close the drawer, and focus is not moved to its first item.",
+  "fix": "Apply the same `.accessibilityElement(children: .ignore) + hidden` treatment to the stack while open, add `.accessibilityAction(.escape) { close() }` on the drawer, and move focus to the drawer's first item with AccessibilityFocusState on open and back to Menu on close.",
+  "check": "Simulator Accessibility Inspector, drawer open: swiping right through all elements never reaches Menu, Library, Ask Memo or Add; two-finger Z closes the drawer and focus returns to Menu."
+ },
+ {
+  "id": "A11Y-03",
+  "area": "Accessibility",
+  "title": "Recording and conversation titles are renamed through tap gestures on plain Text",
+  "evidence": "App/Views/Library.swift:232 and :242 `Text(...).onTapGesture { ...editing = true }.accessibilityHint(\"Double tap to rename\")` with no `.isButton` trait or accessibilityAction.",
+  "severity": "medium",
+  "impact": "VoiceOver announces the title as static text, and Voice Control users cannot say 'Tap rename'; the hint promises an action the element does not advertise.",
+  "fix": "Make the title a Button (plain style) or add `.accessibilityAddTraits(.isButton)` plus `.accessibilityAction(named: \"Rename\")`; the toolbar Rename stays as the explicit path.",
+  "check": "VoiceOver reads '<title>, button, double tap to rename'; Voice Control shows a number on the title."
+ },
+ {
+  "id": "A11Y-04",
+  "area": "Accessibility",
+  "title": "The playing transcript line is shown by colour alone and its timestamp and bookmark are dropped for VoiceOver",
+  "evidence": "App/Views/Library.swift:553-556 active line differs only in Palette.ember foreground; Library.swift:569 `.accessibilityLabel(speaker + text)` replaces the children, so the visible stamp and the 'Bookmarked' image label (:556) are never spoken; no `.isSelected` trait for the active line.",
+  "severity": "medium",
+  "impact": "VoiceOver users don't hear which line is playing, when a line was said, or that it is bookmarked; colour-blind users in light mode see only a blue-vs-black text shift.",
+  "fix": "Add stamp and 'bookmarked' to the label (or accessibilityValue), add `.isSelected` when active, and add a non-colour cue (leading bar or weight) for the active line.",
+  "check": "VoiceOver on a bookmarked active line reads 'Alex, 2:14, bookmarked, selected, <text>'. Grayscale screenshot distinguishes the active line."
+ },
+ {
+  "id": "A11Y-05",
+  "area": "Accessibility",
+  "title": "Heard date tile clips at large text sizes",
+  "evidence": "App/Views/MemoView.swift:476-483 weekday (.caption2) and day (.title3) Text inside `.frame(width: 40, height: 44)`; the icon variant :489 likewise. Row HStack (:474) has no stacked fallback.",
+  "severity": "medium",
+  "impact": "At AX3–AX5 the day number and weekday overflow or truncate inside a 40 pt box on Home, and the title beside it is squeezed into a narrow column.",
+  "fix": "Use @ScaledMetric for the tile size or switch to a VStack layout (tile above text) when dynamicTypeSize.isAccessibilitySize.",
+  "check": "Home at AX5 screenshot: date tile shows full weekday and day with no clipping; title wraps fully."
+ },
+ {
+  "id": "A11Y-06",
+  "area": "Accessibility",
+  "title": "Shared Row and TopicRow have no stacked layout at accessibility sizes and cap important text",
+  "evidence": "App/Design/Theme.swift:310-321 Row: HStack(title, Spacer, trailing) with `.lineLimit(lines)` (default 2) on the title and lineLimit(2) on detail; used for confirmed memories with lines: 3 (Memory.swift:96). App/Views/People.swift:306-313 TopicRow HStack(title lineLimit(2), date). LibraryRow (Components.swift:221-224) and Settings rows (Settings.swift:141) already switch layout.",
+  "severity": "medium",
+  "impact": "At AX5 a confirmed memory, rule name or conversation title is cut to two or three very short lines with an ellipsis and the trailing value squeezes it further; the memory itself becomes unreadable in the list.",
+  "fix": "Give Row and TopicRow the same AnyLayout VStack fallback and lift lineLimit (or raise to ~6) at accessibility sizes.",
+  "check": "Memory list and person detail at AX5: full memory text and topic title readable; trailing date sits below."
+ },
+ {
+  "id": "A11Y-07",
+  "area": "Accessibility",
+  "title": "Play/pause button is 40 pt and uses a fixed 16 pt glyph",
+  "evidence": "App/Views/Library.swift:582-587 `.font(.system(size: 16, weight: .semibold)) ... .frame(width: 40, height: 40)` with no larger contentShape.",
+  "severity": "medium",
+  "impact": "The most-used control on the recording screen is under the 44 pt minimum and its glyph doesn't grow with Dynamic Type.",
+  "fix": "Use a @ScaledMetric diameter with a 44 pt minimum and a text-style font (e.g. .body.weight(.semibold)).",
+  "check": "Accessibility Inspector frame of Play is at least 44x44; glyph scales at AX sizes."
+ },
+ {
+  "id": "A11Y-08",
+  "area": "Accessibility",
+  "title": "Text-only buttons below 44 pt: Sources toggle, Try again, Set all, SectionLabel trailing action",
+  "evidence": "App/Views/MemoView.swift:635-645 Sources toggle (footnote label, no min height); MemoView.swift:609 'Try again' `.font(Typeface.label).buttonStyle(.press)`; Apps.swift:418-422 'Set all' Menu label (footnote); Theme.swift:232-235 SectionLabel trailing Button without minHeight.",
+  "severity": "medium",
+  "impact": "These controls are about 18–20 pt tall at default size; users with motor impairments miss them, especially 'Try again' after a failed answer.",
+  "fix": "Add `.frame(minHeight: 44).contentShape(Rectangle())` in a shared text-button style and use it for all inline text actions.",
+  "check": "Accessibility Inspector reports at least 44 pt height for each listed control."
+ },
+ {
+  "id": "A11Y-09",
+  "area": "Accessibility",
+  "title": "Selected chat in the drawer is indicated by colour and fill only",
+  "evidence": "App/Views/Drawer.swift:37-44 current chat differs by `.foregroundStyle(c.id == conversation ? Palette.ink : Palette.secondary)` and a Palette.raised background (raised vs canvas contrast 1.12:1 dark, 1.09:1 light); no `.isSelected` trait.",
+  "severity": "medium",
+  "impact": "VoiceOver users can't tell which chat is open; low-vision users barely see the 1.1:1 selection fill.",
+  "fix": "Add `.accessibilityAddTraits(c.id == conversation ? .isSelected : [])` and a stronger selection marker (Palette.fill or a leading indicator).",
+  "check": "VoiceOver reads 'selected' on the open chat; selection fill reaches at least 1.3:1 or has a non-colour marker."
+ },
+ {
+  "id": "A11Y-10",
+  "area": "Accessibility",
+  "title": "Control boundaries rely on a hairline with about 1.2:1 contrast",
+  "evidence": "App/Design/Theme.swift:39 hairline = white 9% (dark) / black 9% (light): computed 1.19:1 on canvas (dark) and 1.23:1 (light). Composer (MemoView.swift:189-190), Secondary/chip buttons (Theme.swift:130-131), PlayerBar and block() surfaces use Palette.raised (1.12:1 dark, 1.09:1 light vs canvas) plus this hairline as their only edge.",
+  "severity": "medium",
+  "impact": "Low-vision users cannot find the edge of the Ask Memo field, chips and the player bar (WCAG 1.4.11 asks 3:1 for component boundaries); with Increase Contrast on nothing changes.",
+  "fix": "Respect `colorSchemeContrast == .increased` with a hairline of ~30% and a fill step, and raise the default control border to at least 3:1 for text inputs.",
+  "check": "Computed border-vs-canvas ratio for the composer is at least 3:1 with Increase Contrast; Simulator screenshot with Increase Contrast shows visible edges."
+ },
+ {
+  "id": "A11Y-11",
+  "area": "Accessibility",
+  "title": "Burst and an ungated scale animation still play with Reduce Motion in setup",
+  "evidence": "App/Views/Intro.swift:688 `Burst(trigger: celebrate, ...)` in Journey has no `!reduce` guard (other call sites at :490, :795, :916 do); Intro.swift:491-495 keyframeAnimator scales the block on celebrate regardless of reduce. Ripple and Burst themselves (Design/Expressive.swift:93-172) don't read accessibilityReduceMotion, so every caller must remember.",
+  "severity": "medium",
+  "impact": "With Reduce Motion on, choosing the NotePin folder sprays 24 moving particles and bounces the card.",
+  "fix": "Read accessibilityReduceMotion inside Ripple, Burst, Waveform, GlyphReveal and StepSlide and render the static end state; remove caller-side guards.",
+  "check": "Reduce Motion on, connect a folder in setup: no particles or scale; a unit/preview snapshot of Burst with reduce shows nothing."
+ },
+ {
+  "id": "A11Y-12",
+  "area": "Accessibility",
+  "title": "Setup journey labels are absolutely positioned in a 96 pt tall frame",
+  "evidence": "App/Views/Intro.swift:676-679 Text(stops[n].0).font(Typeface.caption).position(x: xs[n], y: y + 44) inside `.frame(height: 96)` (:692), with stops 26% of the width apart.",
+  "severity": "medium",
+  "impact": "At large text sizes 'NotePin', 'Plaud', 'Files' and 'Memo' overlap each other and spill outside the diagram on the folder step.",
+  "fix": "Lay labels out in an HStack/Grid under the nodes, with a vertical list fallback at accessibility sizes.",
+  "check": "Setup folder step at AX5: four labels fully visible and non-overlapping."
+ },
+ {
+  "id": "A11Y-13",
+  "area": "Accessibility",
+  "title": "Topic headers and citation labels are cut to one line",
+  "evidence": "App/Views/Library.swift:361 topic title in transcript `.lineLimit(1)`; MemoView.swift:656 citation label `.lineLimit(1)`; MemoView.swift:348 recent entry title `.lineLimit(1)`; MemoView.swift:494 Heard detail `.lineLimit(1)`.",
+  "severity": "medium",
+  "impact": "At larger sizes the conversation title that navigates within a recording, and the name of the recording a source came from, are reduced to a few characters with an ellipsis.",
+  "fix": "Allow 2 lines by default and 3-4 at accessibility sizes for these labels.",
+  "check": "AX5 screenshots of a recording with topics and of an answer's sources show full titles."
+ },
+ {
+  "id": "A11Y-14",
+  "area": "Accessibility",
+  "title": "Sources disclosure state is conveyed only by chevron rotation",
+  "evidence": "App/Views/MemoView.swift:640-645 chevron `.rotationEffect(.degrees(open ? 90 : 0))`; only the hint changes; no accessibilityValue or expanded trait.",
+  "severity": "low",
+  "impact": "VoiceOver users don't hear whether the sources list is open after toggling it.",
+  "fix": "Add `.accessibilityValue(open ? \"Expanded\" : \"Collapsed\")` or use DisclosureGroup.",
+  "check": "VoiceOver reads '3 sources, collapsed, button' then 'expanded' after activation."
+ },
+ {
+  "id": "A11Y-15",
+  "area": "Accessibility",
+  "title": "Tertiary and critical text on Palette.fill fall just under 4.5:1 in light mode",
+  "evidence": "Computed from App/Design/Theme.swift:36-47: light tertiary 0x606B7B on fill 0xE4E8EF = 4.40:1, light critical 0xC92A2A on fill = 4.44:1, tertiary on raised = 4.77:1. Dark pairs all exceed 5:1 (tertiary/fill 5.29:1). Disabled controls render text at 35–40% opacity: ink at 0.35 = 2.94:1 dark, 2.22:1 light (Theme.swift:118, 135).",
+  "severity": "low",
+  "impact": "Footnote-size tertiary metadata on filled chips/pressed rows is slightly below AA in light mode; disabled Primary button labels are hard to read, so users can't tell what action is unavailable.",
+  "fix": "Darken light tertiary to about 0x5A6474 (about 4.9:1 on fill) and keep tertiary off fill backgrounds; raise disabled opacity to 0.5 and add a reason line under disabled primaries.",
+  "check": "Contrast script over every Palette fg/bg pair reports at least 4.5:1 for text pairs in both appearances."
+ },
+ {
+  "id": "A11Y-16",
+  "area": "Accessibility",
+  "title": "MemoMark keeps a repeatForever pulse under Reduce Motion",
+  "evidence": "App/Design/Theme.swift:280-289 with reduce on, opacity toggles 1 to 0.5 using `.easeInOut(duration: 0.9).repeatForever(autoreverses: true)` for as long as Memo is working.",
+  "severity": "low",
+  "impact": "A constantly blinking dot remains during every answer for users who asked for less motion; some vestibular and attention-sensitive users find perpetual pulsing distracting.",
+  "fix": "With Reduce Motion, show a static mark plus the existing 'Thinking' text (or a single fade), not an infinite loop.",
+  "check": "Reduce Motion on, ask Memo: the mark is static while 'Thinking' shows."
+ },
+ {
+  "id": "A11Y-17",
+  "area": "Accessibility",
+  "title": "Fixed-size glyphs in the composer and setup don't scale",
+  "evidence": "App/Views/MemoView.swift:135 Add `.font(.system(size: 17))`, :160 mic and :171 send `.font(.system(size: 15))` inside 36 pt circles; Intro.swift:706, 717, 998 fixed 19/16/13 pt symbols; People.swift:136 Initial uses size * 0.42 fixed.",
+  "severity": "low",
+  "impact": "At large sizes the Add, Record and Send glyphs stay small next to enlarged text, so the main actions on the main screen are harder to recognise.",
+  "fix": "Use text-style fonts with @ScaledMetric circle sizes capped where layout requires.",
+  "check": "Composer at AX3 screenshot: glyphs visibly larger than at default size and still centred."
+ },
+ {
+  "id": "A11Y-18",
+  "area": "Accessibility",
+  "title": "Delete chat exists only in a context menu",
+  "evidence": "App/Views/Drawer.swift:47-49 `.contextMenu { Button(\"Delete chat\"...) }` is the only way to delete a conversation; no swipe, no edit mode, no accessibilityAction.",
+  "severity": "low",
+  "impact": "Switch Control and Voice Control users, and anyone who doesn't know to long-press, can't discover how to delete a chat.",
+  "fix": "Add `.accessibilityAction(named: \"Delete chat\")` and a visible delete in the chat's toolbar menu.",
+  "check": "VoiceOver Actions rotor on a chat row lists Delete chat; Voice Control 'Show actions' exposes it."
+ },
+ {
+  "id": "A11Y-19",
+  "area": "Accessibility",
+  "title": "Drawer counts are bare numbers",
+  "evidence": "App/Views/Drawer.swift:88-90 `Text(\"\\(count)\")` after the title with no accessibility label; the row reads e.g. 'Memory, 3'.",
+  "severity": "low",
+  "impact": "VoiceOver users hear an unexplained number and can't tell it means items waiting for review.",
+  "fix": "Add `.accessibilityValue(\"3 to review\")` on the row (and 'n waiting' for Activity).",
+  "check": "VoiceOver reads 'Memory, 3 to review, button'."
+ },
+ {
+  "id": "A11Y-20",
+  "area": "Accessibility",
+  "title": "Catalog rows read a decorative plus icon and give no action hint",
+  "evidence": "App/Views/Apps.swift:54 and :92 trailing `Image(systemName: \"plus.circle\")` is not accessibilityHidden; the button has no hint.",
+  "severity": "low",
+  "impact": "VoiceOver reads '<App>, <summary>, Add circle' instead of saying the row connects the app.",
+  "fix": "Hide the icon and add `.accessibilityHint(\"Connects \\(item.name)\")`.",
+  "check": "VoiceOver reads '<App>, <summary>, button, connects <App>'."
+ }
+]
