@@ -88,6 +88,8 @@ import SwiftUI
   @ObservationIgnored var inboxDebounce: Task<Void, Never>?
   @ObservationIgnored var inboxPending = false
   @ObservationIgnored var pendingURLs = [URL]()
+  /// A text or JSON file opened from another app, waiting for the owner to review it as a memory import.
+  var memoryImportFile: URL?
   @ObservationIgnored var responseTask: Task<Void, Never>?
 
   @ObservationIgnored var recorder: AVAudioRecorder?
@@ -396,7 +398,7 @@ import SwiftUI
     } catch { self.error = Issue.storage.rawValue }
   }
 
-  private func redactReplies(citing ids: Set<String>) throws {
+  func redactReplies(citing ids: Set<String>) throws {
     for var message in messages where message.role == .assistant {
       guard message.citations.contains(where: { ids.contains($0.id) }) || !ids.isDisjoint(with: message.used)
         || !ids.isDisjoint(with: message.contextIDs ?? []) else { continue }

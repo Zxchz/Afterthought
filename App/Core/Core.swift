@@ -169,7 +169,9 @@ nonisolated struct Hit: Sendable, Hashable {
 nonisolated final class Vault {
   private var handle: OpaquePointer?
   let dir: URL
-  static let schema = 3
+  /// 4: memories may carry the imported basis, which older apps can't decode, so they refuse the
+  /// store as newer instead of failing to load it. No table changes.
+  static let schema = 4
   static let tables = ["memories", "conversations", "messages", "connections", "rules", "speakers", "topics"]
   init(_ dir: URL) throws {
     self.dir = dir
@@ -557,6 +559,8 @@ nonisolated enum Review {
     var anchors = Set<String>()
     for i in prior.count..<context.count {
       let s = context[i]
+      // Unclear speech, such as a video playing nearby, never proposes a task.
+      guard Clarity.isClear(s) else { continue }
       let joined = i > 0 ? context[i - 1].text + " " + s.text : s.text
       guard
         Entry.cue(s.text, alias: alias)

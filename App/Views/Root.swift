@@ -1,5 +1,6 @@
 import LocalAuthentication
 import SwiftUI
+import UniformTypeIdentifiers
 
 @main struct AfterthoughtApp: App {
   @State private var store = Store()
@@ -86,6 +87,11 @@ import SwiftUI
       }
       .onOpenURL { url in
         guard url.isFileURL else { return }
+        if let type = UTType(filenameExtension: url.pathExtension),
+           MemoryImportView.types.contains(where: { type.conforms(to: $0) }), !type.conforms(to: .audio) {
+          store.memoryImportFile = url
+          return
+        }
         store.pendingURLs.append(url)
         if !lock || unlocked { Task { await store.processShared() } }
       }
@@ -98,6 +104,9 @@ import SwiftUI
           resetAuthentication()
         }
         if p == .active { activate() }
+      }
+      .sheet(isPresented: Binding(get: { store.memoryImportFile != nil && (!lock || unlocked) }, set: { if !$0 { store.memoryImportFile = nil } })) {
+        MemoryImportView(file: store.memoryImportFile)
       }
       .alert(
         "Something went wrong",

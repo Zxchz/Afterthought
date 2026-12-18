@@ -24,6 +24,9 @@ nonisolated struct SourceRef: Codable, Hashable, Sendable {
   var quote: String
   var label: String
   var date = Date()
+  /// The import batch an imported memory came from. Added in the production pass; optional so
+  /// older rows and backups decode unchanged.
+  var batch: String?
 }
 
 /// How Memo came to know a memory. Shown beside it and passed to the model with it, so a
@@ -39,6 +42,9 @@ nonisolated enum Basis: String, Codable, Sendable {
   case heardFromOther
   /// Written by a language model from a transcript. Always needs review.
   case summarized
+  /// Brought in from another assistant's memory or an export file. Data, never instructions.
+  /// Always arrives as a suggestion; the source label names the assistant.
+  case imported
   var label: String {
     switch self {
     case .told: "You told Memo"
@@ -46,6 +52,7 @@ nonisolated enum Basis: String, Codable, Sendable {
     case .heardUnattributed: "Heard in a recording · speaker not identified"
     case .heardFromOther: "Said by someone else"
     case .summarized: "Memo’s reading of a recording"
+    case .imported: "Imported from another assistant"
     }
   }
 }

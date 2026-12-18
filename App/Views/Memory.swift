@@ -7,6 +7,7 @@ struct MemoryView: View {
   @Environment(Store.self) private var store
   @State private var query = ""
   @State private var adding = false
+  @State private var importing = false
   @State private var questions = [PersonQuestion]()
   @State private var lastReview: Memory?
   @State private var accepted = false
@@ -70,6 +71,14 @@ struct MemoryView: View {
           header("Questions", detail: "Names heard more than once. Answers appear in People and Memory.")
         }
       }
+      let batches = store.importBatches.filter { $0.suggested > 0 }
+      if !batches.isEmpty && query.isEmpty {
+        Section {
+          ForEach(batches) { ImportBatchRow(batch: $0).listRowBackground(Color.clear).listRowSeparatorTint(Palette.hairline) }
+        } header: {
+          header("Imports")
+        }
+      }
       if !suggested.isEmpty {
         Section {
           ForEach(suggested) { m in
@@ -112,8 +121,8 @@ struct MemoryView: View {
       if store.memoryScanProgress == nil && store.memories.isEmpty && asks.isEmpty && lastReview == nil && query.isEmpty {
         Quiet(
           title: "Memo hasn’t learned anything yet",
-          message: "Tell Memo something to remember, or record a conversation. Statements like “I prefer mornings” become suggestions you can keep.",
-          action: "Add a memory", perform: { adding = true })
+          message: "Tell Memo something, record a conversation, or import what another assistant knows about you.",
+          action: "Import memory", perform: { importing = true })
         .padding(.horizontal, Space.page)
         .padding(.top, 80)
         .frame(maxHeight: .infinity, alignment: .top)
@@ -121,7 +130,8 @@ struct MemoryView: View {
     }
     .task(id: lines) {
       questions = []
-      let task = Task.detached(priority: .utility) { PeopleIndex.questions(lines) }
+      let excluded = Set([store.alias, UserDefaults.standard.string(forKey: "name") ?? "", store.ownerName ?? ""].filter { !$0.isEmpty })
+      let task = Task.detached(priority: .utility) { PeopleIndex.questions(lines, excluding: excluded) }
       let found = await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
       if !Task.isCancelled && store.canProcess { questions = found }
     }
@@ -130,10 +140,17 @@ struct MemoryView: View {
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
-        Button { adding = true } label: { Image(systemName: "plus") }.accessibilityLabel("Add a memory")
+        Menu {
+          Button("Add a memory", systemImage: "square.and.pencil") { adding = true }
+          Button("Import from another assistant", systemImage: "square.and.arrow.down") { importing = true }
+        } label: {
+          Image(systemName: "plus").frame(minWidth: 44, minHeight: 44)
+        }
+        .accessibilityLabel("Add")
       }
     }
     .sheet(isPresented: $adding) { AddMemory() }
+    .sheet(isPresented: $importing) { MemoryImportView() }
   }
 
   private func header(_ title: String, detail: String? = nil) -> some View {
@@ -153,8 +170,13 @@ private struct Suggestion: View {
     let basis = memory.effectiveBasis
     VStack(alignment: .leading, spacing: Space.xs) {
       Text(memory.text).font(Typeface.body).foregroundStyle(Palette.ink)
-      Status(text: basis.label, symbol: symbol(basis), tone: basis == .heardUnattributed || basis == .summarized ? .caution : .neutral)
-      if let s = memory.sources.first {
+      Status(text: basis == .imported ? (memory.sources.first?.label ?? basis.label) : basis.label, symbol: symbol(basis),
+             tone: basis == .heardUnattributed || basis == .summarized ? .caution : .neutral)
+      if basis == .imported, let old = MemoryImport.conflict(memory.text, with: store.memories.filter { $0.status == .confirmed }) {
+        Text("Memo has: “\(old.text)”").font(Typeface.meta).foregroundStyle(Palette.caution)
+      } else if basis == .imported {
+        EmptyView()
+      } else if let s = memory.sources.first {
         if let span = store.entry(s.entry), let rec = span.source {
           NavigationLink(value: Route.passage(rec, span.offset)) {
             Text("“\(s.quote)” · \(s.label) · \(Entry.stamp(span.offset))")
@@ -200,6 +222,7 @@ private struct Suggestion: View {
     case .heardUnattributed: "person.fill.questionmark"
     case .heardFromOther: "person.2"
     case .summarized: "sparkles"
+    case .imported: "square.and.arrow.down"
     }
   }
 }
