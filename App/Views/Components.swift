@@ -139,7 +139,16 @@ struct ActionCard: View {
           .buttonStyle(.press).font(Typeface.callout).foregroundStyle(Palette.secondary).disabled(store.running)
       }
     case .blocked:
-      if !e.isServerAction { Button("Review again") { store.retry(e) }.buttonStyle(.chip) }
+      if e.result?.contains("in Settings") == true {
+        // iOS access was refused: retrying can't help until it is allowed.
+        HStack(spacing: Space.xs) {
+          Button("Open Settings") {
+            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+          }.buttonStyle(.chip)
+          Button("Review again") { store.retry(e) }.buttonStyle(.press).font(Typeface.callout)
+            .foregroundStyle(Palette.secondary).frame(minHeight: 44)
+        }
+      } else if !e.isServerAction { Button("Review again") { store.retry(e) }.buttonStyle(.chip) }
       else { Button("Dismiss") { store.markHandled(e) }.buttonStyle(.chip) }
     case .submitted:
       NavigationLink("View response", value: Route.action(e.id)).buttonStyle(.chip)
