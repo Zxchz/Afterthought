@@ -3,14 +3,12 @@ import Foundation
 extension Store {
   /// Local operations stay available even when there is no model or network.
   func localReply(_ prompt: String, history: [Message], into reply: inout Message) -> Bool {
+    let route = MemoRoute.decide(prompt, previous: history.last, memories: memories, alias: alias)
+    if route == .model { return false }
     // "Who is Sam?" can come straight from confirmed memories. "Who said…" or "who was at…" asks
     // what happened, which only the recordings can answer.
-    if PeopleIndex.key(prompt).hasPrefix("who "), !Store.asksAboutEvents(prompt) {
-      let wanted = PeopleIndex.terms(prompt)
-      let matches = memories.filter {
-        $0.status == .confirmed && $0.subject != nil && !wanted.isEmpty
-          && wanted.isSubset(of: PeopleIndex.terms($0.searchable ?? $0.text))
-      }.prefix(5)
+    if case .who(let ids) = route {
+      let matches = ids.compactMap { id in memories.first { $0.id == id } }
       if !matches.isEmpty {
         reply.citations = matches.compactMap { context($0.id)?.citation }
         reply.text = matches.enumerated().map { i, m in
@@ -123,11 +121,5 @@ extension Context {
 }
 
 extension Store {
-  static func asksAboutEvents(_ prompt: String) -> Bool {
-    let lower = prompt.lowercased()
-    return ["said", "say", "told", "tell", "asked", "talked", "mentioned", "was at", "were at", "was in",
-            "called", "texted", "today", "yesterday", "tonight", "last ", "class", "lecture", "meeting",
-            "recording", "conversation", "ago"].contains { lower.contains($0) }
-  }
+  static func asksAboutEvents(_ prompt: String) -> Bool { MemoRoute.asksAboutEvents(prompt) }
 }
-

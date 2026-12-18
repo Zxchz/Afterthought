@@ -89,6 +89,29 @@ import Foundation
     // Past dates are dropped.
     let old = [line(0, nil, "The exam is on December 3rd.")]
     check(Brief.make(old, captured: thursday, calendar: calendar)?.dates.isEmpty == true, "a date before the recording isn't coming up")
+
+    // Home showed these on the synthetic library (Friday 18 December 2026), 18 December audit.
+    let fridayClass = day(2026, 12, 18, 10)
+    let econ = [
+      line(0, "Speaker 1", "Okay everyone, let's get started. Today we're finishing elasticity and then I'll talk about the midterm."),
+      line(1, "Speaker 1", "Now the exam. The midterm is next Thursday in this room, the usual time."),
+      line(2, "Speaker 1", "Problem set five is due Tuesday before class. Make sure you read chapter seven before then."),
+      line(3, "Speaker 1", "Yes, very similar. Do the practice exam on the course page, the answers go up Monday."),
+      line(4, "You", "I'll email Professor Lee about getting an extension on problem set five.", owner: true),
+      line(5, "Priya", "We need the drivetrain finished by next Wednesday so we have time to test."),
+    ]
+    let e = Brief.make(econ, captured: fridayClass, calendar: calendar)!
+    let midterms = e.dates.filter { $0.label == "Midterm" }
+    check(midterms.count == 1 && midterms[0].date == day(2026, 12, 24, 0), "a passing \"today… the midterm\" dates nothing; next Thursday does (\(midterms.map { $0.when ?? "" }))")
+    check(!e.dates.contains { $0.label == "Exam" }, "a practice exam whose answers go up Monday is not an exam date")
+    check(!e.dates.contains { $0.label == "Test" }, "\"time to test\" is not a test")
+    check(e.dates.contains { $0.label == "Problem set" && $0.date == day(2026, 12, 22, 0) }, "the problem set is due Tuesday")
+    check(e.asks.contains { $0.label == "Read chapter seven before Tuesday" }, "\"before then\" names the day said in the line (\(e.asks.map { $0.label }))")
+    check(e.promises.contains { $0.label.hasPrefix("Email Professor Lee about getting an extension") && !$0.label.hasSuffix(" on") },
+          "a long promise isn't cut mid-phrase (\(e.promises.map { $0.label }))")
+    let ordinal = Brief.make([line(0, "Priya", "The regional competition is on Saturday the tenth at the convention center. The game starts at noon on Saturday the tenth.")],
+                             captured: day(2026, 12, 15, 16), calendar: calendar)!
+    check(ordinal.dates.first?.date == day(2027, 1, 10, 0), "\"Saturday the tenth\" uses the day number (\(String(describing: ordinal.dates.first?.date)))")
     print("Brief passed")
   }
 }

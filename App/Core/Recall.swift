@@ -54,6 +54,13 @@ nonisolated enum Recall {
     return Array(out.prefix(limit))
   }
 
+  /// The synonyms `terms` added for a question, which match whole words only.
+  static func expansions(_ question: String) -> Set<String> {
+    let all = terms(question, limit: 64)
+    let typed = Set(question.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init))
+    return Set(all.filter { !typed.contains($0) })
+  }
+
   // MARK: Time
 
   /// The period a question refers to, such as "today's class" or "what did Sam say on Tuesday".
@@ -342,9 +349,10 @@ nonisolated enum Recall {
 
 nonisolated extension Vault {
   /// BM25 candidates for prepared terms. Every term is quoted, so user text cannot inject FTS syntax.
-  func lexical(terms: [String], limit: Int) -> [Hit] {
-    let clean = terms.map { $0.filter { $0.isLetter || $0.isNumber } }.filter { !$0.isEmpty }
+  /// Terms in `exact` match whole words only: a synonym such as "final" must not find "finally".
+  func lexical(terms: [String], exact: Set<String> = [], limit: Int) -> [Hit] {
+    let clean = terms.map { t in (t.filter { $0.isLetter || $0.isNumber }, exact.contains(t)) }.filter { !$0.0.isEmpty }
     guard !clean.isEmpty else { return [] }
-    return lexical(match: clean.map { "\"\($0)\"*" }.joined(separator: " OR "), limit: limit)
+    return lexical(match: clean.map { "\"\($0.0)\"" + ($0.1 ? "" : "*") }.joined(separator: " OR "), limit: limit)
   }
 }

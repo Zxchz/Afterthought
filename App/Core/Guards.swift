@@ -31,7 +31,10 @@ nonisolated enum Guards {
 
   /// Keeps only the sources the answer cites and renumbers markers to match, so the list under
   /// an answer is what it relied on. Markers that point nowhere are removed.
-  static func keepCited(_ text: String, _ citations: [Citation]) -> (String, [Citation]) {
+  static func keepCited(_ raw: String, _ citations: [Citation]) -> (String, [Citation]) {
+    var text = normalizeMarkers(raw)
+    // Small models sometimes start lowercase after a stripped prefix.
+    if let first = text.first, first.isLowercase { text = first.uppercased() + text.dropFirst() }
     guard let r = try? NSRegularExpression(pattern: #"\s?\[(\d+)\]"#) else { return (text, []) }
     let ns = text as NSString
     var order = [Int]()
@@ -47,6 +50,34 @@ nonisolated enum Guards {
       if let i = order.firstIndex(of: n) { out.replaceSubrange(whole, with: "\(prefix)[\(i + 1)]") } else { out.removeSubrange(whole) }
     }
     return (out, order.map { citations[$0 - 1] })
+  }
+
+  /// Models write "[1, 3]", "[2-3]" and recording times in brackets. Lists and ranges become one
+  /// marker each; a bracketed time ("[40:10]", "[1:31–10:55]") becomes "(at 40:10)".
+  static func normalizeMarkers(_ text: String) -> String {
+    var out = text
+    let time = #"\d{1,2}:\d{2}(?::\d{2})?"#
+    if let r = try? NSRegularExpression(pattern: #"\[(\#(time))\s*(?:\]\s*)?[—–-]\s*\[?\#(time)\]"#) {
+      out = r.stringByReplacingMatches(in: out, range: NSRange(out.startIndex..., in: out), withTemplate: "(at $1)")
+    }
+    if let r = try? NSRegularExpression(pattern: #"\[(\#(time))\]"#) {
+      out = r.stringByReplacingMatches(in: out, range: NSRange(out.startIndex..., in: out), withTemplate: "(at $1)")
+    }
+    guard let list = try? NSRegularExpression(pattern: #"\[(\d+(?:\s*(?:,|–|-|—|and)\s*\d+)+)\]"#) else { return out }
+    for m in list.matches(in: out, range: NSRange(out.startIndex..., in: out)).reversed() {
+      guard let whole = Range(m.range, in: out), let inner = Range(m.range(at: 1), in: out) else { continue }
+      let body = String(out[inner])
+      var numbers = [Int]()
+      if body.contains(where: { "–-—".contains($0) }), !body.contains(","), !body.contains("and") {
+        let ends = body.split(whereSeparator: { "–-—".contains($0) }).compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
+        if ends.count == 2, ends[0] <= ends[1], ends[1] - ends[0] <= 10 { numbers = Array(ends[0]...ends[1]) }
+      } else {
+        numbers = body.components(separatedBy: CharacterSet(charactersIn: ",–-—")).flatMap { $0.components(separatedBy: "and") }
+          .compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
+      }
+      if !numbers.isEmpty { out.replaceSubrange(whole, with: numbers.map { "[\($0)]" }.joined()) }
+    }
+    return out
   }
 
   /// Removes [n] markers that don't point at a source shown under the answer.

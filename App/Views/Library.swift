@@ -292,7 +292,7 @@ struct RecordingView: View {
                   focusedSpan = item.line
                   withAnimation(Motion.panel) { proxy.scrollTo(item.line, anchor: .center) }
                 } label: {
-                  HeardRow(heard: Store.HeardItem(item: item, recording: e), showSource: false)
+                  HeardRow(heard: HeardItem(item: item, recording: e), showSource: false)
                 }
                 .buttonStyle(.press)
                 .accessibilityHint("Shows the line in the transcript")

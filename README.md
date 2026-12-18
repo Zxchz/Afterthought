@@ -32,7 +32,7 @@ Run from this directory on an Apple silicon Mac with Xcode 27.1. Use Node.js 22+
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 work=$(mktemp -d)
 xcodebuild -project Afterthought.xcodeproj -scheme Afterthought -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$work/build" CODE_SIGNING_ALLOWED=NO build
-for test in RecallTests ProximityTests BriefTests Recovery Deterministic Everyday DriveRecovery Conversations RecordingSyncTests PeopleLookup MemoryScanTests LibraryPerformance SubscriptionAuth CalendarSplit
+for test in ClarityTests MemoryImportTests RecallTests ProximityTests BriefTests Recovery Deterministic Everyday DriveRecovery Conversations RecordingSyncTests PeopleLookup MemoryScanTests LibraryPerformance SubscriptionAuth CalendarSplit
 do
   xcrun swiftc -parse-as-library App/Core/*.swift "Tests/$test.swift" -o "$work/$test" && "$work/$test"
 done
@@ -45,6 +45,12 @@ for test in Benchmark Ingestion Long
 do
   xcrun swiftc -parse-as-library -O App/Core/*.swift App/Audio/Transcriber.swift "Tests/$test.swift" -o "$work/$test" && "$work/$test" "$work/sample.aiff"
 done
+```
+
+The Memo answer eval runs the on-device model on synthetic fixtures and writes scores to `evals/memo/<label>.json`. It needs a Mac with Apple Intelligence on:
+
+```sh
+xcrun swiftc -parse-as-library -D FIXTURES App/Core/*.swift Tests/MemoEval.swift -o "$work/MemoEval" && "$work/MemoEval" local
 ```
 
 For the unsigned IPA build Release for `generic/platform=iOS` with `CODE_SIGNING_ALLOWED=NO`, then zip `Payload/Afterthought.app`. The one package dependency, FluidAudio, is pinned to 0.18.7 in the project. To sign for a device, put `DEVELOPMENT_TEAM = <your team ID>` (and optionally `GOOGLE_IOS_CLIENT_ID`) in `Config/Local.xcconfig`, which git ignores.

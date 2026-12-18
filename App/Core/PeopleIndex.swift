@@ -18,11 +18,39 @@ nonisolated enum PeopleIndex {
     (" " + key(text) + " ").contains(" " + key(name) + " ")
   }
 
-  static func questions(_ spans: [Entry]) -> [PersonQuestion] {
+  /// Words a recognizer capitalizes at the start of a sentence that are never names.
+  static let notNames: Set<String> = [
+    "sorry", "what", "okay", "ok", "oh", "yeah", "yes", "no", "nope", "hey", "hi", "hello", "thanks", "thank",
+    "please", "wait", "well", "so", "um", "uh", "wow", "god", "gosh", "lord", "dude", "bro", "man", "guys", "sure",
+    "right", "cool", "nice", "great", "awesome", "really", "actually", "anyway", "alright", "bye", "morning",
+    "night", "whatever", "why", "how", "when", "where", "who", "which", "maybe", "honestly", "literally",
+    "seriously", "sweet", "damn", "omg", "lol", "today", "tomorrow", "yesterday", "tonight", "and", "but",
+    "then", "also", "listen", "look", "see", "true", "exactly", "totally", "definitely", "perfect", "fine",
+    "hmm", "huh", "ugh", "yay", "congrats", "congratulations", "cheers", "welcome", "excuse", "pardon",
+  ]
+  /// Assistants, devices and services people talk to or about. Never asked about as people.
+  static let products: Set<String> = [
+    "claude", "chatgpt", "chat gpt", "gpt", "openai", "anthropic", "alexa", "siri", "gemini", "bard", "copilot",
+    "cortana", "bixby", "google", "hey google", "ok google", "memo", "afterthought", "plaud", "notepin", "tiktok",
+    "instagram", "youtube", "netflix", "spotify", "snapchat", "facebook", "iphone", "ipad", "apple", "amazon",
+    "uber", "lyft", "venmo", "zoom", "slack", "discord", "reddit", "twitter", "chrome", "safari", "canvas",
+    "perplexity", "grok", "llama", "deepseek", "mistral", "midjourney", "tick tick", "ticktick",
+  ]
+
+  /// Whether a tagged name is plausibly a person: not filler, not a product, not the owner or wake word.
+  static func plausibleName(_ name: String, excluding: Set<String> = []) -> Bool {
+    let k = key(name)
+    let words = k.split(separator: " ").map(String.init)
+    guard !words.isEmpty, !products.contains(k), !excluding.contains(where: { key($0) == k }) else { return false }
+    if words.contains(where: { notNames.contains($0) || products.contains($0) }) { return false }
+    return true
+  }
+
+  static func questions(_ spans: [Entry], excluding: Set<String> = []) -> [PersonQuestion] {
     guard let titled = try? NSRegularExpression(pattern: #"\b(?i:Mr|Mrs|Ms|Miss|Dr|Professor|Coach)\.?\s+[\p{Lu}][\p{L}’'-]{1,40}\b"#) else { return [] }
     var groups = [String: PersonQuestion]()
     let tagger = NLTagger(tagSchemes: [.nameType])
-    for line in spans where line.kind == .span && line.source != nil {
+    for line in spans where line.kind == .span && line.source != nil && Clarity.isClear(line) {
       if Task.isCancelled { return [] }
       let text = line.text
       var names = Set<String>()
@@ -43,7 +71,8 @@ nonisolated enum PeopleIndex {
       let normalized = key(text)
       for name in names.sorted() {
         let k = key(name)
-        guard k.count >= 3, !Segmenter.isAnonymous(name), groups[k]?.evidence.last?.id != line.id else { continue }
+        guard k.count >= 3, !Segmenter.isAnonymous(name), plausibleName(name, excluding: excluding),
+              groups[k]?.evidence.last?.id != line.id else { continue }
         var q = groups[k] ?? PersonQuestion(name: name, evidence: [])
         if q.evidence.count < 8 { q.evidence.append(line) }
         let roles = ["government", "history", "math", "english", "science", "physics", "chemistry", "biology", "spanish", "computer science"]

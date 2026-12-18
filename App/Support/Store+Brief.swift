@@ -12,23 +12,17 @@ extension Store {
       hasher.combine(line.id)
       hasher.combine(line.revision)
       hasher.combine(line.speaker)
+      hasher.combine(line.speechConfidence)
     }
     hasher.combine(recording.captured ?? recording.created)
     let key = hasher.finalize()
     if let cached = briefCache[recording.id], cached.key == key { return cached.brief }
     let made = Brief.make(
-      lines.map { Brief.Line(id: $0.id, offset: $0.offset, speaker: $0.speaker, owner: isOwner($0.speaker), text: $0.text) },
+      lines.map { Brief.Line(id: $0.id, offset: $0.offset, speaker: $0.speaker, owner: isOwner($0.speaker), text: $0.text, clear: Clarity.isClear($0)) },
       captured: recording.captured ?? recording.created)
     if briefCache.count > 400 { briefCache.removeAll() }
     briefCache[recording.id] = (key, made)
     return made
-  }
-
-  /// A heard item with the recording it came from.
-  struct HeardItem: Identifiable, Hashable {
-    var item: Brief.Item
-    var recording: Entry
-    var id: String { recording.id + item.id }
   }
 
   /// Dates heard in recent recordings that haven't passed, soonest first.

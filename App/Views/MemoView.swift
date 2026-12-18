@@ -466,7 +466,7 @@ private struct Heard: View {
 /// One heard date, ask or promise: a small calendar tile or symbol, the label, and where it was said.
 struct HeardRow: View {
   @Environment(Store.self) private var store
-  let heard: Store.HeardItem
+  let heard: HeardItem
   /// Off inside the recording itself, where its title would repeat.
   var showSource = true
 

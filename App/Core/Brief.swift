@@ -25,6 +25,8 @@ nonisolated enum Brief {
     var speaker: String?
     var owner: Bool
     var text: String
+    /// False for lines `Clarity` judged unclear. They count toward the kind only.
+    var clear = true
   }
 
   struct Item: Sendable, Hashable, Identifiable {
@@ -83,7 +85,7 @@ nonisolated enum Brief {
     var seen = Set<String>()
     for line in lines {
       let text = line.text
-      guard text.count >= 8 else { continue }
+      guard text.count >= 8, line.clear else { continue }
       if result.dates.count < 8, let item = date(in: line, captured: captured, calendar: calendar) {
         let key = item.label.lowercased() + (item.date.map { String(Int($0.timeIntervalSince1970 / 86_400)) } ?? "")
         if seen.insert(key).inserted { result.dates.append(item) }
@@ -175,17 +177,44 @@ nonisolated enum Brief {
   ]
 
   /// A future date mentioned with an event, resolved against the day of the recording.
+  /// Words before an event noun that make it something other than the event itself.
+  static let notEvents = ["practice", "mock", "sample", "old", "last", "previous", "to"]
+  /// Date words common in ordinary talk ("today we're finishing…"). They date an event only next to it.
+  static let weak: Set<String> = ["today", "tonight", "this afternoon"]
+
+  /// A future date mentioned with an event in the same clause, resolved against the day of the
+  /// recording. "Today we're finishing elasticity and then I'll talk about the midterm" dates nothing.
   static func date(in line: Line, captured: Date, calendar: Calendar) -> Item? {
-    let lower = line.text.lowercased()
-    // Something that already happened is not coming up.
-    guard !past.contains(where: { contains(lower, word: $0) }) else { return nil }
-    guard let event = events.first(where: { contains(lower, word: $0.0) }) else { return nil }
-    guard let found = when(lower, captured: captured, calendar: calendar) else { return nil }
     let day = calendar.startOfDay(for: captured)
-    guard found.date >= day else { return nil }
-    return Item(sort: .date, line: line.id, offset: line.offset, label: event.1,
-                quote: clause(line.text, around: [event.0, found.phrase]), date: found.date, when: found.phrase,
-                speaker: line.speaker)
+    for clause in clauses(line.text) {
+      let lower = clause.lowercased()
+      // Something that already happened is not coming up.
+      guard !past.contains(where: { contains(lower, word: $0) }) else { continue }
+      guard let event = events.first(where: { e in
+        contains(lower, word: e.0) && !notEvents.contains { contains(lower, word: $0 + " " + e.0) }
+      }) else { continue }
+      guard let found = when(lower, captured: captured, calendar: calendar), found.date >= day else { continue }
+      if weak.contains(found.phrase), distance(lower, event.0, found.phrase) > 4 { continue }
+      return Item(sort: .date, line: line.id, offset: line.offset, label: event.1,
+                  quote: Brief.clause(line.text, around: [event.0, found.phrase]), date: found.date, when: found.phrase,
+                  speaker: line.speaker)
+    }
+    return nil
+  }
+
+  /// Clauses of a line: sentences split again at commas, semicolons and dashes.
+  static func clauses(_ text: String) -> [String] {
+    text.split(omittingEmptySubsequences: true) { ".!?,;—".contains($0) }
+      .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+  }
+
+  /// Words between two phrases in a lowercased clause.
+  static func distance(_ lower: String, _ a: String, _ b: String) -> Int {
+    let w = lower.split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "'" }).map(String.init)
+    let first = a.split(separator: " ").first.map(String.init) ?? a
+    let second = b.split(separator: " ").first.map(String.init) ?? b
+    guard let i = w.firstIndex(of: first), let j = w.firstIndex(of: second) else { return .max }
+    return abs(i - j)
   }
 
   static func when(_ lower: String, captured: Date, calendar: Calendar) -> (date: Date, phrase: String)? {
@@ -233,6 +262,20 @@ nonisolated enum Brief {
         }
       }
     }
+    // "Saturday the tenth": the day number decides; a weekday that doesn't match it is a slip.
+    if let m = lower.range(of: #"\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday) the (\w+?)(st|nd|rd|th)?\b"#, options: .regularExpression),
+       let n = ordinal(String(lower[m].split(separator: " ").last ?? "")) {
+      let weekday = weekdays.firstIndex { lower[m].hasPrefix($0) } ?? 0
+      var candidates = [Date]()
+      for monthAhead in 0..<3 {
+        guard let month = calendar.date(byAdding: .month, value: monthAhead, to: day) else { continue }
+        var parts = calendar.dateComponents([.year, .month], from: month)
+        parts.day = n
+        if let date = calendar.date(from: parts), date >= day, calendar.component(.day, from: date) == n { candidates.append(date) }
+      }
+      let match = candidates.first { calendar.component(.weekday, from: $0) - 1 == weekday }
+      if let date = match ?? candidates.first { return (date, String(lower[m]).capitalizedFirst) }
+    }
     // Weekdays: "next Thursday" is in the following week, "Thursday" or "this Thursday" the next one ahead.
     for (index, name) in weekdays.enumerated() where contains(lower, word: name) {
       if contains(lower, word: "last " + name) { return nil }
@@ -247,6 +290,20 @@ nonisolated enum Brief {
       let phrase = next ? "next " + name : contains(lower, word: "this " + name) ? "this " + name : name
       return (add(ahead), phrase.capitalizedFirst)
     }
+    return nil
+  }
+
+  static let ordinals: [String: Int] = [
+    "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9,
+    "tenth": 10, "eleventh": 11, "twelfth": 12, "thirteenth": 13, "fourteenth": 14, "fifteenth": 15, "sixteenth": 16,
+    "seventeenth": 17, "eighteenth": 18, "nineteenth": 19, "twentieth": 20, "thirtieth": 30,
+  ]
+
+  static func ordinal(_ word: String) -> Int? {
+    let w = word.lowercased()
+    if let n = ordinals[w] { return n }
+    let digits = w.prefix { $0.isNumber }
+    if let n = Int(digits), (1...31).contains(n) { return n }
     return nil
   }
 
@@ -322,13 +379,26 @@ nonisolated enum Brief {
     lower.range(of: "\\b" + NSRegularExpression.escapedPattern(for: word) + "\\b", options: .regularExpression) != nil
   }
 
-  /// The words from an offset to the end of the clause, at most eight.
+  /// The words from an offset to the end of the clause, at most twelve. A longer clause ends on a
+  /// content word with an ellipsis. "Before then" names the date said in the same line, or goes.
   static func phrase(from text: String, at offset: Int) -> String {
     let start = text.index(text.startIndex, offsetBy: min(offset, text.count))
     let rest = text[start...]
     let end = rest.firstIndex { ".,;!?—".contains($0) } ?? rest.endIndex
-    let words = rest[..<end].split(separator: " ").prefix(8)
-    return words.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+    let all = rest[..<end].split(separator: " ").map(String.init)
+    var words = Array(all.prefix(12))
+    let cut = words.count < all.count
+    if cut { while let last = words.last, Clarity.dangling.contains(last.lowercased()) || last.count <= 2 { words.removeLast() } }
+    var out = words.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+    for vague in [" before then", " by then", " until then"] where out.lowercased().hasSuffix(vague) {
+      let kept = String(out.dropLast(" then".count))
+      if let day = weekdays.first(where: { contains(text.lowercased(), word: $0) }) {
+        out = kept + " " + day.capitalized
+      } else {
+        out = String(out.dropLast(vague.count))
+      }
+    }
+    return cut ? out + "…" : out
   }
 
   /// The sentence that holds the first of the given words, at most 140 characters.

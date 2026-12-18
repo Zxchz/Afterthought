@@ -11,7 +11,7 @@ nonisolated enum MemoryScan {
 
   static func candidates(_ recording: Entry, spans: [Entry], alias: String, ownerName: String?) -> [Memory] {
     var result = [Memory]()
-    for s in spans where (s.speechConfidence ?? 1) >= 0.35 {
+    for s in spans where Clarity.isClear(s) {
       let basis: Basis
       var subject: String?
       if s.speaker == "You" || (s.speaker != nil && s.speaker == ownerName) {
