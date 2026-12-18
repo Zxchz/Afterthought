@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
   @State private var store = Store()
   @Environment(\.scenePhase) private var phase
   @AppStorage("lock") private var lock = false
-  @AppStorage("appearance") private var appearance = Appearance.dark.rawValue
+  @AppStorage("appearance") private var appearance = Appearance.system.rawValue
   @State private var unlocked = false
   @State private var authentication: LAContext?
   @State private var attemptedUnlock = false
@@ -44,14 +44,14 @@ import UniformTypeIdentifiers
           }
           .frame(maxWidth: .infinity, maxHeight: .infinity)
           .canvas()
-          .preferredColorScheme((Appearance(rawValue: appearance) ?? .dark).scheme)
+          .preferredColorScheme((Appearance(rawValue: appearance) ?? .system).scheme)
         ))
       }
       .environment(store)
       .tint(Palette.ink)
       // Switches need a color of their own: an ink track reads as "off" in dark mode.
       .toggleStyle(SwitchToggleStyle(tint: Palette.ember))
-      .preferredColorScheme((Appearance(rawValue: appearance) ?? .dark).scheme)
+      .preferredColorScheme((Appearance(rawValue: appearance) ?? .system).scheme)
       .task { activate() }
       .task(id: phase == .active && store.canProcess && store.plaudID != nil && (!lock || unlocked)) {
         guard phase == .active, store.canProcess, store.plaudID != nil, !lock || unlocked else { return }

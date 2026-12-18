@@ -7,6 +7,8 @@ import Foundation
 nonisolated enum Brief {
   enum Kind: String, Sendable, Hashable {
     case lecture, meeting, conversation, note, recording
+    /// Mostly unclear speech, such as a video playing nearby.
+    case background
 
     var title: String {
       switch self {
@@ -15,6 +17,7 @@ nonisolated enum Brief {
       case .conversation: "Conversation"
       case .note: "Note to self"
       case .recording: "Recording"
+      case .background: "Background audio"
       }
     }
   }
@@ -80,7 +83,9 @@ nonisolated enum Brief {
 
   static func make(_ lines: [Line], captured: Date, calendar: Calendar = .current) -> Result? {
     guard !lines.isEmpty else { return nil }
-    let kind = classify(lines)
+    let unclear = lines.filter { !$0.clear }.count
+    var kind = classify(lines)
+    if lines.count >= 3 && Double(unclear) / Double(lines.count) >= 0.6 { kind.kind = .background }
     var result = Result(kind: kind.kind, dominantShare: kind.share, dominant: kind.dominant)
     var seen = Set<String>()
     for line in lines {

@@ -5,7 +5,7 @@ struct SettingsView: View {
   @Environment(Store.self) private var store
   @AppStorage("name") private var name = ""
   @AppStorage("alias") private var alias = "Memo"
-  @AppStorage("appearance") private var appearance = Appearance.dark.rawValue
+  @AppStorage("appearance") private var appearance = Appearance.system.rawValue
   @AppStorage("lock") private var lock = false
   @AppStorage("voices.enabled") private var voices = false
   @AppStorage(RecordingSpeech.preferenceKey) private var speechEngine = RecordingSpeech.apple

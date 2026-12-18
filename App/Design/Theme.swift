@@ -5,10 +5,23 @@ import SwiftUI
 // tone, not containers. Every screen draws from these tokens; no screen picks its own values.
 
 enum Appearance: String, CaseIterable, Identifiable {
-  case dark, light
+  case system, light, dark
   var id: String { rawValue }
-  var scheme: ColorScheme { self == .light ? .light : .dark }
-  var label: String { self == .light ? "Light" : "Dark" }
+  /// Nil follows the iPhone's setting.
+  var scheme: ColorScheme? {
+    switch self {
+    case .system: nil
+    case .light: .light
+    case .dark: .dark
+    }
+  }
+  var label: String {
+    switch self {
+    case .system: "Automatic"
+    case .light: "Light"
+    case .dark: "Dark"
+    }
+  }
 }
 
 nonisolated extension Color {

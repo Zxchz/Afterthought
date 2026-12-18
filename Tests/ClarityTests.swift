@@ -41,8 +41,10 @@ import Foundation
     let brief = Brief.make(reels.map { Brief.Line(id: $0.id, offset: $0.offset, speaker: $0.speaker, owner: false, text: $0.text, clear: Clarity.isClear($0)) }, captured: captured)
     check(brief?.dates.isEmpty == true, "no dates from background speech")
     check(brief?.asks.isEmpty == true, "no asks from background speech")
+    check(brief?.kind == .background, "a mostly unclear recording is background audio, not a conversation")
     let clearBrief = Brief.make(reels.map { Brief.Line(id: $0.id, offset: $0.offset, speaker: $0.speaker, owner: false, text: $0.text) }, captured: captured)
     check(!(clearBrief?.asks.isEmpty ?? true), "the same lines heard clearly do produce an ask (the filter is what stops it)")
+    check(clearBrief?.kind != .background, "clear speech is never background audio")
 
     // Task suggestions ignore unclear lines.
     check(Review.suggestions(reels, prior: [], source: rec.id, alias: "Memo").isEmpty, "no task suggestion from background speech")
