@@ -120,9 +120,10 @@
    "impact": "A natural question phrased as \"remember…\" gets no answer and silently pollutes confirmed memory, which is then injected into every later prompt via profile().",
    "fix": "Only take the local path for an unmistakable first-person statement (subject is I/my/me or a named person plus a verb, no wh-word, no imperative to Memo) or when no model is available; otherwise let the model decide and save as a suggestion. Never confirm without showing the saved text with Undo.",
    "check": "Eval set: the four example prompts produce an answer (or a suggestion), never a confirmed memory; \"Remember that I'm vegetarian\" still saves.",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/memo.json",
-   "rank": 8
+   "rank": 8,
+   "resolution": "Guards.explicitFact rejects wh-words, \"to\", \"anything\"; Routing falls through to the model (83fcf46). Check: Deterministic + guard spot checks."
   },
   {
    "id": "MEMO-04",
@@ -168,9 +169,10 @@
    "impact": "Correct cited answers about what people said are replaced with a confusing error about Activity.",
    "fix": "Apply the guard only to unquoted first-person claims by Memo outside quotation marks and attributions (said/told), and for memory tool calls rewrite to the actual outcome ('Suggested for review in Memory').",
    "check": "Eval: quoting a transcript line containing \"I added\" keeps the answer and its citation; a model saying \"I've added milk to Reminders\" with no action is still blocked.",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/memo.json",
-   "rank": 11
+   "rank": 11,
+   "resolution": "Receipt guard runs on Guards.unquoted(text), which drops quoted and reported speech (83fcf46)."
   },
   {
    "id": "MEMO-16",
@@ -184,9 +186,10 @@
    "impact": "Deletion doesn't propagate: facts about a forgotten person remain readable in chat history and backups.",
    "fix": "Collect removed memory ids and span ids whose speaker was cleared, and call redactReplies inside the same transaction.",
    "check": "Test: ask 'Who is Sam?', forget Sam, reload: the reply reads 'The source for this answer was deleted.'",
-   "status": "open",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/memo.json",
-   "rank": 12
+   "rank": 12,
+   "resolution": "forget(person:) calls redactReplies(citing: removed) in the same transaction (83fcf46)."
   },
   {
    "id": "PROD-04",

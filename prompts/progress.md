@@ -2,23 +2,22 @@
 
 Brief: prompts/production-pass.md. Branch: production-pass. Re-read both after compaction.
 
-## Done
-- Baseline (18 Dec 01:14–01:18): Debug Simulator build passed with 0 warnings and 0 errors. All 20 README suites passed (RecallTests, ProximityTests, BriefTests, Recovery, Deterministic, Everyday, DriveRecovery, Conversations, RecordingSyncTests, PeopleLookup, MemoryScanTests, LibraryPerformance, SubscriptionAuth, CalendarSplit, Backup, Desktop, PlaudInbox, Benchmark, Ingestion, Long). Script: scratchpad baseline.sh, which runs the README commands.
-- Baseline commit e4ac759 on branch production-pass, made after a secret scan.
-- Four code-audit agents (memo, design, production, accessibility) write their findings to prompts/audit/*.json.
-
-## Owner reports during the session (high priority)
-- USER-01: People questions ask "Who is Sorry?", "Who is What?", "Who is Claude / ChatGPT / Alexa?". Cause: PeopleIndex.questions accepts NLTagger personalName tags. Common words that are capitalized at the start of a sentence, and assistant or product names, pass that check.
-- USER-02: Faint background or gibberish speech, such as reels playing nearby, must not be treated as meaningful. Add per-line and per-recording clarity from speechConfidence, loudness relative to the loudest voice (Proximity) and a text coherence check. Exclude low-clarity lines from memory suggestions, people questions and briefs. Down-weight them in recall and label them in the UI.
+## Done (18 Dec)
+- Baseline e4ac759: Debug build clean, 20 README suites pass.
+- Synthetic library fixture + Debug-only loader (AFTERTHOUGHT_FIXTURE_LIBRARY).
+- Audit: Simulator walk (SIM-10..60, 55 screenshots in Screenshots/audit, gitignored), code audits (DESIGN, MEMO, PROD, A11Y), two adversarial verifiers (verdicts-a/b). Merged and ranked in prompts/backlog.json (149 items).
+- USER-01 / USER-02: Clarity filter (App/Core/Clarity.swift), PeopleIndex name filter. ClarityTests 33 checks.
+- Brief date fixes SIM-02..05 with BriefTests cases. Home verified in Simulator (Screenshots/fixed/home-light.png).
+- Memo: retrieval/routing moved to Core, new grounded prompt, citation normalisation. Eval: baseline 29/36 all checks → 33–34/36 (evals/memo/baseline.json, after-3.json, after-4.json).
+- Memory import (App/Core/MemoryImport.swift, Store+Import, MemoryImportView): paste or file, holds instructions/secrets, conflicts, idempotent re-import, batch keep/remove. MemoryImportTests 52 checks. Simulator verified (Screenshots/fixed/import-*.png). Schema 4.
+- MEMO-01, MEMO-09, MEMO-16 fixed (83fcf46).
 
 ## Surprises
-- The Apple on-device FoundationModels model is available on this Mac (macOS 27.2.1), so the Memo eval can score real answers from the app's default model.
+- Apple on-device model runs on this Mac, so the eval scores real answers.
+- Prompt examples leaked into answers (names and the dentist example matched fixture items); examples now use names absent from the fixture.
+- Return in a vertical TextField ends editing: multi-line paste box uses TextEditor.
+- SIM-11 reproduced live: transcript line intercepts taps on Back.
 
-## Next (stopped here at the usage limit, 18 Dec)
-- Tests/Fixtures/library.json is written: 5 recordings, 42 lines, memories, a note, a chat and a reminder. Still to do: a loader compiled only under DEBUG or FIXTURES (App/ is a synchronized group, so new files join the target automatically), plus the AFTERTHOUGHT_FIXTURE_LIBRARY env switch in Store.open.
-- The four code-audit agents were stopped before they finished. Rerun them, using the prompts recorded in this log's history (areas: memo, design, production, accessibility), and check prompts/audit/ for any partial output.
-- Eval plan: extract routing (localReply), retrieval (Store+Memo.retrieve/context) and the system prompt (Store+Chat.instructions) into Core. Then Tests/MemoEval.swift runs the real on-device model over the fixture, scoring routing, evidence recall, keywords, abstention and citations.
-- Debug-only synthetic library fixture (Tests/Fixtures) for the Simulator walk and the eval.
-- Simulator walk agent. Then a verifier agent, then merging everything into prompts/backlog.json.
-- Memo eval harness, with a baseline score taken before any behaviour change.
-- Memory import feature.
+## Next
+- Open highs: DESIGN-01..05, MEMO-04, MEMO-05, PROD-04, SIM-10, SIM-11, SIM-18, SIM-23, SIM-29, SIM-35, SIM-40, SIM-44, SIM-52, SIM-53.
+- Then mediums, a Simulator recheck of fixed-pending-check items, STATUS.md, final report.
