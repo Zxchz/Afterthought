@@ -4,10 +4,11 @@ import SwiftUI
 /// whether it asks, previews or runs.
 struct RulesView: View {
   @Environment(Store.self) private var store
+  @State private var pendingDelete: Rule?
   var body: some View {
     List {
       Section {
-        Text("Test a phrase before turning on automatic tasks. Recordings can only suggest or preview.")
+        Text("Recordings can only suggest or preview, never run automatically.")
           .font(Typeface.callout).foregroundStyle(Palette.secondary)
           .listRowBackground(Color.clear)
       }
@@ -20,8 +21,8 @@ struct RulesView: View {
               }
             }
             .listRowBackground(Color.clear)
-            .swipeActions {
-              Button("Delete", systemImage: "trash", role: .destructive) { store.remove(Rule.self, r.id) }
+            .swipeActions(allowsFullSwipe: false) {
+              Button("Delete", systemImage: "trash", role: .destructive) { pendingDelete = r }
             }
           }
         }
@@ -44,13 +45,21 @@ struct RulesView: View {
       } header: {
         Text("Create").font(Typeface.label).foregroundStyle(Palette.secondary).pinnedHeader()
       } footer: {
-        Text("You can also ask Memo in chat, for example “every time I say add something to notes, just do it”. You’ll approve the rule before it’s saved.")
+        Text("Or ask Memo in chat; you approve the rule before it’s saved.")
           .font(Typeface.meta).foregroundStyle(Palette.secondary).pinnedHeader()
       }
     }
     .plainRows()
     .navigationTitle("Automations")
     .navigationBarTitleDisplayMode(.inline)
+    .confirmationDialog("Delete this automation?", isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }), titleVisibility: .visible) {
+      Button("Delete automation", role: .destructive) {
+        if let r = pendingDelete { store.remove(Rule.self, r.id) }
+        pendingDelete = nil
+      }
+    } message: {
+      Text(pendingDelete.map { "“\($0.name)” will stop running." } ?? "")
+    }
   }
 
   private func summary(_ r: Rule) -> String {
@@ -99,7 +108,7 @@ struct RuleView: View {
       } header: {
         Text("Phrase")
       } footer: {
-        Text("Say “\(r.wrappedValue.phrase), add buy milk to \(r.wrappedValue.target.word)” or “\(r.wrappedValue.phrase), remind me to buy milk”. Requests with quotes, dates or conditions always ask first.")
+        Text("Say “\(r.wrappedValue.phrase), add buy milk to \(r.wrappedValue.target.word)”. Requests with dates or conditions always ask first.")
       }
       Section {
         Picker("When it matches", selection: r.mode) {
@@ -111,8 +120,8 @@ struct RuleView: View {
         Text("Then")
       } footer: {
         Text(r.wrappedValue.mode == .preview
-          ? "Preview shows what would have happened without doing it. Use it to build trust before turning on automatic."
-          : r.wrappedValue.mode == .automatic ? "Runs without asking when every check below passes. Otherwise it waits for you." : "Prepares the request and waits for your approval.")
+          ? "Shows what would have happened without doing it."
+          : r.wrappedValue.mode == .automatic ? "Runs without asking when every check passes." : "Prepares the request and waits for your approval.")
       }
       Section {
         ForEach(RuleSource.allCases.filter { $0 != .shortcut }, id: \.self) { s in
@@ -123,7 +132,7 @@ struct RuleView: View {
       } header: {
         Text("Listen for it in")
       } footer: {
-        Text("Only direct chat can run automatically. Recordings are for preview or review. Shortcuts ask separately.")
+        Text("Only chat can run automatically; recordings preview or ask.")
       }
       Section {
         Stepper("Up to \(r.wrappedValue.dailyCap) a day", value: r.dailyCap, in: 1...5)
@@ -175,41 +184,74 @@ private struct TestResult: View {
 
 // MARK: Activity
 
-/// The outbox, readable: everything waiting on you, in flight, or done in the last days.
+/// The outbox, readable: what needs you, what is waiting, suggestions, and what is done and checked.
 struct ActivityView: View {
   @Environment(Store.self) private var store
+  @State private var showVerified = false
+
   var body: some View {
     let actions = store.rows.filter { $0.kind == .task || $0.kind == .action }
     let open = store.attention
-    let done = actions.filter { ![.review, .queued, .checking, .blocked].contains($0.state) }.sorted { $0.created > $1.created }.prefix(40)
+    let needs = open.filter { $0.state == .blocked || $0.state == .checking }
+    let suggestions = open.filter { $0.state == .review && $0.connector == "memory" }
+    let pending = open.filter { ($0.state == .review && $0.connector != "memory") || $0.state == .queued }
+    let finished = actions.filter { ![.review, .queued, .checking, .blocked].contains($0.state) }.sorted { $0.created > $1.created }
+    let verified = Array(finished.filter { $0.state == .verified }.prefix(40))
+    let recent = Array(finished.filter { $0.state != .verified }.prefix(20))
+    let paused = store.rows.filter {
+      $0.kind == .recording && $0.evidence != nil && ($0.state == .failed || $0.state == .processing) && store.scanning != $0.id
+    }
+    let source = [store.importLine, store.plaudStatus, store.folderStatus].compactMap { $0 }.first
     ScrollView {
       LazyVStack(alignment: .leading, spacing: Space.s) {
-        if open.isEmpty && done.isEmpty {
-          Quiet(title: "Nothing to do", message: "Requests Memo prepares from chat and recordings appear here until they’re done and checked.")
+        if open.isEmpty && finished.isEmpty && paused.isEmpty && source == nil {
+          Quiet(title: "Nothing to do", message: "Requests Memo prepares appear here until they’re done and checked.")
         }
-        if !open.isEmpty {
-          SectionLabel("Open").padding(.top, Space.xs)
-          // Only the card that changes fades; the rows around it stay still.
-          ForEach(open) { e in ActionCard(id: e.id).transition(.opacity) }
-        }
-        if !done.isEmpty {
-          SectionLabel("Recent").padding(.top, Space.l)
-          ForEach(Array(done)) { e in
-            NavigationLink(value: Route.action(e.id)) {
-              HStack(alignment: .firstTextBaseline) {
+        if !paused.isEmpty || !needs.isEmpty {
+          SectionLabel("Needs attention").padding(.top, Space.xs)
+          ForEach(paused) { e in
+            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+              NavigationLink(value: Route.recording(e.id)) {
                 VStack(alignment: .leading, spacing: 3) {
                   Text(e.text).font(Typeface.body).foregroundStyle(Palette.ink).lineLimit(2)
-                  Text(e.destination(store) + " · " + e.created.relative).font(Typeface.meta).foregroundStyle(Palette.tertiary)
+                  Status(text: "Transcription paused at \(e.stamp)", symbol: "pause.circle", tone: .caution)
                 }
-                Spacer()
-                Status(text: e.badge.text, symbol: e.badge.symbol, tone: e.badge.tone)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
               }
-              .padding(.vertical, 8)
-              .contentShape(Rectangle())
+              .buttonStyle(.press)
+              Button("Resume") { Task { await store.resumeRecording(e) } }
+                .buttonStyle(.chip).disabled(store.busy)
             }
-            .buttonStyle(.press)
+            .padding(.vertical, 8)
             Hairline()
           }
+          ForEach(needs) { e in ActionCard(id: e.id).transition(.opacity) }
+        }
+        if !pending.isEmpty {
+          SectionLabel("Pending").padding(.top, Space.l)
+          // Only the card that changes fades; the rows around it stay still.
+          ForEach(pending) { e in ActionCard(id: e.id).transition(.opacity) }
+        }
+        if !suggestions.isEmpty {
+          SectionLabel("Suggestions").padding(.top, Space.l)
+          ForEach(suggestions) { e in ActionCard(id: e.id).transition(.opacity) }
+        }
+        if !verified.isEmpty {
+          DisclosureGroup(isExpanded: $showVerified) {
+            ForEach(verified) { row($0) }
+          } label: {
+            SectionLabel("Verified · \(verified.count)")
+          }
+          .padding(.top, Space.l)
+        }
+        if !recent.isEmpty {
+          SectionLabel("Recent").padding(.top, Space.l)
+          ForEach(recent) { row($0) }
+        }
+        if let source {
+          SectionLabel("Source check").padding(.top, Space.l)
+          Text(source).font(Typeface.callout).foregroundStyle(Palette.secondary)
         }
       }
       .padding(.horizontal, Space.page)
@@ -219,6 +261,25 @@ struct ActivityView: View {
     .refreshable { await store.drain() }
     .navigationTitle("Activity")
     .navigationBarTitleDisplayMode(.inline)
+  }
+
+  private func row(_ e: Entry) -> some View {
+    VStack(alignment: .leading, spacing: 0) {
+      NavigationLink(value: Route.action(e.id)) {
+        HStack(alignment: .firstTextBaseline) {
+          VStack(alignment: .leading, spacing: 3) {
+            Text(e.text).font(Typeface.body).foregroundStyle(Palette.ink).lineLimit(2)
+            Text(e.destination(store) + " · " + e.created.relative).font(Typeface.meta).foregroundStyle(Palette.tertiary)
+          }
+          Spacer()
+          Status(text: e.badge.text, symbol: e.badge.symbol, tone: e.badge.tone)
+        }
+        .padding(.vertical, 8)
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(.press)
+      Hairline()
+    }
   }
 }
 
@@ -307,7 +368,7 @@ struct ActionView: View {
               Text(e.tool ?? "").font(.footnote.monospaced())
               Text(args).font(.footnote.monospaced()).textSelection(.enabled)
             } header: { Text("Exact request") } footer: {
-              Text("Only approve if you trust the server and every field above. Check the outcome in the destination app.")
+              Text("Approve only if you trust the server and every field.")
             }
           }
           if let result = e.result {

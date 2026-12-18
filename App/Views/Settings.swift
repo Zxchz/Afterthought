@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 struct SettingsView: View {
   @Environment(Store.self) private var store
   @AppStorage("name") private var name = ""
+  @AppStorage("alias") private var alias = "Memo"
   @AppStorage("appearance") private var appearance = Appearance.dark.rawValue
   @AppStorage("lock") private var lock = false
   @AppStorage("voices.enabled") private var voices = false
@@ -31,7 +32,7 @@ struct SettingsView: View {
         }
       }
 
-      Section("Memo") {
+      Section {
         NavigationLink { IntelligenceView() } label: {
           SettingRow("AI model", symbol: "sparkle", value: store.provider.kind.name)
         }
@@ -41,6 +42,11 @@ struct SettingsView: View {
         NavigationLink(value: Route.rules) {
           SettingRow("Automations", symbol: "bolt", value: store.rules.contains(where: \.enabled) ? "\(store.rules.filter(\.enabled).count) on" : "Off")
         }
+        TextField("Request phrase", text: $alias).autocorrectionDisabled()
+      } header: {
+        Text("Memo")
+      } footer: {
+        Text("Say “\(alias), remind me to call Sam.” in a recording and Memo finds it after transcription.")
       }
 
       Section {
@@ -53,7 +59,7 @@ struct SettingsView: View {
       } header: {
         Text("Privacy and data")
       } footer: {
-        Text("Your library stays on this iPhone. Audio is kept until you delete it or confirm a matching copy in Plaud.")
+        Text("Audio stays here until you delete it or confirm a matching Plaud copy.")
       }
 
       Section("Appearance") {
@@ -70,13 +76,13 @@ struct SettingsView: View {
         Button("Export readable copy") { export() }
         Button("Erase everything", role: .destructive) { confirmErase = true }
       } footer: {
-        Text("The readable copy is an unencrypted JSON file with transcripts, conversations, notes, memories and chats. It leaves out audio, keys and voice profiles.")
+        Text("Unencrypted JSON of transcripts, notes, memories and chats, without audio or keys.")
       }
 
       Section {
         LabeledContent("Version", value: version)
       } footer: {
-        Text("No Afterthought account and no analytics. Speaker recognition uses FluidAudio (Apache 2.0).")
+        Text("No account and no analytics. Speaker recognition uses FluidAudio (Apache 2.0).")
       }
     }
     .formStyle()
@@ -89,7 +95,7 @@ struct SettingsView: View {
     .confirmationDialog("Erase everything?", isPresented: $confirmErase, titleVisibility: .visible) {
       Button("Erase everything", role: .destructive) { store.eraseEverything() }
     } message: {
-      Text("Deletes all recordings, transcripts, memories, conversations, connections, keys and voice profiles from this iPhone. This can’t be undone. External backups, exported files and changes sent to other apps stay there. Keep your recovery key.")
+      Text("Deletes all your data and keys from this iPhone. This can’t be undone, and backups and other apps keep their copies.")
     }
   }
 
@@ -200,7 +206,7 @@ struct IntelligenceView: View {
   var body: some View {
     Form {
       Section {
-        Text("On this iPhone is recommended. Search, reminders and confirmed memories work even when Apple Intelligence is unavailable.")
+        Text("On this iPhone is recommended. Search and reminders work without a model.")
           .font(Typeface.callout)
         ForEach(ProviderKind.allCases.filter { $0 == .onDevice || $0 == config.kind || advanced }) { k in
           Button {
@@ -226,7 +232,7 @@ struct IntelligenceView: View {
         }
         Button(advanced ? "Hide other providers" : "Choose another provider") { advanced.toggle() }
       } footer: {
-        Text("ChatGPT plans connect with Continue with ChatGPT, and Ollama Pro or Max with an Ollama key. Claude, Gemini and GitHub Copilot subscriptions can’t be used by other apps, so use an API key from Claude Console or another provider. Recording, search and review work without a model.")
+        Text("Claude, Gemini and Copilot subscriptions don’t work here; use an API key.")
       }
 
       if config.kind == .chatGPT {
@@ -252,7 +258,7 @@ struct IntelligenceView: View {
           }
           modelField
           if config.kind == .computer && Guards.routedOff(config.model) {
-            Text("This model may send requests to its cloud provider. Context sharing and recording summaries were turned off when you selected it.")
+            Text("This model may send requests to its cloud provider, so sharing is off.")
               .font(Typeface.meta).foregroundStyle(Palette.caution)
           }
           Button(checking ? "Checking…" : "Check connection") { Task { await test() } }
@@ -264,10 +270,10 @@ struct IntelligenceView: View {
           Text(config.kind.name)
         } footer: {
           Text(config.kind == .ollamaCloud
-            ? "Ollama Pro and Max include monthly cloud usage. Requests use that allowance, then any pay-as-you-go billing you set up at ollama.com. Your key stays in this iPhone’s Keychain and is sent to ollama.com. Requests and enabled context go to Ollama."
+            ? "Requests use your Ollama plan, then any pay-as-you-go billing, and go to ollama.com."
             : config.kind == .computer
-            ? "Run Ollama or LM Studio on a computer you control. Plain HTTP is allowed for private Wi‑Fi addresses only. Cloud-tagged Ollama models may send requests beyond that computer."
-            : "Use a provider you trust. API keys stay in this iPhone’s Keychain and are sent to \(URL(string: config.base.isEmpty ? config.kind.defaultBase : config.base)?.host() ?? "the configured service"). Requests and enabled context go to that service.")
+            ? "Plain HTTP works on private Wi‑Fi only; cloud-tagged models may send requests elsewhere."
+            : "Your key stays in the Keychain. Requests go to \(URL(string: config.base.isEmpty ? config.kind.defaultBase : config.base)?.host() ?? "this service").")
         }
       }
 
@@ -275,7 +281,7 @@ struct IntelligenceView: View {
         Section {
           Toggle("Summarize on this iPhone", isOn: Binding(get: { !summariesOff }, set: { summariesOff = !$0 }))
         } footer: {
-          Text("Uses Apple Intelligence when available for new titles, summaries and memory suggestions. Transcription and request review always work separately.")
+          Text("Uses Apple Intelligence, when available, for titles, summaries and memory suggestions.")
         }
       }
       if config.kind.leavesDevice {
@@ -286,8 +292,8 @@ struct IntelligenceView: View {
           Text("What leaves this iPhone")
         } footer: {
           Text(config.kind == .privateCloud
-            ? "Requests go to Apple Private Cloud Compute. Chat context sharing and recording summaries are controlled separately above."
-            : "Chat sharing includes recent chat, library excerpts and enabled app context. Recording summaries can also suggest titles and memories. With it off, chats send only your new message and Memo’s instructions. Recording summaries are controlled separately above.")
+            ? "Requests go to Apple Private Cloud Compute."
+            : "Sharing adds recent chat, library excerpts and app context; off sends only your message.")
         }
       }
     }
@@ -295,7 +301,7 @@ struct IntelligenceView: View {
     .alert("You’re using your ChatGPT plan", isPresented: $welcome) {
       Button("Got it") {}
     } message: {
-      Text("Eligible usage in this app uses your ChatGPT plan. Manage usage in your ChatGPT settings.")
+      Text("Memo now uses your ChatGPT plan. Manage usage in ChatGPT settings.")
     }
     .navigationTitle("Intelligence")
     .navigationBarTitleDisplayMode(.inline)
@@ -378,7 +384,7 @@ struct IntelligenceView: View {
     } header: {
       Text("Use your ChatGPT plan")
     } footer: {
-      Text("Go, Plus, Pro and Business plans can be used here. Usage counts against your plan’s limits, and you can cap this app in ChatGPT’s usage settings. If the limit is reached, Memo stops; it never switches to paid billing. Afterthought can’t see your ChatGPT chats or memories. Sign-in stays in this iPhone’s Keychain. Requests and enabled context go to OpenAI.")
+      Text("Uses your plan’s limits, never paid billing; requests go to OpenAI.")
     }
   }
 
@@ -527,7 +533,6 @@ struct IntelligenceView: View {
 /// Getting recordings in from the original Plaud NotePin, using only supported paths.
 struct RecorderView: View {
   @Environment(Store.self) private var store
-  @AppStorage("alias") private var alias = "Memo"
   @State private var choosing = false
   @State private var confirmHistory = false
   @State private var importingAudio = false
@@ -561,34 +566,34 @@ struct RecorderView: View {
               .disabled(store.checkingPlaud)
             Button("Import existing recordings") { confirmHistory = true }
               .disabled(store.checkingPlaud)
-              .confirmationDialog("Import your personal Plaud library?", isPresented: $confirmHistory, titleVisibility: .visible) {
+              .confirmationDialog("Import your Plaud library?", isPresented: $confirmHistory, titleVisibility: .visible) {
                 Button("Import existing recordings") { store.startPlaudImport(history: true) }
               } message: {
-                Text("Downloads older audio from all devices, including recordings you may have removed locally. Matching audio is skipped. Older requests stay in review. If you switch apps, it continues while iOS allows and resumes when you return.")
+                Text("Downloads older audio from all your devices and skips audio already here.")
               }
             Button("Import latest recording") { store.startPlaudImport(latest: true) }
               .disabled(store.checkingPlaud)
           } else {
-            Text("Reconnect Plaud in Apps and check list_files and get_file permissions.")
+            Text("Plaud is disconnected.")
+            NavigationLink("Reconnect Plaud", value: Route.apps)
           }
           Button("Stop automatic imports") { store.resetPlaud() }
         } else if store.plaudConnection != nil {
           Button("Start automatic imports") { store.startPlaudImport(start: true) }
             .disabled(store.checkingPlaud)
         } else {
-          Text("Connect Plaud in Apps with recording and audio access. Leave list_files and get_file available.")
+          NavigationLink(value: Route.apps) {
+            Label("Connect Plaud", systemImage: "link").foregroundStyle(Palette.ember)
+          }
         }
         if let status = store.plaudStatus, store.batch == nil {
           Text(status).font(Typeface.callout).foregroundStyle(Palette.secondary)
         }
-        // The cost warning stays visible where the decision is made.
-        Text("Turn off Plaud generation rules and Routines to avoid using minutes.")
-          .font(Typeface.callout)
-        DisclosureGroup("How automatic imports work") {
-          Text("Starting skips existing recordings. On return and every five minutes while active, Afterthought reads your personal Plaud list and downloads new compatible recordings from all devices. This permission is separate from Memo chat.")
-            .font(Typeface.callout)
-        }
-      } header: { Text("Plaud Cloud") }
+      } header: { Text("Plaud Cloud") } footer: {
+        Text(store.plaudConnection == nil && store.plaudID == nil
+          ? "Connect Plaud to import new recordings automatically."
+          : "Existing recordings are skipped; turn off Plaud’s generation rules to save minutes.")
+      }
       Section {
         if let folder = store.folderName {
           LabeledContent("Folder", value: folder)
@@ -615,32 +620,23 @@ struct RecorderView: View {
           Button("Disconnect folder", role: .destructive) { store.clearFolder() }
         }
       } header: { Text("Audio inbox") } footer: {
-        Text("For a local-only copy, create a folder under Files → On My iPhone, then choose it here. Memo imports audio while Afterthought is open and checks again when you return. Or import one file directly. Originals stay in Files.")
+        Text("Export audio from Plaud to a folder in Files, then choose it here. Originals stay in Files.")
       }
 
-      Section("Optional folder setup") {
-        step(1, "Stop recording. Open Plaud on your nearby iPhone and wait for the recording to appear after transfer.")
-        step(2, "Open the recording menu → Export as → Audio. Choose MP3 or WAV, then Save to Files and select your inbox folder.")
-        step(3, "Return here and tap Check now, or use Import an audio file. Memo transcribes on this iPhone; review requests before approving.")
-        Link("Plaud’s audio export instructions", destination: URL(string: "https://support.plaud.ai/hc/en-us/articles/63429911054617-Export-transcripts-notes-and-audio-for-v4-0-x-or-later")!)
-          .font(Typeface.callout)
-      }
       Section {
-        DisclosureGroup("Can I skip the export?") {
-          Text("Afterthought can’t pair directly with the original NotePin. Charging sync on supported firmware uploads to Plaud over configured Wi-Fi. It doesn’t put files in this inbox.")
-          Text("Enable Plaud Cloud above for automatic imports. Afterthought checks when opened and needs supported NotePin audio. The import itself does not send links to Memo.")
-        }
-        DisclosureGroup("Storage and privacy") {
-          Text("The NotePin transfers recordings to the Plaud app. Plaud cloud sync is a separate setting. Cloud imports use Plaud MCP. Folder imports use Files. For local storage, save under On My iPhone; iCloud Drive and other providers may upload another copy. Deleting here won’t delete those copies. Turning off Plaud Private Cloud Sync can delete cloud recordings.")
-          Text("Plaud’s automatic transcription and summary settings can use its transcription minutes. To avoid that processing, review Plaud’s current generation rules before transferring; a generated transcript is not required to export audio.")
-          Link("Plaud’s automatic generation settings", destination: URL(string: "https://support.plaud.ai/hc/en-us/articles/63429935495065-Automatic-transcription-and-summaries-settings-for-v4-3-0-or-later")!)
+        DisclosureGroup("Help with exports") {
+          step(1, "In Plaud, open the recording menu and choose Export as, then Audio.")
+          step(2, "Save to Files in the folder you chose above.")
+          step(3, "Return here to import it.")
+          Text("Afterthought can’t pair with the NotePin directly.")
+            .font(Typeface.callout)
+          Text("iCloud Drive and other providers may keep another copy; deleting here won’t remove it.")
+            .font(Typeface.callout)
+          Link("Plaud’s export instructions", destination: URL(string: "https://support.plaud.ai/hc/en-us/articles/63429911054617-Export-transcripts-notes-and-audio-for-v4-0-x-or-later")!)
+            .font(Typeface.callout)
+          Link("Plaud’s generation settings", destination: URL(string: "https://support.plaud.ai/hc/en-us/articles/63429935495065-Automatic-transcription-and-summaries-settings-for-v4-3-0-or-later")!)
             .font(Typeface.callout)
         }
-      }
-      Section {
-        TextField("Request phrase", text: $alias).autocorrectionDisabled()
-      } header: { Text("Request phrase") } footer: {
-        Text("Say “\(alias), remind me to call Sam.” Memo looks for the phrase after transcription. It doesn’t listen live.")
       }
     }
     .formStyle()
@@ -707,7 +703,7 @@ struct TranscriptionView: View {
       } header: {
         Text("Speech recognizer")
       } footer: {
-        Text("All three run on this iPhone without paid transcription credits. Downloads contain model files only. Your choice applies to new transcripts.")
+        Text("All three run on this iPhone. Your choice applies to new transcripts.")
       }
 
       Section {
@@ -718,7 +714,7 @@ struct TranscriptionView: View {
             : URL(string: "https://huggingface.co/FluidInference/parakeet-tdt-0.6b-v3-coreml")!)
         }
       } footer: {
-        Text("Parakeet English is the accuracy choice based on our short English test. Long-recording speed and battery use vary by device. If Parakeet fails during a recording, Afterthought resumes that portion with Apple Speech.")
+        Text("If Parakeet fails mid-recording, Apple Speech finishes it.")
       }
     }
     .formStyle()

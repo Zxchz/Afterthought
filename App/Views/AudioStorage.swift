@@ -20,16 +20,16 @@ struct AudioStorageRow: View {
         if let name = entry.sourceFilename { Text(name).textSelection(.enabled) }
         if let ref = entry.plaudReference { Text("Plaud · " + ref) }
         if let date = entry.copyMatched {
-          Text("A separate export matched on \(date.formatted()). Check Plaud for current availability.")
+          Text("A separate export matched on \(date.formatted()).")
         }
         if missing {
           Text(
-            "Import the same file to reconnect playback without creating new requests. A new encoding may have different bytes."
+            "Import the same file to restore playback. A re-encoded copy won’t match."
           )
           Button("Attach matching audio") { choose = true }.buttonStyle(.chip)
         } else if entry.mayReleaseAudio(matching: entry.digest ?? "", rows: store.rows) {
           Text(
-            "For a NotePin export, download this recording again from Plaud Web. Check playback there, then choose that file to compare the audio. Disabling Plaud sync can delete its cloud copy."
+            "Download this recording again from Plaud Web, then choose the file to compare. Turning off Plaud sync can delete its cloud copy."
           )
           TextField("Title or recording ID in Plaud", text: $reference)
             .textFieldStyle(.roundedBorder).autocorrectionDisabled()
@@ -49,7 +49,7 @@ struct AudioStorageRow: View {
       Button("I checked Plaud Web · compare and remove", role: .destructive) { choose = true }
     } message: {
       Text(
-        "Choose a fresh, independent download. Afterthought can compare bytes but can’t verify your cloud account. Your transcript and files outside Afterthought won’t change."
+        "Choose a fresh download from Plaud. Afterthought compares the audio but can’t check your Plaud account."
       )
     }
     .fileImporter(isPresented: $choose, allowedContentTypes: [.audio]) { result in

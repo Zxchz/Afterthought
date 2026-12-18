@@ -45,9 +45,7 @@ struct BackupView: View {
       } header: {
         Text("Library backup")
       } footer: {
-        Text(
-          "Includes transcripts with timestamps, notes, memories, chats, rules, request history and basic preferences. Audio, voiceprints, credentials and app connections stay out. Save unique audio separately using Share audio in Library."
-        )
+        Text("Transcripts, notes, memories and chats. Audio, voiceprints and credentials are not included.")
       }
       if store.backup.enabled {
         Section {
@@ -56,9 +54,7 @@ struct BackupView: View {
           } else {
             if let id = DriveAccess.client, store.backup.bookmark == nil {
               Button("Back up to Google Drive") { Task { await authorize(id) } }
-              Text(
-                "Creates Afterthought Backups in My Drive. Only encrypted copies are uploaded. Older versions are moved to Trash as they expire."
-              )
+              Text("Uploads only encrypted copies to an Afterthought Backups folder.")
             }
             if let folder = store.backup.folderName {
               LabeledContent("Folder", value: folder)
@@ -71,13 +67,9 @@ struct BackupView: View {
         } footer: {
           VStack(alignment: .leading, spacing: 8) {
             if store.backup.drive == nil {
-              Text(
-                "Choose a dedicated Google Drive folder if Files allows it. Otherwise choose another writable folder or save a copy manually. Files readback can’t confirm cloud upload. Check Drive on another device."
-              )
+              Text("Files can’t confirm a cloud upload, so check Drive on another device.")
             }
-            Text(
-              "Afterthought checks for changes on return and backs up about hourly while open. iOS may interrupt it.\n\nWe keep recent, weekly, monthly and yearly versions. Older copies may contain deleted items. The latest encrypted copy is also eligible for device backup when space allows."
-            )
+            Text("Backs up about hourly while open. Older copies may still contain deleted items.")
           }
         }
       }
@@ -107,22 +99,18 @@ struct BackupView: View {
         } header: {
           Text("Restore")
         } footer: {
-          Text(
-            "Start with an empty installation. Rules return paused and previous requests can’t run. Reconnect services and import matching audio for playback. If a device copy is available, restore or save it before setting up a new key."
-          )
+          Text("Restore into a fresh install. Automations return paused and apps need reconnecting.")
         }
         DisclosureGroup("Earlier versions") {
           Button("Choose readable JSON export") {
             legacy = true
             chooseFile = true
           }
-          Text("Only use your own Afterthought v2 export. These files aren’t authenticated.")
+          Text("Use only your own Afterthought v2 export.")
         }
       } else {
         Section("Restore") {
-          Text(
-            "On a fresh installation, open Backups before setting up a new key. Choose the file and enter the recovery key you saved."
-          )
+          Text("To restore, use a fresh install and enter your saved recovery key.")
         }
       }
       if store.hasDeviceCopy && !store.backup.enabled {
@@ -154,7 +142,7 @@ struct BackupView: View {
         Task { result = await store.restoreBackup(url, key: secret, legacy: legacy) }
       }
     } message: {
-      Text("Requests will be kept as history only. Reconnect apps and review automations after restoring.")
+      Text("Past requests stay as history. Reconnect apps afterward.")
     }
     .onDisappear { key = "" }
     .onChange(of: legacy) {
@@ -225,9 +213,7 @@ private struct KeySetup: View {
             }
             if let problem { Text(problem).foregroundStyle(Palette.caution) }
           } footer: {
-            Text(
-              "Enter the key from your saved copy. The app keeps a copy in this iPhone’s Keychain while backups are enabled."
-            )
+            Text("Enter the key from your saved copy.")
           }
         } else {
           Section {
@@ -236,9 +222,7 @@ private struct KeySetup: View {
           } header: {
             Text("Save this recovery key")
           } footer: {
-            Text(
-              "Write it down or save it in a password manager away from your backups. Anyone with both can read the library. If you lose this key and your phone, nobody can recover your backups. Confirm it on the next screen."
-            )
+            Text("Store it away from your backups. If you lose it and your phone, backups can’t be recovered.")
           }
         }
       }

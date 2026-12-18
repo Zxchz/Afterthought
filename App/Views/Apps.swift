@@ -18,6 +18,14 @@ struct AppsView: View {
     var item: CatalogItem
   }
 
+  /// Catalog entries that can work in this build; Google needs its sign-in client.
+  private var available: [CatalogItem] {
+    Catalog.items.filter { item in
+      if case .google = item.setup { return GoogleCalendarAccess.client != nil }
+      return true
+    }
+  }
+
   private var connectedIDs: Set<String> {
     Set(store.connections.filter { $0.kind != .apple || $0.enabled }.compactMap(\.catalog))
   }
@@ -43,7 +51,7 @@ struct AppsView: View {
 
       if query.isEmpty {
         ForEach(CatalogItem.Group.allCases.filter { $0 == .apple || $0 == .work || $0 == .notes || showAdvanced }, id: \.self) { group in
-          let items = Catalog.items.filter { $0.group == group && !connectedIDs.contains($0.id) }
+          let items = available.filter { $0.group == group && !connectedIDs.contains($0.id) }
           if !items.isEmpty {
             Section {
               ForEach(items) { item in
@@ -67,18 +75,18 @@ struct AppsView: View {
             Button {
               connecting = Target(item: CatalogItem(id: "custom-" + UUID().uuidString, name: "", summary: "", group: .more, setup: .address(placeholder: "https://example.com/mcp"), symbol: "link"))
             } label: {
-              Row("Add a server by address", detail: "Any MCP server: hosted, self-hosted or on your computer")
+              Row("Add a server by address", detail: "Any server, by its address")
             }
             .buttonStyle(.press)
             .listRowBackground(Color.clear)
           }
         } footer: {
-          Text("Search stays on this iPhone unless you choose the public registry. Memo only sees the tools you allow, and anything that sends, deletes or shares always asks first.")
+          Text("Memo only sees tools you allow, and sending or deleting always asks first.")
             .font(Typeface.meta).foregroundStyle(Palette.secondary).pinnedHeader()
         }
       } else {
         let q = query.lowercased().replacingOccurrences(of: " ", with: "")
-        let matches = Catalog.items.filter {
+        let matches = available.filter {
           !connectedIDs.contains($0.id)
             && ($0.name.lowercased().replacingOccurrences(of: " ", with: "").contains(q)
               || $0.summary.lowercased().contains(query.lowercased()))
@@ -113,7 +121,7 @@ struct AppsView: View {
           }
           ForEach(results) { r in
             Button {
-              connecting = Target(item: CatalogItem(id: "registry:" + r.name, name: r.title, summary: r.summary, group: .more, setup: .open(r.url), help: "Listed in the MCP Registry as \(r.name). Afterthought hasn’t reviewed this server: check what each tool does before allowing it.", symbol: "link"))
+              connecting = Target(item: CatalogItem(id: "registry:" + r.name, name: r.title, summary: r.summary, group: .more, setup: .open(r.url), help: "Afterthought hasn’t reviewed this server; check each tool before allowing it.", symbol: "link"))
             } label: {
               Row(r.title, detail: r.summary + "\n" + (URL(string: r.url)?.host() ?? r.url))
             }
@@ -179,7 +187,7 @@ struct ConnectSheet: View {
     NavigationStack {
       Group {
         if let id = connected {
-          ToolsReview(id: id, intro: "Mention the app by name in chat. Review requests before they run and check results in Activity.")
+          ToolsReview(id: id, intro: "Mention the app by name in chat. Requests ask first.")
         } else {
           form
         }
@@ -210,7 +218,7 @@ struct ConnectSheet: View {
           Button(working ? "Waiting…" : "Allow access") { Task { await apple() } }.disabled(working)
             .buttonStyle(.primary).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
         } footer: {
-          Text("Memo reads your Apple calendars and reminders on this iPhone. Google accounts added in iOS Settings stay off until you turn them on in this connection’s settings. New events and reminders always ask first, and each one is read back to confirm it was saved.")
+          Text("Memo reads your calendars and reminders here; new items always ask first.")
         }
       case .google:
         Section {
@@ -218,11 +226,11 @@ struct ConnectSheet: View {
             Button(working ? "Waiting for Google…" : "Sign in with Google") { Task { await google() } }.disabled(working)
               .buttonStyle(.primary).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
           } else {
-            Text("Google sign-in isn’t set up in this build. Add a Google iOS OAuth client marked for AI agents as the GOOGLE_IOS_CLIENT_ID build setting, as described in SETUP.md.")
-              .font(Typeface.callout).foregroundStyle(Palette.caution)
+            Text("Google Calendar isn’t available in this version.")
+              .font(Typeface.callout).foregroundStyle(Palette.secondary)
           }
         } footer: {
-          Text("Separate from Apple Calendar. Sign-in stays in this iPhone’s Keychain. Calendar requests, and any context you allow, go to Google. Disconnecting revokes access at Google.")
+          Text("Separate from Apple Calendar. Requests go to Google.")
         }
       case .ticktick:
         Section {
@@ -234,7 +242,7 @@ struct ConnectSheet: View {
             }
           }
         } footer: {
-          Text("On TickTick’s website, open Settings › Account & Security › API Token. It stays in this iPhone’s Keychain. Pick a private list for tasks from Memo.")
+          Text("Find it on TickTick’s website under Settings › Account & Security › API Token.")
         }
         Section {
           Button(projects.isEmpty ? "Find my lists" : "Connect") { Task { await ticktick() } }
@@ -248,7 +256,7 @@ struct ConnectSheet: View {
             .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
           SecureField("Token (optional)", text: $token).textContentType(.password)
         } footer: {
-          Text("Use an https address, or http on your local network. If the server supports sign-in, you’ll be sent to it.")
+          Text("Use an https address, or http on your local network.")
         }
         connectButton
       case .token(_, let help):
@@ -282,7 +290,7 @@ struct ConnectSheet: View {
       .listRowBackground(Color.clear)
     } footer: {
       if case .oauth = item.setup {
-        Text("You’ll sign in on the service’s own page. Afterthought stores the resulting key in this iPhone’s Keychain.")
+        Text("You’ll sign in on the service’s own page.")
       }
     }
   }
@@ -424,7 +432,7 @@ struct ToolSections: View {
           .pinnedHeader()
         } footer: {
           if risk == .sensitive {
-            Text("These can send, delete or share. Memo always shows you the exact request first.").font(Typeface.meta)
+            Text("These can send, delete or share, so Memo shows each request first.").font(Typeface.meta)
           }
         }
       }
@@ -463,7 +471,7 @@ private struct ToolRow: View {
         .font(Typeface.callout)
         .foregroundStyle(tool.permission == .off ? Palette.tertiary : Palette.secondary)
       }
-      .accessibilityLabel("\(tool.name): \(tool.permission.label)")
+      .accessibilityLabel("\(tool.label): \(tool.permission.label)")
     }
     .padding(.vertical, 6)
   }
@@ -510,7 +518,7 @@ struct ConnectionView: View {
           }
           if c.tools.contains(where: \.changed) {
             Section {
-              Text("This server changed some tools since you last reviewed them. They’re off until you turn them back on.")
+              Text("Some tools changed since you reviewed them and are off until you turn them back on.")
                 .font(Typeface.callout).foregroundStyle(Palette.caution)
             }
             .listRowBackground(Color.clear)
@@ -533,7 +541,7 @@ struct ConnectionView: View {
             } header: {
               Text("Calendar accounts")
             } footer: {
-              Text("Memo reads and adds events only in accounts that are on. Google accounts start off so Google calendars stay with the Google Calendar connection. Turn one on to use it here instead.")
+              Text("Memo only uses accounts that are on. Google accounts start off.")
                 .font(Typeface.meta)
             }
           }
@@ -542,7 +550,7 @@ struct ConnectionView: View {
             Button(c.kind == .apple ? "Stop using Apple Calendar and Reminders" : "Disconnect", role: .destructive) { confirm = true }
               .listRowBackground(Color.clear)
           } footer: {
-            Text(c.kind == .apple ? "To fully revoke access, also turn it off in iOS Settings." : "Removes the saved key from this iPhone. Requests that already went through stay in \(c.name).")
+            Text(c.kind == .apple ? "To fully revoke access, also turn it off in iOS Settings." : "Removes the saved key; requests already sent stay in \(c.name).")
               .font(Typeface.meta)
           }
         }

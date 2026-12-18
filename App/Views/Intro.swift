@@ -279,7 +279,7 @@ private struct WelcomePage: View {
       .accessibilityLabel("Afterthought")
       .accessibilityAddTraits(.isHeader)
 
-      Text("Wear your NotePin and talk normally. Memo turns what you said into notes, reminders and answers, right on this iPhone.")
+      Text("Wear your NotePin and talk normally. Memo turns it into notes and reminders.")
         .font(Typeface.callout)
         .foregroundStyle(Palette.secondary)
         .multilineTextAlignment(.center)
@@ -383,7 +383,7 @@ private struct DemoPage: View {
   var body: some View {
     Page(
       title: "Ask about anything you heard.",
-      message: "What’s on the exam, what a friend asked, what you promised. Say “\(store.alias),” mid-conversation and Memo also finds the request, then waits for your OK. Try it."
+      message: "Say “\(store.alias),” mid-conversation and Memo finds the request, then waits for your OK."
     ) {
       VStack(spacing: Space.m) {
         ZStack {
@@ -407,7 +407,7 @@ private struct DemoPage: View {
         if phase >= .proposed { card.transition(cardEntrance) }
         if phase >= .approved {
           Text(phase == .approved
-            ? "In the app, Memo marks a request done only after it reads it back from Reminders. Nothing in this example was sent."
+            ? "Memo marks a request done only after reading it back. Nothing here was sent."
             : "Declined requests are never sent. Nothing in this example was sent.")
             .font(Typeface.meta)
             .foregroundStyle(Palette.secondary)
@@ -598,7 +598,7 @@ private struct NotePinPage: View {
     let folder = store.folderName
     Page(
       title: "Bring in your NotePin recordings",
-      message: "For automatic imports, skip this folder step. After setup, connect Plaud in Apps and start automatic imports in Settings → NotePin and imports. The folder below is optional."
+      message: "The folder is optional. Plaud Cloud imports are set up later in Settings."
     ) {
       Journey(connected: folder != nil, celebrate: connected)
     } detail: {
@@ -692,8 +692,8 @@ private struct Journey: View {
     .frame(height: 96)
     .accessibilityElement()
     .accessibilityLabel(connected
-      ? "Recordings travel from the NotePin to the Plaud app, then to your folder in Files, and into Afterthought. Your folder is connected."
-      : "Recordings travel from the NotePin to the Plaud app, then to a folder in Files, and into Afterthought.")
+      ? "NotePin to Plaud app, to your folder in Files, to Afterthought. Folder connected."
+      : "NotePin to Plaud app, to a folder in Files, to Afterthought.")
   }
 
   @ViewBuilder private func node(_ n: Int) -> some View {
@@ -745,8 +745,8 @@ private struct VoicePage: View {
     Page(
       title: state == .learned ? "Memo knows your voice" : "Teach Memo your voice",
       message: state == .learned
-        ? "Your lines will be labelled “You”, so requests and memories are attributed to the right person."
-        : "Optional. With a 20-second sample, transcripts say “You” for your lines instead of “Speaker 1”."
+        ? "Your lines are labelled “You”."
+        : "Optional. A 20-second sample labels your lines “You”."
     ) {
       orb
     } detail: {
@@ -807,7 +807,7 @@ private struct VoicePage: View {
         point("lock", "Stays on this iPhone. The sample is deleted once Memo has learned from it.")
         point("number", "Memo keeps a voice profile, which is a set of numbers, not a recording.")
         point("hand.raised", "It only labels transcripts. It never unlocks or approves anything.")
-        Text("iOS will ask to use the microphone. The first time, about 30 MB of open speaker models download.")
+        Text("iOS asks for the microphone, and about 30 MB of speaker models download.")
           .font(Typeface.meta).foregroundStyle(Palette.tertiary)
           .fixedSize(horizontal: false, vertical: true)
         if case .failed(let message) = state {
@@ -909,7 +909,7 @@ private struct ReadyPage: View {
   var body: some View {
     Page(
       title: store.name.isEmpty ? "You’re set" : "You’re set, \(store.name)",
-      message: "Here’s what’s ready. Your library stays on this iPhone unless you choose otherwise, and everything below can change in Settings."
+      message: "Your library stays on this iPhone. Change anything in Settings."
     ) {
       ZStack {
         if !reduce {
