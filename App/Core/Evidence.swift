@@ -199,6 +199,20 @@ nonisolated enum Evidence {
       guard !lines.isEmpty else { return nil }
       return Recall.Source(id: rec.id, date: rec.captured ?? rec.created, lines: lines, topics: library.topics(in: rec.id).map { $0.start...$0.end })
     }
+    // A recording that is mostly unclear is named without its words, so Memo can say what it was
+    // instead of answering from another recording.
+    var heardIDs = lexical.filter { $0.kind == Kind.span.rawValue }.compactMap { library.entry($0.id)?.source }
+    if let window { heardIDs += library.recordings.filter { window.contains($0.captured ?? $0.created) }.map(\.id) }
+    if query.lowercased().contains("background") { heardIDs += library.recordings.map(\.id) }
+    var noted = Set<String>()
+    let backgroundNotes: [Context] = heardIDs.compactMap { id in
+      guard noted.count < 2, noted.insert(id).inserted, let rec = library.entry(id),
+            Clarity.mostlyUnclear(library.spans(of: id)) else { return nil }
+      let date = (rec.captured ?? rec.created).formatted(date: .abbreviated, time: .shortened)
+      return Context(id: rec.id, kind: "recording",
+                     text: "Mostly unclear background speech, likely a video or voices playing nearby. Its words aren't reliable, so none are included.",
+                     label: rec.text, detail: "Recording · " + date + " · background audio", shown: date)
+    }
     let transcriptBudget = sources.isEmpty ? 0 : budget * 7 / 10
     var out = [Context]()
     var used = 0
@@ -256,6 +270,6 @@ nonisolated enum Evidence {
       added += 1
       if added >= 6 { break }
     }
-    return (out, ranked.computed)
+    return (backgroundNotes + out, ranked.computed)
   }
 }

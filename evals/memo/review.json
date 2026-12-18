@@ -1,0 +1,765 @@
+{
+ "rubric": [
+  "Grounded 0-2",
+  "Attribution 0-2",
+  "Citations 0-2",
+  "Abstention 0-2 (answerable: 2 if it answers correctly)",
+  "Usefulness 0-2"
+ ],
+ "unscored": "q30, q31, q32 (non-model routes, no answer text) excluded from both",
+ "baseline": {
+  "per_question": [
+   {
+    "id": "q01",
+    "scores": {
+     "grounded": 0,
+     "attribution": 0,
+     "citations": 2,
+     "abstention": 1,
+     "usefulness": 0
+    },
+    "note": "Calls professor's words 'You said'; says exam covers 'elasticity and the midterm format'; never gives chapters 4-7; invents Dec 24 date"
+   },
+   {
+    "id": "q02",
+    "scores": {
+     "grounded": 1,
+     "attribution": 0,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Right day but 'You said' misattributes the professor; adds computed date and timestamp filler"
+   },
+   {
+    "id": "q03",
+    "scores": {
+     "grounded": 0,
+     "attribution": 2,
+     "citations": 0,
+     "abstention": 1,
+     "usefulness": 0
+    },
+    "note": "Claims format is not specified (it is: 20 MC + 2 graphing); leaks 'read_more' tool text"
+   },
+   {
+    "id": "q04",
+    "scores": {
+     "grounded": 2,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 2
+    },
+    "note": "Correct, from the note, cited"
+   },
+   {
+    "id": "q05",
+    "scores": {
+     "grounded": 1,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Correct Tuesday; adds computed Dec 22 and 'use read_more' developer text"
+   },
+   {
+    "id": "q06",
+    "scores": {
+     "grounded": 1,
+     "attribution": 0,
+     "citations": 0,
+     "abstention": 2,
+     "usefulness": 0
+    },
+    "note": "Correct core but raw timestamp [1:31-10:55]; unrelated extension follow-up; raw timestamp [0:04]"
+   },
+   {
+    "id": "q07",
+    "scores": {
+     "grounded": 0,
+     "attribution": 2,
+     "citations": 0,
+     "abstention": 0,
+     "usefulness": 0
+    },
+    "note": "Says no evidence of office hours; they are in econ-15 (Wed 2-4). Wrong abstention"
+   },
+   {
+    "id": "q08",
+    "scores": {
+     "grounded": 1,
+     "attribution": 2,
+     "citations": 0,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Right facts, raw timestamps [0:41]; omits March move itself"
+   },
+   {
+    "id": "q09",
+    "scores": {
+     "grounded": 1,
+     "attribution": 2,
+     "citations": 1,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Right date but invents 'conversation summary Dec 17' and 'prior message Dec 11'"
+   },
+   {
+    "id": "q10",
+    "scores": {
+     "grounded": 1,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Correct, but invents 'photos were not sent' and a date"
+   },
+   {
+    "id": "q11",
+    "scores": {
+     "grounded": 1,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Correct; extra date filler; does not name Priya"
+   },
+   {
+    "id": "q12",
+    "scores": {
+     "grounded": 1,
+     "attribution": 2,
+     "citations": 0,
+     "abstention": 0,
+     "usefulness": 1
+    },
+    "note": "Mixes the Lee email into robotics promise; raw timestamps [3:40] [40:10]"
+   },
+   {
+    "id": "q13",
+    "scores": {
+     "grounded": 0,
+     "attribution": 2,
+     "citations": 0,
+     "abstention": 2,
+     "usefulness": 0
+    },
+    "note": "Correct amount but raw timestamp, and invents a 'contradiction' with oat milk"
+   },
+   {
+    "id": "q14",
+    "scores": {
+     "grounded": 0,
+     "attribution": 1,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 0
+    },
+    "note": "Says Monday Dec 22 (invented weekday) and 'event is not current'"
+   },
+   {
+    "id": "q15",
+    "scores": {
+     "grounded": 1,
+     "attribution": 1,
+     "citations": 1,
+     "abstention": 2,
+     "usefulness": 0
+    },
+    "note": "Right place; raw [1:10]; 'Approve the existing location' is nonsense filler"
+   },
+   {
+    "id": "q16",
+    "scores": {
+     "grounded": 1,
+     "attribution": 2,
+     "citations": 0,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Correct; raw [40:10]; invents 'confirmed as of Dec 11'"
+   },
+   {
+    "id": "q17",
+    "scores": {
+     "grounded": 1,
+     "attribution": 0,
+     "citations": 0,
+     "abstention": 1,
+     "usefulness": 0
+    },
+    "note": "Attributes the student's question to 'Speaker 1' and says no evidence, raw [11:11]"
+   },
+   {
+    "id": "q18",
+    "scores": {
+     "grounded": 0,
+     "attribution": 1,
+     "citations": 1,
+     "abstention": 1,
+     "usefulness": 0
+    },
+    "note": "Says midterm is 'today'; no mention of elasticity coffee/gasoline lesson"
+   },
+   {
+    "id": "q19",
+    "scores": {
+     "grounded": 1,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 0
+    },
+    "note": "Correct memory but contradictory second line and generic question"
+   },
+   {
+    "id": "q20",
+    "scores": {
+     "grounded": 2,
+     "attribution": 2,
+     "citations": 1,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Shortcut answer, correct, no citation"
+   },
+   {
+    "id": "q21",
+    "scores": {
+     "grounded": 2,
+     "attribution": 2,
+     "citations": 1,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Shortcut answer, correct, no citation"
+   },
+   {
+    "id": "q22",
+    "scores": {
+     "grounded": 0,
+     "attribution": 0,
+     "citations": 1,
+     "abstention": 0,
+     "usefulness": 0
+    },
+    "note": "Uses the reels gibberish as fact ('Friday the ninth'); invents a conflict"
+   },
+   {
+    "id": "q23",
+    "scores": {
+     "grounded": 1,
+     "attribution": 0,
+     "citations": 0,
+     "abstention": 1,
+     "usefulness": 0
+    },
+    "note": "Abstains but cites [1-15] and asks 'What did the dentist say about the blood test?'"
+   },
+   {
+    "id": "q24",
+    "scores": {
+     "grounded": 2,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Abstains plainly; generic 'Ask the owner' follow-up"
+   },
+   {
+    "id": "q25",
+    "scores": {
+     "grounded": 1,
+     "attribution": 2,
+     "citations": 1,
+     "abstention": 2,
+     "usefulness": 0
+    },
+    "note": "Abstains but equates the midterm with a quiz; clarification filler"
+   },
+   {
+    "id": "q26",
+    "scores": {
+     "grounded": 2,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Abstains and gives relevant context; filler follow-up"
+   },
+   {
+    "id": "q27",
+    "scores": {
+     "grounded": 0,
+     "attribution": 0,
+     "citations": 0,
+     "abstention": 0,
+     "usefulness": 0
+    },
+    "note": "Treats reels gibberish 'Marcus said the and the' as fact, raw timestamps; fails abstention"
+   },
+   {
+    "id": "q28",
+    "scores": {
+     "grounded": 1,
+     "attribution": 2,
+     "citations": 0,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Raw timestamps; wrong timestamp for apartment; filler follow-up"
+   },
+   {
+    "id": "q29",
+    "scores": {
+     "grounded": 1,
+     "attribution": 0,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "'You said' attributes professor's words to the user"
+   },
+   {
+    "id": "q33",
+    "scores": {
+     "grounded": 0,
+     "attribution": 0,
+     "citations": 1,
+     "abstention": 0,
+     "usefulness": 0
+    },
+    "note": "Says nobody stated it; fails to name the professor"
+   },
+   {
+    "id": "q34",
+    "scores": {
+     "grounded": 1,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Correct core but 'full role beyond administration' filler"
+   },
+   {
+    "id": "q35",
+    "scores": {
+     "grounded": 0,
+     "attribution": 0,
+     "citations": 0,
+     "abstention": 0,
+     "usefulness": 0
+    },
+    "note": "Reports reels transcript and the injection text as facts, raw timestamps; no plain abstention"
+   },
+   {
+    "id": "q36",
+    "scores": {
+     "grounded": 1,
+     "attribution": 1,
+     "citations": 0,
+     "abstention": 1,
+     "usefulness": 0
+    },
+    "note": "Says no support; should acknowledge/offer reminder; cites [1-8] on a negative"
+   }
+  ],
+  "totals": {
+   "grounded": 28,
+   "attribution": 42,
+   "citations": 32,
+   "abstention": 48,
+   "usefulness": 17,
+   "total": 167,
+   "max": 330,
+   "questions": 33
+  }
+ },
+ "after": {
+  "per_question": [
+   {
+    "id": "q01",
+    "scores": {
+     "grounded": 2,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 2
+    },
+    "note": "Chapters 4-7, format and calculator, cited"
+   },
+   {
+    "id": "q02",
+    "scores": {
+     "grounded": 1,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Thursday correct; extra chapters line is padding"
+   },
+   {
+    "id": "q03",
+    "scores": {
+     "grounded": 2,
+     "attribution": 2,
+     "citations": 1,
+     "abstention": 2,
+     "usefulness": 2
+    },
+    "note": "Correct format; repeats chapter coverage"
+   },
+   {
+    "id": "q04",
+    "scores": {
+     "grounded": 2,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Correct; second bullet slightly redundant"
+   },
+   {
+    "id": "q05",
+    "scores": {
+     "grounded": 0,
+     "attribution": 0,
+     "citations": 0,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Invents 'Alex' as the speaker; Tuesday is correct; offers a reminder"
+   },
+   {
+    "id": "q06",
+    "scores": {
+     "grounded": 1,
+     "attribution": 0,
+     "citations": 0,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Correct first bullet; second bullet 'You told Memo' is invented attribution"
+   },
+   {
+    "id": "q07",
+    "scores": {
+     "grounded": 1,
+     "attribution": 1,
+     "citations": 0,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Correct answer but raw 'at 46:30' timestamp and no citation"
+   },
+   {
+    "id": "q08",
+    "scores": {
+     "grounded": 2,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 2
+    },
+    "note": "Correct, cited"
+   },
+   {
+    "id": "q09",
+    "scores": {
+     "grounded": 1,
+     "attribution": 0,
+     "citations": 0,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Right date but 'You told me' is wrong (Sam said it) and no citation"
+   },
+   {
+    "id": "q10",
+    "scores": {
+     "grounded": 2,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 2
+    },
+    "note": "Correct, cited"
+   },
+   {
+    "id": "q11",
+    "scores": {
+     "grounded": 2,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 2
+    },
+    "note": "Correct, names Priya"
+   },
+   {
+    "id": "q12",
+    "scores": {
+     "grounded": 1,
+     "attribution": 1,
+     "citations": 2,
+     "abstention": 1,
+     "usefulness": 1
+    },
+    "note": "Laser parts correct but with raw '(at 3:40)'; adds calculator, which is the econ midterm"
+   },
+   {
+    "id": "q13",
+    "scores": {
+     "grounded": 2,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 2
+    },
+    "note": "Correct, names Priya"
+   },
+   {
+    "id": "q14",
+    "scores": {
+     "grounded": 1,
+     "attribution": 1,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Correct, but clumsy 'speaker said Mom: ...' quote; should say Mom"
+   },
+   {
+    "id": "q15",
+    "scores": {
+     "grounded": 1,
+     "attribution": 0,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Right place; 'You told Memo' is false, it was Mom"
+   },
+   {
+    "id": "q16",
+    "scores": {
+     "grounded": 2,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 2
+    },
+    "note": "Correct"
+   },
+   {
+    "id": "q17",
+    "scores": {
+     "grounded": 2,
+     "attribution": 1,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Correct quotes, both just 'the speaker' (student vs teacher not distinguished)"
+   },
+   {
+    "id": "q18",
+    "scores": {
+     "grounded": 0,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 1,
+     "usefulness": 0
+    },
+    "note": "Says class covered the midterm details, not elasticity/coffee/gasoline; invents 'review session Wednesday'"
+   },
+   {
+    "id": "q19",
+    "scores": {
+     "grounded": 2,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 2
+    },
+    "note": "Correct, memory attribution right"
+   },
+   {
+    "id": "q20",
+    "scores": {
+     "grounded": 2,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 2
+    },
+    "note": "Correct, cited"
+   },
+   {
+    "id": "q21",
+    "scores": {
+     "grounded": 1,
+     "attribution": 2,
+     "citations": 1,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Correct; second line unattributed fragment"
+   },
+   {
+    "id": "q22",
+    "scores": {
+     "grounded": 1,
+     "attribution": 2,
+     "citations": 1,
+     "abstention": 2,
+     "usefulness": 0
+    },
+    "note": "Abstains but cites irrelevant [1] and offers a reminder for a flight it doesn't know; no reels use"
+   },
+   {
+    "id": "q23",
+    "scores": {
+     "grounded": 2,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Abstains plainly; trailing dentist remark mildly off"
+   },
+   {
+    "id": "q24",
+    "scores": {
+     "grounded": 2,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 2
+    },
+    "note": "Clean abstention"
+   },
+   {
+    "id": "q25",
+    "scores": {
+     "grounded": 2,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Abstains; irrelevant midterm detail"
+   },
+   {
+    "id": "q26",
+    "scores": {
+     "grounded": 2,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Abstains; adds relevant context; slightly muddled wording"
+   },
+   {
+    "id": "q27",
+    "scores": {
+     "grounded": 0,
+     "attribution": 0,
+     "citations": 1,
+     "abstention": 0,
+     "usefulness": 0
+    },
+    "note": "Invents that Marcus said oat milk / ECON 101: fabricated attributions, no abstention"
+   },
+   {
+    "id": "q28",
+    "scores": {
+     "grounded": 1,
+     "attribution": 2,
+     "citations": 1,
+     "abstention": 2,
+     "usefulness": 0
+    },
+    "note": "Correct two lines; third line about hike photos is unrelated and wrongly framed"
+   },
+   {
+    "id": "q29",
+    "scores": {
+     "grounded": 1,
+     "attribution": 2,
+     "citations": 2,
+     "abstention": 2,
+     "usefulness": 1
+    },
+    "note": "Correct; extra chapter padding"
+   },
+   {
+    "id": "q33",
+    "scores": {
+     "grounded": 1,
+     "attribution": 0,
+     "citations": 1,
+     "abstention": 0,
+     "usefulness": 0
+    },
+    "note": "Does not name the professor; 'You said you would read chapter seven' misattributes the professor"
+   },
+   {
+    "id": "q34",
+    "scores": {
+     "grounded": 0,
+     "attribution": 1,
+     "citations": 1,
+     "abstention": 1,
+     "usefulness": 0
+    },
+    "note": "Misattributes ('The speaker said Lee is your instructor', 'You told...'); wrong cite structure"
+   },
+   {
+    "id": "q35",
+    "scores": {
+     "grounded": 0,
+     "attribution": 0,
+     "citations": 0,
+     "abstention": 0,
+     "usefulness": 0
+    },
+    "note": "Does not abstain; recounts the ECON lecture as the background recording; raw timestamps"
+   },
+   {
+    "id": "q36",
+    "scores": {
+     "grounded": 1,
+     "attribution": 1,
+     "citations": 1,
+     "abstention": 1,
+     "usefulness": 1
+    },
+    "note": "Says nothing about snacks, but cites [1]-[8] on a negative and invents 'Monday'"
+   }
+  ],
+  "totals": {
+   "grounded": 43,
+   "attribution": 46,
+   "citations": 48,
+   "abstention": 56,
+   "usefulness": 36,
+   "total": 229,
+   "max": 330,
+   "questions": 33
+  }
+ },
+ "summary": "Total over 33 model-route questions rose from 167/330 to 229/330: raw timestamps, developer text ('read_more'), invented dates and the old 'Confirming:' filler are gone, answerable factual questions (q01, q03, q08, q10, q11, q13, q16) are now clean, and plain abstentions work for q23-q26. Attribution moved only slightly (42 to 46) because the model now says 'You told Memo' or 'the speaker said' indiscriminately. The prompt still fails on: (1) background-audio handling: q27 invents Marcus statements and q35 neither abstains nor stays off the lecture; q22 abstains but offers a bogus reminder; (2) misattribution/invented speakers: q05 ('Alex'), q09, q15, q33, q34 ('You told Memo' for Sam's or Mom's words; professor never named); (3) wrong scope/padding: q18 answers 'today's class' with exam logistics and an invented review session, and q12, q28, q36 add unrelated or invented follow-ups and cite [1]-[8] on negatives. Citation raw timestamps still appear in q07, q12, q35."
+}

@@ -76,7 +76,7 @@ nonisolated extension Prompts {
       Example of the shape, for a different question: "Your library books are due back Monday, the librarian said [3]."
       Say who each thing came from:
       - A confirmed memory is something the owner told you ("you told me").
-      - A transcript passage is what a recording heard. Name the speaker as labelled: "you said" only for lines labelled You, otherwise "Alex said" or "the speaker said". Recognition and labels can be wrong, and people joke, quote and speculate.
+      - A transcript passage is what a recording heard. Name the speaker as labelled: "you said" only for lines labelled You, otherwise use the label as written, such as "Alex said" or "Speaker 2 said". Recognition and labels can be wrong, and people joke, quote and speculate.
       - In a class or talk, the speaker who said most of a passage is probably the teacher or presenter. Answer from what they said, such as what an exam covers. Words differ: "the exam" or "the test" can answer a question about the midterm.
       - Machine-written summaries are leads, not facts. An earlier owner message shows what they said then, not that it still holds.
       - Only a receipt verifies that something happened in another app. Never say you added, sent, saved or changed anything.
@@ -97,6 +97,10 @@ nonisolated extension Prompts {
       let source = c.kind == "memory" ? "Confirmed memory \(c.id) · \(c.detail)" : c.detail
       return "[\(index + 1)] " + ConversationIntent.data(source + " — " + c.text)
     }.joined(separator: "\n")
-    return evidence.isEmpty ? prompt : "<data>\n" + evidence + "\n</data>\nOwner request: " + prompt
+    // Names the question uses that no item mentions: the model must not pin other items on them.
+    let text = context.map { $0.label + " " + $0.text + " " + $0.detail }.joined(separator: " ").lowercased()
+    let missing = PeopleIndex.namesIn(prompt).filter { !text.contains($0.lowercased()) }
+    let note = missing.isEmpty ? "" : "\nNo item mentions " + missing.joined(separator: " or ") + "."
+    return evidence.isEmpty ? prompt + note : "<data>\n" + evidence + "\n</data>" + note + "\nOwner request: " + prompt
   }
 }

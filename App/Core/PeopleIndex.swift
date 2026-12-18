@@ -38,6 +38,21 @@ nonisolated enum PeopleIndex {
   ]
 
   /// Whether a tagged name is plausibly a person: not filler, not a product, not the owner or wake word.
+  /// Capitalised words after the first that could be names, such as "Marcus" in
+  /// "What did Marcus tell me?". Weekdays, months and filler are skipped.
+  static func namesIn(_ question: String) -> [String] {
+    let calendarWords: Set<String> = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+      "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december", "i", "i'm", "i've", "i'll"]
+    let words = question.split(whereSeparator: { !$0.isLetter && $0 != "'" && $0 != "’" }).map(String.init)
+    var out = [String]()
+    for w in words.dropFirst() {
+      guard let first = w.first, first.isUppercase, w.count >= 2, !calendarWords.contains(w.lowercased()),
+            plausibleName(w), !out.contains(w) else { continue }
+      out.append(w)
+    }
+    return out
+  }
+
   static func plausibleName(_ name: String, excluding: Set<String> = []) -> Bool {
     let k = key(name)
     let words = k.split(separator: " ").map(String.init)

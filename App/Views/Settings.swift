@@ -536,6 +536,7 @@ struct RecorderView: View {
   @State private var choosing = false
   @State private var confirmHistory = false
   @State private var importingAudio = false
+  @State private var confirmStop = false
 
   var body: some View {
     Form {
@@ -577,7 +578,12 @@ struct RecorderView: View {
             Text("Plaud is disconnected.")
             NavigationLink("Reconnect Plaud", value: Route.apps)
           }
-          Button("Stop automatic imports") { store.resetPlaud() }
+          Button("Stop automatic imports", role: .destructive) { confirmStop = true }
+            .confirmationDialog("Stop automatic imports?", isPresented: $confirmStop, titleVisibility: .visible) {
+              Button("Stop imports", role: .destructive) { store.resetPlaud() }
+            } message: {
+              Text("Recordings already imported stay in your library.")
+            }
         } else if store.plaudConnection != nil {
           Button("Start automatic imports") { store.startPlaudImport(start: true) }
             .disabled(store.checkingPlaud)

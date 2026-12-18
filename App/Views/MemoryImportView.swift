@@ -108,7 +108,8 @@ struct MemoryImportView: View {
             VStack(alignment: .leading, spacing: Space.xxs) {
               Text(item.text).font(Typeface.body).foregroundStyle(Palette.ink)
               if let id = item.conflict, let old = store.memories.first(where: { $0.id == id }) {
-                Text("Memo has: “\(old.text)”").font(Typeface.meta).foregroundStyle(Palette.caution)
+                Label("Differs from “\(old.text)”", systemImage: "exclamationmark.triangle")
+                  .font(Typeface.callout).foregroundStyle(Palette.caution)
               } else {
                 Text(item.kind.label).font(Typeface.meta).foregroundStyle(Palette.tertiary)
               }
@@ -116,7 +117,8 @@ struct MemoryImportView: View {
             .accessibilityElement(children: .combine)
           }
         } header: {
-          Text("\(p.items.count) new")
+          let conflicts = p.items.filter { $0.conflict != nil }.count
+          Text(conflicts == 0 ? "\(p.items.count) new" : "\(p.items.count) new · \(conflicts) differ from Memo")
         } footer: {
           if p.duplicates > 0 { Text("\(p.duplicates) already in Memo, skipped.") }
         }
@@ -125,7 +127,8 @@ struct MemoryImportView: View {
         Section {
           ForEach(Array(p.held.enumerated()), id: \.offset) { _, h in
             VStack(alignment: .leading, spacing: Space.xxs) {
-              Text(h.hold == .secret ? "Hidden" : h.text).font(Typeface.body).foregroundStyle(Palette.secondary)
+              Text(h.hold == .secret ? "Hidden for your safety" : h.text).font(Typeface.body).foregroundStyle(Palette.secondary)
+                .lineLimit(2)
               Text(h.hold.reason).font(Typeface.meta).foregroundStyle(Palette.tertiary)
             }
             .accessibilityElement(children: .combine)
@@ -134,16 +137,20 @@ struct MemoryImportView: View {
           Text("Not imported")
         }
       }
-      Section {
-        Button(p.items.isEmpty ? "Done" : "Add \(p.items.count) to review") {
-          if !p.items.isEmpty, store.saveImport(p) == nil { failure = store.notice; preview = nil; return }
-          text = ""
-          dismiss()
-        }
-        .bold()
-      }
     }
     .formStyle()
+    .safeAreaInset(edge: .bottom) {
+      Button {
+        if !p.items.isEmpty, store.saveImport(p) == nil { failure = store.notice; preview = nil; return }
+        text = ""
+        dismiss()
+      } label: {
+        Text(p.items.isEmpty ? "Done" : "Add \(p.items.count) to review")
+          .font(Typeface.body.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 50)
+      }
+      .buttonStyle(.borderedProminent)
+      .padding(.horizontal, Space.page).padding(.bottom, Space.xs)
+    }
   }
 
   private func read(text: String) async {
