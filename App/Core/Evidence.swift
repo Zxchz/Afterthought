@@ -145,6 +145,14 @@ nonisolated enum Evidence {
 
   typealias Vectors = [String: (input: String, value: [Double])]
 
+  /// Standing facts about the owner help questions about the owner ("what should I eat?"), and
+  /// only add noise to questions about events or other people, where small models pad with them.
+  static func wantsProfile(_ question: String) -> Bool {
+    let lower = " " + question.lowercased() + " "
+    let aboutMe = [" i ", " my ", " me ", " i'm ", " am i ", " should i "].contains { lower.contains($0) }
+    return aboutMe && !MemoRoute.asksAboutEvents(question) && PeopleIndex.namesIn(question).isEmpty
+  }
+
   /// A standing fact included for context rather than because it matched the question.
   static func background(_ c: Context) -> Context {
     var c = c

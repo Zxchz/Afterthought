@@ -64,7 +64,7 @@ import FoundationModels
         let total = Evidence.budget(onDevice: true, local: true)
         let matched = Evidence.gather(shelf, directory: dir, query: q.q, budget: total * 3 / 4, question: q.q, vectors: [:]).contexts
         let core: [MemoryKind] = [.about, .preference, .goal, .project]
-        let profile = shelf.memories.filter { $0.status == .confirmed && $0.subject == nil && core.contains($0.kind) }
+        let profile = !Evidence.wantsProfile(q.q) ? [] : shelf.memories.filter { $0.status == .confirmed && $0.subject == nil && core.contains($0.kind) }
           .sorted { $0.updated > $1.updated }.prefix(2).compactMap { shelf.context($0.id).map(Evidence.background) }
         var remaining = total
         var seen = Set<String>()

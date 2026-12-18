@@ -82,7 +82,7 @@ extension Store {
       guard canProcess, !Task.isCancelled, thinking == reply.id, provider == p else { return }
       let focused = person.map { focus(on: $0, budget: small ? 450 : 1_200) } ?? []
       let candidates = prefetched + Array(references.prefix(1)) + matched + related
-        + focused + references + profile(limit: small ? 2 : 4, excluding: [])
+        + focused + references + (Evidence.wantsProfile(prompt) ? profile(limit: small ? 2 : 4, excluding: []) : [])
       var remaining = total
       var seen = Set<String>()
       for candidate in candidates {
