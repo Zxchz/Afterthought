@@ -194,6 +194,17 @@ import SwiftUI
       try? FileManager.default.createDirectory(at: inbox, withIntermediateDirectories: true)
       setFolder(inbox)
     }
+    if let path = ProcessInfo.processInfo.environment["AFTERTHOUGHT_FIXTURE_LIBRARY"], recordings.isEmpty,
+       let library = try? SyntheticLibrary(contentsOf: URL(fileURLWithPath: path)) {
+      commit(library.entries)
+      for t in library.topics { put(t) }
+      for m in library.memories { put(m) }
+      for c in library.conversations { put(c) }
+      for m in library.messages { put(m) }
+      if (UserDefaults.standard.string(forKey: "name") ?? "").isEmpty {
+        UserDefaults.standard.set(library.owner, forKey: "name")
+      }
+    }
     #endif
     scheduleBackup(onOpen: true)
     // Let the first usable frame and the first tap through before optional work starts.

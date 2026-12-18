@@ -1,0 +1,312 @@
+[
+ {
+  "id": "DESIGN-01",
+  "area": "Design",
+  "title": "Developer build instructions shown to users on the Google Calendar connect sheet",
+  "evidence": "Apps.swift:221 \"Google sign-in isn’t set up in this build. Add a Google iOS OAuth client marked for AI agents as the GOOGLE_IOS_CLIENT_ID build setting, as described in SETUP.md.\" rendered in Palette.caution; also Settings.swift:579/573 \"Leave list_files and get_file available.\" / \"check list_files and get_file permissions.\"",
+  "severity": "high",
+  "impact": "A user tapping Google Calendar hits a dead end that tells them to edit a build setting; Plaud setup names raw MCP tool identifiers.",
+  "fix": "Hide catalog items whose build prerequisites are missing (or show 'Not available in this version' with no action). Replace tool identifiers with user words ('file list and download permissions').",
+  "check": "grep -n 'SETUP.md\\|GOOGLE_IOS_CLIENT_ID\\|list_files\\|get_file' App/Views returns no user-visible strings; Google row absent or disabled without build hint in a build lacking the client ID."
+ },
+ {
+  "id": "DESIGN-02",
+  "area": "Design",
+  "title": "83 strings over 90 characters across App/Views; Settings alone has 31",
+  "evidence": "Long-string counts (>90 chars): Settings 31 (2 are URLs), Apps 12, Intro 12, Backups 9, Automations 6, AudioStorage 3, Library 3, Memory 3, People 3, Onboarding 1, Components/Drawer/MemoView/MemoryQuestions/Root 0. Worst: Settings.swift:92 erase message (4 sentences), Settings.swift:229 model footer (~330 chars), Settings.swift:381 ChatGPT plan, Settings.swift:634 'Storage and privacy' (6 sentences), Backups.swift:79 (~300 chars, contains \\n\\n), Backups.swift:240, Apps.swift:213.",
+  "severity": "high",
+  "impact": "Every settings screen reads like a policy document; the brief's 'at most one short sentence under a control' is violated on nearly every footer.",
+  "fix": "Copy pass: one short sentence per footer; move policy detail to a single 'How Afterthought handles data' page or drop it. Keep only what changes a decision.",
+  "check": "Script counting string literals >90 chars in App/Views reports <=10 total, each justified (confirmation dialogs)."
+ },
+ {
+  "id": "DESIGN-03",
+  "area": "Design",
+  "title": "NotePin imports screen is a manual: five sections, two disclosure guides, two external links, and the request phrase buried in it",
+  "evidence": "Settings.swift:536-647 RecorderView: sections 'Plaud Cloud', 'Audio inbox', 'Optional folder setup' (3 numbered steps, Settings.swift:622-624), DisclosureGroups 'How automatic imports work', 'Can I skip the export?', 'Storage and privacy' (Settings.swift:586,628,633), cost warning Settings.swift:585, and 'Request phrase' TextField at Settings.swift:640-644, unrelated to imports.",
+  "severity": "high",
+  "impact": "The screen every NotePin owner must use is the hardest to read; the wake phrase setting is undiscoverable.",
+  "fix": "Split into state-driven layout: show only the active import path with one status row and its action; move help to a single linked help page; move Request phrase to Settings › Memo.",
+  "check": "Simulator screenshot of NotePin imports at default size fits Plaud-connected state in one screen; 'Request phrase' found under Memo section."
+ },
+ {
+  "id": "DESIGN-04",
+  "area": "Design",
+  "title": "Activity does not follow SPEC grouping and lacks source-check and interrupted-job states",
+  "evidence": "Automations.swift:179-223 groups only SectionLabel(\"Open\") and SectionLabel(\"Recent\") (prefix 40). SPEC Interface: 'Group Needs attention, Pending, Suggestions and collapsed Verified... Show last source check, known missing files, unscanned minutes and interrupted jobs.' None shown.",
+  "severity": "high",
+  "impact": "Users cannot tell blocked items from waiting ones, and failed imports/transcriptions never surface in Activity.",
+  "fix": "Group by Needs attention (blocked, checking), Pending (review, queued), Suggestions, Verified (collapsed DisclosureGroup); add a header status line for last source check, missing audio and paused transcriptions with one recovery action each.",
+  "check": "Simulator with synthetic fixture shows four group headers in that order, Verified collapsed, and a paused transcription listed with Resume."
+ },
+ {
+  "id": "DESIGN-05",
+  "area": "Design",
+  "title": "Generic global error alert with no next step",
+  "evidence": "Root.swift:102-109 .alert(\"Something went wrong\") { Button(\"OK\") {} } message: Text(store.error ?? \"\") — one modal for every failure across the app.",
+  "severity": "high",
+  "impact": "Errors interrupt whatever screen is open, say nothing about what to do, and offer no recovery action; brief requires 'Errors say what happened and what to do next'.",
+  "fix": "Route errors to the screen that caused them (inline Status with retry), keep a modal only for blocking failures, and title alerts with the specific failure.",
+  "check": "grep 'Something went wrong' App/Views returns nothing; forcing an import failure shows an inline message with a Retry/Open action on the import line."
+ },
+ {
+  "id": "DESIGN-06",
+  "area": "Design",
+  "title": "Library lacks SPEC filters: no date, speaker or exact-quote controls",
+  "evidence": "Library.swift:92 only .searchable(prompt: \"Search recordings, conversations and notes\"); no filter UI anywhere in Library.swift. SPEC: 'Date and speaker filters, exact quote toggle'.",
+  "severity": "medium",
+  "impact": "Finding a moment from a specific person or day requires scrolling.",
+  "fix": "Add search scopes or a filter menu (speaker, date range, exact phrase) under the search field.",
+  "check": "Library search shows speaker/date filter controls and exact-quote toggle; results update accordingly."
+ },
+ {
+  "id": "DESIGN-07",
+  "area": "Design",
+  "title": "Inconsistent names for the same destination between Settings rows, screen titles and other entry points",
+  "evidence": "Settings.swift:24 row 'NotePin and imports' -> title 'NotePin imports' (Settings.swift:647); Intro.swift:601 says 'Settings → NotePin and imports'. Settings.swift:36 'AI model' -> title 'Intelligence' (Settings.swift:300) and MemoView.swift:77 'Choose intelligence'. Settings.swift:39 'Connected apps' -> 'Apps'. Settings.swift:30 / People.swift:26 'Speaker recognition' -> title 'Voices' (Memory.swift:400). Settings.swift:42 'Automations' vs Components.swift:60 '· by rule', 'Save rule' (Components.swift:153), Backups.swift:111 'Rules return paused'.",
+  "severity": "medium",
+  "impact": "Users can't match what they tapped to where they land; help text points at names that don't exist.",
+  "fix": "Pick one name per destination (e.g. 'Imports', 'Model', 'Apps', 'Voices', 'Automations') and use it in row, title, drawer and copy.",
+  "check": "Every NavigationLink label in Settings equals its destination's navigationTitle; grep for 'rule' in user strings returns only 'Automation'."
+ },
+ {
+  "id": "DESIGN-08",
+  "area": "Design",
+  "title": "'Conversation' means three different things; drawer says 'Chats', toolbar says 'New conversation'",
+  "evidence": "Drawer.swift:26 'New chat', Drawer.swift:30 SectionLabel(\"Chats\"); MemoView.swift:85 accessibilityLabel(\"New conversation\") for the same action; Library.swift:405/414/492 'conversation' = recording topic; MemoView.swift:361 'Recent conversations' = topics; People.swift:124 'conversations' = recordings; Backups.swift:49 lists 'chats' and Settings.swift:73 lists both 'conversations' and 'chats'. Drawer.swift:52 empty check uses store.conversations.isEmpty while iterating store.chats.",
+  "severity": "medium",
+  "impact": "Users can't tell a Memo chat from a recorded conversation; the drawer empty text may show/hide wrongly.",
+  "fix": "Reserve 'chat' for Memo threads and 'conversation' for recorded topics everywhere; fix the drawer empty condition to store.chats.isEmpty.",
+  "check": "grep shows 'New chat' for both entry points; drawer with chats but no topics shows no empty text."
+ },
+ {
+  "id": "DESIGN-09",
+  "area": "Design",
+  "title": "Memory vocabulary mixes memory / fact / suggestion / confirmed / kept",
+  "evidence": "Route.fact (Root.swift:208) titled 'Memory' (Memory.swift:327) same as list title Memory.swift:129; Memory.swift:51 'Memory confirmed' vs swipe 'Keep' (Memory.swift:78) vs header 'To review'; MemoView.swift:398 'Review a suggested memory'; SPEC: distinguish 'I heard', 'You confirmed', 'I verified'.",
+  "severity": "medium",
+  "impact": "Keeping vs confirming vs remembering reads as different actions.",
+  "fix": "Use 'Keep' / 'Kept' consistently (or Confirm/Confirmed) and title the detail screen with the memory kind, not 'Memory'.",
+  "check": "Strings audit: one verb for accepting a memory across swipe, undo toast and detail."
+ },
+ {
+  "id": "DESIGN-10",
+  "area": "Design",
+  "title": "Request status labels are numerous and jargon-heavy",
+  "evidence": "Components.swift:6-20 badges: 'Needs approval', 'Needs verification', 'Not confirmed', 'Sent · not verified', 'Read complete', 'Marked as handled', 'Restored · inactive', 'Preview · would run', 'Past receipt'; Components.swift:79 button 'Mark handled without verification'.",
+  "severity": "medium",
+  "impact": "Users can't tell what action each state needs; 'Read complete', 'Past receipt' and 'Restored · inactive' are internal terms.",
+  "fix": "Collapse to user outcomes: Needs you, Waiting, Done (verified), Didn't go through, Declined, Preview; keep details in the request screen.",
+  "check": "Badge enum maps to <=6 user labels; fresh-reader review understands each."
+ },
+ {
+  "id": "DESIGN-11",
+  "area": "Design",
+  "title": "Repeated safety reassurance across screens",
+  "evidence": "MemoView.swift:325 detail 'Nothing is sent until you approve'; Apps.swift:76 '...always asks first'; Apps.swift:213 '...always ask first, and each one is read back'; Automations.swift:102 'always ask first'; Intro.swift:410 'Nothing in this example was sent.'; Onboarding.swift:20/24 'A real task is marked verified only after Memo reads it back.' + 'Example complete. Nothing was sent.'; Settings.swift:624 'review requests before approving'; Memory.swift:385 'Recorded requests always need review'.",
+  "severity": "medium",
+  "impact": "The app keeps telling the user it is safe, which reads as anxious and adds noise.",
+  "fix": "State the approval model once (intro) and let the Approve control and status labels carry it elsewhere.",
+  "check": "grep -c 'ask first\\|Nothing was sent\\|Nothing is sent\\|reads it back' App/Views <= 2."
+ },
+ {
+  "id": "DESIGN-12",
+  "area": "Design",
+  "title": "Text explaining the app to itself on screens",
+  "evidence": "Automations.swift:9 'Test a phrase before turning on automatic tasks. Recordings can only suggest or preview.' as first list row; Automations.swift:114 'Use it to build trust before turning on automatic.'; Automations.swift:126 'Only direct chat can run automatically. Recordings are for preview or review. Shortcuts ask separately.'; Memory.swift:69 'Names heard more than once. Answers appear in People and Memory.'; Memory.swift:87 'Keep what Memo should remember. Edit to correct or add details.'; MemoView.swift:296 'Ask about what you heard, find any moment and see what’s coming up.'; Settings.swift:79 'Speaker recognition uses FluidAudio (Apache 2.0).'",
+  "severity": "medium",
+  "impact": "Screens open with descriptions of mechanics instead of content.",
+  "fix": "Delete or move to section footers of one short sentence; licenses go in an Acknowledgements screen.",
+  "check": "Rules, Memory and Home screens open with content rows, no explanatory paragraph."
+ },
+ {
+  "id": "DESIGN-13",
+  "area": "Design",
+  "title": "Jargon and vendor detail in user copy",
+  "evidence": "Apps.swift:104,107,124 'MCP Registry', Apps.swift:70 'Any MCP server', Settings.swift:634 'Cloud imports use Plaud MCP', Memory.swift:358 'open speaker models from Hugging Face', Intro.swift:810 '30 MB of open speaker models', Settings.swift:229 'Claude Console', Settings.swift:269 'Cloud-tagged Ollama models', AudioStorage.swift:27 'A new encoding may have different bytes', AudioStorage.swift:52 'Afterthought can compare bytes', Library.swift:246 engine names 'Parakeet' + 'Apple Speech' as transcript meta.",
+  "severity": "medium",
+  "impact": "First-time users meet protocol, vendor and file-format vocabulary.",
+  "fix": "Use plain outcomes ('Add a server', 'speech models', 'compare the audio'); keep technical names in detail views only.",
+  "check": "Fresh-context copy reviewer finds no unexplained acronyms on primary screens."
+ },
+ {
+  "id": "DESIGN-14",
+  "area": "Design",
+  "title": "Home is a stack of up to nine heterogeneous rows (filler-like), not one chat surface",
+  "evidence": "MemoView.swift:289-405: date, greeting, Heard (question chips with raised backgrounds MemoView.swift:418-433, 'Coming up', 'Follow-ups'), NotePin imports status row, review count row, verified receipt row, scanning row, 'Recent conversations' list, 'Recent' list, 'Add a recording or note', suggested-memory row or 'What do you remember about me?'. SPEC: 'single continuous chat surface... avoid filler cards'.",
+  "severity": "medium",
+  "impact": "The first screen feels busy; the latest unresolved request isn't clearly the one thing to act on.",
+  "fix": "Cap Home to greeting, one attention line (most urgent item), up to three heard items, and recent conversations; move the rest behind Library/Activity.",
+  "check": "Simulator screenshot with full fixture shows <=4 Home sections and no more than one call-to-action row."
+ },
+ {
+  "id": "DESIGN-15",
+  "area": "Design",
+  "title": "Typography bypasses Typeface tokens with hard-coded sizes",
+  "evidence": "MemoView.swift:135 .system(size: 17), :160 size 15 semibold, :171 size 15 bold; Library.swift:584 size 16; Intro.swift:270 size 40, :706 size 19, :717 size 16, :998 size 13 bold; MemoView.swift:293 .title.weight(.semibold) instead of Typeface.greeting; MemoView.swift:479-480 .caption2/.title3; Library.swift:363, MemoView.swift:339,568 .caption chevrons; Automations.swift:307-308 .footnote.monospaced(); Backups.swift:97 .callout, :234 .body.monospaced().",
+  "severity": "medium",
+  "impact": "Fixed sizes don't scale with Dynamic Type and the type hierarchy drifts per screen.",
+  "fix": "Add Typeface tokens for icon glyphs (Typeface.glyph), display and code; replace all literal sizes with tokens or @ScaledMetric.",
+  "check": "grep -n 'size: [0-9]\\|\\.font(\\.\\(title\\|caption\\|footnote\\|body\\|callout\\)' App/Views returns 0 outside Theme."
+ },
+ {
+  "id": "DESIGN-16",
+  "area": "Design",
+  "title": "Spacing, padding and radii use literals instead of Space/Radius tokens",
+  "evidence": "Over 60 literal spacing/padding values: e.g. Apps.swift:441 spacing 3, :468 padding 6; Components.swift:56 spacing 10, :299 padding 10, :302 padding(.bottom, 72); Library.swift:565 padding 12/2, :608 padding 10; MemoView.swift:148 padding 11, :188-189 padding 4, :250 padding 16 height 40, :588 14/10; Memory.swift:118 padding(.top, 80); Drawer.swift:23 spacing 2, :78 minHeight 60, :97 minHeight 46. Radii: Library.swift:382 cornerRadius 10, MemoView.swift:484 10, MemoView.swift:589 20 (chat bubble), Root.swift:262/373 28 — none in Radius.",
+  "severity": "medium",
+  "impact": "Rhythm differs screen to screen; spacing values 1,2,3,4,5,6,8,10,11,12,14,16 all coexist.",
+  "fix": "Add Space.hair (2) and Radius.bubble/tile/sheet tokens; replace literals; Row's internal padding 10 should be a token reused by every list row.",
+  "check": "grep for numeric spacing/padding/cornerRadius in App/Views returns only token references."
+ },
+ {
+  "id": "DESIGN-17",
+  "area": "Design",
+  "title": "Motion: Intro and components use ad-hoc durations, and several are not Reduce Motion gated",
+  "evidence": "~35 literal animations outside Motion: Intro.swift:120 spring 0.55, :130 easeInOut 0.8, :342 0.4, :355 1.0, :397 0.6, :449 staggered delays, :501/:877/:886 spring 0.4, :529 spring 0.6, :558 0.35, :614 0.4, :679 0.3, :780 linear 0.1, :788 0.6, :798 0.5, :940 0.45, :1013 0.4; Components.swift:191 easeOut 0.08. Not gated on reduce: Intro.swift:342, 355, 501, 507, 514, 527, 529, 877, 886, 1013, 614. ReadyPage confetti Burst/Ripple (Intro.swift:913-917) is cheerleading.",
+  "severity": "medium",
+  "impact": "Onboarding moves at a different tempo than the app; Reduce Motion users still get springs and scale transitions.",
+  "fix": "Extend Motion with intro-only tokens (Motion.reveal, Motion.stagger) and a helper that returns nil/fade under Reduce Motion; drop the confetti burst.",
+  "check": "grep 'duration:' App/Views returns 0 outside Theme; Simulator walk with Reduce Motion on shows only fades."
+ },
+ {
+  "id": "DESIGN-18",
+  "area": "Design",
+  "title": "Memory review swipes are reversed from iOS convention and Forget has no confirmation or undo",
+  "evidence": "Memory.swift:77-82 trailing swipe = Keep (green, full swipe), leading = Dismiss; Memory.swift:100-102 'Forget' swipe deletes a confirmed memory immediately with no undo, unlike review (Undo at Memory.swift:53).",
+  "severity": "medium",
+  "impact": "Muscle memory (swipe left to remove) keeps instead of dismissing; a confirmed memory can be erased by an accidental full swipe.",
+  "fix": "Put Keep on leading, Dismiss/Forget on trailing; add Undo for Forget using the same lastReview row.",
+  "check": "Simulator: swipe-left on a suggestion dismisses; forgetting a memory shows Undo that restores it."
+ },
+ {
+  "id": "DESIGN-19",
+  "area": "Design",
+  "title": "Floating capsules over the transcript (player bar and confirmation toast)",
+  "evidence": "Library.swift:438-442 PlayerBar in safeAreaInset with transparent margins, styled as floating Capsule (Library.swift:607-613); Components.swift:290-306 ConfirmationOverlay overlays a Capsule .padding(.bottom, 72) on top of content including the recording transcript. SPEC: 'Avoid ... floating controls over transcripts'.",
+  "severity": "medium",
+  "impact": "Transcript lines scroll visibly under and around the floating controls; toast covers the line the user just acted on.",
+  "fix": "Dock the player as a full-width bar with Palette.raised background and hairline; show confirmations inline in the header or the bar.",
+  "check": "Simulator screenshot of a long recording shows no transcript text visible behind the player or toast."
+ },
+ {
+  "id": "DESIGN-20",
+  "area": "Design",
+  "title": "Two primary buttons stacked or competing in onboarding and connect sheets",
+  "evidence": "Intro.swift:617-621 NotePin page: 'Choose the folder' .primary then on change 'Continue' .primary while message (Intro.swift:600) says 'skip this folder step' — the primary action contradicts the copy. Apps.swift:217-219 & connectButton: TickTick has 'Find my lists' primary then 'Connect' primary in a separate Section, after a SecureField.",
+  "severity": "medium",
+  "impact": "User is told to skip a step whose button is the primary action.",
+  "fix": "Make the recommended path primary (Continue, with Plaud via Apps) and the folder a secondary choice; reword the message to one sentence.",
+  "check": "Each Intro page and sheet has exactly one .primary button whose label matches the page message."
+ },
+ {
+  "id": "DESIGN-21",
+  "area": "Design",
+  "title": "Per-screen re-implementations of row and list components",
+  "evidence": "Theme Row exists (Theme.swift:297) but Activity builds its own row (Automations.swift:198-210), MemoView StartRow (MemoView.swift:553), HeardRow, PersonRow (People.swift:108), LibraryRow, TopicRow (People.swift:301), Intro ReadyRow (Intro.swift:985), Drawer item (Drawer.swift:84) each with their own padding (6, 8, 10, Space.s) and minHeight (44, 46, 60). Intro 'Later' (Intro.swift:228) reimplements a tertiary button; ActionCard uses Secondary(compact:) plus a hand-made 'Decline' and 'Edit' (Components.swift:61-69). Lists alternate between List+plainRows, ScrollView+LazyVStack (Activity, Automations.swift:185) and Form.",
+  "severity": "medium",
+  "impact": "Row heights, separators and tap feedback vary by screen.",
+  "fix": "Build Row variants (leading symbol, trailing status) and a Tertiary button style in Theme; migrate screens.",
+  "check": "Count of private row structs in App/Views drops; screenshot comparison shows uniform row height and insets."
+ },
+ {
+  "id": "DESIGN-22",
+  "area": "Design",
+  "title": "Navigation: mixed closure and value NavigationLinks, overlapping entry points, misleading header affordance",
+  "evidence": "Settings.swift:23,26,35,47 use NavigationLink { RecorderView() } closures while :29,38,41 use Route values; Route.recorder also exists. Library reachable from drawer (Drawer.swift:27), Memo toolbar only when no chat open (MemoView.swift:80-86, the same slot becomes 'New conversation'), Home 'Library' link (MemoView.swift:363) and 'Add a recording or note' (MemoView.swift:386). NotePin imports reachable from 6 places (MemoView.swift:131,209,305,321; Library.swift:32,98). Header 'Memo ⌄' (MemoView.swift:66-75) shows chevron.down, implying a menu, but pushes the Intelligence settings screen.",
+  "severity": "medium",
+  "impact": "The trailing toolbar button changes meaning; the header looks like a picker but navigates away.",
+  "fix": "Use Route values everywhere; keep one fixed trailing toolbar action; make the header a Menu of models or remove the chevron.",
+  "check": "grep 'NavigationLink {' App/Views returns 0; header tap shows a menu; trailing toolbar icon is constant."
+ },
+ {
+  "id": "DESIGN-23",
+  "area": "Design",
+  "title": "Missing offline / loading states for network features",
+  "evidence": "No offline copy in App/Views (grep 'offline|internet|network' finds only Apps.swift:251 and AudioStorage.swift:18). Apps.swift:104-112 registry search, Google sign-in, Plaud cloud and remote-model chat have no 'You're offline' state; Library search shows nothing while the debounced task runs (Library.swift:78 overlay waits for searched == trimmed); Memory questions task (Memory.swift:121) has no indicator.",
+  "severity": "medium",
+  "impact": "Offline users see spinners or generic errors; library search briefly shows an empty screen.",
+  "fix": "Add a shared Quiet-based offline state keyed on NWPathMonitor; show a 'Searching…' row during library search.",
+  "check": "Simulator with network off: registry search and remote chat show a specific offline message with a retry."
+ },
+ {
+  "id": "DESIGN-24",
+  "area": "Design",
+  "title": "Settings footers and dialogs contain multi-sentence legal/storage disclosures",
+  "evidence": "Settings.swift:92 erase confirmation: 4 sentences incl. 'Keep your recovery key.'; Backups.swift:49 (3 sentences), :75 (4), :79 (5 incl. paragraph break), :111 (4), :240 (5); Settings.swift:229, :267, :290, :381 model provider policy text.",
+  "severity": "medium",
+  "impact": "Critical confirmations are too long to read; key information (can't be undone) is buried.",
+  "fix": "Lead with the consequence in one sentence; link to a details page for the rest.",
+  "check": "Erase and restore dialogs' messages are <= 2 short sentences."
+ },
+ {
+  "id": "DESIGN-25",
+  "area": "Design",
+  "title": "Raw system colors in Memory swipe actions and drawer scrim",
+  "evidence": "Memory.swift:78 .tint(.green), Memory.swift:81 .tint(.red); Root.swift:261 Color.black.opacity(0.35 ...).",
+  "severity": "low",
+  "impact": "Swipe colors don't match Palette.positive/critical; scrim ignores light appearance.",
+  "fix": "Use Palette.positive / Palette.critical and a Palette.scrim token.",
+  "check": "grep -n '\\.tint(\\.\\(green\\|red\\))\\|Color\\.black' App/Views returns nothing."
+ },
+ {
+  "id": "DESIGN-26",
+  "area": "Design",
+  "title": "Two separate 'try an example' demos with different scripts",
+  "evidence": "Onboarding.swift:4-34 ExampleView (Form, hard-coded 'Memo, remind me...' ignoring store.alias, 'Try approval') reachable from Home 'Try an example' (MemoView.swift:313); Intro.swift:363 DemoPage animates a different demo using store.alias.",
+  "severity": "low",
+  "impact": "Inconsistent demo; ExampleView shows 'Memo,' even after the user changed the request phrase.",
+  "fix": "Reuse the Intro DemoPage as the Home example sheet, or delete ExampleView.",
+  "check": "One demo component; it uses store.alias."
+ },
+ {
+  "id": "DESIGN-27",
+  "area": "Design",
+  "title": "Hidden tap-to-rename on titles",
+  "evidence": "Library.swift:231-233 and :241-243 Text(...).onTapGesture { renaming = true } with only an accessibility hint; also in toolbar menu.",
+  "severity": "low",
+  "impact": "Accidental taps on a title open a rename alert; sighted users cannot discover it.",
+  "fix": "Remove the tap gesture and keep Rename in the More menu.",
+  "check": "Tapping a recording title does nothing; Rename is in the menu."
+ },
+ {
+  "id": "DESIGN-28",
+  "area": "Design",
+  "title": "Placeholder and sample text that reads as real content",
+  "evidence": "Apps.swift:68 placeholder 'https://example.com/mcp'; Settings.swift:643 'remind me to call Sam'; Intro.swift:741 and Memory.swift:475 a 3-sentence scripted paragraph to read aloud for voice enrollment, duplicated in two files with different wording.",
+  "severity": "low",
+  "impact": "Duplicated enrollment scripts drift; example URL is fine but generic.",
+  "fix": "Move the enrollment script to one constant; keep examples short.",
+  "check": "Enrollment script defined once; both screens show identical text."
+ },
+ {
+  "id": "DESIGN-29",
+  "area": "Design",
+  "title": "Empty states lean on paragraphs instead of one sentence and one action",
+  "evidence": "Library.swift:83 'Record with the microphone in Memo, or import audio. To bring in NotePin recordings, export them from the Plaud app to Files, then import them or watch that folder.'; People.swift:55 two sentences with quoted 'Speaker 2'; Memory.swift:115 two sentences; Automations.swift:188 'Nothing to do' + explanation; Drawer.swift:53 'Your chats with Memo appear here.'; Quiet contract (Theme.swift:329) says 'a sentence that says what to do next'.",
+  "severity": "low",
+  "impact": "Empty screens feel like instructions.",
+  "fix": "One sentence + one action per Quiet; e.g. Library: 'Import a recording to start.' [Import].",
+  "check": "Every Quiet message is one sentence <=80 chars."
+ },
+ {
+  "id": "DESIGN-30",
+  "area": "Design",
+  "title": "Drawer and Home use different header type sizes and the greeting ignores Typeface.greeting",
+  "evidence": "MemoView.swift:293 .title.weight(.semibold) while Theme defines Typeface.greeting = title2 semibold (Theme.swift:71); Drawer title Typeface.headline (Drawer.swift:16); Library/Activity/Settings use inline nav titles while Memo uses a custom principal view.",
+  "severity": "low",
+  "impact": "Title hierarchy differs between home and destinations.",
+  "fix": "Use Typeface.greeting for the Home greeting and one title display mode for all pushed screens.",
+  "check": "grep '.title.weight' App/Views returns 0."
+ },
+ {
+  "id": "DESIGN-31",
+  "area": "Design",
+  "title": "Celebratory alert copy on choosing a model",
+  "evidence": "Settings.swift:295 .alert(\"You’re using your ChatGPT plan\") plus Settings.swift:381 long plan explanation; Intro ReadyPage 'You’re set' with Burst animation.",
+  "severity": "low",
+  "impact": "SPEC: 'Skip cheerleading'. A modal after a settings change interrupts.",
+  "fix": "Replace with inline Status in the model row.",
+  "check": "Selecting ChatGPT shows inline status, no alert."
+ }
+]
