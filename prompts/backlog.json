@@ -2734,6 +2734,17 @@
    "status": "open",
    "check": "Reorganize on the Simulator gives titled sections or keeps fewer splits",
    "rank": 999
+  },
+  {
+   "id": "MEMO-20",
+   "area": "Memo · models",
+   "title": "\"Apple Private Cloud\" shows as ready but every request fails without the developer's Private Cloud Compute entitlement",
+   "evidence": "macOS 27.2 probe, 18 Dec 2026: PrivateCloudComputeLanguageModel().isAvailable == true, availability .available, yet respond() threw LanguageModelError -1 / ModelManagerError 1046. AppleModel.cloudReady relies on isAvailable alone, so Settings offers a model that cannot answer.",
+   "severity": "medium",
+   "status": "open",
+   "fix": "Hide or mark the option unavailable unless the build carries the entitlement; turn error 1046 into \"Apple Private Cloud isn't enabled for this app.\" Requires an Apple Developer Program membership, Small Business Program enrolment and the PCC entitlement — an owner decision.",
+   "check": "A build without the entitlement does not offer Apple Private Cloud; one with it answers a synthetic question.",
+   "rank": 999
   }
  ]
 }
