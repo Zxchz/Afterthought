@@ -10,6 +10,7 @@ struct SettingsView: View {
   @AppStorage("voices.enabled") private var voices = false
   @AppStorage(RecordingSpeech.preferenceKey) private var speechEngine = RecordingSpeech.apple
   @State private var confirmErase = false
+  @State private var confirmReprocess = false
   @State private var exportURL: URL?
 
   var body: some View {
@@ -75,6 +76,17 @@ struct SettingsView: View {
         Button("Replay introduction") { UserDefaults.standard.set(false, forKey: "onboarded") }
         Button("Export readable copy") { export() }
         Button("Erase everything", role: .destructive) { confirmErase = true }
+        DisclosureGroup("Advanced") {
+          if let run = store.reprocessing {
+            HStack {
+              Text("Reprocessing \(min(run.done + 1, run.total)) of \(run.total)").monospacedDigit()
+              Spacer()
+              Button("Stop") { store.stopReprocessing() }
+            }
+          } else {
+            Button("Reprocess all recordings") { confirmReprocess = true }
+          }
+        }
       } footer: {
         Text("Unencrypted JSON of transcripts, notes, memories and chats, without audio or keys.")
       }
@@ -91,6 +103,11 @@ struct SettingsView: View {
     .navigationBarTitleDisplayMode(.inline)
     .sheet(item: Binding(get: { exportURL.map(Shared.init) }, set: { exportURL = $0?.url })) { s in
       ShareSheet(url: s.url)
+    }
+    .confirmationDialog("Reprocess all recordings?", isPresented: $confirmReprocess, titleVisibility: .visible) {
+      Button("Reprocess") { store.startReprocessAll() }
+    } message: {
+      Text("Transcribes every recording again with the current settings. Names you gave people, edited titles, requests and memories stay. This can take a long time.")
     }
     .confirmationDialog("Erase everything?", isPresented: $confirmErase, titleVisibility: .visible) {
       Button("Erase everything", role: .destructive) { store.eraseEverything() }

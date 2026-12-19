@@ -155,6 +155,7 @@ extension Store {
   /// time. Uncommitted speech is discarded; the last checkpoint stays. Not a user pause.
   func pauseForSystem() {
     workerTask?.cancel()
+    reprocessTask?.cancel()
   }
 
   // MARK: Continued processing

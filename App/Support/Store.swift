@@ -48,6 +48,9 @@ import SwiftUI
   /// iOS refused continued processing for the current batch.
   var backgroundLimited = false
   var scanning: String?
+  /// Progress of the hidden "Reprocess all recordings" run. See Store+Reprocess.swift.
+  var reprocessing: (done: Int, total: Int)?
+  @ObservationIgnored var reprocessTask: Task<Void, Never>?
   var memoryScanProgress: String?
   var checkingLibraryVoices = false
   var voiceQueue = UserDefaults.standard.stringArray(forKey: "voices.queue") ?? [] {

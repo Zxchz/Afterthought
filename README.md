@@ -32,7 +32,7 @@ Run from this directory on an Apple silicon Mac with Xcode 27.1. Use Node.js 22+
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 work=$(mktemp -d)
 xcodebuild -project Afterthought.xcodeproj -scheme Afterthought -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$work/build" CODE_SIGNING_ALLOWED=NO build
-for test in ClarityTests TopicReorganizeTests MemoryImportTests RecallTests ProximityTests BriefTests Recovery Deterministic Everyday DriveRecovery Conversations RecordingSyncTests PeopleLookup MemoryScanTests LibraryPerformance SubscriptionAuth CalendarSplit
+for test in ClarityTests SpeakerCarryTests TopicReorganizeTests MemoryImportTests RecallTests ProximityTests BriefTests Recovery Deterministic Everyday DriveRecovery Conversations RecordingSyncTests PeopleLookup MemoryScanTests LibraryPerformance SubscriptionAuth CalendarSplit
 do
   xcrun swiftc -parse-as-library App/Core/*.swift "Tests/$test.swift" -o "$work/$test" && "$work/$test"
 done
