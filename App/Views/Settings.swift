@@ -208,7 +208,7 @@ struct IntelligenceView: View {
       Section {
         Text("On this iPhone is recommended. Search and reminders work without a model.")
           .font(Typeface.callout)
-        ForEach(ProviderKind.allCases.filter { $0 == .onDevice || $0 == config.kind || advanced }) { k in
+        ForEach(ProviderKind.allCases.filter { $0 != .privateCloud && ($0 == .onDevice || $0 == config.kind || advanced) }) { k in
           Button {
             withAnimation(Motion.snap) { select(k) }
           } label: {
@@ -434,13 +434,13 @@ struct IntelligenceView: View {
   private func problem(_ k: ProviderKind) -> String? {
     switch k {
     case .onDevice: AppleModel.onDeviceProblem
-    case .privateCloud: AppleModel.cloudReady ? nil : "Needs iOS 27 and Apple Intelligence."
+    case .privateCloud: AppleModel.onDeviceProblem
     default: nil
     }
   }
 
   private var valid: Bool {
-    if config.kind.apple { return config.kind == .onDevice || AppleModel.cloudReady }
+    if config.kind.apple { return AppleModel.onDeviceReady }
     if config.kind == .chatGPT {
       return plan?.planUsage == true && !config.model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }

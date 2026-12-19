@@ -148,7 +148,7 @@ extension Store {
   var modelReady: Bool {
     switch provider.kind {
     case .onDevice: AppleModel.onDeviceReady
-    case .privateCloud: AppleModel.cloudReady
+    case .privateCloud: AppleModel.onDeviceReady
     default: true
     }
   }

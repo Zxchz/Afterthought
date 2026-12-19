@@ -78,11 +78,18 @@ import FoundationModels
         if ProcessInfo.processInfo.environment["MEMO_EVAL_SHOW"] == q.id {
           for c in context { print("--- \(c.kind) \(c.label) | \(c.detail)\n\(c.text)") }
         }
-        let session = LanguageModelSession(instructions: Prompts.memo(now: Date(), timeZone: .current, hasEvidence: !context.isEmpty))
+        let instructions = Prompts.memo(now: Date(), timeZone: .current, hasEvidence: !context.isEmpty)
+        let request = Prompts.memoRequest(q.q, context: context)
         do {
-          let reply = try await session.respond(to: Prompts.memoRequest(q.q, context: context), options: GenerationOptions(sampling: .greedy))
+          let content: String
+          if let remote = EvalEndpoint.configured {
+            content = try await remote.reply(system: instructions, user: request)
+          } else {
+            let session = LanguageModelSession(instructions: instructions)
+            content = try await session.respond(to: request, options: GenerationOptions(sampling: .greedy)).content
+          }
           let citations = context.map { Citation(id: $0.id, label: $0.label, detail: $0.detail, kind: $0.kind) }
-          let (text, kept) = Guards.keepCited(reply.content.trimmingCharacters(in: .whitespacesAndNewlines), citations)
+          let (text, kept) = Guards.keepCited(content.trimmingCharacters(in: .whitespacesAndNewlines), citations)
           answer = text
           if !wanted.isEmpty { r.citeOK = kept.contains { contains($0.id, in: wanted, shelf: shelf, context: context) } }
         } catch {
@@ -137,5 +144,41 @@ import FoundationModels
       guard let line = lines.first(where: { $0.id == w }) else { return false }
       return c.text.contains(String(line.text.prefix(40)))
     }
+  }
+}
+
+
+/// Optional OpenAI-compatible endpoint, so the same questions and scoring run against another model.
+/// MEMO_EVAL_URL (base URL ending in /v1), MEMO_EVAL_MODEL, MEMO_EVAL_TOKEN_FILE (read, never printed).
+struct EvalEndpoint {
+  let url: URL, model: String, token: String?
+
+  static var configured: EvalEndpoint? {
+    let env = ProcessInfo.processInfo.environment
+    guard let base = env["MEMO_EVAL_URL"], let url = URL(string: base + "/chat/completions"), let model = env["MEMO_EVAL_MODEL"] else { return nil }
+    let token = env["MEMO_EVAL_TOKEN_FILE"].flatMap { try? String(contentsOfFile: $0, encoding: .utf8) }?.trimmingCharacters(in: .whitespacesAndNewlines)
+    return EvalEndpoint(url: url, model: model, token: token)
+  }
+
+  func reply(system: String, user: String) async throws -> String {
+    var req = URLRequest(url: url, timeoutInterval: 900)
+    req.httpMethod = "POST"
+    req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    if let token { req.setValue("Bearer " + token, forHTTPHeaderField: "Authorization") }
+    let body: [String: Any] = ["model": model, "temperature": 0, "max_tokens": 1200,
+                               "messages": [["role": "system", "content": system], ["role": "user", "content": user]]]
+    req.httpBody = try JSONSerialization.data(withJSONObject: body)
+    let (data, response) = try await URLSession.shared.data(for: req)
+    guard (response as? HTTPURLResponse)?.statusCode == 200,
+          let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+          let choices = json["choices"] as? [[String: Any]],
+          let message = choices.first?["message"] as? [String: Any],
+          let text = message["content"] as? String else {
+      throw NSError(domain: "EvalEndpoint", code: (response as? HTTPURLResponse)?.statusCode ?? -1,
+                    userInfo: [NSLocalizedDescriptionKey: String(decoding: data.prefix(300), as: UTF8.self)])
+    }
+    // Reasoning models may wrap their thinking; keep only the answer.
+    if let end = text.range(of: "</think>") { return String(text[end.upperBound...]) }
+    return text
   }
 }

@@ -243,7 +243,9 @@ nonisolated enum Models {
   static func make(_ c: ProviderConfig) -> any ChatModel {
     switch c.kind {
     case .onDevice: AppleModel(cloud: false)
-    case .privateCloud: AppleModel(cloud: true)
+    // Private Cloud Compute needs a developer entitlement this app doesn't have (MEMO-20).
+    // The case stays so saved settings still decode; it answers on device.
+    case .privateCloud: AppleModel(cloud: false)
     case .chatGPT: ChatGPTPlanModel(model: c.model)
     case .anthropic:
       AnthropicModel(

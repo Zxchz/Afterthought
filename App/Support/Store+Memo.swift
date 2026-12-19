@@ -18,8 +18,8 @@ extension Store {
   /// servers often default to a few thousand tokens. Hosted models read whole conversations.
   static func evidenceBudget(_ kind: ProviderKind) -> Int {
     switch kind {
-    case .onDevice: Evidence.budget(onDevice: true, local: true)
-    case .computer, .custom, .privateCloud: Evidence.budget(onDevice: false, local: true)
+    case .onDevice, .privateCloud: Evidence.budget(onDevice: true, local: true)
+    case .computer, .custom: Evidence.budget(onDevice: false, local: true)
     default: Evidence.budget(onDevice: false, local: false)
     }
   }
