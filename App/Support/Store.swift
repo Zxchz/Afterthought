@@ -76,6 +76,10 @@ import SwiftUI
   /// The reply being written, shown before it is saved.
   var pending: Message?
   var drafts = [String: String]()
+  #if DEBUG
+  /// Evidence each reply read, kept for the Debug answer report only.
+  @ObservationIgnored var debugContext = [String: [Context]]()
+  #endif
   /// A chat another screen asked to open, such as "Ask Memo about Alex". Root consumes it.
   var requestedChat: String?
   var provider = ProviderConfig.current
@@ -124,7 +128,6 @@ import SwiftUI
 
   var dir: URL { URL.applicationSupportDirectory.appending(path: "Memo") }
   var capture: URL { dir.appending(path: "capture.m4a") }
-  var alias: String { UserDefaults.standard.string(forKey: "alias") ?? "Memo" }
   var name: String { UserDefaults.standard.string(forKey: "name") ?? "" }
 
   // MARK: Lifecycle
@@ -225,6 +228,7 @@ import SwiftUI
     Task { await backfillMemories() }
     #if DEBUG
     Task { await speakerReportIfRequested() }
+    Task { await answerReportIfRequested() }
     #endif
     Task {
       await drain()
@@ -233,6 +237,8 @@ import SwiftUI
       await resumeInterrupted()
       await syncPlaud()
       await resumeVoiceChecks()
+      declineBlankSuggestions()
+      releaseTranscribedAudio()
     }
   }
 
@@ -713,23 +719,21 @@ import SwiftUI
     guard canProcess else { return }
     stage = "Finding requests"
     let spans = spans(of: recording)
-    var found = Review.suggestions(spans, prior: [], source: recording.id, alias: alias)
-    if recording.origin != "Plaud history",
-       spans.allSatisfy({ $0.speechEngine == nil || $0.speechEngine == RecordingSpeech.apple.rawValue }) {
-      found = found.map { applyRules(to: $0, recording: recording, spans: spans) }.flatMap { $0 }
-    }
+    // Heard requests are suggestions only. Nothing a recording says acts on its own.
+    let found = Review.suggestions(spans, prior: [], source: recording.id).map(defaultDestination)
     guard var complete = entry(recording.id) else { return }
     complete.state = .ready
     guard commit([complete] + found) else { return }
     stage = "Remembering"
     if let fresh = entry(recording.id), MemoryScan.pending(fresh) {
-      saveMemoryScan(fresh, candidates: MemoryScan.candidates(fresh, spans: spans, alias: alias, ownerName: ownerName))
+      saveMemoryScan(fresh, candidates: MemoryScan.candidates(fresh, spans: spans, ownerName: ownerName))
     } else {
       extractMemories(recording, spans: spans)
     }
     stage = "Organizing conversations"
     await organize(recording)
     await enrich(recording)
+    releaseTranscribedAudio()
   }
 
   func label(_ recording: Entry, url: URL, library: Bool = false) async {
@@ -800,46 +804,6 @@ import SwiftUI
     guard let fresh = entry(recording.id) else { return }
     _ = await rememberVoice(of: Store.ownerLabel, in: fresh, ranges: ranges)
     queueVoiceChecks()
-  }
-
-  /// Turns a detected request into either an automatic action, a preview or a review row.
-  private func applyRules(to suggestion: Entry, recording: Entry, spans: [Entry]) -> [Entry] {
-    guard suggestion.kind == .task else { return [suggestion] }
-    let source: RuleSource = recording.origin == "Recorded here" ? .recordedHere : .imported
-    for rule in rules where rule.enabled && rule.sources.contains(source) {
-      let quote = suggestion.evidence ?? ""
-      guard let start = quote.range(of: rule.phrase, options: .caseInsensitive) else { continue }
-      let sentence = String(quote[start.lowerBound...]).split(whereSeparator: { ".!?".contains($0) }).first.map(String.init) ?? ""
-      guard let intent = Parse.intent(sentence, phrase: rule.phrase), intent.target == rule.target else { continue }
-      let near = spans.filter { abs($0.offset - suggestion.offset) < 6 }
-      let owner = ownerName
-      let candidate = Candidate(
-        intent: intent, source: source,
-        spokenAt: recording.captured.map { $0.addingTimeInterval(suggestion.offset) },
-        ownerVoice: owner != nil && suggestion.speaker == owner,
-        otherSpeakers: Set(near.compactMap(\.speaker)).count > 1, transcriptComplete: true)
-      let decision = RulePolicy.evaluate(
-        candidate, rule: rule, todayRuns: runsToday(rule), destinationReady: ready(rule.target))
-      var e = action(for: intent, rule: rule)
-      e.source = recording.id
-      e.offset = suggestion.offset
-      e.evidence = suggestion.evidence
-      e.anchor = suggestion.anchor
-      e.speaker = suggestion.speaker
-      switch decision {
-      case .automatic:
-        e.state = .queued
-        e.automatic = true
-      case .preview(let r):
-        e.state = .shadow
-        e.reason = r
-      case .review(let r):
-        e.state = .review
-        e.reason = r
-      }
-      return [e]
-    }
-    return [defaultDestination(suggestion)]
   }
 
   /// A request no rule claimed goes to TickTick only when it's connected; otherwise to Reminders,
@@ -1013,7 +977,7 @@ import SwiftUI
           guard item.state == .queued else { continue }
           guard connections.contains(where: { $0.kind == .apple && $0.enabled && $0.tools.contains { $0.name == item.tool && $0.permission != .off && !$0.changed } }) else {
             item.state = .blocked
-            item.result = "Memo isn’t allowed to do this in Apps. Turn it on in Apps, then review again."
+            item.result = "Afterthought isn’t allowed to do this in Apps. Turn it on in Apps, then review again."
             commit([item])
             continue
           }

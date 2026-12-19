@@ -2,7 +2,7 @@
 
 Read [handoff decisions](HANDOFF.md) first for scope, hands-free rules and connector priorities.
 
-Implementation is authorized. Read [current status](STATUS.md) before changes. The product is **Afterthought**, the assistant is **Memo**, and the target recorder is the **original Plaud NotePin**. Keep these names consistent. Do not assume NotePin S or Note Pro features.
+Implementation is authorized. Read [current status](STATUS.md) before changes. The product is **Afterthought** and the target recorder is the **original Plaud NotePin**. The assistant has no separate name and no wake phrase: Afterthought is a quiet observer that notices and suggests, and nothing said in a recording acts on its own. Keep these names consistent. Do not assume NotePin S or Note Pro features.
 
 ## First session after implementation is authorized
 

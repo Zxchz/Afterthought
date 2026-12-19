@@ -279,7 +279,7 @@ private struct WelcomePage: View {
       .accessibilityLabel("Afterthought")
       .accessibilityAddTraits(.isHeader)
 
-      Text("Wear your NotePin and talk normally. Memo turns it into notes and reminders.")
+      Text("Wear your NotePin and talk normally. Afterthought turns it into notes and reminders.")
         .font(Typeface.callout)
         .foregroundStyle(Palette.secondary)
         .multilineTextAlignment(.center)
@@ -375,7 +375,7 @@ private struct DemoPage: View {
   }
 
   private var words: [String] {
-    ("Okay, the numbers look right. \(store.alias), remind me to send Morgan the revised budget tomorrow.")
+    ("Okay, the numbers look right. I’ll send Morgan the revised budget tomorrow.")
       .split(separator: " ").map(String.init)
   }
   private let request = 5
@@ -383,7 +383,7 @@ private struct DemoPage: View {
   var body: some View {
     Page(
       title: "Ask about anything you heard.",
-      message: "Say “\(store.alias),” mid-conversation and Memo finds the request, then waits for your OK."
+      message: "Afterthought notices what you promise and what others ask of you, then waits for your OK."
     ) {
       VStack(spacing: Space.m) {
         ZStack {
@@ -395,7 +395,7 @@ private struct DemoPage: View {
             .opacity(phase == .listening ? 0 : 1)
         }
         .animation(reduce ? .easeOut(duration: 0.2) : .spring(duration: 0.6, bounce: 0), value: phase == .listening)
-        Text(phase == .listening ? "Transcribing on this iPhone" : "Request found")
+        Text(phase == .listening ? "Transcribing on this iPhone" : "Promise noticed")
           .font(Typeface.label)
           .foregroundStyle(phase == .listening ? Palette.secondary : Palette.ember)
           .id(phase == .listening)
@@ -407,7 +407,7 @@ private struct DemoPage: View {
         if phase >= .proposed { card.transition(cardEntrance) }
         if phase >= .approved {
           Text(phase == .approved
-            ? "Memo marks a request done only after reading it back. Nothing here was sent."
+            ? "Afterthought marks it done only after reading it back. Nothing here was sent."
             : "Declined requests are never sent. Nothing in this example was sent.")
             .font(Typeface.meta)
             .foregroundStyle(Palette.secondary)
@@ -546,8 +546,8 @@ private struct NamePage: View {
 
   var body: some View {
     Page(
-      title: "What should Memo call you?",
-      message: "Used in greetings and when Memo writes about you. It stays on this iPhone."
+      title: "What should Afterthought call you?",
+      message: "Used in greetings and when Afterthought writes about you. It stays on this iPhone."
     ) {
       HStack(spacing: Space.s) {
         MemoMark(size: 12, active: focused)
@@ -646,7 +646,7 @@ private struct Journey: View {
   let celebrate: Int
   @Environment(\.accessibilityReduceMotion) private var reduce
 
-  private let stops: [(String, String?)] = [("NotePin", "capsule.portrait"), ("Plaud", "iphone"), ("Files", "folder"), ("Memo", nil)]
+  private let stops: [(String, String?)] = [("NotePin", "capsule.portrait"), ("Plaud", "iphone"), ("Files", "folder"), ("Afterthought", nil)]
 
   var body: some View {
     GeometryReader { geo in
@@ -743,7 +743,7 @@ private struct VoicePage: View {
 
   var body: some View {
     Page(
-      title: state == .learned ? "Memo knows your voice" : "Teach Memo your voice",
+      title: state == .learned ? "Afterthought knows your voice" : "Teach Afterthought your voice",
       message: state == .learned
         ? "Your lines are labelled “You”."
         : "Optional. A 20-second sample labels your lines “You”."
@@ -804,8 +804,8 @@ private struct VoicePage: View {
     switch state {
     case .idle, .failed:
       VStack(alignment: .leading, spacing: Space.s) {
-        point("lock", "Stays on this iPhone. The sample is deleted once Memo has learned from it.")
-        point("number", "Memo keeps a voice profile, which is a set of numbers, not a recording.")
+        point("lock", "Stays on this iPhone. The sample is deleted once Afterthought has learned from it.")
+        point("number", "Afterthought keeps a voice profile, which is a set of numbers, not a recording.")
         point("hand.raised", "It only labels transcripts. It never unlocks or approves anything.")
         Text("iOS asks for the microphone, and about 30 MB of speaker models download.")
           .font(Typeface.meta).foregroundStyle(Palette.tertiary)
@@ -963,9 +963,9 @@ private struct ReadyPage: View {
       list.append(Item(title: "Transcription", detail: "Preparing the speech model", symbol: "waveform", tone: .neutral, pending: true))
     }
     if let problem = AppleModel.onDeviceProblem {
-      list.append(Item(title: "Memo", detail: problem + " Transcripts, search and requests still work.", symbol: "exclamationmark", tone: .caution))
+      list.append(Item(title: "Answers", detail: problem + " Transcripts, search and requests still work.", symbol: "exclamationmark", tone: .caution))
     } else {
-      list.append(Item(title: "Memo", detail: "Apple Intelligence, on this iPhone", symbol: "checkmark", tone: .positive))
+      list.append(Item(title: "Answers", detail: "Apple Intelligence, on this iPhone", symbol: "checkmark", tone: .positive))
     }
     if let folder = store.folderName {
       list.append(Item(title: "Recordings", detail: "Watching “\(folder)”", symbol: "checkmark", tone: .positive))

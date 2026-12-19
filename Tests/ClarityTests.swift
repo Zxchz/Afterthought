@@ -47,13 +47,13 @@ import Foundation
     check(clearBrief?.kind != .background, "clear speech is never background audio")
 
     // Task suggestions ignore unclear lines.
-    check(Review.suggestions(reels, prior: [], source: rec.id, alias: "Memo").isEmpty, "no task suggestion from background speech")
+    check(Review.suggestions(reels, prior: [], source: rec.id).isEmpty, "no task suggestion from background speech")
     let clearRequest = [line(10, "Memo, remind me to buy concert tickets tomorrow.", "You", 0.92)]
-    check(!Review.suggestions(clearRequest, prior: [], source: rec.id, alias: "Memo").isEmpty, "a clear request still becomes a suggestion")
+    check(!Review.suggestions(clearRequest, prior: [], source: rec.id).isEmpty, "a clear request still becomes a suggestion")
 
     // Memory scan ignores unclear owner lines.
     let unclearOwner = [line(5, "I prefer early mornings.", "You", 0.3)]
-    check(MemoryScan.candidates(rec, spans: unclearOwner, alias: "Memo", ownerName: nil).isEmpty, "no memory from an unclear owner line")
+    check(MemoryScan.candidates(rec, spans: unclearOwner, ownerName: nil).isEmpty, "no memory from an unclear owner line")
 
     // People questions: filler, assistants, products, the owner and the wake word are not people.
     let lunch = [

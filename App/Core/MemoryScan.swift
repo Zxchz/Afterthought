@@ -9,7 +9,7 @@ nonisolated extension Memory {
 nonisolated enum MemoryScan {
   static let version = 2
 
-  static func candidates(_ recording: Entry, spans: [Entry], alias: String, ownerName: String?) -> [Memory] {
+  static func candidates(_ recording: Entry, spans: [Entry], ownerName: String?) -> [Memory] {
     var result = [Memory]()
     for s in spans where Clarity.isClear(s) {
       let basis: Basis
@@ -22,13 +22,13 @@ nonisolated enum MemoryScan {
       } else {
         continue
       }
-      for (text, kind) in Extract.memories(s.text, spoken: true, alias: alias)
+      for (text, kind) in Extract.memories(s.text, spoken: true)
       where kind != .preference || s.text.lowercased().hasPrefix("i prefer ") {
         if kind == .fact && subject != nil { continue }
         let phrased = subject.map { name in
           Extract.thirdPerson(s.text.split(whereSeparator: { ".!?".contains($0) })
             .map { $0.trimmingCharacters(in: .whitespaces) }
-            .first { Extract.memories($0, spoken: true, alias: alias).contains { $0.0 == text } } ?? text, name: name)
+            .first { Extract.memories($0, spoken: true).contains { $0.0 == text } } ?? text, name: name)
         } ?? text
         let source = SourceRef(entry: s.id, offset: s.offset, quote: s.text, label: recording.text,
                                date: recording.captured ?? recording.created)

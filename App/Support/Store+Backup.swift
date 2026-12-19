@@ -18,7 +18,7 @@ extension Store {
 
   var preferences: Preferences {
     Preferences(
-      name: name, alias: alias, appearance: UserDefaults.standard.string(forKey: "appearance") ?? "dark",
+      name: name, alias: UserDefaults.standard.string(forKey: "alias") ?? "Memo", appearance: UserDefaults.standard.string(forKey: "appearance") ?? "dark",
       summariesOff: UserDefaults.standard.bool(forKey: "summaries.off"),
       fingerprints: (UserDefaults.standard.stringArray(forKey: "folder.fingerprints") ?? []).sorted())
   }

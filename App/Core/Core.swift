@@ -74,6 +74,8 @@ nonisolated struct Entry: Identifiable, Codable, Hashable, Sendable {
   var sourceFilename: String?
   var plaudReference: String?
   var copyMatched: Date?
+  /// When the local audio was removed after transcription because another copy keeps it.
+  var audioReleased: Date?
   var archivedState: Stage?
   var summaryPartial: Bool?
   var captured: Date?
@@ -130,10 +132,10 @@ nonisolated struct Entry: Identifiable, Codable, Hashable, Sendable {
     }
     return r
   }
-  static func cue(_ phrase: String, alias: String) -> Bool {
+  static func cue(_ phrase: String) -> Bool {
     let s = phrase.lowercased()
     return [
-      alias.lowercased(), "ticktick", "tick tick", "tic tic", "remind me", "to-do", "to do list",
+      "ticktick", "tick tick", "tic tic", "remind me", "to-do", "to do list",
       "add it to", "bookmark this", "reminders", "remember that",
     ].contains { !$0.isEmpty && s.contains($0) }
   }
@@ -551,7 +553,7 @@ nonisolated enum Review {
     }
     return ""
   }
-  static func suggestions(_ parts: [Entry], prior: [Entry], source: String, alias: String)
+  static func suggestions(_ parts: [Entry], prior: [Entry], source: String)
     -> [Entry]
   {
     let context = prior + parts
@@ -563,9 +565,9 @@ nonisolated enum Review {
       guard Clarity.isClear(s) else { continue }
       let joined = i > 0 ? context[i - 1].text + " " + s.text : s.text
       guard
-        Entry.cue(s.text, alias: alias)
-          || (i > 0 && !Entry.cue(context[i - 1].text, alias: alias)
-            && Entry.cue(joined, alias: alias))
+        Entry.cue(s.text)
+          || (i > 0 && !Entry.cue(context[i - 1].text)
+            && Entry.cue(joined))
       else { continue }
       let quote = context[max(0, i - 2)...min(i + 2, context.count - 1)].map(\.text).joined(
         separator: " ")
@@ -580,6 +582,8 @@ nonisolated enum Review {
         if proposed.count > last.text.count { result[result.count - 1].text = proposed }
         continue
       }
+      // A cue with no request behind it ("a big to-do about", "she said add milk") is not a task.
+      guard mark || !proposed.isEmpty else { continue }
       guard anchors.insert(s.id).inserted else { continue }
       var e = Entry(
         kind: mark ? .bookmark : .task, text: proposed, source: source, offset: s.offset,

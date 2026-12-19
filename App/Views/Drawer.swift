@@ -51,7 +51,7 @@ struct Drawer: View {
             }
           }
           if store.conversations.isEmpty {
-            Text("Your chats with Memo appear here.")
+            Text("Your chats with Afterthought appear here.")
               .font(Typeface.meta).foregroundStyle(Palette.tertiary).padding(.horizontal, Space.s)
           }
         }

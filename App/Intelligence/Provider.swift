@@ -104,6 +104,15 @@ nonisolated struct ProviderConfig: Codable, Hashable, Sendable {
     kind == .onDevice ? "On‑device" : kind == .privateCloud ? "Private Cloud"
       : kind == .chatGPT ? "Using ChatGPT plan" : model.isEmpty ? kind.name : model
   }
+  /// Shown under the owner's message: the service and the model it used, such as
+  /// "ChatGPT plan – GPT-6 Luna".
+  var chatLabel: String {
+    switch kind {
+    case .onDevice, .privateCloud: kind.name
+    default: model.isEmpty ? kind.name : kind.name + " – " + ModelLabel.name(model)
+    }
+  }
+
   static var current: ProviderConfig {
     get {
       guard let d = UserDefaults.standard.data(forKey: "provider"),

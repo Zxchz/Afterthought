@@ -10,7 +10,7 @@ import Foundation
           URL(fileURLWithPath: CommandLine.arguments[1]), start: start, dictation: dict)
         print(
           dict, start, end, done, rows.count,
-          rows.filter { Entry.cue($0.text, alias: "Memo") }.count, began.distance(to: Date()))
+          rows.filter { Entry.cue($0.text) }.count, began.distance(to: Date()))
         guard end > start else { throw Issue.audio }
         start = end
         if done { break }

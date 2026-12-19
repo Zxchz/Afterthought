@@ -170,6 +170,18 @@ nonisolated enum Evidence {
     return c
   }
 
+  /// Questions asking Memo to judge or advise ("what can I improve on?", "how do I come across?").
+  /// The recordings rarely state the answer, so Memo reads recent conversations as examples
+  /// instead of waiting for the words to match.
+  static func reflective(_ question: String) -> Bool {
+    let lower = " " + question.lowercased().replacingOccurrences(of: "’", with: "'") + " "
+    let cues = ["improve", "get better at", "be better at", "do better", "work on", "advice", "feedback", "tips",
+                "suggestions", "how am i doing", "how did i do", "come across", "strengths", "weaknesses",
+                "habits", "patterns", "what do you think of me", "what do you notice", "evaluate", "assess",
+                "should i change", "could i have done", "mistakes", " critique"]
+    return cues.contains { lower.contains($0) } && !asksAboutDates(question)
+  }
+
   /// Bytes of evidence per question, by model size.
   static func budget(onDevice: Bool, local: Bool) -> Int { onDevice ? 4_500 : local ? 12_000 : 28_000 }
 
@@ -211,6 +223,15 @@ nonisolated enum Evidence {
     if let window {
       for r in library.recordings where window.contains(r.captured ?? r.created) && !recordingIDs.contains(r.id) { recordingIDs.append(r.id) }
     }
+    // Advice and feedback: recent conversations, ones where the owner speaks first.
+    let broad = window == nil && reflective(question ?? query)
+    if broad {
+      let recent = library.recordings.filter { !recordingIDs.contains($0.id) }
+        .sorted { ($0.captured ?? $0.created) > ($1.captured ?? $1.created) }.prefix(24)
+        .filter { r in brief(r).map { [.conversation, .meeting].contains($0.kind) } ?? false }
+      let speaks = recent.filter { r in library.spans(of: r.id).contains { library.isOwner($0.speaker) && Clarity.isClear($0) } }
+      recordingIDs += (speaks + recent.filter { r in !speaks.contains { $0.id == r.id } }).prefix(3).map(\.id)
+    }
     let sources: [Recall.Source] = recordingIDs.compactMap { id in
       guard let rec = library.entry(id) else { return nil }
       let lines = library.spans(of: rec.id).filter(Clarity.isClear).map { Recall.Line(id: $0.id, offset: $0.offset, speaker: $0.speaker, text: $0.text) }
@@ -240,7 +261,8 @@ nonisolated enum Evidence {
     // duplicate: the lecture that held the answer disappeared whenever its date was listed.
     var passages = [Context]()
     var covered = Set<String>()
-    for p in Recall.gather(hits: spanHits, sources: sources, window: window, budget: transcriptBudget) {
+    for p in Recall.gather(hits: spanHits, sources: sources, window: window, budget: transcriptBudget,
+                                maxRecordings: broad ? 4 : 3, broad: broad) {
       guard let source = sources.first(where: { $0.id == p.recording }), let rec = library.entry(p.recording) else { continue }
       let lines = p.range.map { source.lines[$0] }
       guard let first = lines.first, let last = lines.last else { continue }

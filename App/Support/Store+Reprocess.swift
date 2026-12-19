@@ -183,7 +183,7 @@ extension Store {
     }
     guard canProcess, !Task.isCancelled else { return }
     notice = skipped == 0 ? "Reprocessed \(redone) recordings."
-      : "Reprocessed \(redone) recordings. \(skipped) skipped: audio missing or not ready."
+      : "Reprocessed \(redone) recordings. \(skipped) skipped: audio removed or not ready."
   }
 
   func startReprocessAll() {

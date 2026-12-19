@@ -2,9 +2,8 @@ import Foundation
 
 /// Only narrow owner utterances take a local shortcut. Every external effect still needs policy.
 nonisolated enum ConversationIntent {
-  static func direct(_ prompt: String, alias: String) -> Intent? {
-    Parse.intent(prompt, phrase: alias) ?? Parse.intent(alias + ", " + prompt, phrase: alias)
-  }
+  /// A typed "add buy milk to reminders". Typed by the owner only, never from a recording.
+  static func direct(_ prompt: String) -> Intent? { Parse.intent(prompt, phrase: "") }
 
   /// Review-only drafting accepts ordinary reminder titles that are ineligible for automation.
   static func reminder(_ prompt: String) -> Entry? {
@@ -41,20 +40,6 @@ nonisolated enum ConversationIntent {
   static func inventory(_ prompt: String) -> Bool {
     let words = prompt.lowercased().trimmingCharacters(in: .punctuationCharacters.union(.whitespacesAndNewlines))
     return ["what do you remember about me", "what do you know about me", "show my memories", "list my memories"].contains(words)
-  }
-
-  static func rule(_ prompt: String, alias: String) -> Rule? {
-    let p = prompt.lowercased()
-    guard p.hasPrefix("whenever i ask") || p.hasPrefix("every time i ask") || p.hasPrefix("set up hands-free"),
-      !p.contains("?"), !p.contains("don't"), !p.contains("not ") else { return nil }
-    let choices = Rule.Target.allCases.filter { p.contains($0.word) }
-    guard choices.count == 1, let target = choices.first else { return nil }
-    var rule = Rule(name: "Add to " + target.label)
-    rule.target = target
-    rule.phrase = alias
-    rule.mode = .review
-    rule.sources = [.chat]
-    return rule
   }
 
   static func contextAllowed(local: Bool, sharing: Bool) -> Bool { local || sharing }

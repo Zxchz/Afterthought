@@ -20,9 +20,9 @@ extension Store {
     return speaker == Store.ownerLabel || speaker == ownerName
   }
 
-  /// Rare words that help the recognizer: the request phrase and names the owner confirmed.
+  /// Rare words that help the recognizer: names the owner confirmed.
   var vocabulary: [String] {
-    [alias] + people.prefix(60).map(\.name)
+    people.prefix(60).map(\.name)
   }
 
   // MARK: People

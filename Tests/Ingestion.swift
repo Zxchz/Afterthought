@@ -17,7 +17,7 @@ import Foundation
       let url = URL(fileURLWithPath: path)
       var item = try await Audio.ingest(url, dir: root)
       let (spans, _, done) = try await Audio.scan(root.appending(path: item.evidence!), start: 0)
-      let reviews = Review.suggestions(spans, prior: [], source: item.id, alias: "Memo")
+      let reviews = Review.suggestions(spans, prior: [], source: item.id)
       guard done, !spans.isEmpty, !reviews.isEmpty, reviews.allSatisfy({ $0.state == .review })
       else { throw Issue.audio }
       item.state = .ready

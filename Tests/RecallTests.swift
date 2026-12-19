@@ -135,6 +135,30 @@ import Foundation
     check(Recall.dominant(sources[1].lines) == nil, "a short back-and-forth has no dominant speaker")
     check(Recall.stamp(3_725) == "1:02:05" && Recall.stamp(59.9) == "0:59", "timestamps format")
 
+    // MARK: Advice and feedback
+    // Owner report: "in my social life, what are some things that I can improve on?" matched no
+    // words, had no period, and Memo said it couldn't find specific suggestions.
+    let advice = "in my social life, what are some things that I can improve on?"
+    check(Evidence.reflective(advice), "an improvement question asks for judgement")
+    check(Evidence.reflective("How do I come across in meetings?") && Evidence.reflective("Any feedback on how I talk to Sam?"), "feedback questions ask for judgement")
+    check(!Evidence.reflective("What's due soon?") && !Evidence.reflective("What did Sam say about the trip?")
+          && !Evidence.reflective("What should I study to improve for the midterm?"), "factual and date questions don't")
+    check(Recall.gather(hits: [], sources: sources, window: nil, budget: 3_000).isEmpty, "before: no match and no period read nothing")
+    let wide = Recall.gather(hits: [], sources: sources, window: nil, budget: 3_000, broad: true)
+    check(Set(wide.map(\.recording)) == Set(sources.map(\.id)), "broad reads recent recordings without a match")
+    check(wide.first?.recording == sources.max { $0.date < $1.date }?.id, "broad reads the newest first")
+    let mixed = Recall.gather(hits: hits.filter { !examIDs.contains($0) }, sources: sources, window: nil, budget: 3_000, maxRecordings: 2, broad: true)
+    check(mixed.first?.recording == hangout.id && Set(mixed.map(\.recording)).count == 2, "matches still come first")
+    let judge = Prompts.memo(now: now, timeZone: calendar.timeZone, hasEvidence: true, reflective: true)
+    check(judge.contains("asks for your judgement") && judge.contains("two or three specific"), "judgement questions get the reasoning instruction")
+    check(!Prompts.memo(now: now, timeZone: calendar.timeZone, hasEvidence: true).contains("asks for your judgement"), "factual questions don't")
+
+    // MARK: Model labels
+    check(ModelLabel.name("gpt-6-luna") == "GPT-6 Luna", "gpt-6-luna reads GPT-6 Luna")
+    check(ModelLabel.name("gpt-5.1-codex-mini") == "GPT-5.1 Codex Mini", "dotted versions stay")
+    check(ModelLabel.name("claude-opus-5-5") == "Claude Opus 5.5", "split versions join")
+    check(ModelLabel.name("openai/gpt-4o") == "GPT-4o" && ModelLabel.name("llama3.2:3b") == "llama3.2:3b", "paths and tags")
+
     print("Recall passed")
   }
 }

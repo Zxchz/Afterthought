@@ -94,7 +94,7 @@ struct MemoryView: View {
               .listRowSeparatorTint(Palette.hairline)
           }
         } header: {
-          header("To review", detail: "Keep what Memo should remember.")
+          header("To review", detail: "Keep what Afterthought should remember.")
         }
       }
       ForEach(MemoryKind.allCases, id: \.self) { kind in
@@ -121,8 +121,8 @@ struct MemoryView: View {
     .overlay {
       if store.memoryScanProgress == nil && store.memories.isEmpty && asks.isEmpty && lastReview == nil && query.isEmpty {
         Quiet(
-          title: "Memo hasn’t learned anything yet",
-          message: "Tell Memo something, record a conversation, or import what another assistant knows about you.",
+          title: "Afterthought hasn’t learned anything yet",
+          message: "Tell Afterthought something, record a conversation, or import what another assistant knows about you.",
           action: "Import memory", perform: { importing = true })
         .padding(.horizontal, Space.page)
         .padding(.top, 80)
@@ -131,7 +131,7 @@ struct MemoryView: View {
     }
     .task(id: lines) {
       questions = []
-      let excluded = Set([store.alias, UserDefaults.standard.string(forKey: "name") ?? "", store.ownerName ?? ""].filter { !$0.isEmpty })
+      let excluded = Set([UserDefaults.standard.string(forKey: "name") ?? "", store.ownerName ?? ""].filter { !$0.isEmpty })
       let task = Task.detached(priority: .utility) { PeopleIndex.questions(lines, excluding: excluded) }
       let found = await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
       if !Task.isCancelled && store.canProcess { questions = found }
@@ -142,7 +142,7 @@ struct MemoryView: View {
       Button("Forget", role: .destructive) { store.remove(Memory.self, m.id) }
       Button("Cancel", role: .cancel) {}
     } message: { _ in
-      Text("Memo stops using it, and answers that cited it are redacted. This can’t be undone.")
+      Text("Afterthought stops using it, and answers that cited it are redacted. This can’t be undone.")
     }
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
@@ -180,7 +180,7 @@ private struct Suggestion: View {
       Status(text: basis == .imported ? (memory.sources.first?.label ?? basis.label) : basis.label, symbol: symbol(basis),
              tone: basis == .heardUnattributed || basis == .summarized ? .caution : .neutral)
       if basis == .imported, let old = MemoryImport.conflict(memory.text, with: store.memories.filter { $0.status == .confirmed }) {
-        Text("Memo has: “\(old.text)”").font(Typeface.meta).foregroundStyle(Palette.caution)
+        Text("Afterthought has: “\(old.text)”").font(Typeface.meta).foregroundStyle(Palette.caution)
       } else if basis == .imported {
         EmptyView()
       } else if let s = memory.sources.first {
@@ -244,7 +244,7 @@ private struct AddMemory: View {
   var body: some View {
     NavigationStack {
       Form {
-        TextField("Something Memo should know", text: $text, axis: .vertical)
+        TextField("Something Afterthought should know", text: $text, axis: .vertical)
           .lineLimit(2...6)
           .focused($focused)
         Picker("Kind", selection: $kind) {
@@ -292,7 +292,7 @@ struct FactView: View {
               ForEach(MemoryKind.allCases, id: \.self) { Text($0.label).tag($0) }
             }
           } footer: {
-            Text((m.subject.map { "About \($0) · " } ?? "") + m.effectiveBasis.label + " · " + (m.status == .suggested ? "Suggested. Keeping it lets Memo use it." : "Updated " + m.updated.formatted(date: .abbreviated, time: .shortened)))
+            Text((m.subject.map { "About \($0) · " } ?? "") + m.effectiveBasis.label + " · " + (m.status == .suggested ? "Suggested. Keeping it lets Afterthought use it." : "Updated " + m.updated.formatted(date: .abbreviated, time: .shortened)))
           }
           if !m.sources.isEmpty {
             Section("Sources") {
@@ -435,7 +435,7 @@ struct VoicesView: View {
       Button("Delete", role: .destructive) { store.remove(Voice.self, v.id) }
       Button("Cancel", role: .cancel) {}
     } message: { v in
-      Text("Memo stops recognising \(v.name) by voice.")
+      Text("Afterthought stops recognising \(v.name) by voice.")
     }
     .sheet(item: $enrolling) { e in EnrollSheet(owner: e.owner) }
   }

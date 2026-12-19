@@ -210,10 +210,10 @@ import UniformTypeIdentifiers
 }
 
 enum Route: Hashable {
-  case library, memory, apps, activity, settings, rules, voices, recorder, intelligence, people
+  case library, memory, apps, activity, settings, voices, recorder, intelligence, people
   case passage(String, Double)
   case topic(String), person(String), chatSource(String)
-  case recording(String), note(String), fact(String), connection(String), rule(String), action(String)
+  case recording(String), note(String), fact(String), connection(String), action(String)
 }
 
 /// Memo is the home. A drawer reaches everything else; destinations push onto one stack.
@@ -350,7 +350,6 @@ struct Root: View {
     case .apps: AppsView()
     case .activity: ActivityView()
     case .settings: SettingsView()
-    case .rules: RulesView()
     case .voices: VoicesView()
     case .recording(let id): RecordingView(id: id)
     case .chatSource(let id):
@@ -369,7 +368,6 @@ struct Root: View {
     case .note(let id): NoteView(id: id)
     case .fact(let id): FactView(id: id)
     case .connection(let id): ConnectionView(id: id)
-    case .rule(let id): RuleView(id: id)
     case .action(let id): ActionView(id: id)
     }
   }

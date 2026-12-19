@@ -240,7 +240,9 @@ nonisolated enum Recall {
   /// around the matches. With a time window, recordings from that period come first, and when
   /// nothing there matches, the period's recordings are read anyway: "What did we cover in class
   /// today?" should not depend on the words matching.
-  static func gather(hits: [String], sources: [Source], window: DateInterval?, budget: Int, maxRecordings: Int = 3) -> [Passage] {
+  /// With `broad`, recordings without matches fill the remaining places, newest first: advice
+  /// questions are answered from how conversations went, not from words that match.
+  static func gather(hits: [String], sources: [Source], window: DateInterval?, budget: Int, maxRecordings: Int = 3, broad: Bool = false) -> [Passage] {
     guard budget > 0, !sources.isEmpty else { return [] }
     var location = [String: (source: Int, line: Int)]()
     for (s, source) in sources.enumerated() {
@@ -256,6 +258,10 @@ nonisolated enum Recall {
     if order.isEmpty, let window {
       // Nothing matched in the period: read the period's own recordings, newest first.
       order = sources.indices.filter { window.contains(sources[$0].date) }.sorted { sources[$0].date > sources[$1].date }
+    }
+    if broad, order.count < maxRecordings {
+      let rest = sources.indices.filter { weights[$0] == nil }.sorted { sources[$0].date > sources[$1].date }
+      order += rest.prefix(maxRecordings - order.count)
     }
     order = Array(order.prefix(maxRecordings))
     guard !order.isEmpty else { return [] }

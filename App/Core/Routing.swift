@@ -1,7 +1,7 @@
 import Foundation
 
 /// Which local path, if any, handles a chat message before a model runs. Pure, so the app and the
-/// Memo eval decide the same way. Side effects (saving, drafting) stay with the caller.
+/// assistant eval decide the same way. Side effects (saving, drafting) stay with the caller.
 nonisolated enum MemoRoute: Equatable, Sendable {
   /// "Who is Sam?" answered from confirmed memories about a person.
   case who([String])
@@ -10,7 +10,6 @@ nonisolated enum MemoRoute: Equatable, Sendable {
   case inventory
   /// A correction of the single memory the previous reply used, or several to choose from.
   case correction(String, [String])
-  case rule
   case reminder
   case direct
   /// The model answers.
@@ -18,7 +17,7 @@ nonisolated enum MemoRoute: Equatable, Sendable {
 
   /// - Parameter modelReady: a model can answer. Then "Who is Sam?" goes to the model with Sam's
   ///   memories and what Sam said; the memory-only answer is the fallback without a model.
-  static func decide(_ prompt: String, previous: Message?, memories: [Memory], alias: String, modelReady: Bool = false) -> MemoRoute {
+  static func decide(_ prompt: String, previous: Message?, memories: [Memory], modelReady: Bool = false) -> MemoRoute {
     if !modelReady, PeopleIndex.key(prompt).hasPrefix("who "), !asksAboutEvents(prompt) {
       let wanted = PeopleIndex.terms(prompt)
       let matches = memories.filter {
@@ -38,9 +37,8 @@ nonisolated enum MemoRoute: Equatable, Sendable {
       let candidates = memories.filter { ids.contains($0.id) }.map(\.id)
       if !candidates.isEmpty { return .correction(correction, candidates) }
     }
-    if ConversationIntent.rule(prompt, alias: alias) != nil { return .rule }
     if ConversationIntent.reminder(prompt) != nil { return .reminder }
-    if ConversationIntent.direct(prompt, alias: alias) != nil { return .direct }
+    if ConversationIntent.direct(prompt) != nil { return .direct }
     return .model
   }
 

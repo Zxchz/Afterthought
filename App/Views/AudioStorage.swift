@@ -15,7 +15,7 @@ struct AudioStorageRow: View {
   }
 
   var body: some View {
-    DisclosureGroup(missing ? "Audio offline · restore playback" : "Audio on this iPhone") {
+    DisclosureGroup(missing ? (entry.audioReleased != nil ? "Audio removed · in Plaud" : "Audio offline · restore playback") : "Audio on this iPhone") {
       VStack(alignment: .leading, spacing: Space.s) {
         if let name = entry.sourceFilename { Text(name).textSelection(.enabled) }
         if let ref = entry.plaudReference { Text("Plaud · " + ref) }
@@ -23,8 +23,11 @@ struct AudioStorageRow: View {
           Text("A separate export matched on \(date.formatted()).")
         }
         if missing {
+          if let date = entry.audioReleased {
+            Text("Removed from this iPhone after transcribing on \(date.formatted(date: .abbreviated, time: .omitted)). The transcript stays, and the original stays where it came from.")
+          }
           Text(
-            "Import the same file to restore playback. A re-encoded copy won’t match."
+            "To play it here, download the same file from Plaud and attach it. A re-encoded copy won’t match."
           )
           Button("Attach matching audio") { choose = true }.buttonStyle(.chip)
         } else if entry.mayReleaseAudio(matching: entry.digest ?? "", rows: store.rows) {

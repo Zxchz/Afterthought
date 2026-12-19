@@ -80,7 +80,7 @@ struct LibraryView: View {
           if query.isEmpty {
             Quiet(
               title: "Nothing here yet",
-              message: "Record with the microphone in Memo, or import audio. To bring in NotePin recordings, export them from the Plaud app to Files, then import them or watch that folder.",
+              message: "Record with the microphone in Afterthought, or import audio. To bring in NotePin recordings, export them from the Plaud app to Files, then import them or watch that folder.",
               action: "Import recordings", perform: { importing = true })
           } else {
             Quiet(title: "No matches", message: "Nothing in your recordings or notes contains “\(query)”.")
@@ -252,7 +252,7 @@ struct RecordingView: View {
                 .accessibilityLabel("Transcribed with " + engines.map(\.title).joined(separator: " and "))
             }
             if store.isIgnored(e) {
-              Text("Ignored by Memo").font(Typeface.meta).foregroundStyle(Palette.secondary)
+              Text("Ignored by Afterthought").font(Typeface.meta).foregroundStyle(Palette.secondary)
             }
             AudioStorageRow(entry: e)
             if current == nil, !dismissedHint, let near = store.wearerHint(in: e) {
@@ -318,7 +318,7 @@ struct RecordingView: View {
                   Spacer(minLength: Space.s)
                   Button("Ignore") { store.setIgnored(e, true) }
                     .buttonStyle(.chip).frame(minHeight: 44)
-                    .accessibilityHint("Memo stops using this recording")
+                    .accessibilityHint("Afterthought stops using this recording")
                 }
               }
               .padding(.bottom, Space.xs)
@@ -376,7 +376,7 @@ struct RecordingView: View {
       Button("Reorganize", role: .destructive) { Task { await store.organize(e, force: true) } }
       Button("Cancel", role: .cancel) {}
     } message: {
-      Text("Memo splits this recording again and replaces the automatic conversations. Titles you edited stay. You can undo this right after.")
+      Text("Afterthought splits this recording again and replaces the automatic conversations. Titles you edited stay. You can undo this right after.")
     }
     .alert("Rename conversation", isPresented: $renamingTopic) {
       TextField("Title", text: $topicTitle)
@@ -405,7 +405,7 @@ struct RecordingView: View {
   @ViewBuilder private func summarySection(_ e: Entry, current: Topic?, parts: [Topic]) -> some View {
           if let s = current?.summary ?? (parts.count > 1 ? nil : e.summary), !s.isEmpty {
             VStack(alignment: .leading, spacing: Space.xs) {
-              SectionLabel(current == nil && e.summaryPartial == true ? "Summary of the opening · written by Memo" : "Summary · written by Memo")
+              SectionLabel(current == nil && e.summaryPartial == true ? "Summary of the opening · written by Afterthought" : "Summary · written by Afterthought")
               Text(s).font(Typeface.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
             }
           }

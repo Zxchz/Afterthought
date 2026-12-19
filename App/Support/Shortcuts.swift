@@ -10,7 +10,7 @@ enum TaskDestination: String, AppEnum {
 }
 
 struct CaptureMemory: AppIntent {
-  static let title: LocalizedStringResource = "Remember with Memo"
+  static let title: LocalizedStringResource = "Remember with Afterthought"
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
   @Parameter(title: "Memory") var text: String
   func perform() async throws -> some IntentResult & ProvidesDialog {
@@ -27,7 +27,7 @@ struct CaptureMemory: AppIntent {
 /// A deliberate, authenticated request. The system confirmation shows the exact effect,
 /// and the result is reported only after a readback.
 struct CaptureTask: AppIntent {
-  static let title: LocalizedStringResource = "Add task with Memo"
+  static let title: LocalizedStringResource = "Add task with Afterthought"
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
   @Parameter(title: "Task") var text: String
   @Parameter(title: "Due") var due: Date?

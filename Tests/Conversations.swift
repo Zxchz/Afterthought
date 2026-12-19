@@ -82,8 +82,8 @@ import Foundation
     ] {
       try check(kept(s).isEmpty, s)
     }
-    // The command works with the request phrase, and typed notes keep the plain form.
-    try check(kept("Memo, remember that the gym opens at six.").count == 1)
+    // There is no request phrase any more: a spoken command is just speech. Typed notes keep it.
+    try check(kept("Memo, remember that the gym opens at six.").isEmpty)
     try check(kept("Remember that the gym opens at six.", spoken: false).count == 1)
     // Another person's words become third person about them, never about the owner.
     try check(Extract.thirdPerson("I'm allergic to peanuts", name: "Alex") == "Alex is allergic to peanuts")
@@ -99,7 +99,7 @@ import Foundation
     let parts = spans([
       (30, "Memo.", "You"), (31, "Remind me to email Mr.", "You"), (33, "Patel about my letter tomorrow.", "You"),
     ], in: "rec")
-    let found = Review.suggestions(parts, prior: [], source: "rec", alias: "Memo")
+    let found = Review.suggestions(parts, prior: [], source: "rec")
     try check(found.count == 1, "\(found.map(\.text))")
     try check(found.first?.text == "Email Mr. Patel about my letter tomorrow", found.first?.text ?? "")
     try check(found.first?.state == .review)

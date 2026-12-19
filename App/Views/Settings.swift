@@ -4,9 +4,9 @@ import UniformTypeIdentifiers
 struct SettingsView: View {
   @Environment(Store.self) private var store
   @AppStorage("name") private var name = ""
-  @AppStorage("alias") private var alias = "Memo"
   @AppStorage("appearance") private var appearance = Appearance.system.rawValue
   @AppStorage("lock") private var lock = false
+  @AppStorage(Store.keepAudioKey) private var keepAudio = false
   @AppStorage("voices.enabled") private var voices = false
   @AppStorage(RecordingSpeech.preferenceKey) private var speechEngine = RecordingSpeech.apple
   @State private var confirmErase = false
@@ -18,7 +18,7 @@ struct SettingsView: View {
       Section {
         TextField("Your name", text: $name).textContentType(.givenName)
       } footer: {
-        Text("Optional. Memo uses it in greetings.")
+        Text("Optional. Afterthought uses it in greetings.")
       }
 
       Section("Recordings") {
@@ -40,14 +40,10 @@ struct SettingsView: View {
         NavigationLink(value: Route.apps) {
           SettingRow("Connected apps", symbol: "square.grid.2x2", value: connectedApps)
         }
-        NavigationLink(value: Route.rules) {
-          SettingRow("Automations", symbol: "bolt", value: store.rules.contains(where: \.enabled) ? "\(store.rules.filter(\.enabled).count) on" : "Off")
-        }
-        TextField("Request phrase", text: $alias).autocorrectionDisabled()
       } header: {
-        Text("Memo")
+        Text("Intelligence")
       } footer: {
-        Text("Say “\(alias), remind me to call Sam.” in a recording and Memo finds it after transcription.")
+        Text("Afterthought notices requests and promises in your recordings and suggests them. Nothing is added until you approve it.")
       }
 
       Section {
@@ -60,7 +56,7 @@ struct SettingsView: View {
       } header: {
         Text("Privacy and data")
       } footer: {
-        Text("Audio stays here until you delete it or confirm a matching Plaud copy.")
+        Text(keepAudio ? "Audio stays on this iPhone until you delete it." : "Audio from Plaud is removed once it’s transcribed. Plaud keeps the original.")
       }
 
       Section("Appearance") {
@@ -77,6 +73,7 @@ struct SettingsView: View {
         Button("Export readable copy") { export() }
         Button("Erase everything", role: .destructive) { confirmErase = true }
         DisclosureGroup("Advanced") {
+          Toggle("Keep audio after transcribing", isOn: $keepAudio)
           if let run = store.reprocessing {
             HStack {
               Text("Reprocessing \(min(run.done + 1, run.total)) of \(run.total)").monospacedDigit()
@@ -318,7 +315,7 @@ struct IntelligenceView: View {
     .alert("You’re using your ChatGPT plan", isPresented: $welcome) {
       Button("Got it") {}
     } message: {
-      Text("Memo now uses your ChatGPT plan. Manage usage in ChatGPT settings.")
+      Text("Afterthought now uses your ChatGPT plan. Manage usage in ChatGPT settings.")
     }
     .navigationTitle("Intelligence")
     .navigationBarTitleDisplayMode(.inline)
@@ -379,7 +376,7 @@ struct IntelligenceView: View {
             .disabled(checking)
           Link("Manage usage", destination: ChatGPTAuth.manageUsage)
         } else {
-          Text("Plan usage wasn’t allowed, so Memo can’t use this account’s plan.")
+          Text("Plan usage wasn’t allowed, so Afterthought can’t use this account’s plan.")
             .font(Typeface.meta).foregroundStyle(Palette.caution)
           Button(signingIn ? "Waiting for ChatGPT…" : "Use your ChatGPT plan") { Task { await signIn(reconsent: true) } }
             .disabled(signingIn)

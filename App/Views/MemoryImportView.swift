@@ -99,7 +99,7 @@ struct MemoryImportView: View {
     Form {
       if p.items.isEmpty {
         Section {
-          Text(p.duplicates > 0 ? "Memo already has everything in this import." : "No facts were found in this import.")
+          Text(p.duplicates > 0 ? "Afterthought already has everything in this import." : "No facts were found in this import.")
             .font(Typeface.body).foregroundStyle(Palette.ink)
         }
       } else {
@@ -118,9 +118,9 @@ struct MemoryImportView: View {
           }
         } header: {
           let conflicts = p.items.filter { $0.conflict != nil }.count
-          Text(conflicts == 0 ? "\(p.items.count) new" : "\(p.items.count) new · \(conflicts) differ from Memo")
+          Text(conflicts == 0 ? "\(p.items.count) new" : "\(p.items.count) new · \(conflicts) differ from Afterthought")
         } footer: {
-          if p.duplicates > 0 { Text("\(p.duplicates) already in Memo, skipped.") }
+          if p.duplicates > 0 { Text("\(p.duplicates) already in Afterthought, skipped.") }
         }
       }
       if !p.held.isEmpty {

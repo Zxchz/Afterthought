@@ -3,7 +3,7 @@ import Foundation
 extension Store {
   /// Local operations stay available even when there is no model or network.
   func localReply(_ prompt: String, history: [Message], into reply: inout Message) -> Bool {
-    let route = MemoRoute.decide(prompt, previous: history.last, memories: memories, alias: alias, modelReady: modelReady)
+    let route = MemoRoute.decide(prompt, previous: history.last, memories: memories, modelReady: modelReady)
     if route == .model { return false }
     // "Who is Sam?" can come straight from confirmed memories. "Who said…" or "who was at…" asks
     // what happened, which only the recordings can answer.
@@ -90,18 +90,10 @@ extension Store {
         return true
       }
     }
-    if let rule = ConversationIntent.rule(prompt, alias: alias),
-       let data = try? JSONEncoder().encode(rule) {
-      var action = Entry(kind: .action, text: rule.name, state: .review)
-      action.connector = "rules"
-      action.tool = "create"
-      action.arguments = String(decoding: data, as: UTF8.self)
-      return offer(action, reply: &reply, message: "Start with approval for each request. You can test the phrase in Automations.")
-    }
     if let draft = ConversationIntent.reminder(prompt) {
       return offer(draft, reply: &reply, message: "Review this reminder before I add it.")
     }
-    if let intent = ConversationIntent.direct(prompt, alias: alias) {
+    if let intent = ConversationIntent.direct(prompt) {
       return offer(action(for: intent, rule: nil), reply: &reply, message: "Check the details before I save it.")
     }
     return false

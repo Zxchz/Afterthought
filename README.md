@@ -1,64 +1,120 @@
+<div align="center">
+
+<img src="assets/logo.png" width="128" height="128" alt="Afterthought app icon">
+
 # Afterthought
 
-A private, local-first companion for your recordings, notes and connected apps. Memo, its assistant, answers from your library with sources, remembers what you confirm, and prepares changes in your apps for your approval.
+**A quiet observer for the conversations you record.**
 
-**0.4 · personal evaluation build** · iOS 26+ · Local speech recognition. No Afterthought account or required subscription. Read [what was checked](STATUS.md) before using this for deadlines or sensitive recordings.
+Afterthought turns what your Plaud NotePin hears into something you can ask about. It notices what you promised and what others asked of you, and it never acts until you say so.
 
-## Try it
+![iOS 26+](https://img.shields.io/badge/iOS-26%2B-0b0d12?style=flat-square&logo=apple)
+![Swift](https://img.shields.io/badge/Swift-6-f05138?style=flat-square&logo=swift&logoColor=white)
+![Local first](https://img.shields.io/badge/local-first-8c9cff?style=flat-square)
+![License: MIT](https://img.shields.io/badge/license-MIT-4c5566?style=flat-square)
 
-Open Afterthought.xcodeproj in Xcode 27.1. The earlier unsigned build predates automatic Plaud imports. Follow the [personal setup guide](SETUP.md). Keep the signing identity and bundle identifier consistent for updates. Preserve a backup before testing an upgrade. See [backup and recovery](BACKUP.md). On a replacement installation, open **Settings → Backups** before creating anything. On an existing library, save the recovery key separately and verify an encrypted copy outside the app. Audio needs its own archive.
+<img src="assets/home.png" width="250" alt="Home: coming up dates and follow-ups heard in recordings">&nbsp;&nbsp;
+<img src="assets/recording.png" width="250" alt="A transcript with speakers and timestamps">&nbsp;&nbsp;
+<img src="assets/chat.png" width="250" alt="A cited answer in chat">
 
-1. Open Memo and choose **Try an example**. This is an isolated demonstration. **Type a task** starts an editable reminder. Check **Activity** in the menu for pending actions and receipts.
-2. For automatic NotePin imports, connect **Plaud** in **Apps**, then choose **Settings → NotePin and imports → Start automatic imports**. The first check skips existing items. Use **Import latest recording** once to test an existing item. [Setup and live verification](research/NOTEPIN-LIVE.md).
-3. Open a recording, tap a timestamp to play it and hold a line to save a linked note, bookmark, memory or reminder proposal. Choose Apple Speech, Parakeet English or Parakeet Multilingual in **Settings → Transcription**. Parakeet downloads its model once. Use **More → Preview transcript** in an existing recording to compare an excerpt from the playhead. Get consent before recording.
-4. Try “Remember that I prefer meetings after lunch”, then “Actually, I prefer meetings before lunch”. Review the change. “What do you remember about me?” lists the latest confirmed facts. “Search my recordings for charger” and “Search my chats for Orion” find literal matches. These paths work without a chat provider.
-5. Tap the model under **Memo** or open **Settings → Intelligence**. On-device processing is the default. For another service, choose **Choose another provider**, enter an address or personal key if needed, check its model list, choose a model and tap **Save**. A model listing doesn’t test inference. Context sharing and automatic recording summaries are separate choices. To use a subscription instead of an API key, choose **ChatGPT plan** and tap **Continue with ChatGPT** (Go, Plus, Pro or Business), or choose **Ollama Cloud** with a key from an Ollama Pro or Max account. **OpenRouter** can sign in to create its key. Claude, Gemini and GitHub Copilot subscriptions don’t allow other apps. Use a Claude Console key instead, which Max, Ultra and Team monthly API credits can cover.
-6. In **Apps**, connect only services you trust. Search is local unless you explicitly search the public MCP Registry. Mention a connected app by name in chat. Review the exact server request, then check the reply in Activity. A generic submission is unverified. Calendar, Reminders and TickTick have dedicated readback paths.
-7. In **Settings → Automations**, test a phrase before enabling a direct chat rule. Recordings can only suggest or preview. Shortcuts request confirmation separately. **Settings → Appearance** switches from the default dark theme to light.
+</div>
 
-## Voice, Memory and People
+---
 
-- In a transcript, tap a speaker group and choose **Me**. With an enrolled profile, Afterthought checks other recordings on this device. The switch beside Me lets you decide whether those lines improve your profile. Speaker recognition needs locally available audio. Progress appears under People. Confirmed names and explicit “Not sure” labels stay in place.
-- On first open after updating, Afterthought checks saved transcripts locally for missed memory suggestions. **Memory** shows progress. Reopening resumes unfinished recordings. No audio import or transcription is needed.
-- In **Memory**, swipe a suggestion left to keep it or right to dismiss it. Buttons work too. **Edit** lets you add detail, name the person it concerns and check the original passage. Undo applies to the most recent quick decision while the view is open.
-- **Questions** appears when the same name occurs in multiple transcript lines. Review the quoted moments. Confirm the suggested relationship, supply your own answer or dismiss the question. An answer becomes a confirmed memory linked to a person. A mention never enrolls a voice.
-- **People** searches names, confirmed facts, topics, speech and mentions. Try “Who teaches me government?” or “robotics”. Memo can answer a matching “Who” question from confirmed facts offline. The index is built in memory and uses English sentence embeddings where available. No external service is needed.
+## What it does
 
-## Build and verify
+- 🎙️ **Hears.** Recordings come in from your NotePin through Plaud, from Files, or from the built-in recorder. They're transcribed on your iPhone with Apple Speech or Parakeet.
+- 🗂️ **Organizes.** Each recording is split into conversations, with speakers, timestamps and a title. Your own voice is marked as **You**.
+- 👀 **Notices.** Home lists the dates that came up, what people asked of you and what you promised. Each one opens the moment it was said.
+- 💬 **Answers.** Ask anything you heard: "What's on the midterm?", "What did Sam ask me to do?", "How do I come across when I argue?" Answers cite the exact passage.
+- 🧠 **Remembers.** It suggests facts about you and the people in your life. Only the ones you confirm are kept.
+- ✅ **Suggests, never acts.** A request heard in a recording becomes a suggestion. Nothing reaches Reminders, Calendar or TickTick until you approve it, and every change is read back before it counts as done.
 
-Run from this directory on an Apple silicon Mac with Xcode 27.1. Use Node.js 22+ for the independent recovery check and Python 3 for the Plaud double. The Swift tests are standalone executables built with `swiftc`. Together they use temporary storage and synthetic data, and need no account or network.
+## Private by design
+
+| | |
+|---|---|
+| **On your iPhone** | Transcripts, memories and chats stay in a local database protected by iOS file encryption. There's no Afterthought account, no server and no analytics. |
+| **Audio** | Audio from Plaud is removed once it's transcribed, because Plaud keeps the original. Audio you record in Afterthought stays. |
+| **AI** | On-device Apple Intelligence by default. You can switch to your ChatGPT plan, a model on your own computer, or an API key. Sharing excerpts with a cloud model is a separate choice. |
+| **Without AI** | Import, transcription, search, review and approvals all work without any model. |
+| **Backups** | Encrypted backups go to a folder you choose, under a recovery key only you hold. See [backup and recovery](BACKUP.md). |
+
+## Get started
+
+1. Open `Afterthought.xcodeproj` in **Xcode 27.1** and follow the [setup guide](SETUP.md) to sign it for your iPhone.
+2. In **Apps**, connect **Plaud**. Then choose **Settings › NotePin and imports › Start automatic imports**.
+3. Choose a model in **Settings › AI model**. On this iPhone is the default. **ChatGPT plan** uses your Go, Plus, Pro or Business subscription.
+4. Open a recording, tap your own speaker label and choose **Me**, so Afterthought knows which lines are yours.
+5. Ask something on Home.
+
+> [!NOTE]
+> This is a personal evaluation build (0.4). Read [what's been checked](STATUS.md) before relying on it for deadlines or sensitive recordings. Get consent before recording people.
+
+## Build and test
+
+You need an Apple silicon Mac with Xcode 27.1. The tests are standalone Swift executables that use synthetic data. They need no account or network.
 
 ```sh
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 work=$(mktemp -d)
-xcodebuild -project Afterthought.xcodeproj -scheme Afterthought -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$work/build" CODE_SIGNING_ALLOWED=NO build
-for test in ClarityTests SpeakerCarryTests TopicReorganizeTests MemoryImportTests RecallTests ProximityTests BriefTests Recovery Deterministic Everyday DriveRecovery Conversations RecordingSyncTests PeopleLookup MemoryScanTests LibraryPerformance SubscriptionAuth CalendarSplit
+
+# App
+xcodebuild -project Afterthought.xcodeproj -scheme Afterthought -configuration Debug \
+  -destination 'generic/platform=iOS Simulator' -derivedDataPath "$work/build" CODE_SIGNING_ALLOWED=NO build
+
+# Core tests
+for test in ClarityTests SpeakerCarryTests TopicReorganizeTests MemoryImportTests RecallTests ProximityTests \
+            BriefTests Recovery Deterministic Everyday DriveRecovery Conversations RecordingSyncTests \
+            PeopleLookup MemoryScanTests LibraryPerformance SubscriptionAuth CalendarSplit
 do
   xcrun swiftc -parse-as-library App/Core/*.swift "Tests/$test.swift" -o "$work/$test" && "$work/$test"
 done
+
+# Backup format, checked by an independent reader
 xcrun swiftc -parse-as-library App/Core/*.swift Tests/Backup.swift -o "$work/Backup"
-"$work/Backup" "$work/synthetic"
-node Tests/Desktop.mjs "$work/synthetic"
+"$work/Backup" "$work/synthetic" && node Tests/Desktop.mjs "$work/synthetic"
 python3 -B Tests/PlaudInbox.py
-say -o "$work/sample.aiff" "Memo, I have an essay due tonight. Add it to TickTick."
-for test in Benchmark Ingestion Long
-do
-  xcrun swiftc -parse-as-library -O App/Core/*.swift App/Audio/Transcriber.swift "Tests/$test.swift" -o "$work/$test" && "$work/$test" "$work/sample.aiff"
-done
 ```
 
-The Memo answer eval runs the on-device model on synthetic fixtures and writes scores to `evals/memo/<label>.json`. It needs a Mac with Apple Intelligence on:
+<details>
+<summary>Speech and answer-quality tests</summary>
 
 ```sh
+# Speech import with synthetic audio
+say -o "$work/sample.aiff" "I have an essay due tonight. Add it to TickTick."
+for test in Benchmark Ingestion Long
+do
+  xcrun swiftc -parse-as-library -O App/Core/*.swift App/Audio/Transcriber.swift "Tests/$test.swift" -o "$work/$test" \
+    && "$work/$test" "$work/sample.aiff"
+done
+
+# Answer eval on synthetic fixtures (needs Apple Intelligence on the Mac)
 xcrun swiftc -parse-as-library -D FIXTURES App/Core/*.swift Tests/MemoEval.swift -o "$work/MemoEval" && "$work/MemoEval" local
 ```
 
-For the unsigned IPA build Release for `generic/platform=iOS` with `CODE_SIGNING_ALLOWED=NO`, then zip `Payload/Afterthought.app`. The one package dependency, FluidAudio, is pinned to 0.18.7 in the project. To sign for a device, put `DEVELOPMENT_TEAM = <your team ID>` (and optionally `GOOGLE_IOS_CLIENT_ID`) in `Config/Local.xcconfig`, which git ignores.
+To sign for a device, put `DEVELOPMENT_TEAM = <your team ID>` in `Config/Local.xcconfig`, which git ignores. The only package dependency, FluidAudio, is pinned to 0.18.7.
 
-Use synthetic audio only for these tests. Long accepts a longer file for checkpoint testing. In Debug simulator builds the `AFTERTHOUGHT_FIXTURE_TRANSCRIPT` environment variable supplies a transcript for imports, when speech assets are unavailable. Setting `AFTERTHOUGHT_FIXTURE_INBOX=1` also equips a fresh simulator with an app-local Documents/Synthetic Inbox directory. Both switches are compiled out of Release.
+Debug builds offer test switches, all compiled out of Release:
+- `AFTERTHOUGHT_FIXTURE_LIBRARY` loads a synthetic library in the Simulator.
+- `AFTERTHOUGHT_FIXTURE_TRANSCRIPT` supplies a transcript when speech assets are missing.
+- `AFTERTHOUGHT_QUESTIONS=1` runs a list of questions through chat and saves the answers.
 
-[Backup format and recovery](BACKUP.md) · [Current status](STATUS.md) · [Agent instructions](AGENTS.md) · [Priorities](HANDOFF.md) · [Product](SPEC.md) · [Architecture](ARCHITECTURE.md) · [Gates](PLAN.md) · [Research](research/2026-12-12-technical-afterthought.md)
+</details>
+
+## Project map
+
+| Folder | What's inside |
+|---|---|
+| `App/Core` | Pure logic: retrieval, briefs, policy, the outbox, storage. Tested on the Mac. |
+| `App/Support` | The app's store: import, transcription, chat, memory, backups. |
+| `App/Views` | SwiftUI screens. |
+| `App/Intelligence` | Model providers: Apple, ChatGPT plan, your computer, API keys. |
+| `App/Connections` | Plaud, Reminders, Calendar, TickTick and MCP apps. |
+| `Tests` | Standalone test programs and fixtures. |
+
+**More reading:** [Status](STATUS.md) · [Product spec](SPEC.md) · [Architecture](ARCHITECTURE.md) · [Plan and gates](PLAN.md) · [Priorities](HANDOFF.md) · [Backups](BACKUP.md) · [Research](research/2026-12-12-technical-afterthought.md) · [Agent instructions](AGENTS.md)
 
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE)

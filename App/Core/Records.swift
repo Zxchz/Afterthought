@@ -47,11 +47,11 @@ nonisolated enum Basis: String, Codable, Sendable {
   case imported
   var label: String {
     switch self {
-    case .told: "You told Memo"
+    case .told: "You told Afterthought"
     case .heardFromYou: "You said this"
     case .heardUnattributed: "Heard in a recording · speaker not identified"
     case .heardFromOther: "Said by someone else"
-    case .summarized: "Memo’s reading of a recording"
+    case .summarized: "Afterthought’s reading of a recording"
     case .imported: "Imported from another assistant"
     }
   }
@@ -242,7 +242,7 @@ nonisolated enum RuleSource: String, Codable, Sendable, CaseIterable, Hashable {
   case chat, shortcut, recordedHere, imported
   var label: String {
     switch self {
-    case .chat: "When you ask Memo directly"
+    case .chat: "When you ask in chat"
     case .shortcut: "Siri and Shortcuts"
     case .recordedHere: "Recordings made in Afterthought"
     case .imported: "Imported recordings"

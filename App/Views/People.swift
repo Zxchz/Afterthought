@@ -170,7 +170,7 @@ struct PersonView: View {
             }
           }
           Button { store.askMemo(about: name) } label: {
-            Label("Ask Memo about \(name)", systemImage: "bubble.left.and.text.bubble.right")
+            Label("Ask Afterthought about \(name)", systemImage: "bubble.left.and.text.bubble.right")
           }
           .buttonStyle(.secondary)
         }
@@ -196,7 +196,7 @@ struct PersonView: View {
         Text("What you’ve confirmed").font(Typeface.label).foregroundStyle(Palette.secondary).pinnedHeader()
       } footer: {
         if facts.isEmpty {
-          Text("Memo keeps only what you confirm about \(name). It never guesses personality or feelings.")
+          Text("Afterthought keeps only what you confirm about \(name). It never guesses personality or feelings.")
             .font(Typeface.meta).foregroundStyle(Palette.tertiary)
         }
       }
@@ -266,7 +266,7 @@ struct PersonView: View {
         _ = store.remember(t, kind: .person, source: SourceRef(quote: t, label: "You"), confirmed: true, basis: .told, subject: name)
       }
     } message: {
-      Text("Saved as something you told Memo about \(name).")
+      Text("Saved as something you told Afterthought about \(name).")
     }
     .confirmationDialog("Merge \(name) into", isPresented: $merging, titleVisibility: .visible) {
       ForEach(store.people.filter { $0.name != name }.prefix(8)) { p in

@@ -81,7 +81,7 @@ struct AppsView: View {
             .listRowBackground(Color.clear)
           }
         } footer: {
-          Text("Memo only sees tools you allow, and sending or deleting always asks first.")
+          Text("Afterthought only sees tools you allow, and sending or deleting always asks first.")
             .font(Typeface.meta).foregroundStyle(Palette.secondary).pinnedHeader()
         }
       } else {
@@ -218,7 +218,7 @@ struct ConnectSheet: View {
           Button(working ? "Waiting…" : "Allow access") { Task { await apple() } }.disabled(working)
             .buttonStyle(.primary).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
         } footer: {
-          Text("Memo reads your calendars and reminders here; new items always ask first.")
+          Text("Afterthought reads your calendars and reminders here; new items always ask first.")
         }
       case .google:
         Section {
@@ -432,7 +432,7 @@ struct ToolSections: View {
           .pinnedHeader()
         } footer: {
           if risk == .sensitive {
-            Text("These can send, delete or share, so Memo shows each request first.").font(Typeface.meta)
+            Text("These can send, delete or share, so Afterthought shows each request first.").font(Typeface.meta)
           }
         }
       }
@@ -504,7 +504,7 @@ struct ConnectionView: View {
             }
             .padding(.vertical, Space.xs)
             .listRowBackground(Color.clear)
-            Toggle("Use in Memo chat", isOn: Binding(get: { c.useInChat && c.enabled }, set: { v in
+            Toggle("Use in chat", isOn: Binding(get: { c.useInChat && c.enabled }, set: { v in
               var copy = c
               copy.useInChat = v
               copy.enabled = true
@@ -541,7 +541,7 @@ struct ConnectionView: View {
             } header: {
               Text("Calendar accounts")
             } footer: {
-              Text("Memo only uses accounts that are on. Google accounts start off.")
+              Text("Afterthought only uses accounts that are on. Google accounts start off.")
                 .font(Typeface.meta)
             }
           }

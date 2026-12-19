@@ -22,15 +22,15 @@ import Foundation
     ]
     for (quote, speaker) in rejected {
       let line = Entry(kind: .span, text: quote, source: first.id, speaker: speaker)
-      precondition(MemoryScan.candidates(first, spans: [line], alias: "Memo", ownerName: nil).isEmpty)
+      precondition(MemoryScan.candidates(first, spans: [line], ownerName: nil).isEmpty)
     }
     var unclear = Entry(kind: .span, text: "I prefer early mornings.", source: first.id, speaker: "You")
     unclear.speechConfidence = 0.2
-    precondition(MemoryScan.candidates(first, spans: [unclear], alias: "Memo", ownerName: nil).isEmpty)
+    precondition(MemoryScan.candidates(first, spans: [unclear], ownerName: nil).isEmpty)
     var old = Memory(text: "Example")
     old.basis = .heardUnattributed
     precondition(!old.reviewable)
-    let candidates = MemoryScan.candidates(first, spans: lines, alias: "Memo", ownerName: nil)
+    let candidates = MemoryScan.candidates(first, spans: lines, ownerName: nil)
     precondition(candidates.count == 5)
     var corrected = candidates[0]
     corrected.history = [Revision(text: corrected.text, until: Date(), reason: "Edited")]
@@ -60,7 +60,7 @@ import Foundation
       let vault = try Vault(root)
       let remaining = try vault.load().filter(MemoryScan.pending)
       precondition(remaining.map(\.id) == [second.id])
-      let more = MemoryScan.candidates(second, spans: [next,named], alias: "Memo", ownerName: nil)
+      let more = MemoryScan.candidates(second, spans: [next,named], ownerName: nil)
       let updates = MemoryScan.changes(more, existing: try vault.all(Memory.self), dismissed: dismissed)
       try MemoryScan.persist(updates, recording: remaining[0], in: vault)
     }

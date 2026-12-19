@@ -130,13 +130,14 @@ import Security
   /// Thrown when the save call returned but the item couldn't be found afterwards. The write may
   /// have happened, so the outbox must check again instead of writing a second copy.
   struct Unverified: LocalizedError {
-    var errorDescription: String? { "Saved, but Memo couldn’t confirm it yet. Check again before trying it again." }
+    var errorDescription: String? { "Saved, but Afterthought couldn’t confirm it yet. Check again before trying it again." }
   }
 
   /// Finds an item Memo wrote earlier by the marker in its notes. This is the readback.
   func find(_ e: Entry) async -> String? {
     let call = ToolCall(id: e.id, name: e.tool ?? "", arguments: e.arguments ?? "{}")
-    let tag = "Added by Memo · " + e.marker
+    // Items written before 0.5 say "Added by Memo"; both are this app's own marker.
+    let tags: Set<String> = ["Added by Afterthought · " + e.marker, "Added by Memo · " + e.marker]
     switch e.tool {
     case "create_event":
       guard calendarAccess else { return nil }
@@ -149,7 +150,7 @@ import Security
       let pred = store.predicateForEvents(
         withStart: start.addingTimeInterval(-86400 * 2), end: start.addingTimeInterval(86400 * 2), calendars: nil)
       let matches = store.events(matching: pred).filter {
-        $0.notes == tag && $0.title == title
+        tags.contains($0.notes ?? "") && $0.title == title
           && abs($0.startDate.timeIntervalSince(start)) < 60
           && abs($0.endDate.timeIntervalSince(end)) < 60
       }
@@ -162,7 +163,7 @@ import Security
       return await withCheckedContinuation { c in
         store.fetchReminders(matching: pred) { @Sendable rs in
           let matches = (rs ?? []).filter { reminder in
-            guard reminder.notes == tag, reminder.title == title,
+            guard tags.contains(reminder.notes ?? ""), reminder.title == title,
               !reminder.isCompleted
             else { return false }
             guard let due else { return reminder.dueDateComponents?.date == nil }
@@ -181,7 +182,7 @@ import Security
     if let existing = await find(e) { return existing }
     let call = ToolCall(id: e.id, name: e.tool ?? "", arguments: e.arguments ?? "{}")
     let title = call.string("title") ?? e.text
-    let tag = "Added by Memo · " + e.marker
+    let tag = "Added by Afterthought · " + e.marker
     switch e.tool {
     case "create_reminder":
       guard reminderAccess, let list = store.defaultCalendarForNewReminders() else {
@@ -190,7 +191,7 @@ import Security
       let r = EKReminder(eventStore: store)
       r.title = title
       r.calendar = list
-      r.notes = "Added by Memo · " + e.marker
+      r.notes = tag
       let due = AppleConnector.date(call.string("due"))
       if let due {
         r.dueDateComponents = Calendar.current.dateComponents(
@@ -220,7 +221,7 @@ import Security
       ev.startDate = start
       ev.endDate = end
       ev.calendar = cal
-      ev.notes = "Added by Memo · " + e.marker
+      ev.notes = tag
       do { try store.save(ev, span: .thisEvent, commit: true) } catch { throw Unverified() }
       let calendarID = cal.calendarIdentifier
       store.reset()

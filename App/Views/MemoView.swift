@@ -19,6 +19,16 @@ struct MemoView: View {
     if let p = store.pending, p.conversation == conversation, !t.contains(where: { $0.id == p.id }) { t.append(p) }
     return t
   }
+  /// The model goes under the question it answered, once a model is answering it. Replies made
+  /// without one (a saved fact, a typed rule) show none. Messages sent before 0.5 kept the label
+  /// on the reply only, so theirs comes from the reply.
+  private func modelLabel(_ rows: [Message], at i: Int) -> String? {
+    guard rows[i].role == .user, rows.indices.contains(i + 1), rows[i + 1].role == .assistant else { return nil }
+    let reply = rows[i + 1]
+    guard reply.provider != nil || store.thinking == reply.id else { return nil }
+    return rows[i].provider ?? reply.provider.map { $0.replacingOccurrences(of: "Using ", with: "") }
+  }
+
   var body: some View {
     ScrollViewReader { proxy in
       ScrollView {
@@ -36,8 +46,9 @@ struct MemoView: View {
 
         } else {
           LazyVStack(alignment: .leading, spacing: Space.xl) {
-            ForEach(thread) { m in
-              Bubble(message: m).id(m.id).transition(reduce ? .opacity : .rise)
+            let rows = thread
+            ForEach(Array(rows.enumerated()), id: \.element.id) { i, m in
+              Bubble(message: m, model: modelLabel(rows, at: i)).id(m.id).transition(reduce ? .opacity : .rise)
             }
             Color.clear.frame(height: 1).id("end")
           }
@@ -65,7 +76,7 @@ struct MemoView: View {
       ToolbarItem(placement: .principal) {
         NavigationLink(value: Route.intelligence) {
         VStack(spacing: 1) {
-          Text("Memo").font(Typeface.headline).lineLimit(1)
+          Text("Afterthought").font(Typeface.headline).lineLimit(1)
           HStack(spacing: 3) {
             Text(store.provider.label).lineLimit(1)
             Image(systemName: "chevron.down").imageScale(.small)
@@ -139,7 +150,7 @@ struct MemoView: View {
           .accessibilityLabel("Add")
 
 
-          TextField("Ask Memo", text: $text, axis: .vertical)
+          TextField("Ask Afterthought", text: $text, axis: .vertical)
             .lineLimit(1...6)
             .font(Typeface.body)
             // Scales with Dynamic Type, but stops where six lines would cover the conversation.
@@ -290,7 +301,7 @@ private struct Home: View {
       VStack(alignment: .leading, spacing: Space.xs) {
         Text(Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day()))
           .font(Typeface.label).foregroundStyle(Palette.secondary)
-        Text(empty ? "Meet Memo" : greeting).font(.title.weight(.semibold))
+        Text(empty ? "Meet Afterthought" : greeting).font(.title.weight(.semibold))
           .accessibilityAddTraits(.isHeader)
         if empty {
           Text("Ask about what you heard, find any moment and see what’s coming up.")
@@ -432,7 +443,7 @@ private struct Heard: View {
                 .contentShape(Rectangle())
               }
               .buttonStyle(.press)
-              .accessibilityHint("Asks Memo")
+              .accessibilityHint("Asks Afterthought")
             }
           }
         }
@@ -540,8 +551,8 @@ private struct PersonStart: View {
       VStack(alignment: .leading, spacing: Space.xs) {
         Text("About \(name)").font(Typeface.title)
         Text(heard == 0
-          ? "Memo will use what you’ve confirmed about \(name). No recorded conversations name them yet."
-          : "Memo will use what you’ve confirmed and what \(name) said in \(heard == 1 ? "1 conversation" : "\(heard) conversations"). It reports what was said and won’t guess how anyone feels.")
+          ? "Afterthought will use what you’ve confirmed about \(name). No recorded conversations name them yet."
+          : "Afterthought will use what you’ve confirmed and what \(name) said in \(heard == 1 ? "1 conversation" : "\(heard) conversations"). It reports what was said and won’t guess how anyone feels.")
           .font(Typeface.meta).foregroundStyle(Palette.secondary)
           .fixedSize(horizontal: false, vertical: true)
       }
@@ -583,18 +594,29 @@ private struct StartRow: View {
 private struct Bubble: View {
   @Environment(Store.self) private var store
   let message: Message
+  var model: String?
 
   var body: some View {
     if message.role == .user {
-      HStack {
-        Spacer(minLength: 48)
-        Text(message.text)
-          .font(Typeface.body)
-          .foregroundStyle(Palette.ink)
-          .textSelection(.enabled)
-          .padding(.horizontal, 14).padding(.vertical, 10)
-          .background(Palette.raised, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+      VStack(alignment: .trailing, spacing: Space.xs) {
+        HStack {
+          Spacer(minLength: 48)
+          Text(message.text)
+            .font(Typeface.body)
+            .foregroundStyle(Palette.ink)
+            .textSelection(.enabled)
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .background(Palette.raised, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        if let model {
+          Text(model)
+            .font(Typeface.caption).foregroundStyle(Palette.tertiary)
+            .multilineTextAlignment(.trailing)
+            .padding(.trailing, 14)
+            .accessibilityLabel("Sent to " + model)
+        }
       }
+      .frame(maxWidth: .infinity, alignment: .trailing)
     } else {
       VStack(alignment: .leading, spacing: Space.s) {
         // Only the reply being written reads the live draft, so each streamed word redraws one
@@ -606,7 +628,7 @@ private struct Bubble: View {
             MemoMark(size: 9, active: true)
             Text("Thinking").font(Typeface.callout).foregroundStyle(Palette.secondary)
           }
-          .accessibilityLabel("Memo is thinking")
+          .accessibilityLabel("Afterthought is thinking")
         } else if !body.isEmpty {
           Prose(text: body)
         }
@@ -625,9 +647,6 @@ private struct Bubble: View {
             Status(text: saved.contains(where: { $0.status == .suggested }) ? "Review suggested memory" : "Saved to memory", symbol: "circle.dotted.circle", tone: .neutral)
           }
           .buttonStyle(.press)
-        }
-        if let p = message.provider, !streaming {
-          Text(p).font(Typeface.caption).foregroundStyle(Palette.tertiary)
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)

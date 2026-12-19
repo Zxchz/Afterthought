@@ -8,7 +8,8 @@ nonisolated struct Intent: Equatable, Sendable {
 }
 
 nonisolated enum Parse {
-  /// "Memo, add buy milk to reminders" or "Hey Memo, remind me to call Sam".
+  /// "Add buy milk to reminders" or "remind me to call Sam", typed deliberately. An empty
+  /// `phrase` needs no prefix; never pass recording text that way.
   /// Returns nil for anything negated, quoted, conditional, multi-part or dated.
   static func intent(_ input: String, phrase: String) -> Intent? {
     let raw = input.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -18,10 +19,10 @@ nonisolated enum Parse {
     let lower = cleaned.lowercased().replacingOccurrences(of: ",", with: "")
     let alias = phrase.lowercased().replacingOccurrences(of: ",", with: "").trimmingCharacters(
       in: .whitespaces)
-    guard alias.count >= 3, lower.hasPrefix(alias + " "), cleaned.count <= 140,
+    guard alias.isEmpty || (alias.count >= 3 && lower.hasPrefix(alias + " ")), cleaned.count <= 140,
       !cleaned.contains("\""), !cleaned.contains("“")
     else { return nil }
-    let rest = String(lower.dropFirst(alias.count + 1))
+    let rest = alias.isEmpty ? lower : String(lower.dropFirst(alias.count + 1))
     var title = ""
     var target = Rule.Target.reminders
     if rest.hasPrefix("remind me to ") {
@@ -121,9 +122,8 @@ nonisolated enum RulePolicy {
 nonisolated enum Extract {
   /// Cheap, model-free memory candidates from explicit first-person statements.
   /// `spoken` is true for recording transcripts. Speech is full of quotation, sarcasm, hypotheticals
-  /// and other people's words, so it gets stricter filters and never the "remember that" command
-  /// unless the request phrase introduces it.
-  static func memories(_ text: String, spoken: Bool = false, alias: String = "Memo") -> [(String, MemoryKind)] {
+  /// and other people's words, so it gets stricter filters and never the "remember that" command.
+  static func memories(_ text: String, spoken: Bool = false) -> [(String, MemoryKind)] {
     let sentences = text.replacingOccurrences(of: "?", with: "?\n")
       .split(whereSeparator: { $0.isNewline || ".!".contains($0) }).map {
       $0.trimmingCharacters(in: .whitespaces)
@@ -139,10 +139,7 @@ nonisolated enum Extract {
       (#"(?i)^(i(?:'m| am) allergic to .{2,80})$"#, .about),
       (#"(?i)^(i (?:switched|moved) (?:from|to) .{3,120})$"#, .about),
     ]
-    let command = spoken
-      ? #"(?i)^\#(NSRegularExpression.escapedPattern(for: alias)),? (?:please )?remember (?:that )?(.{4,160})$"#
-      : #"(?i)^(?:please )?remember (?:that )?(.{4,160})$"#
-    rules.insert((command, .fact), at: 0)
+    if !spoken { rules.insert((#"(?i)^(?:please )?remember (?:that )?(.{4,160})$"#, .fact), at: 0) }
     for raw in sentences {
       let s = raw.replacingOccurrences(of: "’", with: "'")
       guard !uncertain(s, spoken: spoken) else { continue }

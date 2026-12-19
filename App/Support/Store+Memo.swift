@@ -100,7 +100,7 @@ extension Store {
 
   /// Speaker corrections use the same local extraction as the initial pass.
   func extractMemories(_ recording: Entry, spans: [Entry]) {
-    for m in MemoryScan.candidates(recording, spans: spans, alias: alias, ownerName: ownerName) {
+    for m in MemoryScan.candidates(recording, spans: spans, ownerName: ownerName) {
       if let source = m.sources.first {
         remember(m.text, kind: m.kind, source: source, confirmed: false, basis: m.effectiveBasis, subject: m.subject)
       }
@@ -211,13 +211,12 @@ extension Store {
       guard !lines.isEmpty else { continue }
       memoryScanProgress = "Checking saved transcripts · \(index + 1) of \(ids.count)"
       let speaker = ownerName
-      let wakeName = alias
       let candidates = await Task.detached(priority: .utility) {
-        MemoryScan.candidates(item, spans: lines, alias: wakeName, ownerName: speaker)
+        MemoryScan.candidates(item, spans: lines, ownerName: speaker)
       }.value
       guard canProcess, !restoring, self.vault === vault, !Task.isCancelled else { return }
       guard entry(id) == item, scanning != id, spans(of: item) == lines,
-            speaker == ownerName, wakeName == alias else { continue }
+            speaker == ownerName else { continue }
       guard saveMemoryScan(item, candidates: candidates) else { return }
       await Task.yield()
     }

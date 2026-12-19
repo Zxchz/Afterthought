@@ -70,7 +70,7 @@ import Foundation
     try db.save(edited, delete: true)
     let all = try db.load()
     precondition(!all.contains { $0.id == note.id })
-    precondition(Entry.cue("added to Tick Tick.", alias: "Hey Memo"))
+    precondition(Entry.cue("added to Tick Tick."))
     let positive = "Hey Memo, add buy milk to TickTick"
     let t = DirectRule.proposal(positive, alias: "Hey Memo", project: "list", history: [])
     precondition(t?.text == "buy milk" && t?.automatic == true)
@@ -97,10 +97,33 @@ import Foundation
     let parts = ["Memo, I", " have an essay due tonight, added to", " Tick Tick."].map {
       Entry(kind: .span, text: $0)
     }
-    let hits = Review.suggestions(parts, prior: [], source: "test", alias: "Memo")
+    let hits = Review.suggestions(parts, prior: [], source: "test")
     precondition(hits.count == 1 && hits.first?.text == "Essay" && hits.first?.state == .review)
     precondition(Review.title("Memo, add buy milk to Tick Tick tomorrow.") == "Buy milk")
     precondition(Review.title("She said add milk to TickTick").isEmpty)
+    // A cue without a request never leaves a blank task in review.
+    let chatter = ["They make a big to-do about their homemade sauce.", "She said add milk to TickTick."].map {
+      Entry(kind: .span, text: $0)
+    }
+    precondition(Review.suggestions(chatter, prior: [], source: "test").isEmpty)
+    // Audio goes after transcription only when another copy exists and processing is done.
+    var plaud = Entry(kind: .recording, text: "Synthetic", state: .ready, evidence: "a.caf", digest: "d", finished: Date())
+    plaud.origin = "Plaud history"
+    let line = Entry(kind: .span, text: "Hello.", source: plaud.id)
+    precondition(plaud.mayReleaseAfterTranscript(rows: [plaud, line]))
+    precondition(!plaud.mayReleaseAfterTranscript(rows: [plaud]), "no transcript yet")
+    var mine = plaud
+    mine.origin = "Recorded here"
+    precondition(!mine.mayReleaseAfterTranscript(rows: [mine, line]), "the only copy stays")
+    var scanning = plaud
+    scanning.state = .processing
+    precondition(!scanning.mayReleaseAfterTranscript(rows: [scanning, line]))
+    var sending = Entry(kind: .task, text: "Buy milk", source: plaud.id, state: .queued)
+    sending.anchor = line.id
+    precondition(!plaud.mayReleaseAfterTranscript(rows: [plaud, line, sending]), "wait for deliveries")
+    var released = plaud
+    released.evidence = nil
+    precondition(!released.mayReleaseAfterTranscript(rows: [released, line]))
     print("Split transcript review tests passed")
     print(n, "reopen cases, note revision/delete and ASR cue passed")
     print("Lost reply, stale claim, ambiguous lookup passed")

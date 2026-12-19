@@ -12,7 +12,8 @@ extension Store {
     convo.updated = Date()
     guard put(convo) else { return convo.id }
     let history = thread(convo.id)
-    let user = Message(conversation: convo.id, role: .user, text: prompt)
+    var user = Message(conversation: convo.id, role: .user, text: prompt)
+    user.provider = provider.chatLabel
     guard put(user) else { return convo.id }
     let reply = Message(conversation: convo.id, role: .assistant, text: "", created: Date().addingTimeInterval(0.001))
     thinking = reply.id
@@ -27,19 +28,6 @@ extension Store {
     var reply = reply
     let p = provider
     let small = p.kind == .onDevice
-    // Deliberate, typed direct requests may match an automation. The model is not consulted.
-    if let auto = directRule(prompt) {
-      reply.actions = [auto.id]
-      let dest = destinationLabel(auto)
-      reply.text = auto.state == .queued
-        ? "Adding “\(auto.text)” to \(dest)."
-        : auto.state == .shadow
-          ? "Preview only: this would add “\(auto.text)” to \(dest)."
-          : "I’ve prepared “\(auto.text)” for \(dest). Approve it below."
-      finish(reply)
-      if auto.state == .queued { await drain() }
-      return
-    }
     if localReply(prompt, history: history, into: &reply) { finish(reply); return }
     // No model: answer from the library itself instead of failing. Search works without a model.
     if !modelReady {
@@ -47,7 +35,7 @@ extension Store {
       guard canProcess, !Task.isCancelled, thinking == reply.id, provider == p else { return }
       let top = Array(found.filter { $0.kind != "chat" }.prefix(3))
       reply.citations = top.map(\.citation)
-      let fix = p.kind == .onDevice ? (AppleModel.onDeviceProblem ?? "Memo’s model isn’t available right now.") : "Memo’s model isn’t available right now."
+      let fix = p.kind == .onDevice ? (AppleModel.onDeviceProblem ?? "Afterthought’s model isn’t available right now.") : "Afterthought’s model isn’t available right now."
       reply.text = top.isEmpty
         ? "I couldn’t find that in your recordings or memories. " + fix
         : "Here’s what I found. " + fix + "\n\n" + top.enumerated().map { "• " + String($0.element.text.prefix(220)) + " [\($0.offset + 1)]" }.joined(separator: "\n")
@@ -93,12 +81,15 @@ extension Store {
       }
     }
     guard canProcess, !Task.isCancelled, thinking == reply.id, provider == p else { return }
+    #if DEBUG
+    debugContext[reply.id] = context
+    #endif
     let tools = shared ? toolset(for: prompt, limit: small ? 4 : 10) : []
     let turns: [Turn] = recent.map {
       Turn(role: $0.role == .user ? .user : .assistant, text: String($0.text.prefix(small ? 360 : 1000)))
     }
     let model = Models.make(p)
-    let system = instructions(context: context)
+    let system = instructions(context: context, prompt: prompt)
     let replyID = reply.id
     let state = ToolState()
     state.citations = context.map(\.citation)
@@ -117,7 +108,7 @@ extension Store {
       if reply.text.isEmpty { reply.text = "Ready for your approval." }
     } catch {
       reply.failed = true
-      reply.text = (error as? ModelError)?.localizedDescription ?? "Memo couldn’t get a reply. Check Intelligence or try again."
+      reply.text = (error as? ModelError)?.localizedDescription ?? "Afterthought couldn’t get a reply. Check Intelligence or try again."
       if !context.isEmpty {
         reply.text += "\n\nClosest matches\n" + context.prefix(3).enumerated().map {
           "• " + String($0.element.text.prefix(180)) + " [\($0.offset + 1)]"
@@ -211,30 +202,6 @@ extension Store {
     }
   }
 
-  /// A typed request that matches an enabled chat rule, such as “Memo, add milk to reminders”.
-  private func directRule(_ prompt: String) -> Entry? {
-    for rule in rules where rule.enabled && rule.sources.contains(.chat) {
-      guard let intent = Parse.intent(prompt, phrase: rule.phrase), intent.target == rule.target else { continue }
-      let c = Candidate(intent: intent, source: .chat, spokenAt: Date(), ownerVoice: true, otherSpeakers: false, transcriptComplete: true)
-      let decision = RulePolicy.evaluate(c, rule: rule, todayRuns: runsToday(rule), destinationReady: ready(rule.target))
-      var e = action(for: intent, rule: rule)
-      if rows.contains(where: { ($0.kind == .action || $0.kind == .task) && $0.text == e.text && $0.created.timeIntervalSinceNow > -120 }) {
-        e.reason = "Looks like a repeat of a request from a moment ago"
-      } else if decision == .automatic {
-        e.state = .queued
-        e.automatic = true
-      } else if case .review(let r) = decision {
-        e.reason = r
-      } else if case .preview(let r) = decision {
-        e.state = .shadow
-        e.reason = r
-      }
-      commit([e])
-      return entry(e.id)
-    }
-    return nil
-  }
-
   /// A few durable facts about the owner, always present so Memo keeps a stable picture of their
   /// life without loading history. Small by design: retrieval brings anything more specific.
   func profile(limit: Int, excluding: Set<String>) -> [Context] {
@@ -259,8 +226,8 @@ extension Store {
     return out
   }
 
-  private func instructions(context: [Context]) -> String {
-    Prompts.memo(now: Date(), timeZone: .current, hasEvidence: !context.isEmpty)
+  private func instructions(context: [Context], prompt: String) -> String {
+    Prompts.memo(now: Date(), timeZone: .current, hasEvidence: !context.isEmpty, reflective: Evidence.reflective(prompt))
   }
 }
 
@@ -311,15 +278,6 @@ extension Store {
     AgentTool(
       name: "forget_memory", summary: "Propose deleting a memory. The owner approves it.",
       params: [ToolParam(name: "id", summary: "The memory id")]),
-    AgentTool(
-      name: "create_automation",
-      summary: "Draft a hands-free rule, for example adding spoken requests to Reminders. The owner reviews and saves it.",
-      params: [
-        ToolParam(name: "name", summary: "Short rule name"),
-        ToolParam(name: "target", summary: "reminders, ticktick or note"),
-        ToolParam(name: "phrase", summary: "Wake phrase, default Memo", required: false),
-        ToolParam(name: "include_recordings", type: "boolean", summary: "Also act on recordings made in Afterthought", required: false),
-      ]),
   ]
 
   func toolset(for prompt: String, limit: Int) -> [BoundTool] {
@@ -360,14 +318,12 @@ extension Store {
       return (b, words.filter { hay.contains($0) }.count)
     }.sorted { $0.1 > $1.1 }
     let lower = prompt.lowercased()
-    let wantsRule = lower.contains("every time") || lower.contains("whenever") || lower.contains("automation")
     let editing = lower.contains("forget") || lower.contains("correct") || lower.contains("update") || lower.contains("actually")
     out = out.filter {
       switch $0.tool.name {
-      case "create_automation": wantsRule
       case "update_memory", "forget_memory": editing
-      case "remember": !editing && !wantsRule && !prompt.hasSuffix("?")
-      case "read_more": !editing && !wantsRule
+      case "remember": !editing && !prompt.hasSuffix("?")
+      case "read_more": !editing
       default: true
       }
     }
@@ -421,21 +377,6 @@ extension Store {
         guard commit([e]) else { return "Not saved." }
         state.actions.append(e.id)
         return "Prepared for the owner’s approval. Not applied yet."
-      case "create_automation":
-        let target = Rule.Target(rawValue: (call.string("target") ?? "reminders").lowercased()) ?? .reminders
-        var rule = Rule(name: call.string("name") ?? "Add to \(target.label)")
-        rule.target = target
-        rule.phrase = call.string("phrase").flatMap { $0.isEmpty ? nil : $0 } ?? alias
-        rule.sources = [.chat]
-        if (call.object["include_recordings"] as? Bool) == true { rule.sources.insert(.recordedHere) }
-        rule.mode = .review
-        var e = Entry(kind: .action, text: rule.name, state: .review)
-        e.connector = "rules"
-        e.tool = "create"
-        e.arguments = (try? JSONEncoder().encode(rule)).map { String(decoding: $0, as: UTF8.self) }
-        guard commit([e]) else { return "Not saved." }
-        state.actions.append(e.id)
-        return "Drafted the rule for the owner to review and save."
       default: return "Unknown tool."
       }
     case .apple:

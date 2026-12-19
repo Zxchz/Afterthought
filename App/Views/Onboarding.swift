@@ -10,14 +10,14 @@ struct ExampleView: View {
     NavigationStack {
       Form {
         Section("Example recording · 0:14") {
-          Text("“Memo, remind me to send Morgan the revised budget.”")
+          Text("“I’ll send Morgan the revised budget.”")
         }
         Section {
           TextField("Task title", text: $title, axis: .vertical)
             .disabled(reviewed)
           LabeledContent("Destination", value: "Reminders")
         } header: { Text("Proposed task") } footer: {
-          Text("You can edit a proposal before approval. A real task is marked verified only after Memo reads it back.")
+          Text("You can edit a proposal before approval. A real task is marked verified only after Afterthought reads it back.")
         }
         Section {
           if reviewed {

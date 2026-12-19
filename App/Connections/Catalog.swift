@@ -40,17 +40,17 @@ nonisolated enum Catalog {
       id: "activepieces", name: "Activepieces",
       summary: "Connect workflows on your own server or in the cloud.",
       group: .hubs, setup: .address(placeholder: "https://…/api/v1/mcp"),
-      help: "In Activepieces open your project’s MCP settings, choose the pieces Memo may use, then copy the server address and token here.",
+      help: "In Activepieces open your project’s MCP settings, choose the pieces Afterthought may use, then copy the server address and token here.",
       symbol: "point.3.connected.trianglepath.dotted"),
     CatalogItem(
       id: "zapier", name: "Zapier", summary: "Actions in thousands of apps through your Zapier account.",
       group: .hubs, setup: .oauth("https://mcp.zapier.com/api/v1/connect"),
-      help: "Choose which actions Memo may use in Zapier. Zapier may count actions against your plan.",
+      help: "Choose which actions Afterthought may use in Zapier. Zapier may count actions against your plan.",
       symbol: "bolt"),
     CatalogItem(
       id: "n8n", name: "n8n", summary: "Workflows from your own n8n server.", group: .hubs,
       setup: .address(placeholder: "https://…/mcp/…"),
-      help: "Add an MCP Server Trigger to a workflow, expose only the tools Memo needs and paste its production address here.",
+      help: "Add an MCP Server Trigger to a workflow, expose only the tools Afterthought needs and paste its production address here.",
       symbol: "flowchart"),
     CatalogItem(
       id: "apple", name: "Apple Calendar and Reminders",
@@ -60,7 +60,7 @@ nonisolated enum Catalog {
       id: GoogleCalendarAuth.catalogID, name: "Google Calendar",
       summary: "Your Google calendars through Google’s own Calendar server.",
       group: .apple, setup: .google,
-      help: "Memo reads and proposes events through Google’s hosted Calendar MCP server. Every change asks first.",
+      help: "Afterthought reads and proposes events through Google’s hosted Calendar MCP server. Every change asks first.",
       symbol: "calendar.badge.clock"),
     CatalogItem(
       id: "todoist", name: "Todoist", summary: "Tasks and projects.", group: .work,
@@ -98,7 +98,7 @@ nonisolated enum Catalog {
       group: .work, setup: .oauth("https://mcp.atlassian.com/v2/mcp"), symbol: "ticket"),
     CatalogItem(
       id: "github", name: "GitHub", summary: "Issues, pull requests and code.", group: .more,
-      setup: .token("https://api.githubcopilot.com/mcp/", help: "Create a fine-grained personal access token with only the repositories and permissions you want Memo to use."),
+      setup: .token("https://api.githubcopilot.com/mcp/", help: "Create a fine-grained personal access token with only the repositories and permissions you want Afterthought to use."),
       symbol: "chevron.left.forwardslash.chevron.right"),
     CatalogItem(
       id: "huggingface", name: "Hugging Face", summary: "Search models, papers and datasets. No account needed.",

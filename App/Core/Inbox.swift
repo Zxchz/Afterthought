@@ -58,4 +58,13 @@ nonisolated extension Entry {
           rows.contains(where: { $0.source == id && $0.kind == .span }) else { return false }
     return !rows.contains { $0.source == id && ($0.inFlight || $0.state == .review || $0.state == .blocked) }
   }
+
+  /// Whether the local audio can go once transcribed (owner decision, 18 Dec 2026): the original
+  /// stays in Plaud or in the folder or app it came from. Audio recorded in Afterthought is the
+  /// only copy and always stays. Processing must be finished and nothing from it in flight.
+  func mayReleaseAfterTranscript(rows: [Entry]) -> Bool {
+    guard kind == .recording, origin != "Recorded here", evidence != nil, state == .ready, finished != nil,
+          rows.contains(where: { $0.source == id && $0.kind == .span }) else { return false }
+    return !rows.contains { $0.source == id && $0.inFlight }
+  }
 }

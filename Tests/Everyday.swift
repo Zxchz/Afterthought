@@ -27,9 +27,9 @@ import Foundation
     check(listing.files[0].key != listing.files[1].key, "same bytes in different files are not assumed duplicate from metadata")
     check(listing.files[0].legacyKey != listing.files[1].legacyKey, "legacy metadata keys remain distinct")
 
-    let task = ConversationIntent.direct("add buy milk to reminders", alias: "Memo")
+    let task = ConversationIntent.direct("add buy milk to reminders")
     check(task?.title == "Buy milk" && task?.target == .reminders, "direct task draft parses narrow request")
-    check(ConversationIntent.direct("Memo, delete my account", alias: "Memo") == nil, "unsafe direct request is rejected")
+    check(ConversationIntent.direct("Memo, delete my account") == nil, "unsafe direct request is rejected")
     check(ConversationIntent.correction("Actually, I prefer tea") == "You prefer tea", "correction text is normalized")
     check(ConversationIntent.correction("actually, what do you think?") == nil, "questions are not corrections")
 
@@ -41,9 +41,11 @@ import Foundation
     let q = Message(conversation: "test", role: .user, text: "Remember that I prefer tea")
     let a = Message(conversation: "test", role: .assistant, text: "You prefer tea", used: ["removed"])
     check(ConversationIntent.recent([q, a], small: false).isEmpty, "do not replay saved facts")
-    let rule = ConversationIntent.rule("Whenever I ask, add tasks to Reminders", alias: "Memo")
-    check(rule?.mode == .review && rule?.sources == [.chat] && rule?.target == .reminders, "new automation starts in review for chat only")
-    check(ConversationIntent.rule("Whenever I ask, add tasks to Reminders and TickTick", alias: "Memo") == nil, "ambiguous destination rule request rejected")
+    check(MemoRoute.decide("Whenever I ask, add tasks to Reminders", previous: nil, memories: []) == .model, "rule requests no longer make automations")
+    // The wake phrase is gone: spoken "Memo, remember that…" is just speech, typed requests need no name.
+    check(Extract.memories("Memo, remember that the gate code changed", spoken: true).isEmpty, "no spoken remember command")
+    check(!Extract.memories("Remember that the gate code changed").isEmpty, "typed remember still works")
+    check(!Entry.cue("memo says hi") && Entry.cue("remind me to call Sam"), "the old name is not a cue; natural requests are")
     check(ConversationIntent.inventory("What do you know about me?") && !ConversationIntent.inventory("What should you know?"), "inventory recognizes only explicit prompts")
 
     check(ConversationIntent.contextAllowed(local: true, sharing: false), "local context remains available")

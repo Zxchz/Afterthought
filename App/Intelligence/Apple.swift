@@ -16,7 +16,7 @@ nonisolated struct AppleModel: ChatModel {
     case .available: return nil
     case .unavailable(.deviceNotEligible): return "This iPhone doesn’t support Apple Intelligence."
     case .unavailable(.appleIntelligenceNotEnabled):
-      return "Turn on Apple Intelligence in Settings to use Memo on device."
+      return "Turn on Apple Intelligence in Settings to use Afterthought on device."
     case .unavailable(.modelNotReady): return "Apple Intelligence is still downloading."
     default: return "Apple Intelligence isn’t available right now."
     }
@@ -30,7 +30,7 @@ nonisolated struct AppleModel: ChatModel {
     let fmTools: [any Tool] = tools.compactMap { DynamicTool($0, execute) }
     // Keep prior turns outside the instruction channel.
     let recent = history.suffix(cloud ? 12 : 4).map {
-      ($0.role == .user ? "User: " : "Memo: ") + String($0.text.prefix(cloud ? 1200 : 360))
+      ($0.role == .user ? "User: " : "Assistant: ") + String($0.text.prefix(cloud ? 1200 : 360))
     }.joined(separator: "\n")
     let instructions = system
     let request = recent.isEmpty ? prompt : "<data>Earlier conversation\n" + ConversationIntent.data(recent) + "\n</data>\n" + prompt
