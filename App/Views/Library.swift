@@ -251,6 +251,9 @@ struct RecordingView: View {
                 .font(Typeface.meta).foregroundStyle(Palette.secondary)
                 .accessibilityLabel("Transcribed with " + engines.map(\.title).joined(separator: " and "))
             }
+            if store.isIgnored(e) {
+              Text("Ignored by Memo").font(Typeface.meta).foregroundStyle(Palette.secondary)
+            }
             AudioStorageRow(entry: e)
             if current == nil, !dismissedHint, let near = store.wearerHint(in: e) {
               WearerQuestion(speaker: near, confirm: { Task { await store.confirmWearer(near, in: e) } },
@@ -295,6 +298,13 @@ struct RecordingView: View {
 
           summarySection(e, current: current, parts: parts)
 
+          if store.organizeUndo?.recording == e.id {
+            HStack {
+              Text("Reorganized").font(Typeface.callout)
+              Spacer()
+              Button("Undo") { store.undoOrganize() }.buttonStyle(.chip)
+            }
+          }
           conversationsSection(current: current, parts: parts)
 
           speakersSection(speakers)
@@ -302,8 +312,16 @@ struct RecordingView: View {
           LazyVStack(alignment: .leading, spacing: 0) {
             SectionLabel("Transcript").padding(.bottom, Space.xs)
             if mostlyUnclear {
-              Status(text: "Mostly unclear background audio", symbol: "waveform.slash", tone: .caution)
-                .padding(.bottom, Space.xs)
+              HStack {
+                Status(text: "Mostly unclear background audio", symbol: "waveform.slash", tone: .caution)
+                if !store.isIgnored(e) {
+                  Spacer(minLength: Space.s)
+                  Button("Ignore") { store.setIgnored(e, true) }
+                    .buttonStyle(.chip).frame(minHeight: 44)
+                    .accessibilityHint("Memo stops using this recording")
+                }
+              }
+              .padding(.bottom, Space.xs)
             }
             if spans.isEmpty {
               Text(store.scanning == e.id ? "The transcript appears here as each part finishes." : e.state == .ready ? "No speech was found." : "Not transcribed yet.")
@@ -358,7 +376,7 @@ struct RecordingView: View {
       Button("Reorganize", role: .destructive) { Task { await store.organize(e, force: true) } }
       Button("Cancel", role: .cancel) {}
     } message: {
-      Text("Memo splits this recording again and replaces the current conversations, including titles you edited. This can’t be undone.")
+      Text("Memo splits this recording again and replaces the automatic conversations. Titles you edited stay. You can undo this right after.")
     }
     .alert("Rename conversation", isPresented: $renamingTopic) {
       TextField("Title", text: $topicTitle)
@@ -503,6 +521,10 @@ struct RecordingView: View {
             ShareLink(item: url) { Label("Share audio", systemImage: "square.and.arrow.up") }
           }
           ShareLink(item: transcript(e, spans)) { Label("Share transcript", systemImage: "text.quote") }
+          if current == nil && e.state == .ready {
+            Button(store.isIgnored(e) ? "Include again" : "Ignore this recording",
+                   systemImage: store.isIgnored(e) ? "eye" : "eye.slash") { store.setIgnored(e, !store.isIgnored(e)) }
+          }
           Divider()
           Button("Delete recording", systemImage: "trash", role: .destructive) { confirmDelete = true }
   }

@@ -223,8 +223,11 @@ extension Store {
     guard let vault, canProcess else { return }
     let spans = spans(of: recording)
     guard !spans.isEmpty else { return }
-    let existing = topics.filter { $0.recording == recording.id }
-    guard force || !existing.contains(where: \.edited) else { return }
+    let all = topics.filter { $0.recording == recording.id }
+    guard force || !all.contains(where: \.edited) else { return }
+    // Conversations the owner renamed, merged or split stay exactly as they are.
+    let kept = all.filter(\.edited)
+    let existing = all.filter { !$0.edited }
     let lines = Segmenter.lines(spans)
     let ranges = Segmenter.split(lines)
     let texts = ranges.map { lines[$0.first...$0.last].map(\.text).joined(separator: " ") }
@@ -242,14 +245,31 @@ extension Store {
       t.unidentified = participants(lines[r.first...r.last].map(\.speaker)).unknown
       made.append(t)
     }
+    made = TopicReorganize.fit(made, around: kept)
+    guard !existing.isEmpty || !made.isEmpty else { return }
     do {
       try vault.transaction {
         for t in existing { try vault.remove(Topic.self, id: t.id) }
         for t in made { try vault.put(t, inserting: true) }
       }
       try reload()
+      if force { organizeUndo = OrganizeUndo(recording: recording.id, before: existing, preserved: Set(kept.map(\.id))) }
     } catch { self.error = error.localizedDescription; return }
     await label(made, lines: lines)
+  }
+
+  /// Puts back the conversations a reorganize replaced, in one transaction.
+  func undoOrganize() {
+    guard let vault, let undo = organizeUndo else { return }
+    organizeUndo = nil
+    let current = topics.filter { $0.recording == undo.recording && !undo.preserved.contains($0.id) }
+    do {
+      try vault.transaction {
+        for t in current { try vault.remove(Topic.self, id: t.id) }
+        for t in undo.before { try vault.put(t, inserting: true) }
+      }
+      try reload()
+    } catch { self.error = error.localizedDescription }
   }
 
   private func participants(_ speakers: [String?]) -> (named: [String], unknown: Int) {

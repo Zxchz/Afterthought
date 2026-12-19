@@ -30,7 +30,17 @@ nonisolated struct Shelf: Sendable {
   private let spansBy: [String: [Entry]]
   private let topicsBy: [String: [Topic]]
 
-  init(rows: [Entry], memories: [Memory], topics: [Topic], ownerName: String?) {
+  /// `ignoring` holds recordings the owner told Memo to ignore. Their lines, topics and the
+  /// recordings themselves never reach evidence, Home or memory suggestions.
+  init(rows: [Entry], memories: [Memory], topics: [Topic], ownerName: String?, ignoring: Set<String> = []) {
+    let rows = ignoring.isEmpty ? rows : rows.filter { e in
+      switch e.kind {
+      case .recording: !ignoring.contains(e.id)
+      case .span, .bookmark: !ignoring.contains(e.source ?? "")
+      default: true
+      }
+    }
+    let topics = ignoring.isEmpty ? topics : topics.filter { !ignoring.contains($0.recording) }
     self.rows = rows
     self.memories = memories
     self.topics = topics

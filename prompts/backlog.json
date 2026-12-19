@@ -2021,10 +2021,10 @@
    "impact": "One tap in an overflow menu destroys good topic titles and fragments a lecture into one-line sections; the user cannot get the old structure back.",
    "fix": "Preview the new split and ask before applying, keep user-named or model-named titles when boundaries survive, give the new sections topic titles rather than timestamps, and offer Undo after applying.",
    "check": "Reorganize on the fixture lecture shows a preview; Cancel leaves both named chapters; after applying, Undo restores them.",
-   "status": "partly-fixed",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/simulator.json",
    "rank": 131,
-   "resolution": "Reorganize asks first and warns edited titles are replaced. Open: preview, keeping edited titles, undo (Store.organize)."
+   "resolution": "Reorganize keeps hand-edited topics (Topic.edited), fits new sections around them (Core TopicReorganize, tested), writes in one transaction and offers a \"Reorganized · Undo\" row that restores the previous topics exactly. Simulator: ECON lecture reorganized into 7 sections, Undo restored both titled conversations (Screenshots/fixed/reorganize-undo-light.png). Undo is in memory only."
   },
   {
    "id": "SIM-23",
@@ -2038,10 +2038,10 @@
    "impact": "Owner concern USER-02: faint video audio is treated as real people and events; the user cannot tell Memo to ignore it.",
    "fix": "Show unclear lines dimmed with an 'Unclear' marker; classify mostly-unclear recordings as 'Background audio' instead of 'Conversation'; add 'Background audio (ignore)' to the speaker sheet and an 'Ignore this recording' action that removes it from briefs, memory and people.",
    "check": "Fixture reels recording shows lines dimmed and labelled; choosing 'Background audio' for Speaker 2 removes the Flight item from Home.",
-   "status": "partly-fixed",
+   "status": "fixed-pending-check",
    "source": "prompts/audit/simulator.json",
    "rank": 132,
-   "resolution": "Unclear lines dimmed and read as Unclear; mostly unclear recordings are classed Background audio with a status line (Screenshots/fixed/reels-unclear-light.png). Open: an \"Ignore this recording\" action and a Background audio speaker choice."
+   "resolution": "\"Ignore this recording\" / \"Include again\" in the recording menu, plus an Ignore chip on mostly-unclear recordings. Ignored recordings leave Memo's evidence (Shelf), briefs/Home, memory suggestions and people questions. Local preference, cleared on erase and restore; no schema change. ClarityTests covers evidence exclusion. Simulator: ignore and include again on the reels recording (Screenshots/fixed/reels-ignored-light.png). Speaker-sheet \"background\" choice not added."
   },
   {
    "id": "DESIGN-01",
@@ -2724,6 +2724,16 @@
    "source": "prompts/audit/simulator.json",
    "rank": 174,
    "resolution": "Covered by DESIGN-02 copy pass."
+  },
+  {
+   "id": "SIM-61",
+   "area": "Library · recording",
+   "title": "Reorganizing without a model titles every section \"Conversation at m:ss\" and splits a lecture into 7 pieces",
+   "evidence": "Simulator, ECON 101 lecture after Reorganize (on-device model unavailable to the app in the Simulator)",
+   "severity": "low",
+   "status": "open",
+   "check": "Reorganize on the Simulator gives titled sections or keeps fewer splits",
+   "rank": 999
   }
  ]
 }

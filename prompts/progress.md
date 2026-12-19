@@ -21,3 +21,9 @@ Brief: prompts/production-pass.md. Branch: production-pass. Re-read both after c
 ## Next
 - Open highs: DESIGN-01..05, MEMO-04, MEMO-05, PROD-04, SIM-10, SIM-11, SIM-18, SIM-23, SIM-29, SIM-35, SIM-40, SIM-44, SIM-52, SIM-53.
 - Then mediums, a Simulator recheck of fixed-pending-check items, STATUS.md, final report.
+
+## 18 Dec, late
+- Done: AX5 Home dates as text, drawer labels whole (SIM-52/53); search under the title on all screens (DR-10); import review polish; Stop imports confirms; Memo background-audio note + unknown-name hint + profile facts only for first-person questions (eval after-8 35/36); SIM-23 ignore recording; SIM-10 keep edited titles + Undo. All 23 suites pass; Debug and Release builds succeed.
+- Fresh reviews: evals/memo/review.json (167 → 229 of 330), prompts/audit/design-review.json (DR-* items in backlog).
+- Next: medium items (A11Y-08 small buttons, DR-11/12 Memory row affordances, MEMO-02, attribution "you told me" for others' words), SIM-61.
+- No high-priority item is open except DEC-01/DEC-02 (owner decisions).

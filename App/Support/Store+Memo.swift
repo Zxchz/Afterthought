@@ -26,7 +26,7 @@ extension Store {
 
   /// A read-only copy of the library for work off the main actor.
   var shelf: Shelf {
-    Shelf(rows: rows, memories: memories, topics: topics, ownerName: ownerName)
+    Shelf(rows: rows, memories: memories, topics: topics, ownerName: ownerName, ignoring: ignoredRecordings)
   }
 
   /// Evidence for a question (`Evidence.gather`), gathered off the main actor on a read-only
@@ -201,7 +201,7 @@ extension Store {
   /// Read stored transcript lines only. Never re-run speech, task rules or enrichment.
   func backfillMemories() async {
     guard canProcess, !restoring, memoryScanProgress == nil, let vault else { return }
-    let ids = recordings.filter(MemoryScan.pending).map(\.id)
+    let ids = recordings.filter { MemoryScan.pending($0) && !ignoredRecordings.contains($0.id) }.map(\.id)
     guard !ids.isEmpty else { return }
     defer { memoryScanProgress = nil }
     for (index, id) in ids.enumerated() {

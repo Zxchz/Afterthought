@@ -15,6 +15,8 @@ import SwiftUI
   var rules = [Rule]()
   var voices = [Voice]() { didSet { derived.people = nil } }
   var topics = [Topic]() { didSet { derived.topicsChanged(); revision &+= 1 } }
+  /// The conversations the last Reorganize replaced, until the owner undoes it or leaves.
+  var organizeUndo: OrganizeUndo?
   @ObservationIgnored var derived = Derived()
   /// Recording briefs by recording, with the transcript signature they were made from.
   @ObservationIgnored var briefCache = [String: (key: Int, brief: Brief.Result?)]()
@@ -50,6 +52,11 @@ import SwiftUI
   var checkingLibraryVoices = false
   var voiceQueue = UserDefaults.standard.stringArray(forKey: "voices.queue") ?? [] {
     didSet { UserDefaults.standard.set(voiceQueue, forKey: "voices.queue") }
+  }
+  /// Recordings the owner told Memo to ignore. A local preference like `skippedQuestions`:
+  /// cleared on erase and restore. See Store+Ignore.swift.
+  var ignoredRecordings = Set(UserDefaults.standard.stringArray(forKey: Store.ignoredKey) ?? []) {
+    didSet { UserDefaults.standard.set(Array(ignoredRecordings), forKey: Store.ignoredKey) }
   }
   var skippedQuestions = Set(UserDefaults.standard.stringArray(forKey: "memory.skipped") ?? []) {
     didSet { UserDefaults.standard.set(Array(skippedQuestions), forKey: "memory.skipped") }
@@ -136,6 +143,7 @@ import SwiftUI
         if !FileManager.default.fileExists(atPath: dir.appending(path: "memo.sqlite").path) {
           voiceQueue = []
           skippedQuestions = []
+          ignoredRecordings = []
           batch = nil
           held = []
           resetPlaud()
@@ -1180,6 +1188,7 @@ import SwiftUI
     }
     voiceQueue = []
     skippedQuestions = []
+    ignoredRecordings = []
     workerTask?.cancel()
     finishBackground(success: false)
     batch = nil

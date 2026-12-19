@@ -45,7 +45,7 @@ struct MemoryView: View {
     let suggested = filtered.filter(store.canReview).sorted { $0.created > $1.created }
     let confirmed = filtered.filter { $0.status == .confirmed }
     let asks = pending
-    let lines = store.rows.filter { $0.kind == .span }
+    let lines = store.rows.filter { $0.kind == .span && !store.ignoredRecordings.contains($0.source ?? "") }
     List {
       if let progress = store.memoryScanProgress { ProgressView(progress).listRowBackground(Color.clear) }
       if let last = lastReview {

@@ -95,6 +95,11 @@ import Foundation
     check(!flight.contains { $0.text.localizedCaseInsensitiveContains("Chicago") }, "background speech is not evidence")
     let priya = Evidence.gather(shelf, directory: root, query: "When is the regional competition?", budget: 4000, question: nil, vectors: [:]).contexts
     check(priya.contains { $0.text.contains("regional competition") }, "clear speech is still evidence")
+    // Ignored recordings contribute no evidence, lines or topics.
+    let ignored = Shelf(rows: try vault.load(), memories: [], topics: [], ownerName: nil, ignoring: [rec.id])
+    check(ignored.recordings.isEmpty && ignored.spans(of: rec.id).isEmpty, "ignored recording and its lines leave the shelf")
+    let none = Evidence.gather(ignored, directory: root, query: "When is the regional competition?", budget: 4000, question: nil, vectors: [:]).contexts
+    check(!none.contains { $0.text.contains("regional competition") }, "ignored recordings are not evidence")
     print("Clarity passed, \(checks) checks")
   }
 }

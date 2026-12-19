@@ -207,6 +207,7 @@ extension Store {
       let snapshot = try await task.value
       voiceQueue = []
       skippedQuestions = []
+      ignoredRecordings = []
       resetPlaud()
       clearFolder()
       let defaults = UserDefaults.standard

@@ -3,6 +3,7 @@ import Foundation
 /// Recording briefs (see `Brief`), made on demand from the transcript and cached until it changes.
 extension Store {
   func brief(of recording: Entry) -> Brief.Result? {
+    guard !ignoredRecordings.contains(recording.id) else { return nil }
     let lines = spans(of: recording)
     guard !lines.isEmpty else { return nil }
     var hasher = Hasher()
