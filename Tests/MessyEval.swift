@@ -26,7 +26,7 @@ import FoundationModels
     part = args[1]
     let folder = root.appending(path: "Tests/Fixtures/messy")
     // Questions search the whole library, as they would on the phone. Labels come from one set.
-    var library = try MessyLibrary((["dev", "held"].contains(part) ? ["dev", "held"] : [part]).map { folder.appending(path: $0) })
+    var library = try MessyLibrary((["dev", "held"].contains(part) ? ["dev", "held"] : part == "asks" ? ["dev", "asks"] : [part]).map { folder.appending(path: $0) })
     let mine = try MessyLibrary([folder.appending(path: part)])
     let keys = Set(mine.ids.keys)
     library.labels.moments = library.labels.moments.filter { keys.contains($0.at) || keys.contains(String($0.at.split(separator: "@")[0])) }
@@ -59,6 +59,17 @@ import FoundationModels
       }
       if args[0] == "review" { finds(reviewed, only: keys, dump: nil) }
     case "score": try score(library, URL(fileURLWithPath: args[2]))
+    // One question of your own: MessyEval ask dev "when is the card due"
+    case "ask":
+      let dir = FileManager.default.temporaryDirectory.appending(path: "messy-" + UUID().uuidString)
+      defer { try? FileManager.default.removeItem(at: dir) }
+      let vault = try Vault(dir)
+      for e in mine.entries { try vault.save(e) }
+      let shelf = Shelf(rows: mine.entries, memories: [], topics: mine.topics, ownerName: mine.owner)
+      for q in args.dropFirst(2) {
+        let plain = PlainAnswer.make(q, found: await context(q, shelf, dir, total: 5_400))
+        print("\n\(q)\n  \(plain.text)" + plain.used.map { "\n  · " + ($0.focus ?? $0.text).replacingOccurrences(of: "\n", with: " / ").prefix(260) }.joined())
+      }
     default:
       let dir = FileManager.default.temporaryDirectory.appending(path: "messy-" + UUID().uuidString)
       defer { try? FileManager.default.removeItem(at: dir) }

@@ -4,7 +4,7 @@ import Foundation
 /// when they may not be the answer. This is the whole answer without a model, and what a small model
 /// shows for anything that turns on one fact: it can't be trusted to retell who said what.
 nonisolated enum PlainAnswer {
-  static let heard = "Here’s the closest I heard."
+  static let heard = "Here’s the closest I heard. It may not be the answer."
   static let closest = "I couldn’t find that. These are the closest moments."
   static let nothing = "I couldn’t find that in your recordings."
 
@@ -18,11 +18,9 @@ nonisolated enum PlainAnswer {
     return (found.solid ? heard : closest, Array(moments.prefix(Evidence.asksAboutCommitments(question) ? 5 : 3)))
   }
 
-  /// Questions a small model may answer in its own words: what a whole recording or day was about,
-  /// and advice. Anything looking for one fact gets the words themselves.
-  static func retells(_ question: String) -> Bool {
-    Evidence.wantsGist(question) || Evidence.reflective(question) || Recall.window(question, now: .now) != nil && !Evidence.asksAboutCommitments(question)
-  }
+  /// Questions a small model may answer in its own words: only advice, which has no words to show.
+  /// Asked to retell a lecture or a day it mixes up who said what, and scores no better.
+  static func retells(_ question: String) -> Bool { Evidence.reflective(question) }
 
   /// "Add the dentist to my calendar": a request to change something, not a question.
   static func asksForChange(_ prompt: String) -> Bool {

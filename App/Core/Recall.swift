@@ -16,6 +16,7 @@ nonisolated enum Recall {
     "see", "look", "sure", "way", "go", "says", "talk", "talked", "told", "heard", "hear",
     "remember", "recording", "recordings", "conversation", "please", "memo", "should", "supposed",
     "us", "guy", "guys", "person", "people", "someone", "anyone", "somebody", "anybody", "he", "she", "him", "her", "his", "hers", "not", "no", "again", "much", "many",
+    "while", "during", "whether", "until", "since", "though", "because", "before", "after", "than", "when's", "where's", "deal", "having",
     "gist", "recap", "summary", "summarize", "overview", "takeaway", "takeaways", "rundown",
   ]
 

@@ -166,7 +166,7 @@ nonisolated enum Evidence {
   /// Questions about what was asked of the owner or what they said they'd do.
   static func asksAboutCommitments(_ question: String) -> Bool {
     Finds.matches(question.lowercased().replacingOccurrences(of: "’", with: "'"),
-      #"\b(?:ask|asks|asked|asking|need|needs|needed|want|wants|wanted) (?:\w+ ){0,3}(?:me|from me|of me)\b|\bi (?:still )?owe\b|\bdid i (?:say|promise|agree|tell|offer|commit|volunteer)\b|\bi (?:said|promised|agreed|told|offered) (?:\w+ ){0,3}(?:i'd|i would|i'll|to)\b|\bi say i'd\b|\bi agree to\b|\bsupposed to\b|\bfollow up\b|\bfollow-ups?\b|\bto-?dos?\b|\bdo i (?:have|need) to (?:do|bring|send|get|finish)\b|\bon my plate\b|\bam i forgetting\b"#)
+      #"\b(?:ask|asks|asked|asking|need|needs|needed|want|wants|wanted) (?:\w+ ){0,3}(?:me|from me|of me)\b|\bi (?:still )?owe\b|\bdid i (?:say|promise|agree|tell|offer|commit|volunteer)\b|\bi (?:said|promised|agreed|told|offered) (?:\w+ ){0,3}(?:i'd|i would|i'll|to)\b|\bi say i'd\b|\bi agree to\b|\bsupposed to\b|\bfollow up\b|\bfollow-ups?\b|\bto-?dos?\b|\bdo i (?:have|need) to (?:do|bring|send|get|finish)\b|\bon my plate\b|\bam i forgetting\b|\b(?:did|do|have) i forg[eo]t\b|\bi forg[eo]t\b"#)
   }
 
   /// Questions that want the gist of a whole recording rather than one fact in it.
@@ -235,6 +235,8 @@ nonisolated enum Evidence {
     var used = 0
     var covered = Set<String>()
     var noticedIDs = Set<String>()
+    // Set for "what's coming up", which names no subject to search for.
+    var open = false
     var cachedLines = [String: [Recall.Line]]()
     let noticed = finds ?? { library.finds(in: $0) }
     func lines(_ rec: Entry) -> [Recall.Line] {
@@ -263,7 +265,8 @@ nonisolated enum Evidence {
         rec.state == .ready && (window != nil ? inPeriod(rec) || (ahead && !commitments) : now.timeIntervalSince(rec.captured ?? rec.created) < 30 * 86_400)
       }
       let today = Calendar.current.startOfDay(for: now)
-      let topic = search.terms.filter { t in t.typed && !["ask", "asked", "need", "want", "owe", "week", "say", "agree", "promise", "do", "make", "give", "send", "bring", "get", "lately", "anyone", "still", "guy", "person", "people", "lady", "man", "woman", "stuff", "thing"].contains(t.word) && !search.people.contains { $0.lowercased().contains(t.word) } }
+      let topic = search.terms.filter { t in t.typed && !["ask", "asked", "need", "want", "owe", "week", "say", "agree", "promise", "do", "make", "give", "send", "bring", "get", "lately", "anyone", "still", "guy", "person", "people", "lady", "man", "woman", "stuff", "thing", "due", "deadline", "date", "day", "time", "coming", "next"].contains(t.word) && !search.people.contains { $0.lowercased().contains(t.word) } }
+      open = !commitments && topic.isEmpty && search.missing.isEmpty && search.people.isEmpty
       var ranked = [(find: Find, rec: Entry, score: Double)]()
       var onTopic = Set<String>()
       let mine = Finds.matches(asked.lowercased(), #"\b(?:owe|i (?:say|said|promised?|agreed?|told|offer(?:ed)?|commit(?:ted)?))\b"#)
@@ -305,16 +308,25 @@ nonisolated enum Evidence {
           let near = topic.isEmpty ? [] : stems(library.spans(of: rec.id).filter { abs($0.offset - f.offset) < 90 }.map(\.text).joined(separator: " "))
           let all = topic.isEmpty ? [] : heard(rec)
           var matched = 0.0
-          for t in topic { matched += about(t.word, in: itself) ? 3 : about(t.word, in: near) ? 2 : about(t.word, in: all) ? 1 : 0 }
+          var close = 0.0
+          for t in topic {
+            let place = about(t.word, in: itself) ? 3.0 : about(t.word, in: near) ? 2 : about(t.word, in: all) ? 1 : 0
+            matched += place
+            if place >= 2 { close += t.weight }
+          }
           score += matched + (search.recordings[rec.id] ?? 0) / max(1, search.recordings.values.max() ?? 1)
-          if !commitments, !topic.isEmpty, matched == 0 { continue }
+          // "When is my food handler card due" is not any date from a recording that says "card".
+          // "What's coming up": soonest first, whatever words it shares.
+          if open, let day = f.day { score = -day.timeIntervalSince(today) / 86_400 }
+          if !commitments, !open, topic.isEmpty, search.people.isEmpty { continue }
+          if !commitments, !topic.isEmpty, close < topic.map(\.weight).reduce(0, +) / 2 { continue }
           ranked.append((f, rec, score))
           if matched > 0 { onTopic.insert(f.id) }
         }
       }
       // "What did I agree to for robotics": once some are about it, the rest are not the answer.
       if !onTopic.isEmpty { ranked.removeAll { !onTopic.contains($0.find.id) } }
-      let limit = commitments ? budget * 6 / 10 : budget / 3
+      let limit = commitments || open ? budget * 6 / 10 : budget / 3
       for (f, rec, _) in ranked.sorted(by: { $0.score == $1.score ? ($0.rec.captured ?? $0.rec.created) > ($1.rec.captured ?? $1.rec.created) : $0.score > $1.score }).prefix(small ? 4 : 10) {
         let all = lines(rec)
         guard let i = all.firstIndex(where: { $0.id == f.line }), !covered.contains(f.line) else { continue }
@@ -328,7 +340,7 @@ nonisolated enum Evidence {
         }
         let day = f.day.flatMap { d in f.dayClear ? " · for " + d.formatted(.dateTime.weekday(.wide).month(.wide).day()) + (d < today ? " (past)" : "") : nil } ?? f.when.map { " · “\($0)”, exact day unclear" } ?? ""
         let text = near.map(Recall.render).joined(separator: "\n")
-        guard used + text.utf8.count <= limit else { break }
+        guard used + text.utf8.count <= limit else { continue }
         out.append(Context(id: f.line, kind: "span", text: text, label: rec.text, detail: what + day + " · " + when(rec, now: now),
                            shown: shown(rec, at: f.offset), focus: [f.context, f.text].compactMap { $0 }.joined(separator: " … ") + " (" + what.lowercasedFirst + day + ")"))
         covered.formUnion(near.map(\.id))
@@ -408,7 +420,7 @@ nonisolated enum Evidence {
     }
     for c in candidates.sorted(by: { $0.score == $1.score ? ($0.id, $0.line) < ($1.id, $1.line) : $0.score > $1.score }) where moments.count < 12 {
       // What was noticed answers these; one more passage is a safety net, and the rest is padding.
-      if commitments, !noticedIDs.isEmpty, moments.count > noticedIDs.count { break }
+      if !noticedIDs.isEmpty, open || moments.count > noticedIDs.count { break }
       guard let rec = library.entry(c.id), let all = cachedLines[c.id], taken[c.id]?.contains(where: { abs($0 - c.line) < 8 }) != true else { continue }
       taken[c.id, default: []].append(c.line)
       let r = max(0, c.line - 3)...min(all.count - 1, c.line + 8)
@@ -439,7 +451,7 @@ nonisolated enum Evidence {
       if added >= 6 { break }
     }
     let named = !search.people.isEmpty && search.terms.filter(\.typed).count <= search.people.count
-    let solid = !out.isEmpty && (search.coverage >= 0.5 || !extra.isEmpty && search.reach >= 0.5 || named || (commitments && out.contains { $0.focus != nil }) || (window != nil && !ids.isEmpty && search.missing.isEmpty))
+    let solid = !out.isEmpty && (search.coverage >= 0.5 || !extra.isEmpty && search.reach >= 0.5 || named || ((commitments || open) && out.contains { $0.focus != nil }) || (window != nil && !ids.isEmpty && search.missing.isEmpty))
     return Found(contexts: out, computed: ranked.computed, notes: notes, solid: solid, moments: moments, unheard: search.missing,
                  silent: window != nil && !library.recordings.contains(where: inPeriod),
                  far: !solid && !search.missing.isEmpty && search.related < 0.2)

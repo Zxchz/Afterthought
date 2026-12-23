@@ -20,7 +20,7 @@ nonisolated enum ProviderKind: String, Codable, CaseIterable, Identifiable, Send
   }
   var detail: String {
     switch self {
-    case .onDevice: "Apple Intelligence on this iPhone when available."
+    case .onDevice: "Shows the moments it heard. Private and free."
     case .privateCloud: "Apple Intelligence through Private Cloud Compute. Requires iOS 27."
     case .computer: "Ollama or LM Studio on your Mac or PC over Wi‑Fi."
     case .chatGPT: "Use your ChatGPT Go, Plus, Pro or Business plan. No API key or extra bill."

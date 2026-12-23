@@ -223,6 +223,12 @@ import Foundation
     let cited = PlainAnswer.settle("The cabin deposit is 200 dollars [1].", question: question, found: found)
     check(cited.text.contains("200 dollars [1]") && cited.citations.map(\.id) == ["s1"], "a cited, supported reply is shown", cited.text)
 
+    let theirs = PlainAnswer.settle("You said [1] the deposit is 200 dollars [1].", question: question, found: found)
+    check(theirs.text.hasPrefix("Someone said [1]"), "someone else's words are never credited to the owner", theirs.text)
+    let mine = [context("s2", "Priya: how much was it\nYou: the deposit is 200 dollars")]
+    let own = PlainAnswer.settle("You said the deposit is 200 dollars [1].", question: question, found: Evidence.Found(contexts: mine, computed: [:], moments: mine))
+    check(own.text.hasPrefix("You said"), "the owner's own words stay theirs", own.text)
+
     let empty = PlainAnswer.make(question, found: Evidence.Found(contexts: [], computed: [:]))
     check(empty.text == PlainAnswer.nothing && empty.used.isEmpty, "with no moments it says it couldn't find it", empty.text)
     let silent = PlainAnswer.make(question, found: Evidence.Found(contexts: [], computed: [:], silent: true))

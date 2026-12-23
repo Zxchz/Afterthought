@@ -33,7 +33,7 @@ nonisolated struct Search: Sendable {
     // "What's the rent" wants a figure; "price ceiling" on its own is a topic.
     if Finds.matches(q, #"\bhow much\b|\b(?:what|whats|what's|how)\b.*\b(?:price|cost|costs|rent|pay|owe|charge|quote)\b"#) { return .money }
     if Finds.matches(q, #"\b(?:code|passcode|password|pin|combo|combination|number|how many)\b"#) { return .code }
-    if Finds.matches(q, #"\bwhen\b|\bwhat (?:time|day)\b|\bhow long\b|\bdue\b|\bdeadline\b"#) { return .time }
+    if Finds.matches(q, #"\bwhen\b|\btime (?:for|of|does|do|is|did|was)\b|\b(?:time|when)\??$|\bwhat (?:time|day)\b|\bhow long\b|\bdue\b|\bdeadline\b"#) { return .time }
     if Finds.matches(q, #"\bwhere\b"#) { return .place }
     return .open
   }
@@ -112,7 +112,12 @@ nonisolated struct Search: Sendable {
       for t in hits.map(\.term) where name.contains(Search.stem(t.word)) { recordings[rec.id, default: 0] += t.weight * 1.5 }
       if !people.isEmpty {
         let theirs = library.spans(of: rec.id).filter { $0.speaker.map(people.contains) ?? false }
-        if !theirs.isEmpty { recordings[rec.id, default: 0] += log(1 + total) * (theirs.count > 3 ? 1.5 : 0.8) }
+        if !theirs.isEmpty {
+          recordings[rec.id, default: 0] += log(1 + total) * (theirs.count > 3 ? 1.5 : 0.8)
+        } else if let score = recordings[rec.id], !library.spans(of: rec.id).contains(where: { line in people.contains { Finds.words(line.text.lowercased()).contains($0.lowercased()) } }) {
+          // A question about Dev is not answered where Dev neither speaks nor comes up.
+          recordings[rec.id] = score * 0.3
+        }
       }
     }
 

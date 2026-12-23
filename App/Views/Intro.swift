@@ -792,7 +792,7 @@ private struct ReadyPage: View {
     if let problem = AppleModel.onDeviceProblem {
       list.append(Item(title: "Answers", detail: problem + " Search and answers in the recording’s own words still work.", symbol: "exclamationmark", tone: .caution))
     } else {
-      list.append(Item(title: "Answers", detail: "Apple Intelligence, on this iPhone", symbol: "checkmark", tone: .positive))
+      list.append(Item(title: "Answers", detail: "The moments it heard, on this iPhone", symbol: "checkmark", tone: .positive))
     }
     if let folder = store.folderName {
       list.append(Item(title: "Recordings", detail: "Watching “\(folder)”", symbol: "checkmark", tone: .positive))

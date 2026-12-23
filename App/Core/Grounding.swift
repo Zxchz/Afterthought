@@ -22,6 +22,29 @@ nonisolated enum Grounding {
     return Finds.words(text.lowercased()).count >= 3 ? text : nil
   }
 
+  /// Small models say "you said" about anything they read. When none of the moments a sentence cites
+  /// has the owner speaking, those words belong to someone else.
+  static func credited(_ reply: String, sources: [Citation], context: [Context], owner: String = "") -> String {
+    let claim = #"\b([Yy])ou( also| then)? (?:told me|(said|mentioned|explained|noted|described|asked|added|suggested))(?= |,|:)"#
+    let labels = ["You"] + (owner.isEmpty ? [] : [owner])
+    func owners(_ sentence: String) -> Bool {
+      let cited = digits(sentence.matches(of: #/\[([\d, ]+)\]/#).map { String($0.1) }.joined(separator: " "))
+        .compactMap { n in sources.indices.contains(n - 1) ? context.first { $0.id == sources[n - 1].id } : nil }
+      return (cited.isEmpty ? context : cited).contains { c in
+        c.kind != "span" || c.detail.contains("by you") || labels.contains { l in c.text.hasPrefix(l + ": ") || c.text.contains("\n" + l + ": ") || c.text.contains(" " + l + ": ") || c.text.contains("] " + l + ": ") }
+      }
+    }
+    return reply.components(separatedBy: "\n").map { line in
+      split(line).map { sentence in
+        guard sentence.range(of: claim, options: .regularExpression) != nil, !owners(sentence) else { return sentence }
+        var out = sentence.replacingOccurrences(of: #"\bYou( also| then)? told me\b"#, with: "Someone$1 said", options: .regularExpression)
+        out = out.replacingOccurrences(of: #"\byou( also| then)? told me\b"#, with: "someone$1 said", options: .regularExpression)
+        out = out.replacingOccurrences(of: #"\bYou( also| then)? (said|mentioned|explained|noted|described|asked|added|suggested)\b"#, with: "Someone$1 $2", options: .regularExpression)
+        return out.replacingOccurrences(of: #"\byou( also| then)? (said|mentioned|explained|noted|described|asked|added|suggested)\b"#, with: "someone$1 $2", options: .regularExpression)
+      }.joined()
+    }.joined(separator: "\n")
+  }
+
   private static func supported(_ sentence: String, known: Set<String>, figures: Set<Int>) -> Bool {
     let plain = sentence.replacingOccurrences(of: #"\[\d+\]"#, with: "", options: .regularExpression)
     guard digits(plain).allSatisfy(figures.contains) else { return false }
@@ -104,9 +127,9 @@ nonisolated enum Grounding {
 nonisolated extension PlainAnswer {
   /// Settles what to show for a model's reply: the supported part of it with its sources, or the
   /// closest moments when the model failed or nothing it said holds up.
-  static func settle(_ reply: String?, question: String, found: Evidence.Found, citations: [Citation]? = nil) -> (text: String, citations: [Citation]) {
+  static func settle(_ reply: String?, question: String, found: Evidence.Found, citations: [Citation]? = nil, owner: String = "") -> (text: String, citations: [Citation]) {
     let sources = citations ?? found.contexts.map(\.citation)
-    if let reply, let checked = Grounding.check(reply.trimmingCharacters(in: .whitespacesAndNewlines), question: question, context: found.contexts) {
+    if let reply, let checked = Grounding.check(reply.trimmingCharacters(in: .whitespacesAndNewlines), question: question, context: found.contexts).map({ Grounding.credited($0, sources: sources, context: found.contexts, owner: owner) }) {
       let (text, cited) = Guards.keepCited(checked, sources)
       // A claim about the owner's life with no source is a guess. Admitting it wasn't found is fine.
       if !cited.isEmpty || found.contexts.isEmpty || admitsAbsence(text) { return (text, cited) }

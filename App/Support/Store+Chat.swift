@@ -140,7 +140,7 @@ extension Store {
       seen.contexts = context + state.read
       let checkable = waiting.isEmpty && !reply.failed && !seen.contexts.isEmpty
       (reply.text, reply.citations) = checkable
-        ? PlainAnswer.settle(reply.text, question: ([prompt] + turns.map(\.text)).joined(separator: "\n"), found: seen, citations: reply.citations)
+        ? PlainAnswer.settle(reply.text, question: ([prompt] + turns.map(\.text)).joined(separator: "\n"), found: seen, citations: reply.citations, owner: ownerName ?? "")
         : Guards.keepCited(reply.text, reply.citations)
     }
     reply.actions = state.actions

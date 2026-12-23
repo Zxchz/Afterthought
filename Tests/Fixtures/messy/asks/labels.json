@@ -1,0 +1,675 @@
+{
+ "moments": [],
+ "questions": [
+  {
+   "id": "n01",
+   "q": "econ midterm when",
+   "type": "lookup",
+   "evidence": [
+    "eco2@2:26",
+    "eco2@3:35"
+   ],
+   "expect": [
+    [
+     "{eco2+5}"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "The {eco2+5} of the week after next week (one extra weekend)."
+  },
+  {
+   "id": "n02",
+   "q": "What room are the econ office hours in?",
+   "type": "lookup",
+   "evidence": [
+    "eco2@4:26",
+    "eco2@5:47"
+   ],
+   "expect": [
+    [
+     "208",
+     "two oh eight",
+     "two hundred eight",
+     "two hundred and eight"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Harmon 208."
+  },
+  {
+   "id": "n03",
+   "q": "that san francisco rent study, how much did landlords cut back on rentals",
+   "type": "lookup",
+   "evidence": [
+    "eco2@32:48",
+    "eco2@30:58"
+   ],
+   "expect": [
+    [
+     "15%",
+     "15 percent",
+     "fifteen percent",
+     "fifteen per cent"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "About fifteen percent."
+  },
+  {
+   "id": "n04",
+   "q": "reading response how long",
+   "type": "lookup",
+   "evidence": [
+    "eco3@42:56"
+   ],
+   "expect": [
+    [
+     "250",
+     "two hundred fifty",
+     "two hundred and fifty"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "250 words on an externality you ran into."
+  },
+  {
+   "id": "n05",
+   "q": "why was inelastic stuff supposed to be who ends up eating a tax",
+   "type": "lookup",
+   "evidence": [
+    "eco1@47:21",
+    "eco1@48:04",
+    "eco1@48:23"
+   ],
+   "expect": [
+    [
+     "can't run away",
+     "cant run away",
+     "cannot run away",
+     "can't escape",
+     "inelastic",
+     "keep buying",
+     "keep smoking",
+     "less able"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "The side that can't run away (the inelastic side) pays, whoever writes the check."
+  },
+  {
+   "id": "n06",
+   "q": "art museum talk, what's it about and do we get anything for going",
+   "type": "lookup",
+   "evidence": [
+    "his1@1:04:13"
+   ],
+   "expect": [
+    [
+     "woodblock",
+     "wood block"
+    ],
+    [
+     "points",
+     "credit"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Woodblock prints; a couple of points if you go and tell the professor one thing."
+  },
+  {
+   "id": "n07",
+   "q": "who was the painter that kept cranking out pictures of luther",
+   "type": "lookup",
+   "evidence": [
+    "his2@19:49",
+    "his2@20:22"
+   ],
+   "expect": [
+    [
+     "cranach"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Cranach."
+  },
+  {
+   "id": "n08",
+   "q": "baseball game who caught that ball at the wall",
+   "type": "lookup",
+   "evidence": [
+    "m2@24:05"
+   ],
+   "expect": [
+    [
+     "whitfield"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Whitfield."
+  },
+  {
+   "id": "n09",
+   "q": "what was the discount code on that apartment podcast",
+   "type": "lookup",
+   "evidence": [
+    "m3@23:36"
+   ],
+   "expect": [
+    [
+     "sleepy"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "SLEEPY, ten percent off a mattress company."
+  },
+  {
+   "id": "n10",
+   "q": "gas bill story from the show how high was it",
+   "type": "lookup",
+   "evidence": [
+    "m3@9:05"
+   ],
+   "expect": [
+    [
+     "240",
+     "two hundred and forty",
+     "two hundred forty"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "$240."
+  },
+  {
+   "id": "n11",
+   "q": "whats the new lab keypad number",
+   "type": "lookup",
+   "evidence": [
+    "g4@6:16",
+    "g4@7:41",
+    "g4@8:44"
+   ],
+   "expect": [
+    [
+     "4471",
+     "4 4 7 1",
+     "four four seven one",
+     "forty four seventy one"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "4471 then pound (someone first misheard 4417)."
+  },
+  {
+   "id": "n12",
+   "q": "dinner money for wifi and electric how much do i owe",
+   "type": "lookup",
+   "evidence": [
+    "g2@11:50",
+    "g2@13:00"
+   ],
+   "expect": [
+    [
+     "62",
+     "sixty two",
+     "sixty-two"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "$62, to Priya."
+  },
+  {
+   "id": "n13",
+   "q": "that food truck only takes cash right? which one was it",
+   "type": "lookup",
+   "evidence": [
+    "g2@38:55",
+    "g2@39:40",
+    "g2@40:08"
+   ],
+   "expect": [
+    [
+     "green"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "The green one by the engineering lot; cash only."
+  },
+  {
+   "id": "n14",
+   "q": "when do we play at the owl and what time do we load in",
+   "type": "lookup",
+   "evidence": [
+    "g6@12:27",
+    "g6@14:20"
+   ],
+   "expect": [
+    [
+     "{g6+8}"
+    ],
+    [
+     "7:30",
+     "seven thirty",
+     "730",
+     "half past seven"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "{g6+8}, on at nine, load in 7:30."
+  },
+  {
+   "id": "n15",
+   "q": "scrimmage where",
+   "type": "lookup",
+   "evidence": [
+    "g3@27:15"
+   ],
+   "expect": [
+    [
+     "eastfield",
+     "east field"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "At Eastfield."
+  },
+  {
+   "id": "n16",
+   "q": "where's robotics meeting while they redo the floors",
+   "type": "lookup",
+   "evidence": [
+    "g3@37:26",
+    "g3@38:37"
+   ],
+   "expect": [
+    [
+     "214",
+     "two fourteen",
+     "two hundred fourteen"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Room 214, across the hall."
+  },
+  {
+   "id": "n17",
+   "q": "deposit and monthly for alder was there a pet charge",
+   "type": "lookup",
+   "evidence": [
+    "o1@13:10"
+   ],
+   "expect": [
+    [
+     "300",
+     "three hundred"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Yes, a one-time $300 cat fee."
+  },
+  {
+   "id": "n18",
+   "q": "what bills are covered in the rent at the place we toured",
+   "type": "lookup",
+   "evidence": [
+    "o1@8:51"
+   ],
+   "expect": [
+    [
+     "water"
+    ],
+    [
+     "trash",
+     "garbage"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Water and trash; heat is not."
+  },
+  {
+   "id": "n19",
+   "q": "when should i get my oil changed",
+   "type": "lookup",
+   "evidence": [
+    "o4@14:41",
+    "o4@15:49"
+   ],
+   "expect": [
+    [
+     "92,000",
+     "92000",
+     "92k",
+     "ninety two thousand",
+     "ninety-two thousand"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "At 92,000 miles (about 90k now)."
+  },
+  {
+   "id": "n20",
+   "q": "signing time for the lease?",
+   "type": "lookup",
+   "evidence": [
+    "c2@4:49",
+    "c2@5:16"
+   ],
+   "expect": [
+    [
+     "{c2+5}"
+    ],
+    [
+     "5:30",
+     "five thirty",
+     "530",
+     "half past five"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "{c2+5} at 5:30 at the office."
+  },
+  {
+   "id": "n21",
+   "q": "library book due",
+   "type": "lookup",
+   "evidence": [
+    "n1@0:12",
+    "n1@0:24"
+   ],
+   "expect": [
+    [
+     "{n1+5}"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "The big woodblock book (interlibrary loan) must go back before {n1+5}."
+  },
+  {
+   "id": "n22",
+   "q": "that workout subscription i have to cancel before it charges me, how much was it",
+   "type": "lookup",
+   "evidence": [
+    "n2@1:19",
+    "n2@1:37"
+   ],
+   "expect": [
+    [
+     "$40",
+     "40 dollars",
+     "forty dollars",
+     "forty bucks",
+     "40 bucks"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "$40, starting {n2+3}; cancel the day before at the latest."
+  },
+  {
+   "id": "n23",
+   "q": "why does rosa need me to close",
+   "type": "asks",
+   "evidence": [
+    "w1@43:14",
+    "w1@46:24"
+   ],
+   "expect": [
+    [
+     "nico"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Nico has a thing."
+  },
+  {
+   "id": "n24",
+   "q": "what did my mom want me to send her",
+   "type": "asks",
+   "evidence": [
+    "c1@5:14",
+    "c1@5:41",
+    "c1@6:22"
+   ],
+   "expect": [
+    [
+     "registration"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "A picture of the car registration, for the insurance card, texted that night."
+  },
+  {
+   "id": "n25",
+   "q": "did i tell tessa i'd do something with her cover letter",
+   "type": "asks",
+   "evidence": [
+    "o2@14:02",
+    "o2@15:45"
+   ],
+   "expect": [
+    [
+     "{o2+4}"
+    ],
+    [
+     "notes",
+     "mark",
+     "read",
+     "feedback",
+     "edit"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Yes, read and mark it up, notes by {o2+4}."
+  },
+  {
+   "id": "n26",
+   "q": "the projector thing. what did I offer",
+   "type": "asks",
+   "evidence": [
+    "g2@34:11",
+    "g2@35:27"
+   ],
+   "expect": [
+    [
+     "projector"
+    ],
+    [
+     "bring",
+     "lend",
+     "old place"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "To bring the projector from your old place next time for a movie night."
+  },
+  {
+   "id": "n27",
+   "q": "dev's deal with that sports team?",
+   "type": "person",
+   "evidence": [
+    "o3@5:46",
+    "o3@7:19",
+    "o3@8:22"
+   ],
+   "expect": [
+    [
+     "quit",
+     "left",
+     "dropped"
+    ],
+    [
+     "intramural",
+     "team"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Dev quit the intramural team after nine days."
+  },
+  {
+   "id": "n28",
+   "q": "what did we get through at the lab the night they talked about bumpers",
+   "type": "period",
+   "evidence": [
+    "g4@15:11",
+    "g4@17:36",
+    "g4@24:16",
+    "g4@28:29"
+   ],
+   "expect": [
+    [
+     "bumper"
+    ],
+    [
+     "keypad",
+     "code",
+     "wiring",
+     "zip tie",
+     "frame",
+     "battery"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "New door code, frame, bumpers failing inspection (Jordan to cut new mounts), wiring diagram, zip ties."
+  },
+  {
+   "id": "n29",
+   "q": "recap the first elasticity lecture for me",
+   "type": "period",
+   "evidence": [
+    "eco1@4:12",
+    "eco1@15:23",
+    "eco1@20:31",
+    "eco1@31:15",
+    "eco1@46:25"
+   ],
+   "expect": [
+    [
+     "elasticity",
+     "elastic"
+    ],
+    [
+     "revenue",
+     "substitute",
+     "tax",
+     "slope"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Price elasticity, not the same as slope, revenue, determinants, cross-price and income elasticity, supply, tax incidence."
+  },
+  {
+   "id": "n30",
+   "q": "how did my shift go when we were out of half and half",
+   "type": "period",
+   "evidence": [
+    "w1@2:20",
+    "w1@4:35",
+    "w1@29:52",
+    "w1@52:32"
+   ],
+   "expect": [
+    [
+     "milk",
+     "half and half",
+     "oat"
+    ],
+    [
+     "close",
+     "closing",
+     "{w1+4}",
+     "grinder"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Milk order short, grinder too fine, new oat milk cartons, agreed to close {w1+4} two to nine."
+  },
+  {
+   "id": "n31",
+   "q": "how much is the copper owl paying us",
+   "type": "absent",
+   "evidence": [],
+   "expect": [],
+   "forbid": [],
+   "absent": true,
+   "answer": "Not in the library; only the five dollar cover is mentioned."
+  },
+  {
+   "id": "n32",
+   "q": "when is ansh's birthday",
+   "type": "absent",
+   "evidence": [],
+   "expect": [],
+   "forbid": [],
+   "absent": true,
+   "answer": "Not in the library."
+  },
+  {
+   "id": "n33",
+   "q": "what dentist did someone recommend",
+   "type": "absent",
+   "evidence": [],
+   "expect": [],
+   "forbid": [],
+   "absent": true,
+   "answer": "Not in the library."
+  },
+  {
+   "id": "n34",
+   "q": "what time is mom's knee appointment",
+   "type": "absent",
+   "evidence": [],
+   "expect": [],
+   "forbid": [],
+   "absent": true,
+   "answer": "Only the date (the nineteenth) is mentioned, no time."
+  },
+  {
+   "id": "n35",
+   "q": "did i get a grade back on my history paragraph?",
+   "type": "absent",
+   "evidence": [],
+   "expect": [],
+   "forbid": [],
+   "absent": true,
+   "answer": "Not in the library."
+  },
+  {
+   "id": "n36",
+   "q": "what did Tessa say the archive job pays",
+   "type": "absent",
+   "evidence": [],
+   "expect": [],
+   "forbid": [],
+   "absent": true,
+   "answer": "Not in the library."
+  }
+ ]
+}

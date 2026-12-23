@@ -240,7 +240,7 @@ struct IntelligenceView: View {
   var body: some View {
     Form {
       Section {
-        Text("On this iPhone is recommended. Search and reminders work without a model.")
+        Text("On this iPhone, answers are the moments it heard, and nothing leaves. A cloud model writes an answer from them.")
           .font(Typeface.callout)
         ForEach(ProviderKind.allCases.filter { $0 != .privateCloud && ($0 == .onDevice || $0 == config.kind || advanced) }) { k in
           Button {
