@@ -133,7 +133,6 @@ extension Store {
         for m in movedMessages { try vault.put(m) }
       }
       vectors = [:]
-      briefCache[recording.id] = nil
       try reload()
     } catch {
       self.error = error.localizedDescription
@@ -144,6 +143,7 @@ extension Store {
     if let saved = entry(recording.id) {
       await organize(saved, force: true)
       refreshPeople(in: saved.id)
+      await refreshFinds()
     }
     return true
   }

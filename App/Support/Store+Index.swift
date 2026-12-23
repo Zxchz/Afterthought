@@ -7,7 +7,6 @@ struct Derived {
   var spans: [String: [Entry]]?
   var attention: [Entry]?
   var items: [Entry]?
-  var recentTopics: [Topic]?
   var topicsByRecording: [String: [Topic]]?
   var chats: [Conversation]?
   var people: [Person]?
@@ -18,12 +17,10 @@ struct Derived {
     spans = nil
     attention = nil
     items = nil
-    recentTopics = nil
     people = nil
     libraryDays = nil
   }
   mutating func topicsChanged() {
-    recentTopics = nil
     topicsByRecording = nil
     people = nil
     libraryDays = nil
@@ -76,28 +73,19 @@ extension Store {
     return list
   }
 
+  /// Changes the owner asked for that still need them. Requests an earlier version drafted from
+  /// recordings are kept in History and never counted.
   var attention: [Entry] {
     _ = rows
     if let cached = derived.attention { return cached }
     let priority: [Stage: Int] = [.checking: 0, .blocked: 1, .review: 2, .queued: 3]
     let list = rows.filter {
       ($0.kind == .task || $0.kind == .action)
-        && [.review, .queued, .checking, .blocked].contains($0.state)
+        && [.review, .queued, .checking, .blocked].contains($0.state) && !$0.unasked
     }.sorted {
       (priority[$0.state] ?? 4, $0.created) < (priority[$1.state] ?? 4, $1.created)
     }
     derived.attention = list
-    return list
-  }
-
-  /// The four most recent conversations for Home.
-  var recentTopics: [Topic] {
-    _ = rows
-    _ = topics
-    if let cached = derived.recentTopics { return cached }
-    let dated = topics.map { ($0, date(of: $0)) }
-    let list = Array(dated.sorted { $0.1 > $1.1 }.prefix(4).map(\.0))
-    derived.recentTopics = list
     return list
   }
 
@@ -136,20 +124,7 @@ extension Store {
     return await withTaskCancellationHandler { await work.value } onCancel: { work.cancel() }
   }
 
-  func canReview(_ memory: Memory) -> Bool {
-    guard memory.reviewable else { return false }
-    guard memory.effectiveBasis == .summarized else { return true }
-    return memory.sources.contains { source in
-      guard let id = source.entry, let span = entry(id), span.kind == .span else { return false }
-      return isOwner(span.speaker)
-    }
-  }
-
-  var suggestedMemories: Int {
-    memories.filter(canReview).count
-  }
-
-  /// Chats, most recently updated first, for the drawer.
+  /// Chats, most recently updated first.
   var chats: [Conversation] {
     _ = conversations
     if let cached = derived.chats { return cached }

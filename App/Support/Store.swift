@@ -18,8 +18,12 @@ import SwiftUI
   /// The conversations the last Reorganize replaced, until the owner undoes it or leaves.
   var organizeUndo: OrganizeUndo?
   @ObservationIgnored var derived = Derived()
-  /// Recording briefs by recording, with the transcript signature they were made from.
-  @ObservationIgnored var briefCache = [String: (key: Int, brief: Brief.Result?)]()
+  /// What each recording holds, with the transcript signature it was read from. See Store+Finds.
+  /// Words that tell untitled recordings apart, worked out when the library changes.
+  var mentions = [String: [String]]()
+  @ObservationIgnored var found = [String: (key: Int, finds: [Find])]()
+  /// Finds still worth showing, best first. The first screen shows one.
+  var currentFinds = [Find]()
   /// Changes with every committed change to entries or conversations. Keys search work.
   var revision = 0
 
@@ -51,7 +55,6 @@ import SwiftUI
   /// Progress of the hidden "Reprocess all recordings" run. See Store+Reprocess.swift.
   var reprocessing: (done: Int, total: Int)?
   @ObservationIgnored var reprocessTask: Task<Void, Never>?
-  var memoryScanProgress: String?
   var checkingLibraryVoices = false
   var voiceQueue = UserDefaults.standard.stringArray(forKey: "voices.queue") ?? [] {
     didSet { UserDefaults.standard.set(voiceQueue, forKey: "voices.queue") }
@@ -80,8 +83,6 @@ import SwiftUI
   /// Evidence each reply read, kept for the Debug answer report only.
   @ObservationIgnored var debugContext = [String: [Context]]()
   #endif
-  /// A chat another screen asked to open, such as "Ask Memo about Alex". Root consumes it.
-  var requestedChat: String?
   var provider = ProviderConfig.current
   var folderStatus: String?
   var folderPaused = UserDefaults.standard.bool(forKey: "folder.paused") {
@@ -91,6 +92,8 @@ import SwiftUI
     didSet { UserDefaults.standard.set(plaudID, forKey: "plaud.connection") }
   }
   var checkingPlaud = false
+  /// Passing trouble by connection, found by trying and never saved. See `health(_:)`.
+  var trouble = [String: Health]()
   var plaudStatus: String?
   var checkingFolder = false
   var folderGeneration = 0
@@ -159,6 +162,7 @@ import SwiftUI
           for k in ProviderKind.allCases { UserDefaults.standard.removeObject(forKey: "profile." + k.rawValue) }
           UserDefaults.standard.set(false, forKey: "voices.enabled")
           UserDefaults.standard.removeObject(forKey: Store.wearerHintsKey)
+          UserDefaults.standard.removeObject(forKey: Store.shownKey)
           try? Access.clear()
           Secrets.removeAll()
         }
@@ -225,7 +229,7 @@ import SwiftUI
     scheduleBackup(onOpen: true)
     // Let the first usable frame and the first tap through before optional work starts.
     await Task.yield()
-    Task { await backfillMemories() }
+    Task { await refreshFinds() }
     #if DEBUG
     Task { await speakerReportIfRequested() }
     Task { await answerReportIfRequested() }
@@ -547,7 +551,7 @@ import SwiftUI
   @discardableResult
   func ingest(_ url: URL, origin: String = "Imported", captured: Date? = nil,
               inbox: InboxFile? = nil, generation: Int? = nil, matching: String? = nil, plaudSource: Connection? = nil,
-              importKey: String? = nil, batched: Bool = false) async -> ImportOutcome {
+              importKey: String? = nil, title: String? = nil, batched: Bool = false) async -> ImportOutcome {
     guard !restoring, !copying, !recording, canProcess else {
       if inbox == nil { pendingURLs.append(url); notice = "Waiting for the current recording to finish." }
       return .deferred
@@ -563,12 +567,12 @@ import SwiftUI
       }
       if let matching, entry(matching)?.digest != e.digest { throw Issue.audio }
       guard canProcess else { return .deferred }
-      if let plaudSource, plaudID != plaudSource.id || plaudConnection != plaudSource { return .deferred }
+      if let plaudSource, plaudID != plaudSource.id || plaudConnection?.id != plaudSource.id { return .deferred }
       if let captured { e.captured = captured }
       e.importKey = importKey
       let name = url.deletingPathExtension().lastPathComponent
-      e.text = plaudSource != nil || url == capture || name.range(of: #"^NotePin-[a-f0-9]{32}$"#, options: .regularExpression) != nil
-        ? "Recording" : Store.title(for: name, captured: e.captured)
+      e.text = title ?? (plaudSource != nil || url == capture || name.range(of: #"^NotePin-[a-f0-9]{32}$"#, options: .regularExpression) != nil
+        ? "Recording" : Store.title(for: name, captured: e.captured))
       if var existing = rows.first(where: { $0.kind == .recording && $0.digest == e.digest }) {
         if inbox == nil && file(existing).map({ FileManager.default.fileExists(atPath: $0.path) }) != true {
           existing.evidence = e.evidence
@@ -710,29 +714,21 @@ import SwiftUI
     held.contains(id) || (batchPaused && batch?.pending.contains(id) == true)
   }
 
-  /// Speaker labels, request candidates, rules, memories and an optional summary.
+  /// Speaker labels, conversations and an optional summary.
   func afterTranscript(_ recording: Entry) async {
     if UserDefaults.standard.bool(forKey: "voices.enabled"), let url = file(recording) {
       stage = "Identifying speakers"
       await label(recording, url: url)
     }
     guard canProcess else { return }
-    stage = "Finding requests"
-    let spans = spans(of: recording)
-    // Heard requests are suggestions only. Nothing a recording says acts on its own.
-    let found = Review.suggestions(spans, prior: [], source: recording.id).map(defaultDestination)
+    // Nothing a recording says acts on its own, and nothing it says waits for an answer.
     guard var complete = entry(recording.id) else { return }
     complete.state = .ready
-    guard commit([complete] + found) else { return }
-    stage = "Remembering"
-    if let fresh = entry(recording.id), MemoryScan.pending(fresh) {
-      saveMemoryScan(fresh, candidates: MemoryScan.candidates(fresh, spans: spans, ownerName: ownerName))
-    } else {
-      extractMemories(recording, spans: spans)
-    }
+    guard commit([complete]) else { return }
     stage = "Organizing conversations"
     await organize(recording)
     await enrich(recording)
+    await refreshFinds()
     releaseTranscribedAudio()
   }
 
@@ -806,21 +802,6 @@ import SwiftUI
     queueVoiceChecks()
   }
 
-  /// A request no rule claimed goes to TickTick only when it's connected; otherwise to Reminders,
-  /// which every iPhone has. Either way it waits for approval.
-  private func defaultDestination(_ s: Entry) -> Entry {
-    guard s.kind == .task, Access.read() == nil else { return s }
-    var e = s
-    e.kind = .action
-    e.project = nil
-    e.connector = "apple"
-    e.tool = "create_reminder"
-    var args: [String: Any] = ["title": s.text]
-    if let due = s.due { args["due"] = ISO8601DateFormatter().string(from: due) }
-    e.arguments = Store.json(args)
-    return e
-  }
-
   func runsToday(_ rule: Rule) -> Int {
     rows.filter { $0.rule == rule.id && $0.automatic == true && Calendar.current.isDateInToday($0.created) }.count
   }
@@ -875,7 +856,6 @@ import SwiftUI
       e.hasMeaningfulTitle else { return }
     var copy = e
     if e.isServerAction {
-      guard connected else { error = "Connect to the internet before approving this app request."; return }
       copy.checked = Date()
     }
     copy.state = .queued
@@ -977,7 +957,7 @@ import SwiftUI
           guard item.state == .queued else { continue }
           guard connections.contains(where: { $0.kind == .apple && $0.enabled && $0.tools.contains { $0.name == item.tool && $0.permission != .off && !$0.changed } }) else {
             item.state = .blocked
-            item.result = "Afterthought isn’t allowed to do this in Apps. Turn it on in Apps, then review again."
+            item.result = "Afterthought isn’t allowed to do this. Turn it on in Settings, then review again."
             commit([item])
             continue
           }
@@ -1034,55 +1014,65 @@ import SwiftUI
           }
         case (.action, let c?):
           // Generic connectors: one attempt. A lost reply leaves the row in Needs verification.
-          guard item.state == .queued, connected else { continue }
+          // Approved while offline or while the service was down, it waits; see `Delivery.standing`.
+          guard item.state == .queued else { continue }
+          func back(_ why: String) {
+            item.state = .review
+            item.checked = nil
+            item.reason = why
+            commit([item])
+          }
+          guard Delivery.stands(item.checked) else { back("This waited too long to send. Check it and approve it again."); continue }
+          guard connected else { continue }
           guard let conn = connections.first(where: { $0.id == c && $0.enabled && $0.useInChat }),
-            let tool = conn.tools.first(where: { $0.name == item.tool && !$0.changed && $0.permission != .off }),
-            tool.digest == item.digest, let approved = item.checked, (-300...0).contains(approved.timeIntervalSinceNow)
+            let tool = conn.tools.first(where: { $0.name == item.tool && !$0.changed && $0.permission != .off }), tool.digest == item.digest
           else {
             item.state = .blocked
-            item.result = "Access, tool definition or approval changed. Make a fresh request."
+            item.result = "Not sent. What this app can do has changed. Ask again to prepare it fresh."
             commit([item])
             continue
           }
-          let remoteTools = try await client(conn).tools()
-          guard connections.contains(conn), canProcess, entry(item.id) == item, (-300...0).contains(approved.timeIntervalSinceNow),
-            remoteTools.filter({ $0.name == tool.name }).map(\.digest) == [tool.digest] else {
+          let remoteTools: [RemoteTool]
+          do { remoteTools = try await using(conn) { try await $0.tools() } } catch {
+            // Nothing was sent. Passing trouble keeps it queued; the rest goes back to the owner.
+            let state = Health.from(error)
+            if state.needsOwner, let fresh = entry(item.id), fresh.state == .queued {
+              item = fresh
+              item.state = .blocked
+              item.result = "Not sent. \(conn.name): \(state.text.prefix(1).lowercased() + state.text.dropFirst())."
+              commit([item])
+            }
+            continue
+          }
+          guard canProcess, entry(item.id) == item else { continue }
+          guard remoteTools.filter({ $0.name == tool.name }).map(\.digest) == [tool.digest] else {
             item.state = .blocked
-            item.result = "Tool changed. Refresh it in Apps and make a new request."
+            item.result = "Not sent. \(conn.name) changed what this does. Ask again to prepare it fresh."
             commit([item])
             continue
           }
           item = try vault.claim(item)
           adopt(item)
           do {
-            let out = try await client(conn).call(item.tool ?? "", arguments: item.arguments ?? "{}")
+            let out = try await using(conn) { try await $0.call(item.tool ?? "", arguments: item.arguments ?? "{}") }
             item.state = out.isError ? .checking : .submitted
             let sanitized = out.text.replacingOccurrences(of: #"https?://[^\s"<>]+"#, with: "[link omitted]", options: .regularExpression)
             item.result = String(sanitized.prefix(2000))
             item.checked = Date()
-          } catch let e as MCPError {
-            if case .http(let code) = e, [400, 401, 403, 404, 405, 422].contains(code) {
+          } catch {
+            switch Delivery.from(error, name: conn.name) {
+            case .notSent(let why):
               item.state = .blocked
-              item.result = e.localizedDescription
-            } else if case .unauthorized = e {
-              item.state = .blocked
-              item.result = "Sign in to \(conn.name) again."
-            } else {
+              item.result = why
+            case .unknown:
               item.result = "No reply. It may or may not have happened. Check \(conn.name) before trying again."
             }
-          } catch {
-            item.result = "No reply. It may or may not have happened. Check \(conn.name) before trying again."
           }
           commit([item])
         default: continue
         }
       } catch {
         try? reload()
-        if var fresh = entry(row.id), fresh.state == .queued, fresh.connector != "apple", fresh.kind == .action {
-          fresh.state = .blocked
-          fresh.result = "Couldn’t validate access. Refresh the app connection."
-          commit([fresh])
-        }
       }
     }
   }
@@ -1179,13 +1169,15 @@ import SwiftUI
     catch { self.error = "Couldn’t erase the library. Unlock the phone and try again."; start(); return }
     Secrets.removeAll()
     try? Access.clear()
-    for k in ["folder", "folder.name", "folder.seen", "folder.fingerprints", "alias", "provider", "onboarded", "voices.enabled", Store.wearerHintsKey, "name", "summaries.off", "keep"] {
+    for k in ["folder", "folder.name", "folder.seen", "folder.fingerprints", "alias", "provider", "onboarded", "voices.enabled", Store.wearerHintsKey, Store.shownKey, "name", "summaries.off", "keep"] {
       UserDefaults.standard.removeObject(forKey: k)
     }
     clients = [:]
     for k in ProviderKind.allCases { UserDefaults.standard.removeObject(forKey: "profile." + k.rawValue) }
     provider = ProviderConfig()
-    briefCache = [:]
+    found = [:]
+    mentions = [:]
+    currentFinds = []
     rows = []
     memories = []
     conversations = []

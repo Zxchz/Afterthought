@@ -3,28 +3,28 @@ import SwiftUI
 
 // MARK: Activity
 
-/// The outbox, readable: what needs you, what is waiting, suggestions, and what is done and checked.
+/// What was sent to other apps, and how it went. Nothing here has to be cleared.
 struct ActivityView: View {
   @Environment(Store.self) private var store
   @State private var showVerified = false
+  @State private var showOld = false
 
   var body: some View {
     let actions = store.rows.filter { $0.kind == .task || $0.kind == .action }
     let open = store.attention
     let needs = open.filter { $0.state == .blocked || $0.state == .checking }
-    let suggestions = open.filter { $0.state == .review && $0.connector == "memory" }
-    let pending = open.filter { ($0.state == .review && $0.connector != "memory") || $0.state == .queued }
+    let pending = open.filter { $0.state == .review || $0.state == .queued }
+    let old = store.rows.filter { ($0.kind == .task || $0.kind == .action) && $0.unasked }.sorted { $0.created > $1.created }
     let finished = actions.filter { ![.review, .queued, .checking, .blocked].contains($0.state) }.sorted { $0.created > $1.created }
     let verified = Array(finished.filter { $0.state == .verified }.prefix(40))
     let recent = Array(finished.filter { $0.state != .verified }.prefix(20))
     let paused = store.rows.filter {
       $0.kind == .recording && $0.evidence != nil && ($0.state == .failed || $0.state == .processing) && store.scanning != $0.id
     }
-    let source = [store.importLine, store.plaudStatus, store.folderStatus].compactMap { $0 }.first
     ScrollView {
       LazyVStack(alignment: .leading, spacing: Space.s) {
-        if open.isEmpty && finished.isEmpty && paused.isEmpty && source == nil {
-          Quiet(title: "Nothing to do", message: "Requests Afterthought prepares appear here until they’re done and checked.")
+        if open.isEmpty && finished.isEmpty && paused.isEmpty && old.isEmpty {
+          Quiet(title: "Nothing sent yet", message: "Reminders and events you approve are listed here, with whether they arrived.")
         }
         if !paused.isEmpty || !needs.isEmpty {
           SectionLabel("Needs attention").padding(.top, Space.xs)
@@ -32,7 +32,7 @@ struct ActivityView: View {
             HStack(alignment: .firstTextBaseline, spacing: Space.s) {
               NavigationLink(value: Route.recording(e.id)) {
                 VStack(alignment: .leading, spacing: 3) {
-                  Text(e.text).font(Typeface.body).foregroundStyle(Palette.ink).lineLimit(2)
+                  Text(store.title(of: e)).font(Typeface.body).foregroundStyle(Palette.ink).lineLimit(2)
                   Status(text: "Transcription paused at \(e.stamp)", symbol: "pause.circle", tone: .caution)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -48,13 +48,9 @@ struct ActivityView: View {
           ForEach(needs) { e in ActionCard(id: e.id).transition(.opacity) }
         }
         if !pending.isEmpty {
-          SectionLabel("Pending").padding(.top, Space.l)
+          SectionLabel("Not sent yet").padding(.top, Space.l)
           // Only the card that changes fades; the rows around it stay still.
           ForEach(pending) { e in ActionCard(id: e.id).transition(.opacity) }
-        }
-        if !suggestions.isEmpty {
-          SectionLabel("Suggestions").padding(.top, Space.l)
-          ForEach(suggestions) { e in ActionCard(id: e.id).transition(.opacity) }
         }
         if !verified.isEmpty {
           DisclosureGroup(isExpanded: $showVerified) {
@@ -68,9 +64,13 @@ struct ActivityView: View {
           SectionLabel("Recent").padding(.top, Space.l)
           ForEach(recent) { row($0) }
         }
-        if let source {
-          SectionLabel("Source check").padding(.top, Space.l)
-          Text(source).font(Typeface.callout).foregroundStyle(Palette.secondary)
+        if !old.isEmpty {
+          DisclosureGroup(isExpanded: $showOld) {
+            ForEach(old) { row($0) }
+          } label: {
+            SectionLabel("Requests an earlier version guessed · \(old.count)")
+          }
+          .padding(.top, Space.l)
         }
       }
       .padding(.horizontal, Space.page)
@@ -78,7 +78,7 @@ struct ActivityView: View {
     }
     .canvas()
     .refreshable { await store.drain() }
-    .navigationTitle("Activity")
+    .navigationTitle("History")
     .navigationBarTitleDisplayMode(.inline)
   }
 
@@ -144,7 +144,7 @@ struct ActionView: View {
               Text("“\(quote)”").foregroundStyle(Palette.secondary)
               if let src = e.source, let rec = store.entry(src) {
                 NavigationLink(value: Route.passage(rec.id, e.offset)) {
-                  Text(rec.text + " · " + e.stamp).font(Typeface.callout)
+                  Text(store.title(of: rec) + " · " + e.stamp).font(Typeface.callout)
                 }
               }
             }
@@ -157,7 +157,7 @@ struct ActionView: View {
               if let access = Access.read() {
                 Text(access.project.name)
               } else {
-                NavigationLink("Connect TickTick", value: Route.apps)
+                Text("TickTick isn’t connected.").foregroundStyle(Palette.secondary)
               }
             }
           }

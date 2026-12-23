@@ -29,62 +29,67 @@ extension Store {
     let p = provider
     let small = p.kind == .onDevice
     if localReply(prompt, history: history, into: &reply) { finish(reply); return }
-    // No model: answer from the library itself instead of failing. Search works without a model.
-    if !modelReady {
+    let shared = ConversationIntent.contextAllowed(local: !p.kind.leavesDevice, sharing: p.shareContext)
+    // No model, or one that isn't allowed to see the library: show the closest moments themselves.
+    // A model that sees nothing would only say it found nothing.
+    if !modelReady || !shared {
       let found = await retrieve(prompt, budget: 4_000, question: prompt)
       guard canProcess, !Task.isCancelled, thinking == reply.id, provider == p else { return }
-      let top = Array(found.filter { $0.kind != "chat" }.prefix(3))
-      reply.citations = top.map(\.citation)
-      let fix = p.kind == .onDevice ? (AppleModel.onDeviceProblem ?? "Afterthought’s model isn’t available right now.") : "Afterthought’s model isn’t available right now."
-      reply.text = top.isEmpty
-        ? "I couldn’t find that in your recordings or memories. " + fix
-        : "Here’s what I found. " + fix + "\n\n" + top.enumerated().map { "• " + String($0.element.text.prefix(220)) + " [\($0.offset + 1)]" }.joined(separator: "\n")
-      reply.provider = p.label
+      let answer = PlainAnswer.make(prompt, found: found)
+      reply.citations = answer.used.map(\.citation)
+      reply.text = answer.text
       finish(reply)
       return
     }
-    let shared = ConversationIntent.contextAllowed(local: !p.kind.leavesDevice, sharing: p.shareContext)
-    let person = shared ? conversations.first { $0.id == reply.conversation }?.person : nil
+    let person = conversations.first { $0.id == reply.conversation }?.person
     var context = [Context]()
-    var recent = [Message]()
-    if shared {
-      let prefetched = await prefetch(prompt)
-      guard canProcess, !Task.isCancelled, thinking == reply.id, provider == p else { return }
-      let previousIDs = Set(history.map(\.id))
-      let live = thread(reply.conversation).filter { previousIDs.contains($0.id) }
-      recent = ConversationIntent.recent(live, small: small)
-      let expanded = MemoRecall.query(prompt, history: live)
-      let query = person.map { $0 + " " + expanded } ?? expanded
-      let related = MemoRecall.olderOwnerTurns(live, query: query, small: small).map { turn in
-        Context(id: turn.id, kind: "chat", text: String(turn.text.prefix(small ? 340 : 700)),
-                label: "Earlier in this chat", detail: "Owner message · " + turn.created.formatted(date: .abbreviated, time: .shortened))
-      }
-      let references: [Context]
-      if MemoRecall.followsUp(prompt), let last = live.last(where: { $0.role == .assistant }), !last.failed {
-        references = last.citations.prefix(3).compactMap { self.context($0.id) }
-      } else {
-        references = []
-      }
-      let total = Store.evidenceBudget(p.kind)
-      let matched = await retrieve(query, budget: total * 3 / 4, question: prompt)
-      guard canProcess, !Task.isCancelled, thinking == reply.id, provider == p else { return }
-      let focused = person.map { focus(on: $0, budget: small ? 450 : 1_200) } ?? []
-      let candidates = prefetched + Array(references.prefix(1)) + matched + related
-        + focused + references + (Evidence.wantsProfile(prompt) ? profile(limit: small ? 2 : 4, excluding: []) : [])
-      var remaining = total
-      var seen = Set<String>()
-      for candidate in candidates {
-        let cost = candidate.detail.utf8.count + candidate.text.utf8.count + 40
-        guard remaining >= cost, seen.insert(candidate.id).inserted else { continue }
-        context.append(candidate)
-        remaining -= cost
-      }
+    var moments = false
+    let prefetched = await prefetch(prompt)
+    guard canProcess, !Task.isCancelled, thinking == reply.id, provider == p else { return }
+    let previousIDs = Set(history.map(\.id))
+    let live = thread(reply.conversation).filter { previousIDs.contains($0.id) }
+    let recent = ConversationIntent.recent(live, small: small)
+    let expanded = MemoRecall.query(prompt, history: live)
+    let query = person.map { $0 + " " + expanded } ?? expanded
+    let related = MemoRecall.olderOwnerTurns(live, query: query, small: small).map { turn in
+      Context(id: turn.id, kind: "chat", text: String(turn.text.prefix(small ? 340 : 700)),
+              label: "Earlier in this chat", detail: "Owner message · " + turn.created.formatted(date: .abbreviated, time: .shortened))
+    }
+    let references: [Context]
+    if MemoRecall.followsUp(prompt), let last = live.last(where: { $0.role == .assistant }), !last.failed {
+      references = last.citations.prefix(3).compactMap { self.context($0.id) }
+    } else {
+      references = []
+    }
+    let total = Store.evidenceBudget(p.kind)
+    let evidence = await retrieve(query, budget: total * 3 / 4, question: prompt, rephrase: true)
+    let matched = evidence.contexts
+    guard canProcess, !Task.isCancelled, thinking == reply.id, provider == p else { return }
+    let focused = person.map { focus(on: $0, budget: small ? 450 : 1_200) } ?? []
+    let candidates = prefetched + Array(references.prefix(1)) + matched + related
+      + focused + references + (Evidence.wantsProfile(prompt) ? profile(limit: small ? 2 : 4, excluding: []) : [])
+    var remaining = total
+    var seen = Set<String>()
+    for candidate in candidates {
+      let cost = candidate.detail.utf8.count + candidate.text.utf8.count + 40
+      guard remaining >= cost, seen.insert(candidate.id).inserted else { continue }
+      context.append(candidate)
+      remaining -= cost
     }
     guard canProcess, !Task.isCancelled, thinking == reply.id, provider == p else { return }
+    let tools = toolset(for: prompt, limit: small ? 4 : 10)
+    // The on-device model garbles who said what, so it retells only gists, days and advice. For
+    // anything else the words themselves are the answer.
+    if small, person == nil, !context.contains(where: { $0.kind == "app" }), !PlainAnswer.asksForChange(prompt), !(evidence.solid && PlainAnswer.retells(prompt)) {
+      let answer = PlainAnswer.make(prompt, found: evidence)
+      reply.citations = answer.used.map(\.citation)
+      reply.text = answer.text
+      finish(reply)
+      return
+    }
     #if DEBUG
     debugContext[reply.id] = context
     #endif
-    let tools = shared ? toolset(for: prompt, limit: small ? 4 : 10) : []
     let turns: [Turn] = recent.map {
       Turn(role: $0.role == .user ? .user : .assistant, text: String($0.text.prefix(small ? 360 : 1000)))
     }
@@ -94,7 +99,7 @@ extension Store {
     let state = ToolState()
     state.citations = context.map(\.citation)
     state.provider = p
-    let request = Prompts.memoRequest(prompt, context: context)
+    let request = Prompts.memoRequest(prompt, context: context, notes: evidence.notes)
     do {
       let text = try await model.run(
         system: system, history: turns, prompt: request, tools: tools.map(\.tool),
@@ -108,11 +113,13 @@ extension Store {
       if reply.text.isEmpty { reply.text = "Ready for your approval." }
     } catch {
       reply.failed = true
-      reply.text = (error as? ModelError)?.localizedDescription ?? "Afterthought couldn’t get a reply. Check Intelligence or try again."
-      if !context.isEmpty {
-        reply.text += "\n\nClosest matches\n" + context.prefix(3).enumerated().map {
-          "• " + String($0.element.text.prefix(180)) + " [\($0.offset + 1)]"
-        }.joined(separator: "\n")
+      reply.text = (error as? ModelError)?.localizedDescription ?? "\(p.kind.name) didn’t answer."
+      // The moments are still here, so the question isn't wasted.
+      if !evidence.contexts.isEmpty || !evidence.moments.isEmpty {
+        let answer = PlainAnswer.make(prompt, found: evidence)
+        reply.text += "\n\n" + answer.text
+        state.citations = answer.used.map(\.citation)
+        moments = true
       }
     }
     guard !Task.isCancelled, thinking == reply.id, provider == p else { return }
@@ -126,9 +133,16 @@ extension Store {
         : "I’ve prepared \(waiting.count) changes. Approve the ones you want below."
     }
     if waiting.isEmpty && !reply.failed && Guards.unquoted(reply.text).range(of: #"(?i)\b(?:i(?:’ve|'ve| have)? (?:sent|added|scheduled|created|deleted|saved|updated|booked)|it(?:’s|'s| is) (?:in|on) your (?:calendar|list|reminders))\b"#, options: .regularExpression) != nil {
-      reply.text = "I don’t have a verified receipt for that change. Check Activity before trying again."
+      reply.text = "I can’t confirm that change happened. Check History in Settings before trying again."
     }
-    (reply.text, reply.citations) = Guards.keepCited(reply.text, reply.citations)
+    if !moments {
+      var seen = evidence
+      seen.contexts = context + state.read
+      let checkable = waiting.isEmpty && !reply.failed && !seen.contexts.isEmpty
+      (reply.text, reply.citations) = checkable
+        ? PlainAnswer.settle(reply.text, question: ([prompt] + turns.map(\.text)).joined(separator: "\n"), found: seen, citations: reply.citations)
+        : Guards.keepCited(reply.text, reply.citations)
+    }
     reply.actions = state.actions
     reply.used = state.used
     reply.provider = p.label
@@ -246,8 +260,9 @@ final class ToolState: @unchecked Sendable {
   var actions = [String]()
   /// Memory ids this reply saved or changed. Retrieved memories are citations, not saves.
   var used = [String]()
-  var remembered = 0
   var citations = [Citation]()
+  /// What tools returned, so the reply can be checked against it.
+  var read = [Context]()
   var provider: ProviderConfig?
   var calls = Set<String>()
 }
@@ -263,13 +278,6 @@ extension Store {
       summary: "Read more of a recording passage you were given, such as the rest of the conversation around source [3]. Use it when a passage stops before the answer.",
       params: [ToolParam(name: "source", type: "integer", summary: "The source number, for example 3")]),
     AgentTool(
-      name: "remember",
-      summary: "Save a lasting fact about the owner, such as a preference, goal, relationship or decision.",
-      params: [
-        ToolParam(name: "fact", summary: "One sentence in second person, for example “You prefer oat milk”"),
-        ToolParam(name: "kind", summary: "preference, goal, project, decision, person, about or fact", required: false),
-      ]),
-    AgentTool(
       name: "update_memory", summary: "Propose a correction to an existing memory. The owner approves it.",
       params: [
         ToolParam(name: "id", summary: "The memory id"), ToolParam(name: "text", summary: "Corrected memory"),
@@ -283,7 +291,7 @@ extension Store {
   func toolset(for prompt: String, limit: Int) -> [BoundTool] {
     var out = Store.builtins.map { BoundTool(tool: $0, route: .builtin, risk: .read, permission: .allow) }
     var candidates = [BoundTool]()
-    for c in connections where c.enabled && c.useInChat {
+    for c in connections where c.enabled && c.useInChat && !c.isPlaud {
       for t in c.tools where t.permission != .off && !t.changed {
         let name: String
         let route: BoundTool.Route
@@ -322,7 +330,6 @@ extension Store {
     out = out.filter {
       switch $0.tool.name {
       case "update_memory", "forget_memory": editing
-      case "remember": !editing && !prompt.hasSuffix("?")
       case "read_more": !editing
       default: true
       }
@@ -348,8 +355,9 @@ extension Store {
     case .builtin:
       switch call.name {
       case "search_library":
-        let found = await retrieve(call.string("query") ?? prompt, budget: Store.evidenceBudget(provider.kind) / 3, question: prompt)
+        let found = await retrieve(call.string("query") ?? prompt, budget: Store.evidenceBudget(provider.kind) / 3, question: prompt).contexts
         if found.isEmpty { return "Nothing found." }
+        state.read += found
         let lines = found.map { c in
           if !state.citations.contains(where: { $0.id == c.id }) { state.citations.append(c.citation) }
           let number = (state.citations.firstIndex { $0.id == c.id } ?? 0) + 1
@@ -358,14 +366,6 @@ extension Store {
         return "<data>\n" + lines.joined(separator: "\n") + "\n</data>"
       case "read_more":
         return readMore(call, state: state)
-      case "remember":
-        guard let fact = call.string("fact"), fact.count <= 280, state.remembered == 0, !Extract.memories(prompt).isEmpty else { return "Nothing saved." }
-        state.remembered += 1
-        let kind = MemoryKind(rawValue: call.string("kind") ?? "") ?? .fact
-        // Generated statements are proposals, even if they sound confident.
-        let m = remember(fact, kind: kind, source: SourceRef(entry: nil, quote: prompt, label: "Chat"), confirmed: false)
-        if let m { state.used.append(m.id) }
-        return m == nil ? "Nothing saved." : "Suggested for review in Memory."
       case "update_memory", "forget_memory":
         guard let id = call.string("id"), state.citations.contains(where: { $0.id == id }), let m = memories.first(where: { $0.id == id }) else { return "No memory with that id." }
         let forget = call.name == "forget_memory"
@@ -389,6 +389,7 @@ extension Store {
           guard thinking == reply, connections.contains(connection) else { return "Access changed." }
           let ref = Citation(id: call.id, label: name == "calendar_events" ? "Calendar" : "Reminders", detail: "Read on this iPhone", kind: "app")
           state.citations.append(ref)
+          state.read.append(Context(id: ref.id, kind: "app", text: result, label: ref.label, detail: ref.detail))
           return "<data>\n[\(state.citations.count)] " + ConversationIntent.data(String(result.prefix(1600))) + "\n</data>"
         } catch { return "Read failed." }
       }
@@ -427,6 +428,7 @@ extension Store {
     let text = range.map { Recall.render(lines[$0]) }.joined(separator: "\n")
     let detail = rec.text + " · " + Recall.stamp(lines[range.lowerBound].offset) + "–" + Recall.stamp(lines[range.upperBound].offset)
     state.citations.append(Citation(id: lines[range.lowerBound].id, label: rec.text, detail: detail, kind: "span"))
+    state.read.append(Context(id: lines[range.lowerBound].id, kind: "span", text: text, label: rec.text, detail: detail))
     return "<data>\n[\(state.citations.count)] " + ConversationIntent.data(detail + " — " + text) + "\n</data>"
   }
 

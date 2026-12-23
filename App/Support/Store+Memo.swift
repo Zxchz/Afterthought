@@ -31,19 +31,38 @@ extension Store {
 
   /// Evidence for a question (`Evidence.gather`), gathered off the main actor on a read-only
   /// connection so asking never stalls the interface. `question` scopes dates ("today's class").
-  func retrieve(_ query: String, budget: Int, question: String? = nil) async -> [Context] {
-    guard let dir = vault?.dir else { return [] }
-    let library = shelf, cache = vectors
-    let work = Task<(contexts: [Context], computed: Evidence.Vectors), Never>.detached(priority: .userInitiated) {
-      Evidence.gather(library, directory: dir, query: query, budget: budget, question: question, vectors: cache)
+  /// When the words used find little and a model may answer, it is asked once for other words
+  /// people might have said, and the search runs again.
+  func retrieve(_ query: String, budget: Int, question: String? = nil, rephrase: Bool = false) async -> Evidence.Found {
+    guard let dir = vault?.dir else { return Evidence.Found(contexts: [], computed: [:], solid: false) }
+    let library = shelf, noticed = found.mapValues(\.finds)
+    func gather(_ extra: [String]) async -> Evidence.Found {
+      let cache = vectors
+      let result = await Task.detached(priority: .userInitiated) {
+        Evidence.gather(library, directory: dir, query: query, budget: budget, question: question, vectors: cache, extra: extra,
+                        finds: { noticed[$0.id] ?? library.finds(in: $0) })
+      }.value
+      for (id, vector) in result.computed { vectors[id] = vector }
+      return result
     }
-    let (out, computed) = await work.value
-    for (id, vector) in computed { vectors[id] = vector }
+    var out = await gather([])
+    if rephrase, !out.solid, !Task.isCancelled {
+      let words = await otherWords(for: question ?? query)
+      if !words.isEmpty, !Task.isCancelled { out = await gather(words) }
+    }
     if vectors.count > 2_400 {
       let keep = Set(memories.map(\.id) + topics.map(\.id) + rows.filter { $0.kind == .note || $0.kind == .recording }.map(\.id))
       vectors = vectors.filter { keep.contains($0.key) }
     }
     return out
+  }
+
+  /// Words a model suggests for a search that came up thin. Only the question is sent.
+  private func otherWords(for question: String) async -> [String] {
+    guard modelReady else { return [] }
+    let reply = try? await Models.make(provider).run(
+      system: Prompts.otherWords, history: [], prompt: question, tools: [], onText: { _ in }, execute: { _ in "" })
+    return Prompts.words(from: reply ?? "")
   }
 
   /// Whether a question is about upcoming dates, deadlines or plans.
@@ -98,16 +117,7 @@ extension Store {
     put(c)
   }
 
-  /// Speaker corrections use the same local extraction as the initial pass.
-  func extractMemories(_ recording: Entry, spans: [Entry]) {
-    for m in MemoryScan.candidates(recording, spans: spans, ownerName: ownerName) {
-      if let source = m.sources.first {
-        remember(m.text, kind: m.kind, source: source, confirmed: false, basis: m.effectiveBasis, subject: m.subject)
-      }
-    }
-  }
-
-  /// Title, summary and memory suggestions. Runs on device by default; a cloud provider is used
+  /// Title and summary. Runs on device by default; a cloud provider is used
   /// only if the owner allowed it to process recordings.
   func enrich(_ recording: Entry) async {
     let spans = spans(of: recording)
@@ -142,21 +152,15 @@ extension Store {
       Reply in exactly this format:
       TITLE: a specific 3-7 word title supported by the excerpts
       SUMMARY: two plain sentences about the excerpts. Attribute statements only to the displayed labels.
-      MEMORY: kind | standalone durable fact about the owner | line number | exact supporting quote
-      Return zero to three MEMORY lines. Cite one complete Owner line that directly supports the whole claim.
-      Kinds: preference, goal, project, decision, person, about.
-      Omit passing reactions, ongoing banter, incomplete thoughts, quotes, questions, hypothetical plans,
-      and claims contradicted or qualified in nearby lines. Preserve important qualifiers and negations.
-      Never infer identity or fill in missing information. Return no memory if evidence is ambiguous.
+      Never infer identity or fill in missing information.
       """
     do {
       let out = try await model.run(
-        system: Prompts.topicSystem + " Only lines marked Owner may support a personal memory.",
+        system: Prompts.topicSystem,
         history: [], prompt: prompt, tools: [], onText: { _ in }, execute: { _ in "" })
       guard canProcess, p == provider,
         (p.kind.leavesDevice && p.processRecordings) || !UserDefaults.standard.bool(forKey: "summaries.off"),
         var rec = entry(recording.id), self.spans(of: rec) == spans else { return }
-      var proposed = 0
       for line in out.split(separator: "\n").map({ $0.trimmingCharacters(in: .whitespaces) }) {
         if line.hasPrefix("TITLE:"), Store.isGeneric(rec.text), topics.filter({ $0.recording == rec.id }).count < 2 {
           let t = line.dropFirst(6).trimmingCharacters(in: .whitespaces.union(.punctuationCharacters))
@@ -164,23 +168,6 @@ extension Store {
         } else if line.hasPrefix("SUMMARY:") {
           rec.summaryPartial = partial
           rec.summary = String(line.dropFirst(8).trimmingCharacters(in: .whitespaces).prefix(600))
-        } else if line.hasPrefix("MEMORY:") {
-          let parts = line.dropFirst(7).split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }
-          guard proposed < 3, parts.count == 4, let kind = MemoryKind(rawValue: parts[0].lowercased()),
-                parts[1].count <= 180, let number = Int(parts[2]), number > 0,
-                included.contains(number - 1) else { continue }
-          let span = spans[number - 1]
-          let quote = parts[3].trimmingCharacters(in: CharacterSet(charactersIn: "“”\""))
-          guard quote.count > 12, span.text.localizedCaseInsensitiveContains(quote),
-                isOwner(span.speaker), Clarity.isClear(span),
-                !Extract.uncertain(span.text, spoken: true),
-                span.text.trimmingCharacters(in: .whitespacesAndNewlines).last.map({ ".!".contains($0) }) == true
-          else { continue }
-          proposed += 1
-          remember(
-            parts[1], kind: kind,
-            source: SourceRef(entry: span.id, offset: span.offset, quote: span.text, label: rec.text, date: rec.captured ?? rec.created),
-            confirmed: false, basis: .summarized)
         }
       }
       commit([rec])
@@ -193,56 +180,6 @@ extension Store {
       }
     } catch {
       if canProcess && provider == p { notice = "Transcript saved. The optional summary couldn’t finish." }
-    }
-  }
-}
-
-extension Store {
-  /// Read stored transcript lines only. Never re-run speech, task rules or enrichment.
-  func backfillMemories() async {
-    guard canProcess, !restoring, memoryScanProgress == nil, let vault else { return }
-    let ids = recordings.filter { MemoryScan.pending($0) && !ignoredRecordings.contains($0.id) }.map(\.id)
-    guard !ids.isEmpty else { return }
-    defer { memoryScanProgress = nil }
-    for (index, id) in ids.enumerated() {
-      guard canProcess, !restoring, self.vault === vault, !Task.isCancelled else { return }
-      guard let item = entry(id), MemoryScan.pending(item), scanning != id else { continue }
-      let lines = spans(of: item)
-      guard !lines.isEmpty else { continue }
-      memoryScanProgress = "Checking saved transcripts · \(index + 1) of \(ids.count)"
-      let speaker = ownerName
-      let candidates = await Task.detached(priority: .utility) {
-        MemoryScan.candidates(item, spans: lines, ownerName: speaker)
-      }.value
-      guard canProcess, !restoring, self.vault === vault, !Task.isCancelled else { return }
-      guard entry(id) == item, scanning != id, spans(of: item) == lines,
-            speaker == ownerName else { continue }
-      guard saveMemoryScan(item, candidates: candidates) else { return }
-      await Task.yield()
-    }
-  }
-
-  @discardableResult
-  func saveMemoryScan(_ item: Entry, candidates: [Memory]) -> Bool {
-    guard let vault, canProcess, !restoring, MemoryScan.pending(item) else { return false }
-    let updates = MemoryScan.changes(candidates, existing: memories, dismissed: skippedQuestions)
-    do {
-      try MemoryScan.persist(updates, recording: item, in: vault)
-      if let index = rows.firstIndex(where: { $0.id == item.id }) {
-        rows[index].revision += 1
-        rows[index].memoryScanVersion = MemoryScan.version
-      }
-      if !updates.isEmpty {
-        let ids = Set(updates.map(\.id))
-        memories.removeAll { ids.contains($0.id) }
-        memories.append(contentsOf: updates)
-      }
-      scheduleBackup()
-      return true
-    } catch {
-      notice = "Memory review paused. Afterthought will try again when you reopen it."
-      try? reload()
-      return false
     }
   }
 }

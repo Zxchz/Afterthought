@@ -222,7 +222,8 @@ extension Store {
       defaults.removeObject(forKey: Store.wearerHintsKey)
       for k in ProviderKind.allCases { defaults.removeObject(forKey: "profile." + k.rawValue) }
       try reload()
-      Task { await backfillMemories() }
+      defaults.removeObject(forKey: Store.shownKey)
+      Task { await refreshFinds() }
       return
         "Restored \(snapshot.created.formatted()) · \(recordings.count) recordings, \(memories.count) memories and \(conversations.count) conversations. Reattach audio to play it. Review paused rules, reconnect apps and set up backups again."
     } catch is CancellationError { return "Restore interrupted. Unlock your iPhone and try again." } catch {

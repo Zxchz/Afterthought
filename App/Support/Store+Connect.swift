@@ -10,53 +10,80 @@ extension Store {
     let url = try MCPClient.validate(address)
     let id = c.id
     let auth = c.auth
-    let client = MCPClient(endpoint: url) {
-      try await Store.bearer(connection: id, auth: auth)
+    let client = MCPClient(endpoint: url) { rejected in
+      switch auth {
+      case .none: nil
+      case .bearer, .token: Secrets.get("conn." + id + ".token")
+      case .oauth: try await Store.tokens.token(id, rejected: rejected)
+      }
     }
     clients[c.id] = client
     return client
   }
 
-  /// Returns a current access token, refreshing OAuth tokens shortly before they expire.
-  nonisolated static func bearer(connection id: String, auth: Connection.Auth) async throws -> String? {
-    switch auth {
-    case .none: return nil
-    case .bearer, .token: return Secrets.get("conn." + id + ".token")
-    case .oauth:
-      guard let raw = Secrets.get("conn." + id + ".oauth"),
-        var t = try? JSONDecoder().decode(OAuthTokens.self, from: Data(raw.utf8))
-      else { throw MCPError.unauthorized(metadata: nil, scope: nil) }
-      if let exp = t.expires, exp.timeIntervalSinceNow < 60 {
-        t = try await OAuth.refresh(t)
-        if let d = try? JSONEncoder().encode(t) { Secrets.set("conn." + id + ".oauth", String(decoding: d, as: UTF8.self)) }
-      }
-      return t.access
+  nonisolated static let tokens = TokenKeeper(
+    load: { id in Secrets.get("conn." + id + ".oauth").flatMap { try? JSONDecoder().decode(OAuthTokens.self, from: Data($0.utf8)) } },
+    save: { id, t in
+      guard let d = try? JSONEncoder().encode(t) else { return false }
+      return Secrets.set("conn." + id + ".oauth", String(decoding: d, as: UTF8.self))
+    },
+    renew: { try await OAuth.refresh($0) })
+
+  /// Runs something against a connection and records how it went, so its state is always true.
+  func using<T>(_ c: Connection, _ work: (MCPClient) async throws -> T) async throws -> T {
+    do {
+      let value = try await work(client(c))
+      note(nil, for: c.id)
+      return value
+    } catch {
+      if !(error is CancellationError) && (error as? URLError)?.code != .cancelled { note(Health.from(error), for: c.id) }
+      throw error
     }
   }
+
+  func note(_ health: Health?, for id: String) {
+    if trouble[id] != health { trouble[id] = health }
+    // Only a needed sign-in outlives the app; everything else is found again by trying.
+    guard var c = connections.first(where: { $0.id == id }) else { return }
+    let problem = health == .signIn ? Health.signIn.text : nil
+    if c.kind == .mcp, c.problem != problem { c.problem = problem; put(c) }
+  }
+
+  func health(_ c: Connection) -> Health {
+    if c.kind == .apple {
+      guard c.enabled else { return .off }
+      return apple.calendarAccess || apple.reminderAccess ? .ready : .access
+    }
+    if c.problem != nil { return .signIn }
+    if !c.enabled { return .off }
+    if c.isPlaud {
+      let found = PlaudImport.tools.map { name in c.tools.first { $0.name == name } }
+      if found.contains(where: { $0 == nil }) { return .broken("Plaud no longer lets apps read recordings. Import from Files instead") }
+      if found.contains(where: { $0!.changed || $0!.permission == .off }) { return .changed }
+    } else if c.tools.contains(where: \.changed) { return .changed }
+    return trouble[c.id] ?? .ready
+  }
+
+  /// Connections from earlier versions that this app no longer sets up.
+  var otherApps: [Connection] { connections.filter { $0.kind != .apple && !$0.isPlaud } }
 
   /// Creates a connection and loads its tools. Returns `.needsSignIn` when the service asks for
   /// OAuth, so the view can open the browser sheet.
   enum ConnectResult { case connected(Connection), needsSignIn(PendingAuth, Connection), failed(String) }
 
-  func connect(name: String, endpoint: String, token: String?, catalog: String?) async -> ConnectResult {
-    var c = Connection(kind: .mcp, name: name, endpoint: endpoint.trimmingCharacters(in: .whitespacesAndNewlines), catalog: catalog)
-    if let token, !token.isEmpty {
-      c.auth = .bearer
-      guard Secrets.set("conn." + c.id + ".token", token) else { return .failed(Issue.storage.rawValue) }
-    }
-    do { _ = try MCPClient.validate(c.endpoint ?? "") } catch {
-      Secrets.set("conn." + c.id + ".token", nil)
-      return .failed(error.localizedDescription)
-    }
-    let result = await load(c)
-    // A connection that never succeeded leaves no credential behind.
-    if case .failed = result { Secrets.set("conn." + c.id + ".token", nil) }
-    return result
+  /// Signing in again reuses the connection, so imports carry on where they stopped.
+  func connect(name: String, endpoint: String, catalog: String) async -> ConnectResult {
+    if let old = connections.first(where: { $0.endpoint == endpoint && $0.kind == .mcp }) { return await load(old) }
+    var c = Connection(kind: .mcp, name: name, endpoint: endpoint, catalog: catalog)
+    // Plaud's recordings are already here once imported, so questions never go through it.
+    if c.isPlaud { c.useInChat = false }
+    return await load(c)
   }
 
   func load(_ base: Connection) async -> ConnectResult {
     var c = base
     clients[c.id] = nil
+    let existing = connections.contains { $0.id == c.id }
     do {
       let remote = try await client(c).tools()
       c.server = await clients[c.id]?.serverName
@@ -64,20 +91,22 @@ extension Store {
       c.checked = Date()
       c.problem = nil
       guard put(c) else { return .failed(Issue.storage.rawValue) }
+      trouble[c.id] = nil
       return .connected(c)
     } catch MCPError.unauthorized(let metadata, let scope) {
       guard c.auth != .bearer, let url = try? MCPClient.validate(c.endpoint ?? "") else {
         return .failed("The service rejected the token.")
       }
       do {
-        let pending = try await OAuth.prepare(endpoint: url, metadata: metadata, scope: scope, connection: c.id)
+        let pending = try await OAuth.prepare(endpoint: url, metadata: metadata, scope: scope, connection: c.id, fresh: existing)
         c.auth = .oauth
         return .needsSignIn(pending, c)
       } catch {
         return .failed(error.localizedDescription)
       }
     } catch {
-      return .failed(error.localizedDescription)
+      if existing { note(Health.from(error), for: c.id) }
+      return .failed(error is URLError ? Health.from(error).text + "." : error.localizedDescription)
     }
   }
 
@@ -86,6 +115,7 @@ extension Store {
       let tokens = try await OAuth.finish(pending, callback: callback)
       let d = try JSONEncoder().encode(tokens)
       guard Secrets.set("conn." + connection.id + ".oauth", String(decoding: d, as: UTF8.self)) else { return .failed(Issue.storage.rawValue) }
+      await Store.tokens.forget(connection.id)
       var c = connection
       c.auth = .oauth
       return await load(c)
@@ -137,6 +167,8 @@ extension Store {
     Secrets.set("conn." + c.id + ".token", nil)
     Secrets.set("conn." + c.id + ".oauth", nil)
     clients[c.id] = nil
+    trouble[c.id] = nil
+    Task { await Store.tokens.forget(c.id) }
     if c.kind == .apple {
       var paused = c
       paused.enabled = false
@@ -161,7 +193,7 @@ extension Store {
     c.enabled = apple.calendarAccess || apple.reminderAccess
     if tool == nil { c.useInChat = true }
     c.checked = Date()
-    c.problem = c.enabled ? nil : "Allow access in Settings → Privacy."
+    c.problem = nil
     put(c)
   }
 
@@ -172,6 +204,7 @@ extension Store {
     c.auth = .oauth
     guard let d = try? JSONEncoder().encode(tokens), Secrets.set("conn." + c.id + ".oauth", String(decoding: d, as: UTF8.self))
     else { return .failed(Issue.storage.rawValue) }
+    await Store.tokens.forget(c.id)
     let result = await load(c)
     if case .needsSignIn = result { return .failed("Google Calendar rejected the sign-in. Check that the OAuth client is marked for AI agents.") }
     if case .failed = result, connections.first(where: { $0.id == c.id }) == nil { Secrets.set("conn." + c.id + ".oauth", nil) }

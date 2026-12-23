@@ -126,9 +126,7 @@ extension Store {
       try reload()
       // Anonymous speakers aren't listed on topics, so recount after naming them.
       for id in Set(changed.compactMap(\.source)) { refreshPeople(in: id) }
-      for id in Set(changed.compactMap(\.source)) {
-        if let r = entry(id) { extractMemories(r, spans: spans(of: r).filter { spanIDs.contains($0.id) }) }
-      }
+      Task { await refreshFinds() }
     } catch { self.error = error.localizedDescription }
   }
 
@@ -146,8 +144,8 @@ extension Store {
       if isOwner(name) { queueVoiceChecks() }
       if let src = s.source {
         refreshPeople(in: src)
-        if let r = entry(src), let fresh = entry(s.id) { extractMemories(r, spans: [fresh]) }
       }
+      Task { await refreshFinds() }
     } catch { self.error = error.localizedDescription }
   }
 
@@ -205,15 +203,6 @@ extension Store {
       self.error = "Couldn’t learn this voice. It needs at least a few seconds of clear speech from one person."
       return false
     }
-  }
-
-  /// Opens a chat centered on one person. Evidence about them is retrieved per message, so the
-  /// chat holds no copy of their history.
-  func askMemo(about name: String) {
-    var c = Conversation(title: "About " + name)
-    c.person = name
-    guard put(c) else { return }
-    requestedChat = c.id
   }
 
   // MARK: Conversations in recordings

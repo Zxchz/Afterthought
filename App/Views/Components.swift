@@ -56,9 +56,6 @@ struct ActionCard: View {
       VStack(alignment: .leading, spacing: 10) {
         HStack(alignment: .firstTextBaseline) {
           Text(e.destination(store)).font(Typeface.label).foregroundStyle(Palette.secondary)
-          if e.automatic == true {
-            Text("· by rule").font(Typeface.label).foregroundStyle(Palette.tertiary)
-          }
           Spacer()
           Status(text: e.badge.text, symbol: e.badge.symbol, tone: e.badge.tone)
             .contentTransition(.opacity)
@@ -85,7 +82,7 @@ struct ActionCard: View {
         }
         if compact, let recording = store.entry(e.source), recording.kind == .recording {
           NavigationLink(value: Route.passage(recording.id, e.offset)) {
-            Label(recording.text + " · " + e.stamp, systemImage: "waveform").font(Typeface.meta)
+            Label(store.title(of: recording) + " · " + e.stamp, systemImage: "waveform").font(Typeface.meta)
               .foregroundStyle(Palette.ember).frame(minHeight: 36)
           }.buttonStyle(.press)
         }
@@ -148,8 +145,13 @@ struct ActionCard: View {
           Button("Review again") { store.retry(e) }.buttonStyle(.press).font(Typeface.callout)
             .foregroundStyle(Palette.secondary).frame(minHeight: 44)
         }
-      } else if !e.isServerAction { Button("Review again") { store.retry(e) }.buttonStyle(.chip) }
-      else { Button("Dismiss") { store.markHandled(e) }.buttonStyle(.chip) }
+      } else {
+        HStack(spacing: Space.xs) {
+          Button("Review again") { store.retry(e) }.buttonStyle(.chip)
+          Button("Dismiss") { store.markHandled(e) }.buttonStyle(.press).font(Typeface.callout)
+            .foregroundStyle(Palette.secondary).frame(minHeight: 44)
+        }
+      }
     case .submitted:
       NavigationLink("View response", value: Route.action(e.id)).buttonStyle(.chip)
     default: EmptyView()
@@ -209,8 +211,6 @@ struct LibraryRow: View {
   let e: Entry
   /// The transcript line that matched a search, shown in place of the summary.
   var match: (line: Entry, query: String)? = nil
-  /// True where the recording's conversations are listed right below it.
-  var listsTopics = false
   static func excerpt(_ line: Entry, _ query: String) -> AttributedString {
     var stamp = AttributedString(line.stamp + "  ")
     stamp.font = Typeface.mono
@@ -232,11 +232,14 @@ struct LibraryRow: View {
         ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
         : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
       layout {
-        Text(e.kind == .recording ? e.text : String(e.text.prefix(80)))
+        Text(e.kind == .recording ? store.title(of: e) : String(e.text.prefix(80)))
           .font(Typeface.body.weight(e.kind == .recording ? .medium : .regular))
           .foregroundStyle(Palette.ink).lineLimit(size.isAccessibilitySize ? 4 : 2)
         if !size.isAccessibilitySize { Spacer(minLength: Space.s) }
-        Text((e.captured ?? e.created).relative).font(Typeface.mono).foregroundStyle(Palette.tertiary)
+        // The day is the section's; a recording without a date says so below.
+        if let time = e.kind == .note ? e.created : e.captured {
+          Text(time.formatted(date: .omitted, time: .shortened)).font(Typeface.mono).foregroundStyle(Palette.tertiary)
+        }
       }
       if e.kind == .recording {
         if store.scanning == e.id {
@@ -248,11 +251,7 @@ struct LibraryRow: View {
         } else if let match {
           Text(LibraryRow.excerpt(match.line, match.query))
             .font(Typeface.callout).foregroundStyle(Palette.secondary).lineLimit(2)
-        } else if let parts = Optional(store.topics(in: e.id)), parts.count > 1 {
-          // In the Library the conversations are listed underneath, so the count is enough.
-          Text(listsTopics ? "\(parts.count) conversations" : "\(parts.count) conversations · " + parts.map(\.title).joined(separator: ", "))
-            .font(Typeface.callout).foregroundStyle(Palette.secondary).lineLimit(2)
-        } else if let s = e.summary {
+        } else if let s = Store.isGeneric(e.text) ? e.summary ?? store.hint(for: e) : e.summary {
           Text(s).font(Typeface.callout).foregroundStyle(Palette.secondary).lineLimit(2)
         }
         Text(meta).font(Typeface.meta).foregroundStyle(Palette.tertiary)
@@ -266,10 +265,6 @@ struct LibraryRow: View {
   var meta: String {
     var parts = [String]()
     if let d = e.duration { parts.append(Entry.length(d)) }
-    let speakers = Set(store.spans(of: e).compactMap(\.speaker))
-    if speakers.count > 1 { parts.append("\(speakers.count) speakers") }
-    if let o = e.origin, o != "Imported" { parts.append(o) }
-    if e.evidence == nil { parts.append("Audio removed") }
     return parts.joined(separator: " · ")
   }
 }

@@ -1,169 +1,36 @@
 import AuthenticationServices
 import SwiftUI
 
-/// Connected apps and the catalog. Memo reaches apps through MCP servers, so one open standard
-/// covers hosted services, automation hubs like Activepieces and anything the user runs themselves.
+/// Apps connected in an earlier version. They keep working; nothing new is offered here.
 struct AppsView: View {
   @Environment(Store.self) private var store
-  @State private var connecting: Target?
-  @State private var query = ""
-  @State private var requestedRegistry = ""
-  @State private var showAdvanced = false
-  @State private var results = [Registry.Server]()
-  @State private var searching = false
-  @State private var searchError: String?
-
-  struct Target: Identifiable {
-    var id: String { item.id }
-    var item: CatalogItem
-  }
-
-  /// Catalog entries that can work in this build; Google needs its sign-in client.
-  private var available: [CatalogItem] {
-    Catalog.items.filter { item in
-      if case .google = item.setup { return GoogleCalendarAccess.client != nil }
-      return true
-    }
-  }
-
-  private var connectedIDs: Set<String> {
-    Set(store.connections.filter { $0.kind != .apple || $0.enabled }.compactMap(\.catalog))
-  }
-
   var body: some View {
     List {
-      let live = store.connections.filter { ($0.kind != .apple || $0.enabled) && (query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) || $0.tools.contains { $0.label.localizedCaseInsensitiveContains(query) }) }
-      if !live.isEmpty {
-        Section {
-          ForEach(live) { c in
-            NavigationLink(value: Route.connection(c.id)) {
-              Row(c.name, detail: status(c)) {
-                if c.problem != nil || c.tools.contains(where: \.changed) {
-                  Image(systemName: "exclamationmark.circle").foregroundStyle(Palette.caution)
-                    .accessibilityLabel("Needs attention")
-                }
-              }
-            }
-            .listRowBackground(Color.clear)
-          }
-        } header: { header("Connected") }
-      }
-
-      if query.isEmpty {
-        ForEach(CatalogItem.Group.allCases.filter { $0 == .apple || $0 == .work || $0 == .notes || showAdvanced }, id: \.self) { group in
-          let items = available.filter { $0.group == group && !connectedIDs.contains($0.id) }
-          if !items.isEmpty {
-            Section {
-              ForEach(items) { item in
-                Button { connecting = Target(item: item) } label: {
-                  HStack(spacing: Space.s) {
-                    Image(systemName: item.symbol).frame(width: 26).foregroundStyle(Palette.ember).accessibilityHidden(true)
-                    Row(item.name, detail: item.summary) {
-                    Image(systemName: "plus.circle").foregroundStyle(Palette.secondary)
-                    }
-                  }
-                }
-                .buttonStyle(.press)
-                .listRowBackground(Color.clear)
-              }
-            } header: { header(group.rawValue) }
-          }
-        }
-        Section {
-          Button(showAdvanced ? "Hide advanced connections" : "More apps and automation services") { showAdvanced.toggle() }
-          if showAdvanced {
-            Button {
-              connecting = Target(item: CatalogItem(id: "custom-" + UUID().uuidString, name: "", summary: "", group: .more, setup: .address(placeholder: "https://example.com/mcp"), symbol: "link"))
-            } label: {
-              Row("Add a server by address", detail: "Any server, by its address")
-            }
-            .buttonStyle(.press)
-            .listRowBackground(Color.clear)
-          }
-        } footer: {
-          Text("Afterthought only sees tools you allow, and sending or deleting always asks first.")
-            .font(Typeface.meta).foregroundStyle(Palette.secondary).pinnedHeader()
-        }
-      } else {
-        let q = query.lowercased().replacingOccurrences(of: " ", with: "")
-        let matches = available.filter {
-          !connectedIDs.contains($0.id)
-            && ($0.name.lowercased().replacingOccurrences(of: " ", with: "").contains(q)
-              || $0.summary.lowercased().contains(query.lowercased()))
-        }
-        if !matches.isEmpty {
-          Section {
-            ForEach(matches) { item in
-              Button { connecting = Target(item: item) } label: {
-                HStack(spacing: Space.s) {
-                    Image(systemName: item.symbol).frame(width: 26).foregroundStyle(Palette.ember).accessibilityHidden(true)
-                    Row(item.name, detail: item.summary) {
-                  Image(systemName: "plus.circle").foregroundStyle(Palette.secondary)
-                    }
-                }
-              }
-              .buttonStyle(.press)
-              .listRowBackground(Color.clear)
-            }
-          } header: { header("Apps") }
-        }
-        Section {
-          if requestedRegistry != query {
-            Button("Search public MCP Registry for “\(query)”") { requestedRegistry = query }
-              .disabled(query.trimmingCharacters(in: .whitespaces).count < 2)
-          } else if searching {
-            HStack { ProgressView(); Text("Searching the MCP Registry").font(Typeface.callout).foregroundStyle(Palette.secondary) }
-              .listRowBackground(Color.clear)
-          } else if let searchError {
-            Text(searchError).font(Typeface.callout).foregroundStyle(Palette.secondary).listRowBackground(Color.clear)
-          } else if results.isEmpty {
-            Text("No hosted servers match “\(query)”.").font(Typeface.callout).foregroundStyle(Palette.secondary).listRowBackground(Color.clear)
-          }
-          ForEach(results) { r in
-            Button {
-              connecting = Target(item: CatalogItem(id: "registry:" + r.name, name: r.title, summary: r.summary, group: .more, setup: .open(r.url), help: "Afterthought hasn’t reviewed this server; check each tool before allowing it.", symbol: "link"))
-            } label: {
-              Row(r.title, detail: r.summary + "\n" + (URL(string: r.url)?.host() ?? r.url))
-            }
-            .buttonStyle(.press)
-            .listRowBackground(Color.clear)
-          }
-        } header: { header("MCP Registry") }
+      ForEach(store.otherApps) { c in
+        NavigationLink(value: Route.connection(c.id)) { ConnectionRow(connection: c) }
+          .listRowBackground(Color.clear)
       }
     }
     .plainRows()
-    .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Find an app or server")
-    .onChange(of: query) { requestedRegistry = "" }
-    .task(id: requestedRegistry) { await search() }
-    .navigationTitle("Apps")
-    .navigationBarTitleDisplayMode(.inline)
-    .sheet(item: $connecting) { t in ConnectSheet(item: t.item) }
-  }
-
-  private func search() async {
-    let q = requestedRegistry.trimmingCharacters(in: .whitespaces)
-    results = []; searchError = nil; searching = false
-    guard q.count >= 2 else { return }
-    try? await Task.sleep(for: .milliseconds(350))
-    guard !Task.isCancelled else { return }
-    searching = true
-    searchError = nil
-    defer { if !Task.isCancelled { searching = false } }
-    do { let found = try await Registry.search(q); if !Task.isCancelled { results = found } } catch {
-      if !Task.isCancelled { searchError = "Couldn’t reach the MCP Registry. Check your connection." }
+    .overlay {
+      if store.otherApps.isEmpty { Quiet(title: "No other apps").padding(.horizontal, Space.page) }
     }
+    .navigationTitle("Other apps")
+    .navigationBarTitleDisplayMode(.inline)
   }
+}
 
-  private func status(_ c: Connection) -> String {
-    if let p = c.problem { return p }
-    if c.tools.contains(where: \.changed) { return "Tools changed · review before use" }
-    if !c.enabled { return "Paused" }
-    let allowed = c.tools.filter { $0.permission != .off }.count
-    return "\(allowed) of \(c.tools.count) tools on" + (c.useInChat ? "" : " · not used in chat")
-  }
-
-  private func header(_ s: String) -> some View {
-    Text(s).font(Typeface.label).foregroundStyle(Palette.secondary).pinnedHeader()
+/// A connection with its true state in words.
+struct ConnectionRow: View {
+  @Environment(Store.self) private var store
+  let connection: Connection
+  var body: some View {
+    let state = store.health(connection)
+    Row(connection.name, detail: state.text) {
+      if state.needsOwner {
+        Image(systemName: "exclamationmark.circle").foregroundStyle(Palette.caution).accessibilityHidden(true)
+      }
+    }
   }
 }
 
@@ -174,8 +41,6 @@ struct ConnectSheet: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.webAuthenticationSession) private var webAuth
   let item: CatalogItem
-  @State private var name = ""
-  @State private var address = ""
   @State private var token = ""
   @State private var working = false
   @State private var failure: String?
@@ -187,13 +52,13 @@ struct ConnectSheet: View {
     NavigationStack {
       Group {
         if let id = connected {
-          ToolsReview(id: id, intro: "Mention the app by name in chat. Requests ask first.")
+          ToolsReview(id: id, intro: "Every change asks first.")
         } else {
           form
         }
       }
       .canvas()
-      .navigationTitle(connected != nil ? "Permissions" : (item.name.isEmpty ? "Add a server" : item.name))
+      .navigationTitle(connected != nil ? "Permissions" : item.name)
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         if connected != nil {
@@ -249,22 +114,7 @@ struct ConnectSheet: View {
             .disabled(working || token.isEmpty || (!projects.isEmpty && project == nil))
             .buttonStyle(.primary).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
         }
-      case .address(let placeholder):
-        Section {
-          if item.name.isEmpty { TextField("Name", text: $name) }
-          TextField(placeholder, text: $address)
-            .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-          SecureField("Token (optional)", text: $token).textContentType(.password)
-        } footer: {
-          Text("Use an https address, or http on your local network.")
-        }
-        connectButton
-      case .token(_, let help):
-        Section {
-          SecureField("Access token", text: $token).textContentType(.password).autocorrectionDisabled()
-        } footer: { Text(help) }
-        connectButton
-      case .oauth, .open:
+      case .oauth:
         connectButton
       }
       if let failure {
@@ -281,32 +131,15 @@ struct ConnectSheet: View {
       } label: {
         HStack(spacing: Space.s) {
           if working { ProgressView().tint(Palette.canvas) }
-          Text(working ? "Connecting…" : item.id == "ticktick-mcp" ? "Sign in to TickTick" : "Connect")
+          Text(working ? "Connecting…" : "Sign in to \(item.name)")
         }
       }
-      .disabled(working || !ready)
+      .disabled(working)
       .buttonStyle(.primary)
       .listRowInsets(EdgeInsets())
       .listRowBackground(Color.clear)
     } footer: {
-      if case .oauth = item.setup {
-        Text("You’ll sign in on the service’s own page.")
-      }
-    }
-  }
-
-  private var ready: Bool {
-    switch item.setup {
-    case .address: !address.trimmingCharacters(in: .whitespaces).isEmpty && (!item.name.isEmpty || !name.isEmpty)
-    case .token: !token.isEmpty
-    default: true
-    }
-  }
-
-  private var endpoint: String {
-    switch item.setup {
-    case .oauth(let u), .open(let u), .token(let u, _): u
-    default: address
+      Text("You’ll sign in on \(item.name)’s own page.")
     }
   }
 
@@ -314,10 +147,8 @@ struct ConnectSheet: View {
     working = true
     failure = nil
     defer { working = false }
-    let isCatalog = Catalog.item(item.id) != nil
-    var result = await store.connect(
-      name: item.name.isEmpty ? name : item.name, endpoint: endpoint,
-      token: token.isEmpty ? nil : token, catalog: isCatalog ? item.id : nil)
+    guard case .oauth(let endpoint) = item.setup else { return }
+    var result = await store.connect(name: item.name, endpoint: endpoint, catalog: item.id)
     if case .needsSignIn(let pending, let conn) = result {
       do {
         let callback = try await webAuth.authenticate(
@@ -331,7 +162,7 @@ struct ConnectSheet: View {
       }
     }
     switch result {
-    case .connected(let c): withAnimation(Motion.panel) { connected = c.id }
+    case .connected: dismiss()
     case .failed(let message): failure = message
     case .needsSignIn: failure = "The service asked to sign in again. Try once more."
     }
@@ -359,7 +190,7 @@ struct ConnectSheet: View {
     await store.enableApple()
     working = false
     if store.connections.first(where: { $0.kind == .apple })?.enabled == true {
-      withAnimation(Motion.panel) { connected = "apple" }
+      dismiss()
     } else {
       failure = "Access wasn’t allowed. You can change this in Settings › Privacy & Security."
     }

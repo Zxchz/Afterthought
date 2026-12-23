@@ -108,12 +108,6 @@ extension Store {
   }
 }
 
-extension Context {
-  var citation: Citation {
-    Citation(id: id, label: label, detail: shown ?? detail.replacingOccurrences(of: "Background · ", with: ""), kind: kind)
-  }
-}
-
 extension Store {
   static func asksAboutEvents(_ prompt: String) -> Bool { MemoRoute.asksAboutEvents(prompt) }
 }

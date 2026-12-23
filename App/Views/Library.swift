@@ -1,131 +1,5 @@
 import AVFoundation
 import SwiftUI
-import UniformTypeIdentifiers
-
-/// Everything captured: recordings and notes, newest first, with literal search that works offline.
-struct LibraryView: View {
-  @Environment(Store.self) private var store
-  @State private var query = ""
-  @State private var importing = false
-  @State private var writing = false
-  @State private var pendingDelete: Entry?
-
-  /// Search results for `query`; nil while the first search for it runs.
-  @State private var results: [LibraryDay]?
-  @State private var searched = ""
-
-  private var trimmed: String { query.trimmingCharacters(in: .whitespaces) }
-  /// While a newer search runs, the previous results stay up instead of flashing empty.
-  private var days: [LibraryDay] { trimmed.isEmpty ? store.libraryDays : results ?? [] }
-  private var isEmpty: Bool { days.isEmpty }
-
-  private func route(_ line: LibraryLine) -> Route {
-    if let m = line.match { return .passage(line.entry.id, m.offset) }
-    if let t = line.topic { return .topic(t.id) }
-    return line.entry.kind == .recording ? .recording(line.entry.id) : .note(line.entry.id)
-  }
-
-  var body: some View {
-    List {
-      if let folder = store.folderName, query.isEmpty, !isEmpty {
-        Section {
-          NavigationLink(value: Route.recorder) {
-            Status(text: store.folderPaused ? "Folder paused" : store.checkingFolder ? "Checking folder…" : store.folderStatus ?? folder, symbol: "folder", tone: .neutral)
-          }
-          .accessibilityHint("Opens NotePin and import settings")
-          .listRowBackground(Color.clear)
-          .listRowSeparator(.hidden)
-        }
-      }
-      ForEach(days) { day in
-        Section {
-          ForEach(day.lines) { line in
-            NavigationLink(value: route(line)) {
-              if let t = line.topic {
-                // A long recording reads as the conversations it contains.
-                TopicRow(topic: t, query: trimmed).padding(.leading, Space.m)
-                  .overlay(alignment: .leading) { Rectangle().fill(Palette.hairline).frame(width: 2).padding(.vertical, 2) }
-              } else {
-                LibraryRow(e: line.entry, match: line.match.map { ($0, trimmed) }, listsTopics: true)
-              }
-            }
-            .listRowBackground(Color.clear)
-            .listRowSeparator(line.topic == nil ? .automatic : .hidden)
-            .listRowSeparatorTint(Palette.hairline)
-            .swipeActions(allowsFullSwipe: false) {
-              if line.topic == nil {
-                Button("Delete", systemImage: "trash", role: .destructive) { pendingDelete = line.entry }
-              }
-            }
-          }
-        } header: {
-          Text(day.id.dayHeading).font(Typeface.label).foregroundStyle(Palette.secondary).pinnedHeader()
-        }
-      }
-    }
-    .plainRows()
-    .task(id: SearchKey(query: trimmed, revision: store.revision)) {
-      guard !trimmed.isEmpty else { results = nil; return }
-      // Typing replaces this task; the pause skips searches for letters typed in quick succession.
-      if searched != trimmed { try? await Task.sleep(for: .milliseconds(120)) }
-      guard !Task.isCancelled else { return }
-      let found = await store.librarySearch(trimmed)
-      guard !Task.isCancelled else { return }
-      results = found
-      searched = trimmed
-    }
-    .overlay {
-      if isEmpty && (trimmed.isEmpty || searched == trimmed) {
-        Group {
-          if query.isEmpty {
-            Quiet(
-              title: "Nothing here yet",
-              message: "Record with the microphone in Afterthought, or import audio. To bring in NotePin recordings, export them from the Plaud app to Files, then import them or watch that folder.",
-              action: "Import recordings", perform: { importing = true })
-          } else {
-            Quiet(title: "No matches", message: "Nothing in your recordings or notes contains “\(query)”.")
-          }
-        }
-        .padding(.horizontal, Space.page)
-      }
-    }
-    .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search recordings, conversations and notes")
-    .navigationTitle("Library")
-    .navigationBarTitleDisplayMode(.inline)
-    .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
-        Menu {
-          NavigationLink(value: Route.recorder) { Label("NotePin imports", systemImage: "folder") }
-          Button("Import recordings", systemImage: "square.and.arrow.down") { importing = true }
-          Button("Write a note", systemImage: "note.text") { writing = true }
-        } label: { Image(systemName: "plus") }
-          .accessibilityLabel("Add")
-      }
-    }
-    .fileImporter(isPresented: $importing, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
-      guard case .success(let urls) = result else { return }
-      Task {
-        for url in urls {
-          let scoped = url.startAccessingSecurityScopedResource()
-          await store.ingest(url, batched: true)
-          if scoped { url.stopAccessingSecurityScopedResource() }
-        }
-      }
-    }
-    .sheet(isPresented: $writing) { NoteSheet() }
-    .refreshable { await store.syncFolder() }
-    .confirmationDialog("Delete this \(pendingDelete?.kind == .note ? "note" : "recording")?", isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }), titleVisibility: .visible) {
-      Button("Delete", role: .destructive) { if let e = pendingDelete { store.delete(e) } }
-    } message: {
-      Text("Removes it with its transcript, conversations and memories that came only from it. Anything already sent to other apps stays there.")
-    }
-  }
-}
-
-private struct SearchKey: Hashable {
-  var query: String
-  var revision: Int
-}
 
 // MARK: Recording
 
@@ -205,6 +79,7 @@ struct RecordingView: View {
   @State private var confirmation: Confirmation?
   @State private var transcriptPreview: TranscriptPreview.Selection?
   @State private var dismissedHint = false
+  @State private var reminding: String?
 
   var body: some View {
     if let e = store.entry(id) {
@@ -221,18 +96,18 @@ struct RecordingView: View {
     let spans = current.map { t in all.filter { t.contains($0.offset) } } ?? all
     let engines = RecordingSpeech.allCases.filter { engine in spans.contains(where: { ($0.speechEngine ?? "apple") == engine.rawValue }) }
     let speakers = Array(Set(spans.compactMap(\.speaker))).sorted { (store.isOwner($0) ? 0 : 1, $0) < (store.isOwner($1) ? 0 : 1, $1) }
-    let requests = store.rows.filter { ($0.kind == .task || $0.kind == .action) && $0.source == e.id && (current?.contains($0.offset) ?? true) }
+    let requests = store.rows.filter { ($0.kind == .task || $0.kind == .action) && $0.source == e.id && !$0.unasked && (current?.contains($0.offset) ?? true) }
     let bookmarks = Set(store.rows.filter { $0.kind == .bookmark && $0.source == e.id }.map(\.offset))
     let mostlyUnclear = Clarity.mostlyUnclear(all)
-    let title: String = current?.title ?? e.text
+    let title: String = current?.heading ?? store.title(of: e)
     let starts = current == nil && parts.count > 1 ? Dictionary(parts.map { ($0.start, $0) }, uniquingKeysWith: { a, _ in a }) : [:]
     let scroll = AnyView(ScrollViewReader { proxy in
       ScrollView {
         VStack(alignment: .leading, spacing: Space.xl) {
           VStack(alignment: .leading, spacing: Space.xs) {
             if let current {
-              Text(current.title).font(Typeface.title).foregroundStyle(Palette.ink)
-                .onTapGesture { topicTitle = current.title; renamingTopic = true }
+              Text(current.heading).font(Typeface.title).foregroundStyle(Palette.ink)
+                .onTapGesture { topicTitle = current.name ?? ""; renamingTopic = true }
                 .accessibilityHint("Double tap to rename")
               NavigationLink(value: Route.passage(e.id, current.start)) {
                 Text(topicMeta(current, in: e)).font(Typeface.meta).foregroundStyle(Palette.secondary)
@@ -241,10 +116,10 @@ struct RecordingView: View {
               .buttonStyle(.press)
               .accessibilityHint("Opens the full recording")
             } else {
-              Text(e.text).font(Typeface.title).foregroundStyle(Palette.ink)
-                .onTapGesture { titleText = e.text; editingTitle = true }
+              Text(store.title(of: e)).font(Typeface.title).foregroundStyle(Palette.ink)
+                .onTapGesture { titleText = store.title(of: e); editingTitle = true }
                 .accessibilityHint("Double tap to rename")
-              Text(meta(e, speakers: speakers.count, kind: store.brief(of: e)?.kind)).font(Typeface.meta).foregroundStyle(Palette.secondary)
+              Text(meta(e, speakers: speakers.count)).font(Typeface.meta).foregroundStyle(Palette.secondary)
             }
             if !engines.isEmpty {
               Text(engines.map(\.title).joined(separator: " + "))
@@ -271,27 +146,9 @@ struct RecordingView: View {
             scanStatus(e)
           }
 
-          if let brief = current == nil ? store.brief(of: e) : nil, !brief.isEmpty {
-            VStack(alignment: .leading, spacing: 0) {
-              SectionLabel("Heard in this recording").padding(.bottom, Space.xxs)
-              let items = Array((brief.dates + brief.asks + brief.promises).sorted { $0.offset < $1.offset }.prefix(8))
-              ForEach(items) { item in
-                Button {
-                  focusedSpan = item.line
-                  withAnimation(Motion.panel) { proxy.scrollTo(item.line, anchor: .center) }
-                } label: {
-                  HeardRow(heard: HeardItem(item: item, recording: e), showSource: false)
-                }
-                .buttonStyle(.press)
-                .accessibilityHint("Shows the line in the transcript")
-                if item.id != items.last?.id { Hairline() }
-              }
-            }
-          }
-
           if !requests.isEmpty {
             VStack(alignment: .leading, spacing: Space.s) {
-              SectionLabel("Requests")
+              SectionLabel("Reminders")
               ForEach(requests) { r in ActionCard(id: r.id) }
             }
           }
@@ -364,6 +221,7 @@ struct RecordingView: View {
       }
     }
     .confirmation($confirmation)
+    .navigationDestination(item: $reminding) { ActionView(id: $0) }
     .sheet(item: $transcriptPreview) { selection in
       TranscriptPreview(recordingID: e.id, selection: selection)
     }
@@ -474,7 +332,7 @@ struct RecordingView: View {
               if let t = starts.first(where: { $0.key <= s.offset && (index == 0 || $0.key > spans[index - 1].offset) })?.value, index > 0 || t.start > 0 || parts.count > 1 {
                 NavigationLink(value: Route.topic(t.id)) {
                   HStack(spacing: Space.xs) {
-                    Text(t.title).font(Typeface.label).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(t.heading).font(Typeface.label).foregroundStyle(Palette.ink).lineLimit(1)
                     Spacer(minLength: Space.xs)
                     Image(systemName: "chevron.right").font(.caption2.weight(.semibold)).foregroundStyle(Palette.tertiary)
                   }
@@ -502,14 +360,14 @@ struct RecordingView: View {
 
   @ViewBuilder private func moreItems(_ e: Entry, current: Topic?, parts: [Topic], all: [Entry], spans: [Entry]) -> some View {
           if let current {
-            Button("Rename conversation", systemImage: "pencil") { topicTitle = current.title; renamingTopic = true }
+            Button("Rename conversation", systemImage: "pencil") { topicTitle = current.name ?? ""; renamingTopic = true }
             if parts.last?.id != current.id {
               Button("Merge with next conversation", systemImage: "arrow.triangle.merge") { store.mergeWithNext(current) }
             }
             NavigationLink(value: Route.recording(e.id)) { Label("Show full recording", systemImage: "waveform") }
             Divider()
           } else {
-            Button("Rename", systemImage: "pencil") { titleText = e.text; editingTitle = true }
+            Button("Rename", systemImage: "pencil") { titleText = store.title(of: e); editingTitle = true }
             if e.state == .ready && !all.isEmpty {
               Button("Reorganize conversations", systemImage: "rectangle.split.3x1") { confirmReorganize = true }
             }
@@ -568,20 +426,13 @@ struct RecordingView: View {
       store.commit([Entry(kind: .bookmark, text: s.text, source: e.id, offset: s.offset)])
     }
     Button("Make a reminder", systemImage: "checklist") {
-      var a = Entry(kind: .action, text: Review.title(s.text), source: e.id, offset: s.offset, state: .review)
-      a.connector = "apple"
-      a.tool = "create_reminder"
-      a.arguments = Store.json(["title": a.text])
-      a.evidence = s.text
-      a.speaker = s.speaker
-      store.commit([a])
+      reminding = store.reminder(Review.title(s.text), line: s.id, recording: e.id, offset: s.offset, speaker: s.speaker, quote: s.text)?.id
     }
   }
 
-  private func meta(_ e: Entry, speakers: Int, kind: Brief.Kind? = nil) -> String {
-    let source = e.origin == "Recorded here" ? "" : e.captured == nil ? "Imported " : "Estimated "
-    var parts = [source + (e.captured ?? e.created).formatted(date: .abbreviated, time: .shortened)]
-    if let kind, kind != .recording { parts.insert(kind.title, at: 0) }
+  private func meta(_ e: Entry, speakers: Int) -> String {
+    var parts = [e.captured.map { $0.formatted(date: .abbreviated, time: .shortened) }
+      ?? "Recording date unknown · imported " + e.created.formatted(date: .abbreviated, time: .omitted)]
     if let d = e.duration { parts.append(Duration.seconds(d).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated, maximumUnitCount: 2))) }
     if speakers > 1 { parts.append("\(speakers) speakers") }
     if let o = e.origin, o != "Imported" { parts.append(o) }
@@ -841,5 +692,37 @@ private struct WearerQuestion: View {
     }
     .padding(Space.m)
     .background(Palette.raised, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+  }
+}
+
+/// A plain note. Notes are searchable and feed Memo's memory like recordings do.
+struct NoteSheet: View {
+  @Environment(Store.self) private var store
+  @Environment(\.dismiss) private var dismiss
+  @State private var text = ""
+  @FocusState private var focused: Bool
+  var body: some View {
+    NavigationStack {
+      TextEditor(text: $text)
+        .font(Typeface.body)
+        .focused($focused)
+        .scrollContentBackground(.hidden)
+        .padding(.horizontal, Space.page - 5)
+        .canvas()
+        .navigationTitle("New note")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+          ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+          ToolbarItem(placement: .confirmationAction) {
+            Button("Save") {
+              let note = Entry(kind: .note, text: text.trimmingCharacters(in: .whitespacesAndNewlines))
+              if store.commit([note]) { dismiss() }
+            }
+            .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+          }
+        }
+        .onAppear { focused = true }
+    }
+    .presentationDragIndicator(.visible)
   }
 }

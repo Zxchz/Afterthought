@@ -376,6 +376,7 @@ extension Date {
     let cal = Calendar.current
     if cal.isDateInToday(self) { return "Today" }
     if cal.isDateInYesterday(self) { return "Yesterday" }
-    return formatted(.dateTime.weekday(.wide).month(.wide).day())
+    return cal.isDate(self, equalTo: .now, toGranularity: .year)
+      ? formatted(.dateTime.weekday(.wide).month(.wide).day()) : formatted(.dateTime.month(.wide).day().year())
   }
 }

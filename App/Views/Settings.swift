@@ -12,38 +12,55 @@ struct SettingsView: View {
   @State private var confirmErase = false
   @State private var confirmReprocess = false
   @State private var exportURL: URL?
+  @State private var connecting = false
 
   var body: some View {
     Form {
       Section {
         TextField("Your name", text: $name).textContentType(.givenName)
       } footer: {
-        Text("Optional. Afterthought uses it in greetings.")
+        Text("Optional. Helps Afterthought notice when someone asks you for something by name.")
       }
 
       Section("Recordings") {
-        NavigationLink { RecorderView() } label: {
-          SettingRow("NotePin and imports", symbol: "waveform.badge.plus", value: store.plaudID != nil ? "Plaud" : store.folderName == nil ? "Set up" : store.folderPaused ? "Paused" : "On")
+        NavigationLink(value: Route.recorder) {
+          SettingRow("Plaud and imports", symbol: "waveform.badge.plus", value: importState.0, warning: importState.1)
         }
         NavigationLink { TranscriptionView() } label: {
           SettingRow("Transcription", symbol: "text.word.spacing", value: speechEngine.title)
         }
-        NavigationLink(value: Route.voices) {
-          SettingRow("Speaker recognition", symbol: "person.wave.2", value: voices ? "On" : "Off")
+        NavigationLink(value: Route.people) {
+          SettingRow("People and voices", symbol: "person.wave.2", value: voices ? "On" : "Off")
         }
       }
 
       Section {
-        NavigationLink { IntelligenceView() } label: {
+        NavigationLink(value: Route.intelligence) {
           SettingRow("AI model", symbol: "sparkle", value: store.provider.kind.name)
         }
-        NavigationLink(value: Route.apps) {
-          SettingRow("Connected apps", symbol: "square.grid.2x2", value: connectedApps)
+        if let apple = store.connections.first(where: { $0.kind == .apple && $0.enabled }) {
+          NavigationLink(value: Route.connection(apple.id)) {
+            SettingRow("Calendar and Reminders", symbol: "calendar", value: store.health(apple).short, warning: store.health(apple).needsOwner)
+          }
+        } else {
+          Button { connecting = true } label: { SettingRow("Calendar and Reminders", symbol: "calendar", value: "Off") }
+        }
+        if !store.otherApps.isEmpty {
+          let trouble = store.otherApps.contains { store.health($0).needsOwner }
+          NavigationLink(value: Route.apps) {
+            SettingRow("Other apps", symbol: "square.grid.2x2", value: "\(store.otherApps.count)", warning: trouble)
+          }
         }
       } header: {
-        Text("Intelligence")
+        Text("Answers and reminders")
       } footer: {
-        Text("Afterthought notices requests and promises in your recordings and suggests them. Nothing is added until you approve it.")
+        Text("Nothing is added anywhere until you approve it.")
+      }
+
+      Section("Kept on this iPhone") {
+        NavigationLink(value: Route.chats) { SettingRow("Questions", symbol: "text.magnifyingglass", value: store.chats.isEmpty ? "" : "\(store.chats.count)") }
+        NavigationLink(value: Route.memory) { SettingRow("Things you told it", symbol: "bookmark", value: "") }
+        NavigationLink(value: Route.activity) { SettingRow("History", symbol: "clock", value: "") }
       }
 
       Section {
@@ -95,6 +112,7 @@ struct SettingsView: View {
       }
     }
     .formStyle()
+    .sheet(isPresented: $connecting) { ConnectSheet(item: Catalog.apple) }
     .navigationTitle("Settings")
     .onDisappear { store.scheduleBackup() }
     .navigationBarTitleDisplayMode(.inline)
@@ -119,9 +137,11 @@ struct SettingsView: View {
       .compactMap { $0 }.joined(separator: " ")
   }
 
-  private var connectedApps: String {
-    let n = store.connections.filter { $0.enabled && $0.kind != .apple }.count + (store.connections.contains { $0.kind == .apple && $0.enabled } ? 1 : 0)
-    return n == 0 ? "None" : "\(n)"
+  /// How recordings arrive, and whether that needs the owner.
+  private var importState: (String, Bool) {
+    if let c = store.plaudLink { return (store.health(c).short, store.health(c).needsOwner) }
+    if store.folderName != nil { return (store.folderPaused ? "Paused" : "Folder", store.folderProblem) }
+    return ("Set up", false)
   }
 
   private struct Shared: Identifiable {
@@ -551,6 +571,7 @@ struct RecorderView: View {
   @State private var confirmHistory = false
   @State private var importingAudio = false
   @State private var confirmStop = false
+  @State private var connecting = false
 
   var body: some View {
     Form {
@@ -574,46 +595,7 @@ struct RecorderView: View {
           }
         }
       }
-      Section {
-        if store.plaudID != nil {
-          if store.plaudConnection != nil {
-            Button("Check now") { store.startPlaudImport() }
-              .disabled(store.checkingPlaud)
-            Button("Import existing recordings") { confirmHistory = true }
-              .disabled(store.checkingPlaud)
-              .confirmationDialog("Import your Plaud library?", isPresented: $confirmHistory, titleVisibility: .visible) {
-                Button("Import existing recordings") { store.startPlaudImport(history: true) }
-              } message: {
-                Text("Downloads older audio from all your devices and skips audio already here.")
-              }
-            Button("Import latest recording") { store.startPlaudImport(latest: true) }
-              .disabled(store.checkingPlaud)
-          } else {
-            Text("Plaud is disconnected.")
-            NavigationLink("Reconnect Plaud", value: Route.apps)
-          }
-          Button("Stop automatic imports", role: .destructive) { confirmStop = true }
-            .confirmationDialog("Stop automatic imports?", isPresented: $confirmStop, titleVisibility: .visible) {
-              Button("Stop imports", role: .destructive) { store.resetPlaud() }
-            } message: {
-              Text("Recordings already imported stay in your library.")
-            }
-        } else if store.plaudConnection != nil {
-          Button("Start automatic imports") { store.startPlaudImport(start: true) }
-            .disabled(store.checkingPlaud)
-        } else {
-          NavigationLink(value: Route.apps) {
-            Label("Connect Plaud", systemImage: "link").foregroundStyle(Palette.ember)
-          }
-        }
-        if let status = store.plaudStatus, store.batch == nil {
-          Text(status).font(Typeface.callout).foregroundStyle(Palette.secondary)
-        }
-      } header: { Text("Plaud Cloud") } footer: {
-        Text(store.plaudConnection == nil && store.plaudID == nil
-          ? "Connect Plaud to import new recordings automatically."
-          : "Existing recordings are skipped; turn off Plaud’s generation rules to save minutes.")
-      }
+      plaud
       Section {
         if let folder = store.folderName {
           LabeledContent("Folder", value: folder)
@@ -639,7 +621,7 @@ struct RecorderView: View {
         if store.folderName != nil {
           Button("Disconnect folder", role: .destructive) { store.clearFolder() }
         }
-      } header: { Text("Audio inbox") } footer: {
+      } header: { Text("From Files") } footer: {
         Text("Export audio from Plaud to a folder in Files, then choose it here. Originals stay in Files.")
       }
 
@@ -660,19 +642,64 @@ struct RecorderView: View {
       }
     }
     .formStyle()
-    .navigationTitle("NotePin imports")
+    .sheet(isPresented: $connecting) { ConnectSheet(item: Catalog.plaud) }
+    .navigationTitle("Plaud and imports")
     .navigationBarTitleDisplayMode(.inline)
     .fileImporter(isPresented: $choosing, allowedContentTypes: [.folder]) { result in
       if case .success(let url) = result { store.setFolder(url) }
     }
-    .fileImporter(isPresented: $importingAudio, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
-      guard case .success(let urls) = result else { return }
-      Task {
-        for url in urls {
-          let scoped = url.startAccessingSecurityScopedResource()
-          await store.ingest(url, origin: "Plaud export", batched: true)
-          if scoped { url.stopAccessingSecurityScopedResource() }
+    .audioImporter($importingAudio, origin: "Plaud export")
+  }
+
+  /// One clear action for whatever state Plaud is in.
+  @ViewBuilder private var plaud: some View {
+    if let c = store.plaudLink {
+      let state = store.health(c)
+      Section {
+        Status(text: state.text, symbol: state.needsOwner ? "exclamationmark.circle" : "checkmark.circle", tone: state.needsOwner ? .caution : .neutral)
+        if state == .signIn {
+          Button("Sign in to Plaud") { connecting = true }.foregroundStyle(Palette.ember)
+        } else if state == .changed {
+          Text("Plaud changed how recordings are read. Afterthought only lists and downloads recordings.")
+            .font(Typeface.callout).foregroundStyle(Palette.secondary)
+          Button("Allow and continue") { store.acceptPlaudTools() }.foregroundStyle(Palette.ember)
+        } else if store.plaudID == nil {
+          Button("Bring in all my recordings") { store.startPlaudImport(start: true, history: true) }.foregroundStyle(Palette.ember)
+          Button("Only new ones from now on") { store.startPlaudImport(start: true) }
+        } else {
+          Button { store.startPlaudImport(resume: true) } label: {
+            HStack {
+              Text(store.checkingPlaud ? "Checking…" : "Check now")
+              Spacer()
+              if store.checkingPlaud { ProgressView() }
+            }
+          }
+          .disabled(store.checkingPlaud)
+          Button("Bring in older recordings") { confirmHistory = true }
+            .disabled(store.checkingPlaud)
+            .confirmationDialog("Bring in your whole Plaud library?", isPresented: $confirmHistory, titleVisibility: .visible) {
+              Button("Bring in older recordings") { store.startPlaudImport(history: true) }
+            } message: {
+              Text("Downloads older audio from all your devices and skips what’s already here.")
+            }
         }
+        if let status = store.plaudStatus, store.batch == nil, !state.needsOwner {
+          Text(status).font(Typeface.meta).foregroundStyle(Palette.secondary)
+        }
+        Button("Disconnect Plaud", role: .destructive) { confirmStop = true }
+          .confirmationDialog("Disconnect Plaud?", isPresented: $confirmStop, titleVisibility: .visible) {
+            Button("Disconnect", role: .destructive) { store.disconnect(c) }
+          } message: {
+            Text("New recordings stop arriving. Everything already here stays.")
+          }
+      } header: { Text("Plaud") } footer: {
+        Text("New recordings arrive when Afterthought is open, after the Plaud app uploads them.")
+      }
+    } else {
+      Section {
+        Button("Connect Plaud") { connecting = true }.foregroundStyle(Palette.ember)
+      } header: { Text("Plaud") } footer: {
+        Text("New NotePin recordings then arrive by themselves. Needs Plaud’s Cloud Sync.")
       }
     }
   }

@@ -7,8 +7,8 @@ struct MemoryView: View {
   @Environment(Store.self) private var store
   @State private var query = ""
   @State private var adding = false
+  @State private var showGuesses = false
   @State private var importing = false
-  @State private var questions = [PersonQuestion]()
   @State private var lastReview: Memory?
   @State private var accepted = false
   @State private var forgetting: Memory?
@@ -27,27 +27,15 @@ struct MemoryView: View {
     }
   }
 
-  private var pending: [PersonQuestion] {
-    let known = Set(store.memories.filter { $0.status == .confirmed }.compactMap { $0.subject.map(PeopleIndex.key) })
-    return questions.filter { q in
-      !known.contains(PeopleIndex.key(q.name)) && !store.skippedQuestions.contains(q.id)
-        && !store.isOwner(q.name) && PeopleIndex.key(q.name) != PeopleIndex.key(store.name)
-        && (query.isEmpty || q.name.localizedCaseInsensitiveContains(query))
-    }
-  }
-
   private var filtered: [Memory] {
     let q = query.trimmingCharacters(in: .whitespaces).lowercased()
     return store.memories.filter { q.isEmpty || $0.text.lowercased().contains(q) || ($0.subject ?? "").lowercased().contains(q) }
   }
 
   var body: some View {
-    let suggested = filtered.filter(store.canReview).sorted { $0.created > $1.created }
+    let suggested = filtered.filter { $0.status == .suggested }.sorted { $0.created > $1.created }
     let confirmed = filtered.filter { $0.status == .confirmed }
-    let asks = pending
-    let lines = store.rows.filter { $0.kind == .span && !store.ignoredRecordings.contains($0.source ?? "") }
     List {
-      if let progress = store.memoryScanProgress { ProgressView(progress).listRowBackground(Color.clear) }
       if let last = lastReview {
         HStack {
           Text(accepted ? "Memory confirmed" : "Memory dismissed").font(Typeface.callout)
@@ -63,38 +51,12 @@ struct MemoryView: View {
           }.buttonStyle(.chip)
         }.listRowBackground(Color.clear)
       }
-      if !asks.isEmpty {
-        Section {
-          ForEach(asks) { q in
-            MemoryQuestions(question: q).listRowBackground(Color.clear)
-          }
-        } header: {
-          header("Questions", detail: "Names heard more than once. Answers appear in People and Memory.")
-        }
-      }
       let batches = store.importBatches.filter { $0.suggested > 0 }
       if !batches.isEmpty && query.isEmpty {
         Section {
           ForEach(batches) { ImportBatchRow(batch: $0).listRowBackground(Color.clear).listRowSeparatorTint(Palette.hairline) }
         } header: {
           header("Imports")
-        }
-      }
-      if !suggested.isEmpty {
-        Section {
-          ForEach(suggested) { m in
-            Suggestion(memory: m) { review(m, keep: $0) }
-              .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                Button("Keep", systemImage: "checkmark") { review(m, keep: true) }.tint(.green)
-              }
-              .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                Button("Dismiss", systemImage: "xmark") { review(m, keep: false) }.tint(.red)
-              }
-              .listRowBackground(Color.clear)
-              .listRowSeparatorTint(Palette.hairline)
-          }
-        } header: {
-          header("To review", detail: "Keep what Afterthought should remember.")
         }
       }
       ForEach(MemoryKind.allCases, id: \.self) { kind in
@@ -116,10 +78,23 @@ struct MemoryView: View {
           }
         }
       }
+      if !suggested.isEmpty {
+        // Earlier versions guessed these from recordings. Kept, never counted, never used in answers.
+        Section {
+          DisclosureGroup("Guesses from recordings · \(suggested.count)", isExpanded: $showGuesses) {
+            ForEach(suggested) { m in
+              Suggestion(memory: m) { review(m, keep: $0) }.listRowSeparatorTint(Palette.hairline)
+            }
+          }
+          .listRowBackground(Color.clear)
+        } footer: {
+          Text("Not used in answers unless you keep them.").font(Typeface.meta).foregroundStyle(Palette.secondary)
+        }
+      }
     }
     .plainRows()
     .overlay {
-      if store.memoryScanProgress == nil && store.memories.isEmpty && asks.isEmpty && lastReview == nil && query.isEmpty {
+      if store.memories.isEmpty && lastReview == nil && query.isEmpty {
         Quiet(
           title: "Afterthought hasn’t learned anything yet",
           message: "Tell Afterthought something, record a conversation, or import what another assistant knows about you.",
@@ -128,13 +103,6 @@ struct MemoryView: View {
         .padding(.top, 80)
         .frame(maxHeight: .infinity, alignment: .top)
       }
-    }
-    .task(id: lines) {
-      questions = []
-      let excluded = Set([UserDefaults.standard.string(forKey: "name") ?? "", store.ownerName ?? ""].filter { !$0.isEmpty })
-      let task = Task.detached(priority: .utility) { PeopleIndex.questions(lines, excluding: excluded) }
-      let found = await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
-      if !Task.isCancelled && store.canProcess { questions = found }
     }
     .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search memory")
     .navigationTitle("Memory")

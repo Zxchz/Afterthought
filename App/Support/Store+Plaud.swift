@@ -1,15 +1,35 @@
 import Foundation
 
 extension Store {
-  var plaudConnection: Connection? {
-    connections.first { c in
-      c.endpoint == "https://mcp.plaud.ai/mcp" && c.kind == .mcp && c.auth == .oauth && c.enabled
-        && (plaudID == nil || c.id == plaudID)
-        && ["list_files", "get_file"].allSatisfy { name in
-          c.tools.contains { $0.name == name && $0.risk == .read && $0.permission != .off && !$0.changed }
-        }
-    }
+  /// The Plaud connection, whatever state it is in.
+  var plaudLink: Connection? {
+    connections.first { $0.isPlaud && $0.id == plaudID } ?? connections.first(where: \.isPlaud)
   }
+  /// The Plaud connection when recordings can be read through it.
+  var plaudConnection: Connection? {
+    plaudLink.flatMap { [.changed, .off].contains(health($0)) || $0.tools.isEmpty ? nil : $0 }
+  }
+
+  /// The owner looked at what changed and allowed reading recordings again.
+  func acceptPlaudTools() {
+    guard var c = plaudLink else { return }
+    for i in c.tools.indices where PlaudImport.tools.contains(c.tools[i].name) {
+      c.tools[i].changed = false
+      c.tools[i].permission = .ask
+    }
+    if put(c), plaudID != nil { startPlaudImport(resume: true) }
+  }
+
+  /// The one thing on the first screen that may ask for the owner: something they rely on stopped.
+  var homeNotice: (text: String, route: Route)? {
+    if let a = attention.first(where: { $0.state == .blocked || $0.state == .checking }) {
+      return (a.state == .blocked ? "Couldn’t add “\(a.text)”" : "Not sure “\(a.text)” was added", .action(a.id))
+    }
+    if plaudID != nil, let c = plaudLink, health(c).needsOwner { return ("Plaud: " + health(c).text.prefix(1).lowercased() + health(c).text.dropFirst(), .recorder) }
+    if folderProblem { return ("Can’t open your recordings folder", .recorder) }
+    return nil
+  }
+  var folderProblem: Bool { folderStatus?.contains("unavailable") == true }
 
   func resetPlaud() {
     if batch?.origin == .plaud { stopBatch() }
@@ -22,9 +42,9 @@ extension Store {
   }
 
   /// Starts the download on a task the screen cannot cancel by rebuilding itself.
-  func startPlaudImport(start: Bool = false, latest: Bool = false, history: Bool = false) {
+  func startPlaudImport(start: Bool = false, latest: Bool = false, history: Bool = false, resume: Bool = false) {
     guard !checkingPlaud else { return }
-    plaudJob = Task { await syncPlaud(start: start, latest: latest, history: history) }
+    plaudJob = Task { await syncPlaud(start: start, latest: latest, history: history, resume: resume) }
   }
 
   /// Explicit recording permission is independent of the chat tool settings.
@@ -36,7 +56,7 @@ extension Store {
     guard !checkingPlaud else { return }
     guard let c = plaudConnection else {
       if start || latest || history || resume || batch?.downloading == true {
-        plaudStatus = "Reconnect Plaud in Apps and leave list_files and get_file available."
+        plaudStatus = plaudLink.map { "Plaud: " + health($0).text } ?? "Plaud isn’t connected."
       }
       return
     }
@@ -48,13 +68,13 @@ extension Store {
     let explicit = start || latest || history || resume || batch?.downloading == true
     var armed = batch != nil
     func ready() -> Bool {
-      canProcess && !restoring && !recording && !batchPaused && plaudConnection == c && !Task.isCancelled
+      canProcess && !restoring && !recording && !batchPaused && plaudConnection?.id == c.id && !Task.isCancelled
         && (!explicit || !armed || batch != nil)
     }
     if start || latest || history {
       UserDefaults.standard.set(mode, forKey: PlaudHistory.modeKey)
     }
-    guard canProcess, !restoring, !recording, !batchPaused, plaudConnection == c, !Task.isCancelled else {
+    guard canProcess, !restoring, !recording, !batchPaused, plaudConnection?.id == c.id, !Task.isCancelled else {
       plaudStatus = plaoudWaitReason()
       return
     }
@@ -66,8 +86,7 @@ extension Store {
     }
     let defaults = UserDefaults.standard
     do {
-      let remote = try client(c)
-      let items = try await remote.plaudList()
+      let items = try await using(c) { try await $0.plaudList() }
       guard ready(), start || plaudID == c.id else { plaudStatus = plaoudWaitReason(); return }
       var state = PlaudHistory(defaults)
       let keys = Set(items.map { InboxFile.fingerprint($0.id) })
@@ -77,12 +96,15 @@ extension Store {
         plaudID = c.id
       }
       if mode == "history" { state.includeHistory(keys) }
-      if mode == "latest", let id = PlaudHistory.newest(items.map { ($0.id, $0.created_at) }) {
+      if mode == "latest", let id = PlaudHistory.newest(items) {
         state.pending.insert(InboxFile.fingerprint(id))
       }
       // Reconcile an interrupted run: a copy that was saved finishes here instead of downloading again.
       for e in rows where e.kind == .recording { if let key = e.importKey, keys.contains(key) { state.finish(key) } }
       state.save(defaults)
+      // Recordings brought in before the app could read Plaud's dates get them now.
+      let filled = PlaudHistory.fill(recordings, from: items, generic: Store.isGeneric)
+      if !filled.isEmpty { commit(filled) }
       let total = keys.subtracting(state.seen).union(keys.intersection(state.pending)).count
       if total > 0, explicit {
         beginBatch(.plaud, downloading: true)
@@ -99,21 +121,22 @@ extension Store {
         plaudStatus = "Checking recording \(checked) of \(total) · \(added) imported"
         guard ready(), plaudID == c.id else { plaudStatus = plaoudWaitReason(); return }
         do {
-          let url = try await remote.plaudDownload(item.id)
+          let url = try await using(c) { try await $0.plaudDownload(item.id) }
           defer { try? FileManager.default.removeItem(at: url) }
           guard ready(), plaudID == c.id else { plaudStatus = plaoudWaitReason(); return }
-          let date = item.created_at.flatMap {
-            (try? Date($0, strategy: .iso8601.time(includingFractionalSeconds: true))) ?? ISO8601DateFormatter().date(from: $0)
-          }
-          let outcome = await ingest(url, origin: historical ? "Plaud history" : "Plaud", captured: date,
-                                     inbox: try InboxFile.inspect(url), plaudSource: c, importKey: key)
+          let outcome = await ingest(url, origin: historical ? "Plaud history" : "Plaud", captured: item.recorded,
+                                     inbox: try InboxFile.inspect(url), plaudSource: c, importKey: key, title: item.title)
           guard plaudID == c.id else { return }
           guard outcome != .deferred else { waiting += 1; continue }
           if outcome == .stored { added += 1 }
           state = PlaudHistory(defaults)
           state.finish(key)
           state.save(defaults)
-        } catch { waiting += 1 }
+        } catch {
+          // Sign-in, offline or an outage stops the run; one bad file doesn't.
+          if error is MCPError || error is URLError { throw error }
+          waiting += 1
+        }
       }
       if waiting > 0 {
         if batch == nil, explicit { beginBatch(.plaud, downloading: true) }
@@ -152,20 +175,9 @@ extension Store {
 
   /// A short reason with no recording names, links or account details.
   static func plaoudFailure(_ error: Error) -> String {
-    if let mcp = error as? MCPError {
-      switch mcp {
-      case .unauthorized: return "Plaud needs you to sign in again in Apps."
-      case .http(let code): return "Plaud couldn’t be reached (\(code))."
-      case .tooLarge: return "Plaud’s recording list was too large to read."
-      case .address: return "Plaud’s address is not valid."
-      case .format(let detail): return "Plaud replied in an unexpected format. \(detail)"
-      case .server: return "Plaud couldn’t complete the import. Try again."
-      }
-    }
-    if error is URLError || (error as? Issue) == .network {
-      return "Plaud import is waiting for a network connection."
-    }
+    if (error as? Issue) == .network { return Health.offline.text + "." }
+    if error is MCPError || error is URLError { return "Plaud: " + Health.from(error).text + "." }
     if (error as? Issue) == .audio { return "Plaud’s recording list or audio couldn’t be read." }
-    return "Couldn’t check Plaud. Check your connection and sign-in in Apps."
+    return "Couldn’t check Plaud. Trying again by itself."
   }
 }

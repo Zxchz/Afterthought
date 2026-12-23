@@ -169,10 +169,6 @@ struct PersonView: View {
               Text(summary(person)).font(Typeface.meta).foregroundStyle(Palette.secondary)
             }
           }
-          Button { store.askMemo(about: name) } label: {
-            Label("Ask Afterthought about \(name)", systemImage: "bubble.left.and.text.bubble.right")
-          }
-          .buttonStyle(.secondary)
         }
         .padding(.vertical, Space.xs)
       }
@@ -308,7 +304,7 @@ struct TopicRow: View {
     VStack(alignment: .leading, spacing: 3) {
       let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
       layout {
-        Text(topic.title).font(Typeface.body).foregroundStyle(Palette.ink).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+        Text(topic.name ?? store.entry(topic.recording).map(store.title(of:)) ?? topic.heading).font(Typeface.body).foregroundStyle(Palette.ink).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
         if !typeSize.isAccessibilitySize { Spacer(minLength: Space.s) }
         Text(showDate ? store.date(of: topic).relative : Entry.stamp(topic.start))
           .font(Typeface.mono).foregroundStyle(Palette.tertiary)

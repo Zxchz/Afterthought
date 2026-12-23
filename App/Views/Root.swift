@@ -210,139 +210,33 @@ import UniformTypeIdentifiers
 }
 
 enum Route: Hashable {
-  case library, memory, apps, activity, settings, voices, recorder, intelligence, people
+  case memory, apps, activity, settings, voices, recorder, intelligence, people, chats
+  case chat(String)
   case passage(String, Double)
   case topic(String), person(String), chatSource(String)
   case recording(String), note(String), fact(String), connection(String), action(String)
 }
 
-/// Memo is the home. A drawer reaches everything else; destinations push onto one stack.
+/// One screen and one stack. Everything else opens from where it is mentioned, or from Settings.
 struct Root: View {
   @Environment(Store.self) private var store
   @State private var path = [Route]()
-  @State private var drawer = false
-  @State private var conversation: String?
-  @State private var drag: CGFloat = 0
-  /// Resets by itself when the system cancels a swipe, so a half-open drawer can't stay stuck
-  /// with touches disabled underneath it.
-  @GestureState private var dragging = false
-  @Environment(\.accessibilityReduceMotion) private var reduce
-  @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
-    GeometryReader { geo in
-      // Accessibility text sizes need nearly the whole width for labels to stay readable.
-      let width = typeSize.isAccessibilitySize ? geo.size.width * 0.92 : min(geo.size.width * 0.82, 340)
-      let open = drawer ? width : 0
-      let offset = max(0, min(width, open + drag))
-      ZStack(alignment: .leading) {
-        Drawer(
-          conversation: $conversation,
-          go: { route in show { path = [route] } },
-          select: { id in
-            show {
-              path = []
-              conversation = id
-            }
-          }
-        )
-        .frame(width: width)
-        .offset(x: reduce ? 0 : (offset - width) * 0.25)
-        .opacity(offset / width)
-        // Collapsed into one hidden element while closed. Hiding alone left the drawer's title and
-        // Settings button readable off screen on iOS 27.
-        .accessibilityElement(children: drawer ? .contain : .ignore)
-        .accessibilityHidden(!drawer)
-        .allowsHitTesting(offset > 0)
-
-        NavigationStack(path: $path) {
-          MemoView(conversation: $conversation, openDrawer: { withAnimation(reduce ? nil : Motion.panel) { drawer = true } })
-            .navigationDestination(for: Route.self) { destination($0) }
-        }
-        // Rounded only while the drawer shows. A closed stack is not clipped at all, so enlarged
-        // toolbar buttons keep their full pressed outline.
-        .clipShape(DrawerMask(open: offset > 0))
-        .offset(x: offset)
-        // UIKit-backed navigation keeps its touch area in place when offset, so it must not take
-        // touches while the drawer is showing.
-        .allowsHitTesting(offset == 0)
-        .accessibilityHidden(drawer)
-
-        if offset > 0 {
-          Color.black.opacity(0.35 * offset / width)
-            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .ignoresSafeArea()
-            .offset(x: offset)
-            .onTapGesture { close() }
-            .accessibilityLabel("Close menu")
-            .accessibilityAddTraits(.isButton)
-        }
-      }
-      .gesture(
-        DragGesture(minimumDistance: 16)
-          .updating($dragging) { v, active, _ in
-            if tracks(v) { active = true }
-          }
-          .onChanged { v in
-            guard tracks(v) else { return }
-            drag = v.translation.width
-          }
-          .onEnded { v in
-            guard drag != 0 else { return }
-            let projected = (drawer ? width : 0) + v.predictedEndTranslation.width
-            withAnimation(reduce ? nil : Motion.panel) {
-              drawer = projected > width / 2
-              drag = 0
-            }
-          }
-      )
-      // A cancelled gesture never calls onEnded. Settle to whichever side is showing.
-      .onChange(of: dragging) { _, active in
-        guard !active, drag != 0 else { return }
-        withAnimation(reduce ? nil : Motion.panel) {
-          drawer = (drawer ? width : 0) + drag > width / 2
-          drag = 0
-        }
-      }
-      .safeAreaInset(edge: .top, spacing: 0) {
-        if store.recording && !path.isEmpty { LiveBanner() }
-      }
-      .onChange(of: store.requestedChat) { _, id in
-        guard let id else { return }
-        store.requestedChat = nil
-        show {
-          path = []
-          conversation = id
-        }
-      }
+    NavigationStack(path: $path) {
+      HomeView { path.append($0) }
+        .navigationDestination(for: Route.self) { destination($0) }
+    }
+    .safeAreaInset(edge: .top, spacing: 0) {
+      if store.recording && !path.isEmpty { LiveBanner() }
     }
     .canvas()
   }
 
-  private func tracks(_ v: DragGesture.Value) -> Bool {
-    guard path.isEmpty, abs(v.translation.width) > abs(v.translation.height) else { return false }
-    return drawer || v.startLocation.x <= 40
-  }
-
-  /// Puts the destination in place without its own push animation, then closes the drawer over
-  /// it. One movement, and the screen that ends up visible is the one that takes the next tap.
-  private func show(_ change: () -> Void) {
-    var instant = Transaction()
-    instant.disablesAnimations = true
-    withTransaction(instant, change)
-    close()
-  }
-
-  private func close() {
-    withAnimation(reduce ? nil : Motion.panel) {
-      drawer = false
-      drag = 0
-    }
-  }
-
   @ViewBuilder private func destination(_ r: Route) -> some View {
     switch r {
-    case .library: LibraryView()
+    case .chat(let id): AnswerView(id: id)
+    case .chats: ChatsView()
     case .recorder: RecorderView()
     case .intelligence: IntelligenceView()
     case .passage(let id, let offset): RecordingView(id: id, focusOffset: offset)
@@ -370,17 +264,6 @@ struct Root: View {
     case .connection(let id): ConnectionView(id: id)
     case .action(let id): ActionView(id: id)
     }
-  }
-}
-
-/// Rounds the navigation stack while the drawer is visible and leaves it unclipped otherwise.
-/// One shape type for both states keeps the stack's identity, so nothing is rebuilt mid-gesture.
-private nonisolated struct DrawerMask: Shape {
-  var open: Bool
-  func path(in rect: CGRect) -> Path {
-    open
-      ? Path(roundedRect: rect, cornerRadius: 28, style: .continuous)
-      : Path(rect.insetBy(dx: -2000, dy: -2000))
   }
 }
 
