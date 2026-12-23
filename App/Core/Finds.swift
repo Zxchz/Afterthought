@@ -85,6 +85,8 @@ nonisolated enum Finds {
         if out[same].when == nil { out[same].day = find.day; out[same].when = find.when; out[same].dayClear = find.dayClear }
         continue
       }
+      // "You're sure? It's due Saturday": a remark on what was just settled isn't a second thing.
+      if !line.owner, vague(room.lower[c.at]), let last = out.last, last.kind == .promised, (1...2).contains(c.at - (room.lines.firstIndex { $0.id == last.line } ?? -9)) { continue }
       seen[find.line] = c.answers
       out.append(find)
     }
@@ -185,6 +187,25 @@ nonisolated enum Finds {
       return near(i, back: 6, ahead: Finds.reach).allSatisfy { lines[$0].owner || lines[$0].speaker == nil || lines[$0].speaker == asker }
     }
 
+    /// Whoever answers is who it was said to: a named or numbered voice that replies before the owner
+    /// does. In a class, or when the owner is named or everyone is meant, a reply says nothing.
+    func answeredByOther(_ i: Int) -> Bool {
+      guard !lines[i].owner, !lecture, !turn(i).contains(where: named),
+            !Finds.matches(said(i), #"\b(?:everybody|everyone|you all|y'all|you guys|all of you|both of you|each of you|whoever|we|our)\b"#) else { return false }
+      let next = near(i, ahead: 3).dropFirst().first { lines[$0].owner || lines[$0].speaker != lines[i].speaker }
+      return next.map { !lines[$0].owner && lines[$0].speaker != nil } ?? false
+    }
+
+    /// What the owner promised in reply, when they named a day themselves: "I'll have it in the doc
+    /// by Thursday". Their words and their day beat the ones in the question.
+    func ownAnswer(to i: Int) -> Candidate? {
+      guard let j = near(i, ahead: Finds.reach).dropFirst().first(where: { lines[$0].owner && times[$0] != nil && Finds.matches(lower[$0], Finds.commits) }),
+            !(i + 1..<j).contains(where: { !lines[$0].owner && isRequest($0) }), var own = promise(j) else { return nil }
+      own.answers.formUnion(turn(i).map { lines[$0].id })
+      if own.at == j, Finds.vague(lower[j]) || own.context == nil { own.context = explains(i) ?? i }
+      return own
+    }
+
     /// The owner agreeing within a few lines, before the talk moves on.
     func accepted(after i: Int) -> Int? {
       near(i, ahead: Finds.reach).dropFirst().first { mayBeOwner($0, asker: i) && Finds.matches(lower[$0], Finds.agrees) && !Finds.matches(lower[$0], Finds.refuses) }
@@ -280,13 +301,16 @@ nonisolated enum Finds {
     func isRequest(_ i: Int) -> Bool {
       Finds.matches(lower[i], Finds.asks) && !Finds.matches(lower[i], Finds.smallTalk)
         // "I can have it done Thursday" offers; it doesn't ask.
-        && !Finds.matches(lower[i], #"\b(?:i|we)(?: can|'ll| will| could|'d)(?: \w+)? (?:have|get|send|bring|give|drop|email|text)\b"#)
+        && !Finds.matches(lower[i], #"\b(?:i|we|they)(?: can| can't| cannot|'ll| will| could|'d)(?: \w+)? (?:have|get|send|bring|give|drop|email|text)\b"#)
+        // "If somebody asks for a refund, you get me": a standing instruction, not an errand.
+        && !Finds.matches(lower[i], #"^(?:and |so |but |oh )*if (?!you\b|i\b|it's (?:okay|ok)\b)\w+"#)
     }
 
     /// Someone asking the owner for something: they were addressed, and it isn't over in a minute.
     func request(_ i: Int) -> Candidate? {
       if let agreed = agreedLoosely(i) { return agreed }
-      guard !note, !lines[i].owner, isRequest(i), !turn(i).contains(where: toSomeoneElse), !refused(after: i), !unreal(i) else { return nil }
+      guard !note, !lines[i].owner, isRequest(i), !turn(i).contains(where: toSomeoneElse), !refused(after: i), !unreal(i), !answeredByOther(i) else { return nil }
+      if let own = ownAnswer(to: i) { return own }
       let yes = accepted(after: i)
       let time = time(i) ?? turn(i).lazy.compactMap { times[$0] }.first ?? yes.flatMap { self.time($0) } ?? later(i, within: 5)
       let byName = near(i, back: 6).contains { named($0) && (lines[$0].speaker == lines[i].speaker || lines[$0].speaker == nil) }
@@ -339,7 +363,8 @@ nonisolated enum Finds {
 
     /// A day that binds the owner: a limit or an occasion, said to a room or a person they are.
     func deadline(_ i: Int) -> Candidate? {
-      guard !note, let time = time(i), !unreal(i), !retold(i), !Finds.matches(lower[i], Finds.available), !Finds.matches(lower[i], Finds.arrives), !turn(i).contains(where: toSomeoneElse), !refused(after: i) else { return nil }
+      guard !note, let time = time(i), !unreal(i), !retold(i), !Finds.matches(lower[i], Finds.available), !Finds.matches(lower[i], Finds.arrives), !turn(i).contains(where: toSomeoneElse), !refused(after: i), !answeredByOther(i) else { return nil }
+      if !lines[i].owner, let own = ownAnswer(to: i) { return own }
       let around = said(i)
       let limit = Finds.matches(lower[i], Finds.limits) || Finds.matches(around, Finds.duty) || Finds.matches(around, Finds.consequence)
       let occasion = Finds.matches(around, Finds.exams) || Finds.matches(lower[i], #"\byour (?:\w+ ){0,3}\w+(?:'s| is| starts| are| opens| closes| ends| begins| expires)\b"#)
@@ -372,7 +397,7 @@ nonisolated enum Finds {
         // The owner repeating a day and a time, or naming their own appointment.
         guard clock || Finds.matches(lower[i], #"\bmy\b|\bwe\b|\bour\b|\bi\b"#) else { return nil }
       } else {
-        guard ownerNear(i), Finds.matches(said(i), #"\bwe\b|\bwe're\b|\bour\b|\byour\b|\byou\b|\beverybody\b|\beveryone\b|\bmandatory\b|\bin the building\b"#), !refused(after: i),
+        guard ownerNear(i), !answeredByOther(i), Finds.matches(said(i), #"\bwe\b|\bwe're\b|\bour\b|\byour\b|\byou\b|\beverybody\b|\beveryone\b|\bmandatory\b|\bin the building\b"#), !refused(after: i),
               clock || affects || near(i, ahead: 4).dropFirst().contains(where: { lines[$0].owner }) else { return nil }
       }
       return Candidate(kind: .date, at: i, time: time, context: explains(i) ?? (lines[i].owner && !named && i > 0 ? i - 1 : nil), answers: Set(turn(i).map { lines[$0].id }))
@@ -397,7 +422,7 @@ nonisolated enum Finds {
   static let broadcastCue = #"\b(?:stay tuned|subscribe|this episode|our sponsors?|sponsored by|brought to you by|tickets (?:go |are )?on sale|live show|gates open|welcome back to|previously on|after the break|right back after|our listeners|link in the (?:bio|description)|season tickets|call now|terms apply|back to you|operators are|offer ends|don't go anywhere|next time on|to be continued|in this (?:tutorial|video)|hey guys|post ?game)\b"#
   static let leadIns: Set<String> = ["and", "so", "oh", "hey", "okay", "ok", "um", "uh", "also", "but", "yeah", "please", "well", "then", "like", "now", "wait", "sorry", "hi", "actually", "or", "just", "because", "if", "maybe", "anyway", "yo", "dude", "bro", "man", "today", "tomorrow", "tonight", "later", "that", "it", "is", "what", "how", "when", "where", "why", "there", "right", "didn't", "they", "thing", "one"]
 
-  static let asks = #"\b(?:can|could|would|will) (?:you|u|one of you|someone|somebody)\b|\bi(?:'d| still)? need (?:you|your|the|it|that|those|them)\b|\bneed (?:it|that|them) (?:back|in|by)\b|\bif (?:i could get|you could|you can|you'd)\b|\b(?:send|get|bring|give|drop|email|text) (?:me|it to me|them to me|it back)\b|\bdon't forget to\b|\bmake sure (?:you|to)\b|\bbe sure to\b|\byou're on (?:the|for)\b|\bplease \w+|\bi need (?:someone|somebody|anyone) to\b|\bi'd like (?:from )?you\b|\bi want (?:it|them|that|those|you to)\b|\bwithout (?:sending|giving|telling|emailing) me\b|\bhave (?:it|them|that) (?:done|ready|in)\b|\bcome (?:get|grab|pick) \w+|\bstick yours\b"#
+  static let asks = #"\b(?:can|could|would|will) (?:you|u|one of you|someone|somebody)\b|\bi(?:'d| still)? need (?:you|your|the|it|that|those|them)\b|\bneed (?:it|that|them) (?:back|in|by)\b|\bif (?:i could get|you could|you can (?:just )?(?:send|bring|get|email|text|do|pick|drop|give)|you'd)\b|\b(?:send|get|bring|give|drop|email|text) (?:me|it to me|them to me|it back)\b|\bdon't forget to\b|\bmake sure (?:you|to)\b|\bbe sure to\b|\byou're on (?:the|for)\b|\bplease \w+|\bi need (?:someone|somebody|anyone) to\b|\bi'd like (?:from )?you\b|\bi want (?:it|them|that|those|you to)\b|\bwithout (?:sending|giving|telling|emailing) me\b|\bhave (?:it|them|that) (?:done|ready|in)\b|\bcome (?:get|grab|pick) \w+|\bstick yours\b"#
   /// Questions about someone's time, and a booking read back to them.
   static let available = #"\b(?:are|is) (?:you|u) (?:\w+ )?(?:busy|free|around|doing anything|working|available)\b|\b(?:you|u) (?:\w+ ){0,4}(?:busy|free|around|available)\b|\bwhat (?:does|do|are|is) your? \w+"#
   /// Something turning up by a day: news, not a limit on anyone.
@@ -412,7 +437,7 @@ nonisolated enum Finds {
   static let lasting = #"\b(?:order|buy|send|email|e-mail|text|call|book|sign|submit|print|return|pay|cover|finish|write|pick(?: \w+)? up|make|design|fix|schedule|reserve|register|apply|update|share|forward|renew|store|shop|pharmacy|post office|on (?:your|the) way|when you|next time|for me|back to|copy|come (?:get|grab)|to me)\b"#
   static let agrees = #"^(?:um |uh |oh |and |no |oof |ugh |then |well )*(?:yeah|yes|yep|yup|sure|ok|okay|alright|fine|absolutely|of course|no problem|definitely|totally|got it|will do|noon|mm hm)\b|\bi can\b|\bi'll\b|\bi will\b|\bi got it\b|\bgot it\b|\bon it\b|\bwill do\b|\bno problem\b|\bsend it (?:to me|over)\b"#
   static let agreesFirmly = #"^(?:yeah |yes |sure |okay )*i can$|\bi can (?:do|get|take|cover|bring|order|send|go)\b|\bi'll\b|\bi will\b|\bi got it\b|\bgot it\b|\bon it\b|\bwill do\b|\bno problem\b|\byes\b|\bof course\b"#
-  static let refuses = #"\b(?:i can't|i cannot|i won't|i'm not (?:going|gonna)|no way|absolutely not|i don't think i can|i'll pass|i would never|count me out|no thanks|i'm out|i'm good)\b|^(?:nah|nope)\b"#
+  static let refuses = #"\b(?:i can't|i cannot|i won't|i'm not (?:going|gonna)|no way|absolutely not|i don't think i can|i'll pass|i would never|count me out|i'll think about it|we'll see|i'll see|not sure i can|no thanks|i'm out|i'm good)\b|^(?:nah|nope)\b"#
   static let acknowledges = #"^(?:um |uh |oh )?(?:ok|okay|yeah|yes|yep|sure|alright|got it|will do|noted|both of us)\b|\bokay$|\bgot it\b"#
   /// Someone counting on a promise.
   static let relies = #"\b(?:thank you|thanks|perfect|you're the best|appreciate|lifesaver|great|awesome|good|you're (?:a|an|the) \w+|love you|owe you)\b|^(?:ok|okay)\b|\b(?:writing|putting) (?:it|that|you) down\b"#
@@ -432,7 +457,7 @@ nonisolated enum Finds {
   /// Teaching examples, stories and conditions, not plans.
   static let supposing = #"\b(?:imagine|let's say|suppose|for example|say (?:the|you|your)|who (?:say|says|want|wants)|back when|when i (?:started|was)|if i ever|hypothetically|would have|worked example|pretend|what would you|if (?:she|he|they) asks?|(?:i|you|he|she|they|we)'d have to|if i (?:had|won|were))\b"#
   /// Words that were read, played or acted, not said to anyone here.
-  static let quoting = #"\b(?:it says (?:hey|hi|you|i|we|please)|says hey|said quote|voicemail|read (?:it|this|that) (?:to me|out|aloud)|listen to this|(?:she|he|they) (?:sent|texted|wrote)|forwarded it|from the top|the (?:email|text|sign|letter|script) (?:says|said)|in character)\b"#
+  static let quoting = #"\b(?:it says (?:hey|hi|you|i|we|please)|says hey|said quote|voicemail|read (?:it|this|that) (?:to me|out|aloud)|listen to this|(?:she|he|they) (?:sent|texted|wrote)|forwarded it|from the top|the (?:email|text|sign|letter|script) (?:says|said)|in character|in (?:the|this|our|that) (?:case study|story|book|novel|movie|film|show|episode|example|scenario|script))\b"#
   /// "Hers", "my sister's team": somebody else's obligation, retold.
   static let notMine = #"^(?:obviously |it's |no |that's )?(?:hers|his|theirs)$|\b(?:it's|that's) (?:hers|his|theirs|for (?:her|him|them)|my \w+'s)\b|\bmy (?:sister|brother|mom|dad|roommate|cousin|friend)'s (?:team|class|section|job|group)\b"#
   static let newsreader = #"\b(?:tonight's forecast|forecast|residents|traffic on|in local news|breaking news|passengers|attention (?:shoppers|passengers)|your call is important|in the queue|press (?:one|two|three|\d)|calls (?:may be|are) recorded)\b"#
@@ -460,7 +485,7 @@ nonisolated enum Finds {
   static func aboutOthers(_ lower: String) -> Bool {
     matches(lower, #"\b(?:my|the|her|his) other (?:section|class|group|team)\b|\bnot you\b|\byou (?:do not|don't|guys don't)(?: so| relax|$)"#) ||
     matches(lower, #"\b(?:my|his|her|their|your) (?:\w+ )?(?:brother|sister|mom|mother|dad|father|cousin|roommate|friend|partner|uncle|aunt|boss|neighbor|girlfriend|boyfriend|wife|husband|son|daughter|kid)(?:'s| has| is| was| wants| said| told| asked)\b"#)
-      || (matches(lower, #"\b(?:he|she|they)(?:'s|'re|'ll| is| has| have| are| was| were| will)\b"#) && !matches(lower, #"\b(?:you|your|we|whoever|us|due)\b"#))
+      || (matches(lower, #"\b(?:he|she|they)(?:'s|'re|'ll| is| has| have| are| was| were| will| wants?| needs?)\b"#) && !matches(lower, #"\b(?:you|your|we|whoever|us|due)\b"#))
   }
 
   /// Words that carry meaning on their own.
