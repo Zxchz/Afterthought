@@ -14,6 +14,8 @@ Use the same composer, source spans, review rows and operation history across ta
 
 ## Hands-free policy
 
+**Superseded 19 December 2026.** Memo, its wake phrase and automatic rules were removed. Recordings only produce suggestions, and the owner approves each one. This section is kept as design history. Do not implement it.
+
 Authority comes from an authenticated owner granting a narrow rule in advance. A phrase selects a rule. Speaker matching reduces errors but cannot prove intent or identity. Start review-only. Offer these choices separately per source and action.
 
 | Input | Most permissive supported behavior |
