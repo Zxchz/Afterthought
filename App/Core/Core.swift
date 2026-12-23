@@ -95,6 +95,8 @@ nonisolated struct Entry: Identifiable, Codable, Hashable, Sendable {
   /// Moments in this recording the owner dismissed from the first screen, in seconds. Missing on
   /// recordings saved before finds.
   var dismissedFinds: [Double]?
+  /// What an allowed language model picked from this recording to show.
+  var findReview: FindReview?
 
   var isAppleRead: Bool { connector == "apple" && (tool == "calendar_events" || tool == "open_reminders") }
   var isServerAction: Bool {

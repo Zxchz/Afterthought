@@ -15,6 +15,7 @@ extension Store {
     var hasher = Hasher()
     hasher.combine(ownerName)
     hasher.combine(recording.captured)
+    hasher.combine(recording.findReview)
     for line in spans(of: recording) {
       hasher.combine(line.id)
       hasher.combine(line.revision)
@@ -38,6 +39,41 @@ extension Store {
     found = found.filter { live.contains($0.key) }
     settleFinds(now: now)
     if !stale.isEmpty { await refreshMentions() }
+    reviewFinds(now: now)
+  }
+
+  /// Asks the model the owner allowed to read recordings which moments are worth showing. It can
+  /// only pick among them. Without it, or when it fails, the rules' own choice stands.
+  func reviewFinds(now: Date = .now) {
+    let p = provider
+    guard reviewJob == nil, p.kind.leavesDevice, p.processRecordings, modelReady else { return }
+    let library = shelf
+    let waiting = recordings.filter { r in
+      r.state == .ready && !ignoredRecordings.contains(r.id) && !reviewTried.contains(r.id) && now.timeIntervalSince(r.created) < 14 * 86_400
+    }
+    guard !waiting.isEmpty else { return }
+    reviewJob = Task {
+      defer { reviewJob = nil }
+      for recording in waiting {
+        guard canProcess, !Task.isCancelled, provider == p else { return }
+        reviewTried.insert(recording.id)
+        let (options, prompt, size) = await Task.detached(priority: .utility) { () -> ([Find], String, Int) in
+          let lines = library.findLines(recording)
+          let size = FindReview.size(lines)
+          guard recording.findReview?.size != size else { return ([], "", size) }
+          let options = Finds.candidates(lines, recording: recording.id, captured: recording.captured, ownerName: library.ownerName)
+          guard !Finds.current([(recording, options)], now: now).isEmpty else { return ([], "", size) }
+          return (options, Finds.reviewPrompt(options, lines: lines, captured: recording.captured, ownerName: library.ownerName), size)
+        }.value
+        guard !options.isEmpty else { continue }
+        // Busy, offline or signed out: leave the rest for the next time the app opens.
+        guard let reply = try? await Models.make(p).run(system: Finds.reviewSystem, history: [], prompt: prompt, tools: [], onText: { _ in }, execute: { _ in "" }) else { return }
+        guard canProcess, provider == p, var rec = entry(recording.id), FindReview.size(shelf.findLines(rec)) == size,
+              let kept = Finds.chosen(reply, from: options) else { continue }
+        rec.findReview = FindReview(kept: kept.map(\.offset), size: size)
+        commit([rec])
+      }
+    }
   }
 
   func settleFinds(now: Date = .now) {

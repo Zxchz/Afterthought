@@ -22,6 +22,9 @@ import SwiftUI
   /// Words that tell untitled recordings apart, worked out when the library changes.
   var mentions = [String: [String]]()
   @ObservationIgnored var found = [String: (key: Int, finds: [Find])]()
+  @ObservationIgnored var reviewJob: Task<Void, Never>?
+  /// Recordings a model was asked about since the app opened, so a failure isn't repeated at once.
+  @ObservationIgnored var reviewTried = Set<String>()
   /// Finds still worth showing, best first. The first screen shows one.
   var currentFinds = [Find]()
   /// Changes with every committed change to entries or conversations. Keys search work.

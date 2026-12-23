@@ -38,6 +38,28 @@ import FoundationModels
 
     switch args[0] {
     case "finds": finds(library, only: keys, dump: args.count > 2 ? args[2] : nil)
+    #if !BASELINE
+    // What an allowed model is asked about each recording, and the score with its replies.
+    case "review-prompts", "review":
+      var reviewed = library
+      let folder = URL(fileURLWithPath: args[2])
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      let shelf = Shelf(rows: library.entries, memories: [], topics: library.topics, ownerName: library.owner)
+      var names = [String: String]()
+      for (k, v) in library.ids { names[v] = k }
+      for i in reviewed.entries.indices where reviewed.entries[i].kind == .recording && keys.contains(names[reviewed.entries[i].id] ?? "") {
+        let e = reviewed.entries[i], lines = shelf.findLines(e)
+        let options = Finds.candidates(lines, recording: e.id, captured: e.captured, ownerName: library.owner)
+        guard !options.isEmpty, let key = names[e.id] else { continue }
+        if args[0] == "review-prompts" {
+          try (Finds.reviewSystem + "\n\n" + Finds.reviewPrompt(options, lines: lines, captured: e.captured, ownerName: library.owner))
+            .write(to: folder.appending(path: key + ".txt"), atomically: true, encoding: .utf8)
+        } else if let reply = try? String(contentsOf: folder.appending(path: key + ".reply"), encoding: .utf8), let kept = Finds.chosen(reply, from: options) {
+          reviewed.entries[i].findReview = FindReview(kept: kept.map(\.offset), size: FindReview.size(lines))
+        } else { print("no reply for a recording") }
+      }
+      if args[0] == "review" { finds(reviewed, only: keys, dump: nil) }
+    #endif
     case "score": try score(library, URL(fileURLWithPath: args[2]))
     default:
       let dir = FileManager.default.temporaryDirectory.appending(path: "messy-" + UUID().uuidString)

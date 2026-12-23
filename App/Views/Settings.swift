@@ -321,13 +321,13 @@ struct IntelligenceView: View {
       if config.kind.leavesDevice {
         Section {
           Toggle("Include chat, library and app context", isOn: $config.shareContext)
-          Toggle("Summarize new recordings with this service", isOn: $config.processRecordings)
+          Toggle("Let this service read new recordings", isOn: $config.processRecordings)
         } header: {
           Text("What leaves this iPhone")
         } footer: {
           Text(config.kind == .privateCloud
             ? "Requests go to Apple Private Cloud Compute."
-            : "Sharing adds recent chat, library excerpts and app context; off sends only your message.")
+            : "Sharing adds recent chat, library excerpts and app context; off sends only your message. Reading new recordings sends excerpts to name them, summarize them and check what’s worth showing you.")
         }
       }
     }

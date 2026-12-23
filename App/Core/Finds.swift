@@ -612,11 +612,18 @@ private nonisolated final class Patterns: @unchecked Sendable {
 }
 
 nonisolated extension Shelf {
+  func findLines(_ recording: Entry) -> [Finds.Line] {
+    spans(of: recording.id).map { Brief.Line(id: $0.id, offset: $0.offset, speaker: $0.speaker, owner: isOwner($0.speaker), text: $0.text, clear: Clarity.isClear($0)) }
+  }
+
   /// Finds in one recording, before anything is dismissed or out of date.
   func finds(in recording: Entry) -> [Find] {
-    Finds.make(spans(of: recording.id).map {
-      Brief.Line(id: $0.id, offset: $0.offset, speaker: $0.speaker, owner: isOwner($0.speaker), text: $0.text, clear: Clarity.isClear($0))
-    }, recording: recording.id, captured: recording.captured, ownerName: ownerName)
+    let lines = findLines(recording)
+    if let review = recording.findReview, review.size == FindReview.size(lines) {
+      return Finds.candidates(lines, recording: recording.id, captured: recording.captured, ownerName: ownerName)
+        .filter { f in review.kept.contains { abs($0 - f.offset) < 0.5 } }
+    }
+    return Finds.make(lines, recording: recording.id, captured: recording.captured, ownerName: ownerName)
   }
 
   /// What is still worth showing, best first.
@@ -663,18 +670,4 @@ nonisolated extension Finds {
 nonisolated extension Entry {
   /// Dismissals are kept as moments in the recording, so they survive a new transcript.
   func dismissed(_ f: Find) -> Bool { (dismissedFinds ?? []).contains { abs($0 - f.offset) < 45 } }
-}
-
-nonisolated extension Finds {
-  /// Lines that could be worth showing but that the rules won't vouch for. Only a language model
-  /// the owner allows may promote one of these.
-  static func possible(_ lines: [Line], ownerName: String?) -> [String] {
-    let room = Room(lines.filter { $0.clear && $0.text.count >= 3 }, captured: .now, ownerName: ownerName, calendar: .current)
-    guard !room.broadcast, room.present || room.note || room.lecture else { return [] }
-    return room.lines.indices.filter { i in
-      guard !question(room.lower[i]) || room.isRequest(i), !matches(room.lower[i], passing) else { return false }
-      if room.lines[i].owner { return matches(room.lower[i], commits) && (room.time(i) != nil || matches(room.lower[i], errands)) || matches(room.lower[i], mustDo) && content(room.lower[i]).count >= 2 }
-      return room.isRequest(i) && content(room.said(i)).count >= 2 || room.time(i) != nil && matches(room.said(i), addressed)
-    }.map { room.lines[$0].id }
-  }
 }

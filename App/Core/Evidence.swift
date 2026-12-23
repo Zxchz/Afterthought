@@ -220,6 +220,8 @@ nonisolated enum Evidence {
     /// Words from the question that were never heard, and whether the period it names is empty.
     var unheard = [String]()
     var silent = false
+    /// Nothing said was more than loosely related, so there is nothing worth showing.
+    var far = false
   }
 
   static func when(_ rec: Entry, now: Date) -> String {
@@ -470,7 +472,8 @@ nonisolated enum Evidence {
     let named = !search.people.isEmpty && search.terms.filter(\.typed).count <= search.people.count
     let solid = !out.isEmpty && (search.coverage >= 0.5 || !extra.isEmpty && search.reach >= 0.5 || named || (commitments && out.contains { $0.focus != nil }) || (window != nil && !ids.isEmpty && search.missing.isEmpty))
     return Found(contexts: out, computed: ranked.computed, notes: notes, solid: solid, moments: moments, unheard: search.missing,
-                 silent: window != nil && !library.recordings.contains(where: inPeriod))
+                 silent: window != nil && !library.recordings.contains(where: inPeriod),
+                 far: !solid && !search.missing.isEmpty && search.related < 0.2)
   }
 
   /// The best line with just enough around it to make sense on its own.

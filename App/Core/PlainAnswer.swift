@@ -13,6 +13,7 @@ nonisolated enum PlainAnswer {
     if found.silent { return ("I don’t have any recordings from then.", []) }
     guard !moments.isEmpty else { return (nothing, []) }
     let unheard = found.unheard.prefix(2).map { "“\($0)”" }.joined(separator: " or ")
+    if found.far { return ("I couldn’t find that. I never heard \(unheard).", []) }
     if !unheard.isEmpty, !found.solid { return ("I couldn’t find that. I never heard \(unheard). These are the closest moments.", Array(moments.prefix(2))) }
     return (found.solid ? heard : closest, Array(moments.prefix(Evidence.asksAboutCommitments(question) ? 5 : 3)))
   }

@@ -5,7 +5,10 @@ import NaturalLanguage
 /// recordings by how rare the matching words are, what the recording is called and who speaks in
 /// it, so a recording about the topic beats one that happens to say a common word often.
 nonisolated struct Search: Sendable {
-  struct Term: Sendable { var word: String; var weight: Double; var typed: Bool }
+  struct Term: Sendable { var word: String; var weight: Double; var typed: Bool
+    /// Near in meaning only, by the system's word list: "teeth" for "ear".
+    var guess = false
+  }
 
   var terms = [Term]()
   /// Words the owner typed that no recording contains, in any form. Worth saying out loud: it is
@@ -20,6 +23,8 @@ nonisolated struct Search: Sendable {
   var coverage = 0.0
   /// The same, counting other ways to say it.
   var reach = 0.0
+  /// The same, without words that are only near in meaning.
+  var related = 0.0
 
   enum Ask: Sendable { case money, time, code, place, open }
 
@@ -78,7 +83,7 @@ nonisolated struct Search: Sendable {
         guard !Recall.filler.contains(near), !Vault.stopwords.contains(near) else { continue }
         let also = look(near, exact: true)
         guard !also.isEmpty else { continue }
-        hits.append((Term(word: near, weight: rarity(also) * (found.isEmpty ? 0.45 : 0.25), typed: false), also))
+        hits.append((Term(word: near, weight: rarity(also) * (found.isEmpty ? 0.45 : 0.25), typed: false, guess: true), also))
       }
     }
     // Other ways to say it, offered by a language model when the owner's words found little.
@@ -125,6 +130,7 @@ nonisolated struct Search: Sendable {
         if asked > 0 {
           coverage = max(coverage, covered / asked)
           reach = max(reach, near.reduce(0) { $0 + hits[$1].term.weight } / asked)
+          related = max(related, near.filter { !hits[$0].term.guess }.reduce(0) { $0 + hits[$1].term.weight } / asked)
         }
         var score = own.reduce(0) { $0 + hits[$1].term.weight } + near.subtracting(own).reduce(0) { $0 + hits[$1].term.weight * 0.6 }
         if spans[i].text.split(separator: " ").count < 3 { score *= 0.4 }
