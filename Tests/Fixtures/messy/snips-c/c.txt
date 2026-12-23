@@ -1,0 +1,1272 @@
+# key: sc01 | title: Recording | day: -6 | time: 22:50 | dated: yes | kind: note
+[0:07] ?: where's my where did i put
+[0:10] You: okay keys
+[0:16] You: keys keys
+[0:21] ?: i was going to say something
+[0:25] ?: nope gone
+[0:32] You: oh the plant needs water
+[0:35] ?: there you go drink
+[0:41] ?: done
+[0:44] You: you're welcome
+[0:48] You: okay shoes
+
+# key: sc02 | title: Recording | day: -4 | time: 10:55 | dated: yes | kind: group
+[0:05] ?: the grant application closes the fifteenth
+[0:11] ?: so i'm basically living in the lab
+[0:17] ?: is that yours or your pi's
+[0:26] Speaker 2: mine but she has to sign
+[0:32] You: stressful
+[0:35] ?: i have to get her the draft by wednesday
+[0:39] Speaker 3: better you than me
+[0:45] Speaker 2: thanks
+[0:51] You: do you want coffee at least
+[0:58] Speaker 2: i want an extension
+
+# key: sc03 | title: Recording | day: -2 | time: 21:30 | dated: yes | kind: media
+[0:15] ?: coming up after the break
+[0:22] ?: how are we watching this
+[0:27] ?: free month of the sports thing
+[0:35] ?: you don't like sports
+[0:41] ?: i like this one game
+[0:46] ?: then what
+[0:54] ?: then it's like fifteen a month
+[1:00] ?: you'll forget
+[1:04] You: note to self cancel that before it charges me
+[1:08] ?: you won't
+[1:11] Speaker 3: and we're back
+
+# key: sc04 | title: Recording | day: -2 | time: 11:50 | dated: yes | kind: group
+[0:05] ?: the fridge is making the noise again
+[0:08] You: the whale noise
+[0:14] ?: i called them
+[0:23] Speaker 2: only window they had is when i'm at work
+[0:30] ?: when
+[0:34] Speaker 2: {+3} afternoon can you be here to let them in
+[0:39] ?: i get out at one
+[0:44] Speaker 2: they said after two
+[0:47] You: then yes
+[0:51] Speaker 2: you're a saint
+[0:57] You: put it on a plaque
+
+# key: sc05 | title: Recording | day: -5 | time: 17:45 | dated: yes | kind: one-on-one
+[0:07] ?: did you see the email from financial aid
+[0:11] ?: the one with the scary subject
+[0:19] ?: that one
+[0:28] ?: it's about your scholarship
+[0:35] You: what about it
+[0:42] ?: they need the renewal form
+[0:50] You: since when
+[0:58] ?: since always apparently
+[1:06] ?: i'm gonna get a muffin you want one
+[1:09] You: blueberry
+[1:15] ?: anyway yours has to be in {+4} or they drop it for spring
+[1:24] ?: oh that's bad okay
+
+# key: sc06 | title: Recording | day: -8 | time: 14:30 | dated: yes | kind: call
+[0:08] ?: hey dad
+[0:14] You: it's fine it drives
+[0:17] ?: the light went off on its own
+[0:23] You: no i didn't hit it
+[0:31] ?: the insurance thing
+[0:37] ?: the card in the glovebox
+[0:40] Speaker 2: send me a picture of it when you get a sec would you
+[0:44] You: yeah i can
+[0:47] Speaker 2: front and back
+[0:51] ?: okay front and back
+[0:57] ?: bye
+
+# key: sc07 | title: Recording | day: -1 | time: 13:45 | dated: yes | kind: group
+[0:02] ?: so are we telling dad about the gift or not
+[0:05] Speaker 3: not yet
+[0:08] Speaker 2: i'll order it wednesday
+[0:15] ?: and i'll wrap it
+[0:19] ?: you can't wrap
+[0:26] ?: then you wrap it
+[0:29] ?: i'm not in this
+[0:34] Speaker 2: you're not you already got him the mug
+[0:41] ?: i did
+[0:44] Speaker 3: okay wednesday you order
+
+# key: sc08 | title: Recording | day: -3 | time: 17:30 | dated: no | kind: note
+[0:04] ?: okay bus in four minutes
+[0:12] ?: cold cold cold
+[0:17] You: phone's at nine percent
+[0:22] ?: that cable is so dead
+[0:29] You: you have to hold it at an angle
+[0:34] ?: not living like this
+[0:40] You: note jordan buy a charger
+[0:43] ?: a real one not the gas station one
+[0:46] ?: there's the bus
+[0:55] ?: finally
+
+# key: sc09 | title: Recording | day: -7 | time: 15:35 | dated: no | kind: one-on-one
+[0:06] Theo: so my flight got booked
+[0:09] You: finally
+[0:13] ?: i need a huge favor
+[0:16] You: how huge
+[0:24] ?: cat sized
+[0:29] ?: oh mango
+[0:37] Theo: she likes you more than me
+[0:42] You: true
+[0:48] Theo: starting {+6} could you feed her i'll leave the key
+[0:57] ?: how long
+[1:05] Theo: four days
+[1:09] ?: fine but she sleeps on me
+
+# key: sc10 | title: Recording | day: 0 | time: 11:40 | dated: yes | kind: group
+[0:07] ?: i can't do friday i have the organic lab report
+[0:11] ?: oh that's due friday
+[0:19] ?: midnight friday yeah and i haven't even plotted anything
+[0:26] ?: that's brutal
+[0:29] ?: it's like thirty percent of the lab grade
+[0:38] ?: glad i didn't take orgo
+[0:45] Speaker 2: you should be
+[0:50] ?: my stuff is all done for once
+[0:58~] ?: and the the yield was like four percent so
+[1:07] ?: four percent jordan
+[1:10] ?: that's not a yield that's a rumor
+
+# key: sc11 | title: Cafe | day: -4 | time: 16:25 | dated: yes | kind: work
+[0:04] Speaker 1: can i get a large oat latte
+[0:09] ?: for here or to go
+[0:18] Speaker 1: to go and can you make sure it's extra hot
+[0:22] You: sure
+[0:29] ?: and i'm picking up a cake friday it's under morales
+[0:36] ?: let me check the book
+[0:45] Speaker 1: two pm
+[0:52] ?: it's in there
+[0:57] ?: great you'll have the lemon one
+[1:05] ?: it says lemon
+[1:09] Speaker 1: thank you so much
+
+# key: sc12 | title: Recording | day: -3 | time: 20:15 | dated: no | kind: group
+[0:15] Priya: you're by the sink can you grab the big pot
+[0:21] ?: okay okay which one
+[0:29] Priya: the one with the lid
+[0:38] Speaker 2: theo can you take the recycling down before they come
+[0:42] Theo: yeah yeah after this
+[0:46] ?: not after this the truck is like right there
+[0:53] ?: fine
+[0:59] ?: did anybody actually buy limes
+[1:04] You: there's two in the drawer
+[1:12] ?: two is not enough but whatever
+
+# key: sc13 | title: Recording | day: 0 | time: 20:20 | dated: yes | kind: one-on-one
+[0:09] You: i'll totally help you move all your stuff up four flights
+[0:14] ?: you will
+[0:18] You: yeah i'll carry the piano on my back
+[0:26] ?: i don't have a piano
+[0:33] ?: then i'll buy you one and carry it
+[0:38] ?: incredible
+[0:44] You: barefoot
+[0:53] ?: so you're not helping
+[1:01] ?: i am a spiritual presence
+[1:06] ?: great thanks
+
+# key: sc14 | title: Recording | day: -1 | time: 11:05 | dated: yes | kind: group
+[0:05] Speaker 2: you look stressed
+[0:11] You: i have the road test
+[0:15] ?: oh the real one
+[0:20] You: the real one
+[0:24] ?: did you practice parallel
+[0:30] ?: i practiced crying near a curb
+[0:37] ?: when is it
+[0:44] ?: wait is there more rice
+[0:53] ?: in the pot
+[0:56] You: three days
+[1:02] ?: you'll be fine
+[1:10] ?: i will not be fine
+
+# key: sc15 | title: Recording | day: -1 | time: 21:50 | dated: yes | kind: group
+[0:03] ?: how was the presentation
+[0:09] ?: it happened
+[0:18] ?: this morning right
+[0:26] You: ten am
+[0:35] You: i forgot my second slide existed
+[0:39] Speaker 3: did he ask questions
+[0:45] You: one and i answered a different one
+[0:49] Speaker 2: but it's over
+[0:55] ?: it's so over
+[1:04] ?: we're celebrating
+[1:12] ?: we're napping
+
+# key: sc16 | title: Recording | day: -1 | time: 20:55 | dated: yes | kind: group
+[0:08] Speaker 2: the club says dues by friday
+[0:14] ?: which club
+[0:20] Speaker 2: climbing
+[0:28] ?: i quit climbing
+[0:31] Speaker 2: you did
+[0:39] ?: in september my fingers filed a complaint
+[0:43] Speaker 2: oh then ignore me
+[0:47] ?: i still owe from last year
+[0:51] Speaker 2: you're on a list
+[0:54] ?: a fun list
+[0:58] Speaker 2: no
+
+# key: sc17 | title: Recording | day: -7 | time: 20:50 | dated: yes | kind: group
+[0:04] ?: coach wants film turned in by sunday
+[0:11] Speaker 2: who's coach
+[0:20] ?: my sister's team i'm just complaining for her
+[0:27] You: does she do the editing
+[0:33] ?: she makes me do nothing it's her thing
+[0:41] Speaker 2: then why are you stressed
+[0:46] ?: she calls me about it
+[0:50] You: ah
+[0:57] ?: also uniforms have to be washed by saturday
+[1:04] Speaker 2: hers
+[1:08] ?: obviously hers
+
+# key: sc18 | title: Recording | day: 0 | time: 20:55 | dated: yes | kind: group
+[0:12] You: i should really learn to cook
+[0:15] Speaker 2: you should
+[0:22] You: like one of these days i'm gonna make bread
+[0:30] Speaker 3: sure
+[0:34] ?: and start running
+[0:40] Speaker 2: both
+[0:49] You: and call more people and be a whole new guy
+[0:53] ?: starting when
+[1:02] You: unspecified
+[1:11] Speaker 2: the best time
+
+# key: sc19 | title: Recording | day: 0 | time: 12:15 | dated: yes | kind: call
+[0:06] You: hi mom
+[0:13] You: good just eating
+[0:17] ?: no real food
+[0:26] You: a sandwich is real food
+[0:33] You: oh lena's recital
+[0:38] ?: i didn't forget i just didn't know when
+[0:43] You: {+5} at six at the church hall okay
+[0:50] You: yeah i'm coming
+[0:56] ?: i said i'm coming
+[1:05] You: love you bye
+
+# key: sc20 | title: Recording | day: 0 | time: 22:55 | dated: yes | kind: group
+[0:07] ?: that was a good night
+[0:13] You: your couch ate my phone
+[0:21] ?: check under the blue cushion
+[0:28] ?: got it
+[0:37] Priya: oh jordan
+[0:44] ?: yeah
+[0:50] Priya: those chairs in your trunk
+[0:59] You: the folding ones
+[1:06] Priya: can you get them back to me my parents want them
+[1:10] ?: yeah sure
+[1:17] ?: i thought those were yours
+[1:21] ?: nope
+
+# key: sc21 | title: Recording | day: -8 | time: 08:35 | dated: yes | kind: one-on-one
+[0:14] ?: he told me to have it done by the weekend
+[0:18] ?: who
+[0:25] ?: my manager at the bookstore
+[0:28] You: the inventory
+[0:37] ?: all of the poetry section
+[0:46] ?: how much poetry is there
+[0:50] ?: too much
+[0:54] ?: you want snacks
+[0:58] ?: yes
+[1:04] ?: i'll walk down with you now
+[1:11] ?: okay i need to move anyway
+
+# key: sc22 | title: Recording | day: -1 | time: 16:00 | dated: yes | kind: group
+[0:07] ?: we should do the lake saturday
+[0:15] Speaker 2: yes oh my god
+[0:22] You: i could drive
+[0:29] ?: i'll bring the cooler
+[0:36] ?: okay so saturday like ten
+[0:42] ?: wait is it supposed to rain
+[0:51] ?: let me look
+[1:00] ?: it says ninety percent
+[1:03] Speaker 2: ugh
+[1:10] You: yeah no
+[1:13] ?: okay scrap the lake
+[1:17] Speaker 3: we'll figure something else out some other time
+
+# key: sc23 | title: Recording | day: -4 | time: 08:05 | dated: yes | kind: group
+[0:10] ?: i'm never drinking that again
+[0:16] ?: you said that monday
+[0:23] ?: this time i mean it i'm filing paperwork
+[0:26] ?: notarized
+[0:35] ?: notarized and sealed
+[0:38] ?: i'll give it till thursday
+[0:44] Speaker 2: i bet five dollars
+[0:49] ?: on which day
+[0:56] ?: tomorrow honestly
+[1:03] ?: you people have no faith
+
+# key: sc24 | title: Recording | day: -8 | time: 11:55 | dated: yes | kind: group
+[0:06] ?: i will literally pay you back with my firstborn
+[0:12] ?: it was two dollars
+[0:19] ?: my firstborn and a second child
+[0:26] ?: get it in writing
+[0:35] You: i don't want your children
+[0:41] ?: then my eternal loyalty
+[0:48] You: when does that start
+[0:52] ?: never it's ceremonial
+[1:00] ?: you said you'd name a star after jordan last time
+[1:07] ?: i'm working on it
+
+# key: sc25 | title: Recording | day: -8 | time: 22:15 | dated: yes | kind: group
+[0:15] ?: okay your turn
+[0:21] ?: you have to give me two wheat
+[0:25] ?: i don't have to do anything
+[0:31] ?: you have to it's the monopoly card
+[0:34] You: oh
+[0:40] ?: fine take it
+[0:46] ?: i'll trade you brick next round i promise
+[0:51] ?: you said that last round
+[0:54] Speaker 3: next round for real
+[1:02] ?: you have to roll before you build
+[1:06] Speaker 3: whatever
+
+# key: sc26 | title: Recording | day: -1 | time: 11:50 | dated: yes | kind: call
+[0:06] You: hey
+[0:15] You: no i already did it
+[0:18] You: the parking ticket yeah
+[0:27] You: paid it this morning
+[0:31] ?: thirty five
+[0:39] ?: i know
+[0:47] ?: highway robbery
+[0:55] ?: and i took the car back so you're set
+[1:00] ?: it's on the left side of the lot
+[1:04] You: yeah no worries
+
+# key: sc27 | title: Recording | day: -2 | time: 15:15 | dated: yes | kind: media
+[0:13] ?: and in local news a westfield man says he'll return the statue by sunday
+[0:16] ?: wait what statue
+[0:22] ?: the frog one outside the bank
+[0:28] You: somebody took the frog
+[0:32] ?: he has until sunday or they press charges
+[0:40] Speaker 2: how do you even lift that
+[0:49] Speaker 2: it's bronze
+[0:53] ?: dedication
+[0:57] Speaker 3: the bank says it has no further comment
+[1:05] ?: honestly keep the frog
+
+# key: sc28 | title: Recording | day: -8 | time: 14:25 | dated: yes | kind: group
+[0:08] ?: do you wanna come to the shelter thing sunday
+[0:12] You: i can't
+[0:17] ?: it's just walking dogs
+[0:22] ?: i really can't i have family stuff
+[0:25] ?: okay next time
+[0:33] You: maybe
+[0:38] Speaker 2: i'll come
+[0:41] ?: you will
+[0:46] Speaker 2: yeah text me
+[0:53] ?: i'll text you
+[0:59] You: pet one for me
+
+# key: sc29 | title: Recording | day: 0 | time: 14:25 | dated: yes | kind: media
+[0:10] Speaker 2: go go you have to get the key before the timer
+[0:17] ?: where
+[0:22] Speaker 2: left the guy said meet him at the tower at midnight
+[0:29] ?: the npc said that
+[0:32] Speaker 2: yeah it's a timed quest
+[0:35] You: i hate timed quests
+[0:44] Speaker 2: you gotta deliver the package to the blacksmith
+[0:48] You: after i don't die
+[0:51] ?: you're dying
+[0:54] You: i'm aware
+
+# key: sc30 | title: Recording | day: -4 | time: 08:10 | dated: yes | kind: note
+[0:06] You: keys on the hook
+[0:15] You: good
+[0:19] You: saw the orange sign on the way in
+[0:28] You: street cleaning
+[0:34] ?: of course
+[0:43] You: i parked right under it
+[0:51] You: not going back out now
+[1:00] You: do not forget move the car in the morning tomorrow before eight
+[1:05] ?: eighty dollars otherwise
+[1:11] ?: okay soup
+
+# key: sc31 | title: Recording | day: -8 | time: 22:40 | dated: yes | kind: one-on-one
+[0:11] ?: so i asked dani to water my plants
+[0:17] You: dani kills things
+[0:25] ?: she's all i had
+[0:30] ?: you didn't ask me
+[0:33] ?: you're allergic to responsibility
+[0:38] You: fair
+[0:41] ?: she's coming monday and thursday
+[0:50] You: of which week
+[0:58] ?: the week i'm gone over break
+[1:02] ?: pour one out for the fern
+
+# key: sc32 | title: Recording | day: -1 | time: 12:00 | dated: yes | kind: call
+[0:12] You: yeah i'm at the laundromat
+[0:15] ?: no the one with the fish tank
+[0:24] ?: uh huh
+[0:29] ?: grandpa's appointment is when
+[0:32] You: and aunt rosa's taking him
+[0:39] You: good
+[0:48] You: so i don't need to do anything
+[0:52] You: okay just checking
+[0:55] ?: tell him i said hi
+[1:00] You: the fish says hi too
+
+# key: sc33 | title: Recording | day: -1 | time: 15:00 | dated: yes | kind: call
+[0:07] ?: wait slow down
+[0:14] ?: who needs the form
+[0:20] ?: oh your form
+[0:25] ?: and it's due when
+[0:32] You: monday okay
+[0:36] You: so print it at the library
+[0:39] ?: no i mean you print it
+[0:46] You: you'll be fine
+[0:54] You: just bring your id
+[0:58] ?: yeah
+[1:01] ?: call me after if you want or don't
+
+# key: sc34 | title: Recording | day: -4 | time: 08:10 | dated: yes | kind: group
+[0:05] ?: can somebody who is nearest the thermostat
+[0:10] Speaker 3: me
+[0:18] ?: turn it down
+[0:23] Speaker 3: to what
+[0:30] ?: sixty six
+[0:39] ?: sixty eight
+[0:43] You: it's already sixty seven
+[0:48] ?: compromise achieved
+[0:54] Speaker 2: can you also shut the window
+[1:01] ?: yeah
+[1:09~] ?: the the draft was coming from
+
+# key: sc35 | title: Recording | day: -4 | time: 13:00 | dated: no | kind: one-on-one
+[0:06] ?: were you in soc today
+[0:09] You: barely
+[0:12] ?: i missed the whole thing
+[0:15] ?: it was the long one on institutions
+[0:23] Ana: is it on the test
+[0:30] You: he said it is
+[0:37] ?: great amazing
+[0:41] You: don't panic
+[0:48] You: i'll send you my notes tonight
+[0:54] ?: i love you
+[0:58] You: they're ugly notes
+[1:04] ?: don't care
+
+# key: sc36 | title: Recording | day: -6 | time: 18:35 | dated: yes | kind: group
+[0:10] You: they sent me out of lab today
+[0:19] Speaker 2: for what
+[0:25] ?: no goggles
+[0:32] ?: rookie
+[0:37] ?: i borrowed some that smelled like feet
+[0:45] ?: ew
+[0:49] Speaker 3: when's the next one
+[0:53] You: not tomorrow the day after
+[0:58] You: goggles in my bag for that don't be that guy again
+[1:02] ?: talking to yourself
+[1:11] ?: it works
+
+# key: sc37 | title: Cafe | day: -2 | time: 14:25 | dated: no | kind: work
+[0:02] ?: did the milk guy come
+[0:11] You: an hour ago
+[0:15] Speaker 1: did you sign
+[0:18] ?: signed and it's all in the walk in
+[0:21] Speaker 1: rotate the old to the front
+[0:29] ?: did it
+[0:37] ?: look at you
+[0:42] ?: i peak early
+[0:48] Speaker 1: table six needs a wipe
+[0:52] ?: going
+[0:55~] ?: and the the lid thing is
+
+# key: sc38 | title: Cafe | day: -6 | time: 21:40 | dated: yes | kind: work
+[0:12] Marco: the open mic needs a poster
+[0:17] ?: the old one is so bad
+[0:24] Marco: then fix it
+[0:28] ?: i could do one
+[0:36] ?: could or will
+[0:41] ?: what's the rush
+[0:44] ?: printer
+[0:50] You: when do they need it
+[0:54] ?: end of the week basically
+[0:58] You: okay you'll have it the day after tomorrow
+[1:03] ?: sold
+
+# key: sc39 | title: Recording | day: 0 | time: 12:25 | dated: yes | kind: note
+[0:07] ?: note to self
+[0:14] ?: never mind the recorder's already on isn't it
+[0:19] ?: whatever
+[0:23] ?: that lecture was so long
+[0:26] You: my notes just say crabs
+[0:31] You: why crabs
+[0:35] ?: i had a thought about crabs
+[0:40] You: it's gone
+[0:44] You: okay walking
+
+# key: sc40 | title: Recording | day: -5 | time: 14:05 | dated: no | kind: group
+[0:09] You: freshman year i had a paper due at eight am
+[0:14] ?: i thought it was eight pm
+[0:21] Speaker 2: no
+[0:29] You: i woke up at noon feeling great
+[0:33] Speaker 3: what did you do
+[0:37] ?: cried in the professor's office
+[0:44] ?: did they take it
+[0:53] You: he gave me till friday
+[0:56] ?: and i turned it in friday at like four fifty nine
+[0:59] Speaker 3: a hero
+
+# key: sc41 | title: Recording | day: -1 | time: 10:30 | dated: yes | kind: group
+[0:11] ?: can you send me the photo from the roof
+[0:14] ?: which one
+[0:20] ?: the one where i don't look dead
+[0:23] You: sending it now
+[0:28] ?: oh got it
+[0:33] ?: see done
+[0:41] ?: that was fast
+[0:45] ?: i'm a professional
+[0:48] Speaker 2: send me too
+[0:55] ?: done
+[1:02] ?: you cropped me
+[1:11] You: you were half out already
+
+# key: sc42 | title: Cafe | day: -2 | time: 18:55 | dated: yes | kind: work
+[0:14] ?: payroll's yelling at me
+[0:21] ?: about what
+[0:27] Speaker 1: your form
+[0:36] You: the tax one
+[0:41] Speaker 1: it's blank on the second page
+[0:49] ?: oh no
+[0:55] ?: they can't run you without it
+[0:59] ?: can i get a muffin
+[1:04] ?: sure one sec
+[1:12] You: i'll bring it in signed tomorrow
+[1:19] Speaker 1: you're a gem
+
+# key: sc43 | title: Recording | day: -2 | time: 08:55 | dated: yes | kind: media
+[0:10] ?: hey everyone welcome back to the channel
+[0:18] ?: today you need to preheat to four twenty five
+[0:24] ?: don't forget to subscribe before friday's giveaway
+[0:32] ?: skip skip
+[0:40] Speaker 3: i'll be back next week with part two
+[0:49] ?: she talks so long
+[0:56] Speaker 2: you have to salt the eggplant and wait an hour
+[1:00] ?: who has an hour
+[1:07] ?: leave your guess in the comments by thursday
+[1:16] ?: skip
+
+# key: sc44 | title: Biology | day: -9 | time: 21:00 | dated: yes | kind: lecture
+[0:15] Speaker 1: the cell has a deadline so to speak
+[0:23] Speaker 1: it has to finish copying before it divides
+[0:30] Speaker 1: if it isn't done by the checkpoint it waits
+[0:39] ?: relatable
+[0:47] ?: you have to repair the damage first
+[0:55] Speaker 1: your textbook chapter nine covers this
+[1:03] ?: there was a question about the exam
+[1:11] Speaker 1: it was last week you all survived
+[1:15] ?: barely
+[1:18] ?: moving on to the spindle
+
+# key: sc45 | title: Recording | day: 0 | time: 10:50 | dated: yes | kind: group
+[0:07] ?: we could all get a house next year
+[0:10] ?: oh imagine
+[0:16] You: with a porch
+[0:25] ?: we'd need to sign by like february
+[0:31] Speaker 2: would we
+[0:38] Speaker 3: hypothetically
+[0:41] ?: hypothetically i get the big room
+[0:49] ?: you do not
+[0:52] Speaker 3: we'd have chores on a wheel
+[1:00] ?: i'm not doing a wheel
+[1:07] ?: we're never doing this are we
+[1:15] ?: probably not
+
+# key: sc46 | title: Recording | day: -7 | time: 12:00 | dated: yes | kind: media
+[0:09] ?: and if you look up on your left the third window
+[0:18] ?: that's where the mayor's daughter waited every friday for a letter
+[0:21] Speaker 1: you have to rub the lion's nose before you leave
+[0:29] Speaker 1: or you'll never come back to the city
+[0:36] Speaker 2: we have to do the nose
+[0:43] You: that nose has seen a lot of hands
+[0:46] Speaker 1: we meet back at the fountain at half past
+[0:54] ?: anyone late walks
+[1:01] Speaker 2: is that a real rule
+[1:04] ?: he seems serious
+
+# key: sc47 | title: Recording | day: -7 | time: 12:05 | dated: yes | kind: media
+[0:15] Speaker 3: tonight's forecast rain moving in after midnight
+[0:20] Speaker 3: residents on the east side should move cars before the sweeper wednesday
+[0:24] ?: are we east
+[0:32] You: we're west
+[0:41] Speaker 3: the farmers market ends its season this saturday
+[0:45] Speaker 2: aw
+[0:49] You: we went once
+[0:57] ?: it was a good once
+[1:05] Speaker 3: and the zoo's new otter needs a name by the first
+[1:11] You: submit gerald
+
+# key: sc48 | title: Recording | day: -6 | time: 09:35 | dated: yes | kind: one-on-one
+[0:12] ?: you still haven't watched it
+[0:17] You: i know i know
+[0:26] ?: it's been like a year
+[0:29] ?: oh yeah sure i'll watch all nine seasons tonight
+[0:36] ?: tonight
+[0:44] ?: all of them yeah i'll have notes for you by breakfast
+[0:52] ?: you're such a liar
+[0:56] ?: a forty page report with citations
+[0:59] ?: i'm holding you to nothing
+[1:06] ?: smart
+
+# key: sc49 | title: Recording | day: -5 | time: 12:50 | dated: yes | kind: group
+[0:13] Speaker 2: debate team needs a judge the twenty first
+[0:21] ?: oh can't you do it
+[0:26] ?: they asked my roommate not me
+[0:33] You: does he know anything about debate
+[0:40] Speaker 2: he knows how to nod
+[0:44] ?: they pay
+[0:47] Speaker 2: they pay in sandwiches
+[0:53] You: tempting
+[0:56] Speaker 2: he said yes already so
+[1:02] ?: a hero of our time
+
+# key: sc50 | title: Recording | day: -1 | time: 19:15 | dated: yes | kind: group
+[0:12] Sam: we're going up to the ridge next month
+[0:18] You: cold
+[0:23] Sam: very
+[0:31] Sam: and our stove died
+[0:38] You: i have one
+[0:43] ?: since when
+[0:49] You: my uncle it's in the closet
+[0:55] You: i'll dig it out and bring it to you
+[1:01] Sam: seriously
+[1:10] ?: yeah it's just sitting there
+[1:13] ?: does it work
+[1:20] ?: probably
+
+# key: sc51 | title: Recording | day: -4 | time: 09:35 | dated: yes | kind: media
+[0:02] ?: previously on the orchard
+[0:07] ?: you have until the harvest to sign over the land
+[0:13] ?: oh he's back
+[0:16] ?: i thought he died
+[0:25] Speaker 1: i'll be at the bank friday and so will you
+[0:32] You: she's not going to the bank
+[0:38] ?: she has to
+[0:43] Speaker 1: promise me you'll burn the letters
+[0:49] You: she's not burning anything
+[0:53] Speaker 2: shh
+
+# key: sc52 | title: Recording | day: -1 | time: 17:05 | dated: yes | kind: group
+[0:04] Speaker 2: the wifi bill is due
+[0:12] Speaker 3: who has it this month
+[0:19] ?: it's on auto now
+[0:24] ?: oh
+[0:29] Speaker 2: since last week it just comes out
+[0:33] ?: of whose account
+[0:40] Speaker 2: mine you venmo me whenever
+[0:49] ?: i did yesterday
+[0:57] ?: you did
+[1:04] ?: i didn't
+[1:09] ?: we know
+
+# key: sc53 | title: Recording | day: -5 | time: 11:35 | dated: yes | kind: group
+[0:09] Speaker 2: i told my boss i'd be in at six tomorrow
+[0:15] ?: six am
+[0:18] Speaker 2: to do the pallets
+[0:22] ?: why would you say that
+[0:25] ?: panic
+[0:31] Speaker 3: set three alarms
+[0:39] ?: i'm setting five
+[0:45] ?: i'm not calling you
+[0:51] Speaker 2: i didn't ask
+[0:56] You: good because i won't
+
+# key: sc54 | title: Recording | day: -2 | time: 14:25 | dated: yes | kind: group
+[0:08] ?: if i won the raffle i'd quit everything
+[0:13] Speaker 2: you'd quit monday
+[0:16] ?: i'd quit monday at nine
+[0:25] ?: what would you even do
+[0:30] ?: buy a goat farm
+[0:33] ?: if i had a goat farm i'd have to get up at five
+[0:38] ?: you'd have to
+[0:47] You: you'd last a day
+[0:52] ?: i'd hire you jordan you'd start next week
+[1:01] You: for how much
+[1:07] ?: two goats
+
+# key: sc55 | title: Recording | day: -3 | time: 19:00 | dated: yes | kind: one-on-one
+[0:13] ?: i applied to nothing again
+[0:18] You: why
+[0:23] Riley: the letter it's so cringe
+[0:28] ?: it can't be that bad
+[0:31] Riley: i open with greetings
+[0:37] ?: oh
+[0:43] ?: see
+[0:52] You: send it to me
+[0:59] You: i'll go through it and mark it up for you
+[1:02] ?: don't laugh
+[1:07] ?: i'll laugh privately
+[1:13] Riley: fine
+
+# key: sc56 | title: Writing Seminar | day: -4 | time: 21:00 | dated: yes | kind: lecture
+[0:06] Speaker 1: imagine your editor writes send me the revision by tuesday
+[0:09] ?: how do you respond
+[0:12] Speaker 2: politely
+[0:21] Speaker 1: politely and with a date you can keep
+[0:29] Speaker 1: so you might write i can have it to you thursday
+[0:34] ?: what if you can't
+[0:42] Speaker 1: then you don't write thursday
+[0:46] ?: in the sample letter on page four she says i will call you friday
+[0:50] ?: notice how specific that is
+[0:55~] ?: and the the closing does the
+
+# key: sc57 | title: Cafe | day: -8 | time: 13:15 | dated: yes | kind: work
+[0:14] ?: could you hold two of the almond croissants for me
+[0:19] ?: sure what name
+[0:28] ?: hollis i'll be back at four
+[0:34] You: you got it
+[0:37] ?: and a drip while i'm here
+[0:46] ?: room for cream
+[0:55] Speaker 1: no thanks
+[1:03] ?: that's three fifty
+[1:09] Speaker 1: keep it
+[1:16] You: thank you
+[1:23] ?: next person can i get a chai
+
+# key: sc58 | title: Recording | day: -1 | time: 08:55 | dated: no | kind: group
+[0:08] Speaker 3: in the script i say i'll meet you at dawn
+[0:14] Speaker 2: and then you cross downstage
+[0:21] ?: you have to promise you won't follow me
+[0:30] ?: i promise
+[0:34] You: is that the line or are you asking
+[0:42] Speaker 3: line
+[0:51] Speaker 2: line
+[0:56] ?: the show's when
+[1:02] ?: we're just reading for fun it's an old play
+[1:05] Speaker 3: from the top of dawn
+
+# key: sc59 | title: Recording | day: -2 | time: 10:35 | dated: yes | kind: one-on-one
+[0:08] ?: my professor said if we want the extra credit attend the talk
+[0:13] You: your anthropology one
+[0:18] ?: yeah you're not in it
+[0:23] You: nope
+[0:28] ?: it's thursday in the big hall
+[0:36] ?: have fun
+[0:44] ?: there's free cookies if you wanna come
+[0:52] You: nah i've got my own stuff
+[0:57] ?: suit yourself
+[1:03] ?: bring me a cookie or don't
+
+# key: sc60 | title: Cafe | day: -3 | time: 12:35 | dated: yes | kind: work
+[0:10] ?: how's your week looking
+[0:18] ?: normal why
+[0:24] ?: kai has a thing
+[0:27] You: a thing
+[0:31] ?: a court thing a jury thing not a bad thing
+[0:39] ?: can i get a small coffee
+[0:43] ?: coming up
+[0:46] ?: so somebody has to open
+[0:50] Speaker 1: could you take the open the day after tomorrow
+[0:57] You: how early
+[1:06] Speaker 1: five thirty
+[1:12] You: oof yeah okay
+
+# key: sc61 | title: Recording | day: -3 | time: 15:25 | dated: no | kind: group
+[0:14] ?: the landlord said he's coming tuesday
+[0:20] ?: to our place
+[0:26] ?: no mine the one on birch
+[0:30] ?: oh
+[0:37] Speaker 2: he wants the porch cleared
+[0:41] You: of what
+[0:45] ?: a couch that isn't legally ours
+[0:48] ?: i can help you move it saturday
+[0:52] Speaker 2: would you
+[0:57] Speaker 3: yeah
+[1:04] You: good luck to the couch
+
+# key: sc62 | title: Cafe | day: -5 | time: 11:25 | dated: yes | kind: work
+[0:06] ?: hi i had a question about catering
+[0:15] ?: sure
+[0:22] ?: our office needs forty muffins next thursday
+[0:26] You: you'd want to talk to the manager she does orders
+[0:29] ?: is she in
+[0:37] You: she's in tomorrow
+[0:46] Speaker 1: could you have her call
+[0:52] ?: there's a form right here you can leave your number
+[0:58] Speaker 1: oh perfect
+[1:04] You: she checks it every morning
+
+# key: sc63 | title: Recording | day: -8 | time: 11:30 | dated: yes | kind: group
+[0:06] Speaker 2: listen to this voicemail
+[0:11] ?: hi this is the dentist calling to confirm tomorrow at three
+[0:20] ?: please call back by five
+[0:23] ?: is that yours
+[0:29] Speaker 2: it's my brother's they have my number for him
+[0:34] ?: still
+[0:41] ?: i keep telling them
+[0:46] Speaker 3: forward it
+[0:50] ?: i did
+[0:58] You: you're a secretary now
+
+# key: sc64 | title: Recording | day: -8 | time: 18:15 | dated: yes | kind: group
+[0:03] ?: okay read me the group chat
+[0:08] Speaker 2: sam says who is bringing chips friday
+[0:12] ?: then lee says not me
+[0:18] ?: then sam says jordan's bringing chips
+[0:24] You: what
+[0:32] ?: then sam says just kidding jordan never brings anything
+[0:38] ?: rude but fair
+[0:44] Speaker 3: i'll bring chips
+[0:49] Speaker 2: typing it
+[0:58] ?: tell sam he's on salsa
+
+# key: sc65 | title: Recording | day: 0 | time: 10:00 | dated: yes | kind: group
+[0:08] ?: did you start the flashcards
+[0:16] ?: for what
+[0:25] ?: stats
+[0:34] ?: don't say that word
+[0:40] ?: i thought it got pushed
+[0:47] ?: nope he sent an email it stays
+[0:53] You: stays when
+[0:56] Speaker 2: can you pass the hot sauce
+[0:59] ?: here
+[1:05] ?: the day after tomorrow jordan same as always
+[1:14] You: i'm cooked
+[1:21] ?: we're all cooked
+
+# key: sc66 | title: Recording | day: -7 | time: 15:15 | dated: yes | kind: one-on-one
+[0:14] ?: honestly you should email your advisor this week
+[0:17] ?: maybe
+[0:21] ?: like before registration opens
+[0:25] ?: yeah
+[0:29] ?: and you should really get your wisdom teeth looked at
+[0:36] You: you sound like my mom
+[0:44] ?: your mom is right
+[0:47] ?: you ought to start a spreadsheet
+[0:56] ?: absolutely not
+[1:04] ?: it changed my life
+[1:12] ?: it's a list of your plants
+
+# key: sc67 | title: Recording | day: -7 | time: 09:40 | dated: yes | kind: note
+[0:14] ?: these are heavy
+[0:17] ?: why did i take five
+[0:20] You: the stamp says
+[0:29] You: hang on
+[0:33] You: okay
+[0:37] You: so these go back {+4} jordan don't let it slide
+[0:44] You: you still owe from the last time
+[0:47] You: they know your face
+[0:55] ?: one of these is about moss
+[1:03] You: worth it
+
+# key: sc68 | title: Recording | day: -2 | time: 18:20 | dated: yes | kind: group
+[0:10] ?: movie thursday
+[0:18] ?: i'm in
+[0:24] ?: the late one
+[0:32] ?: sure i'll get tickets
+[0:41] Speaker 2: actually thursday's the review session
+[0:44] Speaker 3: oh right
+[0:47] Speaker 2: and friday i work
+[0:50] You: the weekend then
+[0:55] Speaker 3: i'm gone the weekend
+[1:02] ?: okay never mind the movie
+[1:09] Speaker 2: it'll stream eventually
+
+# key: sc69 | title: Recording | day: -6 | time: 12:15 | dated: yes | kind: note
+[0:14] You: hey speaker set a timer for eight minutes
+[0:21] ?: eight minutes starting now
+[0:24] ?: and what's the weather
+[0:27] Speaker 1: cloudy with a high of fifty one
+[0:34] You: remind me to flip these when it goes off
+[0:39] ?: okay i'll remind you in eight minutes
+[0:45~] You: okay the the pan is
+[0:50] ?: stop
+[0:55] Speaker 1: timer canceled
+[1:03] You: they're done anyway
+
+# key: sc70 | title: Recording | day: -3 | time: 15:40 | dated: yes | kind: media
+[0:05] ?: oh turn this one up
+[0:12] ?: call me tomorrow i'll be waiting by the door
+[0:16] Speaker 2: bring back my sweater from the summer before
+[0:19] ?: is that the actual line
+[0:25] You: pretty sure it's by the floor
+[0:33] ?: it is not by the floor
+[0:41] ?: you owe me one more night you owe me one
+[0:46] ?: okay we get it
+[0:49] You: the bridge is the best part
+[0:52] ?: meet me friday at the station don't be late
+[0:56] Speaker 3: you're so off key
+
+# key: sc71 | title: Recording | day: -6 | time: 09:20 | dated: yes | kind: group
+[0:05] Speaker 2: devon's party who's on what
+[0:13] Speaker 3: i've got drinks
+[0:19] Speaker 2: i'll do decorations
+[0:24] ?: cake
+[0:28] ?: silence
+[0:34] Speaker 3: anyone cake
+[0:37] Speaker 2: the bakery on fifth does the good one
+[0:45] Speaker 3: it's ordered it just needs a human
+[0:50] You: ugh fine i'll get it it's on my way
+[0:58] Speaker 2: thank you
+[1:04] Speaker 3: hero
+
+# key: sc72 | title: Recording | day: -6 | time: 11:00 | dated: yes | kind: group
+[0:14] Speaker 2: you good
+[0:19] You: yeah just counting
+[0:27] ?: counting what
+[0:36] You: pills i've got like three left
+[0:43] Speaker 3: that's not many
+[0:46] ?: nope
+[0:50] ?: anyway the movie was bad
+[0:56] ?: so bad
+[1:00] You: hang on remind me call the pharmacy about the refill
+[1:05] Speaker 2: i'm not your phone
+[1:14] You: talking to the recorder
+[1:23] ?: rude
+
+# key: sc73 | title: Cafe | day: -3 | time: 15:15 | dated: yes | kind: work
+[0:06] ?: can i get a flat white
+[0:15] ?: sure name
+[0:20] ?: jo
+[0:23] ?: got it
+[0:30] You: the bank wants proof i actually work here
+[0:36] ?: for the apartment
+[0:43] ?: yeah
+[0:47] ?: the printer in back is broken
+[0:51] You: okay reminder to myself get a pay stub off dana before i leave
+[0:57] Speaker 1: she leaves at three
+[1:03] You: then before three
+[1:11] ?: jo your flat white
+
+# key: sc74 | title: Recording | day: -9 | time: 10:30 | dated: no | kind: errand
+[0:02] ?: next please
+[0:06] ?: hi i need to do the passport thing
+[0:09] Speaker 1: do you have your birth certificate
+[0:16] You: not on me
+[0:20] ?: then you'll need to come back with it
+[0:26] ?: i can book you an appointment
+[0:29] ?: what's the soonest
+[0:37] ?: let me see
+[0:40] ?: not this week not next
+[0:44] Speaker 1: twelve days from today at nine fifteen under your name
+[0:50] You: okay i'll take it
+[0:56] You: bring the certificate got it
+
+# key: sc75 | title: History 110 | day: -5 | time: 19:05 | dated: yes | kind: lecture
+[0:03] ?: the treaty gave them until the spring to withdraw
+[0:07] ?: they did not withdraw
+[0:12] ?: the council set a new date the first of june
+[0:16] ?: you must understand nobody expected that to hold
+[0:20] You: what year is this again
+[0:28] ?: fifteen fifty something
+[0:35~] ?: the the envoy was to deliver the the
+[0:43] Speaker 1: by midsummer the city was to pay or open its gates
+[0:49] ?: it did neither
+[0:52] ?: classic
+
+# key: sc76 | title: Recording | day: -6 | time: 21:25 | dated: yes | kind: group
+[0:07] Speaker 1: the duke says you have three days to bring him the amulet
+[0:13] ?: three days
+[0:17] ?: in game days
+[0:20] Speaker 1: in game yes or your village burns
+[0:23] You: i ask him for an advance
+[0:26] ?: he laughs
+[0:31] ?: jordan you have to roll persuasion
+[0:34] ?: nine
+[0:39] Speaker 1: he does not give you an advance
+[0:45] Speaker 3: okay i'll scout the swamp tomorrow morning
+[0:48] ?: your character sleeps first
+
+# key: sc77 | title: Recording | day: -3 | time: 14:25 | dated: yes | kind: one-on-one
+[0:14] ?: ugh my tooth
+[0:23] ?: which one
+[0:28] ?: back left it's been doing this
+[0:37] ?: did you ever call
+[0:46] You: yeah they finally had something
+[0:52] ?: when
+[0:55] ?: did you see my other sock
+[0:58] ?: it's on the lamp
+[1:06] ?: why
+[1:12] Speaker 2: don't ask
+[1:16] You: it's a week from {+1} so i just have to chew on the right till then
+[1:21] ?: brave
+
+# key: sc78 | title: Recording | day: -7 | time: 11:25 | dated: yes | kind: call
+[0:07] You: hi nana
+[0:15] ?: i'm good
+[0:21] ?: yes i'm wearing a coat
+[0:24] ?: the garden sounds nice
+[0:32] ?: oh you have to go
+[0:38] You: no it's okay we can talk longer another day
+[0:42] ?: when are you home
+[0:51] You: not tomorrow not the next one
+[0:59] You: then i'll ring you {+3} after my shift
+[1:08] You: promise
+[1:14] ?: bye nana
+
+# key: sc79 | title: Recording | day: -6 | time: 08:35 | dated: yes | kind: errand
+[0:03] Speaker 1: the library will be closing in ten minutes
+[0:12] ?: items on the hold shelf are kept for seven days
+[0:15] ?: should i renew these
+[0:20] ?: you renewed them last week
+[0:24] ?: oh right
+[0:32] Speaker 1: please bring materials to the desk
+[0:35] Speaker 2: the printer's out again
+[0:42] ?: it's always out
+[0:47] ?: the study rooms must be vacated
+[0:52] Speaker 2: that's us
+
+# key: sc80 | title: Recording | day: -5 | time: 17:00 | dated: yes | kind: group
+[0:06] ?: want my extra ticket for saturday
+[0:14] ?: to what
+[0:22] ?: the improv thing
+[0:30] You: oh no thank you
+[0:35] Speaker 2: you didn't even think
+[0:40] You: i thought very fast
+[0:45] ?: i'll take it
+[0:48] Speaker 2: sold
+[0:56] ?: what time
+[1:05] Speaker 2: eight don't be late
+[1:12] ?: i'm never late
+[1:21] You: lies
+
+# key: sc81 | title: Recording | day: -1 | time: 08:15 | dated: yes | kind: lecture
+[0:03] ?: okay that's time
+[0:09] Speaker 1: readings are posted
+[0:17] ?: professor about my project
+[0:23] ?: yes the river one
+[0:32] You: i wanted to change it
+[0:38] ?: that's fine within reason
+[0:47] ?: to stormwater maybe
+[0:52] ?: could work
+[0:58] Speaker 1: just send me the new topic in an email so i approve it in writing
+[1:07] ?: okay will do
+[1:13] ?: good
+
+# key: sc82 | title: Recording | day: -7 | time: 10:00 | dated: yes | kind: one-on-one
+[0:14] ?: my cousin's getting married in june
+[0:22] ?: oh nice
+[0:27] ?: you'd hate it it's a whole weekend
+[0:36] ?: am i invited
+[0:44] ?: no you're not you don't even know him
+[0:53] ?: then i hate it less
+[0:57] ?: i have to wear peach
+[1:04] You: oh no
+[1:08] ?: rehearsal is the twelfth and i have to give a toast
+[1:13] ?: you're going to be great
+[1:22] ?: i'm going to be peach
+
+# key: sc83 | title: Stats 201 | day: -7 | time: 13:45 | dated: no | kind: lecture
+[0:03] Speaker 1: so suppose a student has a midterm in five days
+[0:10] ?: and a paper due the following monday
+[0:14] Speaker 1: she has twelve hours total
+[0:20] ?: how does she allocate them
+[0:29] ?: is this going to be on it
+[0:33] Speaker 1: the method yes the student no
+[0:37] Speaker 1: we write the expected score as a function of hours
+[0:43~] ?: and take the the derivative with
+[0:46] Speaker 1: set the two marginals equal
+[0:54] ?: she should give the paper roughly four
+[0:57] ?: four seems low
+
+# key: sc84 | title: Recording | day: -8 | time: 16:25 | dated: yes | kind: group
+[0:04] Speaker 2: nana wants everyone's sizes by sunday
+[0:10] ?: for the sweaters
+[0:13] ?: yeah jordan already sent theirs
+[0:16] ?: ages ago
+[0:21] Speaker 2: so it's just you
+[0:28] ?: what am i
+[0:31] ?: large and difficult
+[0:35] Speaker 3: i'll do it
+[0:38] ?: today
+[0:44] Speaker 3: fine today
+[0:50] You: ask for the green one
+
+# key: sc85 | title: Recording | day: -7 | time: 10:15 | dated: yes | kind: group
+[0:04] ?: so what would you say if she asks
+[0:10] ?: asks what
+[0:16] ?: if you can cover her shift
+[0:23] ?: she hasn't asked
+[0:31] ?: but if she does
+[0:35] ?: then i'd say i have to check
+[0:43] ?: and if it's saturday
+[0:50] You: then no
+[0:59] ?: she's not gonna ask jordan she asked marco
+[1:08] ?: there you go
+[1:16] ?: mystery solved
+
+# key: sc86 | title: Recording | day: -1 | time: 20:20 | dated: no | kind: errand
+[0:06] Speaker 1: attention shoppers the store will be closing in fifteen minutes
+[0:11] ?: okay go go
+[0:18] ?: please bring your final selections to the front registers
+[0:23] ?: do we need dish soap
+[0:28] ?: we have some
+[0:33] ?: members don't forget double points end sunday
+[0:41] ?: you have the card
+[0:46] You: somewhere
+[0:50] ?: curbside pickup orders must be collected by nine
+[0:56] ?: is the oat milk on sale
+[1:00] You: it was last time
+
+# key: sc87 | title: Recording | day: -3 | time: 11:10 | dated: yes | kind: group
+[0:06] ?: wait read it to me what did she send
+[0:13] Speaker 2: okay it says hey i need you to drop off the keys by thursday
+[0:17] ?: and then it says please don't make me ask again
+[0:22] ?: yikes
+[0:25] ?: and then a period like a single period
+[0:31] ?: who's that even to
+[0:36] ?: her ex roommate she forwarded it to me
+[0:40] You: oh that's so tense
+[0:47] Speaker 2: right
+[0:54] You: stay out of it
+[0:58] Speaker 2: i'm so in it already
+
+# key: sc88 | title: Cafe | day: -1 | time: 18:35 | dated: no | kind: work
+[0:02] Speaker 1: the morning crew has to deep clean the grinder before friday
+[0:05] ?: morning crew yeah
+[0:08] ?: you're on closes all week so not you
+[0:14] ?: beautiful
+[0:23] Speaker 1: tell me if we're low on cups
+[0:27] ?: we're fine there's a whole sleeve
+[0:36] ?: two sleeves would be fine one is a cry for help
+[0:42] ?: oh there's two
+[0:47] Speaker 1: then we're fine
+[0:50] ?: can i get a water
+
+# key: sc89 | title: Recording | day: -3 | time: 09:00 | dated: yes | kind: group
+[0:05] Speaker 2: i promised my mom i'd call every sunday
+[0:12] ?: do you
+[0:21] Speaker 2: i promised
+[0:28] You: that's not what they asked
+[0:32] Speaker 2: i call most sundays
+[0:35] ?: what counts as most
+[0:40] ?: one
+[0:47] ?: of the month
+[0:56] Speaker 2: of the semester
+[1:00] Speaker 3: oh no
+[1:06] ?: it's on my list it's been on my list
+
+# key: sc90 | title: Recording | day: -4 | time: 20:50 | dated: no | kind: call
+[0:02] You: no i'm just walking
+[0:05] You: yeah
+[0:13] ?: oh the housing thing no that closed last week
+[0:20] You: i got it in like an hour before which was insane
+[0:28] You: the portal kept logging me out
+[0:35] ?: yeah
+[0:40] ?: no nothing else they just email in the spring
+[0:44] ?: i don't know march probably
+[0:47] You: anyway how's the dog
+
+# key: sc91 | title: Recording | day: -5 | time: 10:00 | dated: yes | kind: call
+[0:05] You: hello
+[0:10] ?: yeah this is jordan
+[0:13] You: the radiator yeah it bangs all night
+[0:20] ?: mm hm
+[0:28] ?: you want to come look
+[0:36] ?: i have class till noon
+[0:40] You: after is fine
+[0:49] You: okay so tomorrow around two at our place
+[0:52] ?: i'll be here
+[1:01] You: thank you
+[1:06] You: bye
+
+# key: sc92 | title: Recording | day: -5 | time: 10:45 | dated: no | kind: group
+[0:06] ?: wait did you hear about the guy on the news who has to repaint his whole house
+[0:09] Speaker 2: the purple one
+[0:13] ?: yeah the city gave him thirty days
+[0:16] You: or what
+[0:25] ?: two hundred a day
+[0:31] Speaker 3: i'd keep it purple
+[0:38] Speaker 2: you can't afford two hundred a day
+[0:44] ?: i'd crowdfund
+[0:47] You: hearing is next wednesday apparently
+[0:53] ?: you're really following this
+[0:56] ?: i'm invested
+
+# key: sc93 | title: Recording | day: -6 | time: 18:40 | dated: yes | kind: errand
+[0:04] ?: this is the green line toward harbor point
+[0:12] Speaker 1: beginning next monday buses will replace trains between elm and carver
+[0:19] ?: oh that's annoying for somebody
+[0:22] ?: not our end
+[0:30] Speaker 1: please allow extra travel time
+[0:34] ?: i thought they just fixed that
+[0:40] ?: they're always fixing that
+[0:48] ?: doors closing please stand clear
+[0:53] Speaker 2: is this us
+[0:59] You: two more
+
+# key: sc94 | title: Recording | day: -4 | time: 14:00 | dated: no | kind: group
+[0:06] You: i was supposed to meet the study group
+[0:14] ?: when
+[0:21] You: like an hour ago but they moved it to online and it's done
+[0:26] Speaker 2: how was it
+[0:32] ?: fine we split the chapters
+[0:38] Speaker 3: which did you get
+[0:41] You: none they'd already split them before i joined
+[0:50] ?: living the dream
+[0:59] ?: i just have to exist
+[1:08] ?: you're great at it
+
+# key: sc95 | title: Recording | day: -3 | time: 14:55 | dated: yes | kind: group
+[0:08] ?: how does trash even work here
+[0:12] ?: it's always tuesdays
+[0:15] Speaker 2: unless there's a holiday then it shifts
+[0:21] ?: and recycling
+[0:25] ?: every other week
+[0:31] ?: which week
+[0:34] Speaker 2: nobody knows that's the mystery
+[0:43] ?: rent's always the first right
+[0:46] You: the first with a grace till like the fifth
+[0:52] ?: library stuff is always due at closing not midnight
+[0:59] ?: good to know i guess
+
+# key: sc96 | title: Recording | day: -7 | time: 20:10 | dated: yes | kind: group
+[0:04] ?: run it again from the top
+[0:07] Speaker 2: okay
+[0:10] Speaker 2: marcus i need that report on my desk by monday
+[0:17] ?: and if i can't
+[0:21] ?: then clean out your desk
+[0:29] ?: good but angrier
+[0:38] You: you're doing the landlord voice
+[0:44] Speaker 2: i am not
+[0:47] Speaker 3: she kind of is
+[0:54] ?: okay from monday again
+[1:01] Speaker 3: i'll have it to you i swear on my mother
+
+# key: sc97 | title: Recording | day: -8 | time: 10:10 | dated: yes | kind: group
+[0:07] Mei: okay we're basically done with the data
+[0:12] You: nice
+[0:16] ?: speak for yourselves
+[0:23] ?: for the write up i'll do the graphs
+[0:27] You: cool
+[0:30] Mei: you do methods yeah jordan
+[0:33] You: yeah methods is mine
+[0:39] ?: lucky
+[0:45] ?: it's the boring one
+[0:54] ?: i love boring
+[1:03] Speaker 2: i have to do all of mine alone
+
+# key: sc98 | title: Recording | day: -3 | time: 12:10 | dated: yes | kind: lecture
+[0:15] ?: office hours are wednesdays as usual
+[0:18] ?: for those in the graduate section your proposals are due the ninth
+[0:24] Speaker 1: undergraduates you can ignore that
+[0:29] ?: ignoring
+[0:32] Speaker 1: where were we
+[0:39] Speaker 1: supply curves
+[0:47] You: thank god
+[0:53] ?: a firm that must deliver by a fixed date faces a different curve
+[0:56] Speaker 1: say a baker with an order for saturday
+[1:04~] ?: the the margin on that is
+
+# key: sc99 | title: Recording | day: -2 | time: 18:15 | dated: yes | kind: call
+[0:11] ?: oh that's nice of you
+[0:17] ?: no no it's fine i don't need a ride saturday
+[0:24] ?: i'm getting one
+[0:33] ?: yeah with devon
+[0:37] ?: no seriously don't drive all that way
+[0:46] You: i know
+[0:52] ?: keep your saturday
+[0:56] ?: i'll send pictures or something maybe
+[1:03] ?: okay
+[1:07] ?: love you too
+
+# key: sc100 | title: Recording | day: -6 | time: 16:10 | dated: yes | kind: errand
+[0:08] ?: now serving number forty two
+[0:13] ?: we're forty six
+[0:16] You: great
+[0:20] Speaker 1: the pharmacy will close for lunch at one thirty
+[0:24] Speaker 2: do you have to sign for it
+[0:32] ?: it's my grandma's so she signs
+[0:41] ?: we just drive
+[0:45] Speaker 1: forty three
+[0:48] ?: flu shots are available all month no appointment needed
+[0:55] Speaker 2: you should get one
+[1:04] You: i got one

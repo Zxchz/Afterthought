@@ -10,6 +10,8 @@ nonisolated struct Context: Hashable, Sendable {
   var detail: String
   /// What the owner sees under a source: date and time only. Nil uses `detail`.
   var shown: String? = nil
+  /// The words that matter most in it, for showing on their own.
+  var focus: String? = nil
 }
 
 /// A heard item with the recording it came from.
@@ -192,124 +194,240 @@ nonisolated enum Evidence {
             "next week", "schedule", "exam", "midterm", "quiz", "test", "plans"].contains { lower.contains($0) }
   }
 
+  /// Questions about what was asked of the owner or what they said they'd do.
+  static func asksAboutCommitments(_ question: String) -> Bool {
+    Finds.matches(question.lowercased().replacingOccurrences(of: "’", with: "'"),
+      #"\b(?:ask|asks|asked|asking|need|needs|needed|want|wants|wanted) (?:\w+ ){0,3}(?:me|from me|of me)\b|\bi (?:still )?owe\b|\bdid i (?:say|promise|agree|tell|offer|commit|volunteer)\b|\bi (?:said|promised|agreed|told|offered) (?:\w+ ){0,3}(?:i'd|i would|i'll|to)\b|\bi say i'd\b|\bi agree to\b|\bsupposed to\b|\bfollow up\b|\bfollow-ups?\b|\bto-?dos?\b|\bdo i (?:have|need) to (?:do|bring|send|get|finish)\b|\bon my plate\b|\bam i forgetting\b"#)
+  }
+
+  /// Questions that want the gist of a whole recording rather than one fact in it.
+  static func wantsGist(_ question: String) -> Bool {
+    Finds.matches(question.lowercased(), #"\b(?:gist|summar\w+|recap|overview|main points?|takeaways?|key points?|what (?:was|were|is|happened|went on|did we (?:cover|go over|talk|learn|do)|did i (?:miss|do))|been up to|catch me up)\b"#)
+  }
+
+  struct Found: Sendable {
+    var contexts: [Context]
+    var computed: Vectors
+    /// What the search itself knows and the answer should admit: words and people that never
+    /// appear, or a period with nothing recorded in it.
+    var notes: [String] = []
+    /// Whether the closest stretch covers what was asked. When it doesn't, results are offered as
+    /// the closest moments, not as an answer.
+    var solid = true
+  }
+
+  static func when(_ rec: Entry, now: Date) -> String {
+    guard let date = rec.captured else { return "recording date unknown" }
+    let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: date), to: Calendar.current.startOfDay(for: now)).day ?? 0
+    let ago = days == 0 ? "today" : days == 1 ? "yesterday" : "\(days) days ago"
+    return "recorded " + date.formatted(.dateTime.weekday(.wide).month(.wide).day().hour().minute()) + " (" + ago + ")"
+  }
+
+  static func shown(_ rec: Entry, at offset: Double) -> String {
+    (rec.captured.map { $0.formatted(date: .abbreviated, time: .shortened) } ?? "Date unknown") + " · " + Recall.stamp(offset)
+  }
+
+  /// What "tomorrow" or "Friday" meant on the day it was said, so an old deadline isn't read as a
+  /// coming one.
+  static func dayNotes(_ lines: [Recall.Line], rec: Entry, now: Date) -> String {
+    let today = Calendar.current.startOfDay(for: now)
+    var seen = Set<String>()
+    var out = [String]()
+    for line in lines where out.count < 4 {
+      guard let t = Finds.time(in: line.text.lowercased(), captured: rec.captured, calendar: .current), seen.insert(t.phrase.lowercased()).inserted else { continue }
+      guard let day = t.day, t.clear else { continue }
+      out.append("“\(t.phrase)” said here means \(day.formatted(.dateTime.weekday(.wide).month(.wide).day()))" + (day < today ? ", already past" : ""))
+    }
+    if rec.captured == nil, !seen.isEmpty { return "days said here can’t be placed because the recording date is unknown" }
+    return out.joined(separator: "; ")
+  }
+
+  /// Everything a question should be answered from. `finds` supplies what was already noticed in a
+  /// recording, so the app can pass its cached copy.
   static func gather(_ library: Shelf, directory: URL, query: String, budget: Int, question: String?,
-                     vectors: Vectors, now: Date = .now) -> (contexts: [Context], computed: Vectors) {
-    let terms = Recall.terms(query)
-    let window = Recall.window(question ?? query, now: now)
+                     vectors: Vectors, now: Date = .now, extra: [String] = [], finds: (@Sendable (Entry) -> [Find])? = nil) -> Found {
+    let asked = question ?? query
+    let window = Recall.window(asked, now: now)
+    let vault = try? Vault(reading: directory)
+    // A file with no recording date can't be from "yesterday", whenever it was imported.
+    let inPeriod: (Entry) -> Bool = { rec in window.map { w in rec.captured.map(w.contains) ?? false } ?? true }
+    let search = Search(query, question: asked, library: library, vault: vault, extra: extra, allowed: inPeriod)
+    let small = budget < 6_000
+    var notes = [String]()
+    var out = [Context]()
+    var used = 0
+    var covered = Set<String>()
+    let noticed = finds ?? { library.finds(in: $0) }
+    func lines(_ rec: Entry) -> [Recall.Line] {
+      library.spans(of: rec.id).filter(Clarity.isClear).map { Recall.Line(id: $0.id, offset: $0.offset, speaker: $0.speaker, text: $0.text) }
+    }
+
+    // A recording that is mostly unclear is named without its words, so the answer can say what it
+    // was instead of coming from another recording.
+    if window != nil || asked.lowercased().contains("background") {
+      for rec in library.recordings.filter(inPeriod).filter({ Clarity.mostlyUnclear(library.spans(of: $0.id)) }).prefix(2) {
+        out.append(Context(id: rec.id, kind: "recording",
+                           text: "Mostly unclear background speech, likely a video or voices playing nearby. Its words aren't reliable, so none are included.",
+                           label: rec.text, detail: "Recording · " + when(rec, now: now) + " · background audio", shown: shown(rec, at: 0)))
+      }
+    }
+    if let window, !library.recordings.contains(where: inPeriod) {
+      notes.append("Nothing in the library is known to be recorded in that period (\(window.start.formatted(date: .abbreviated, time: .omitted))).")
+    }
+    if !search.missing.isEmpty { notes.append("These words from the question never appear in any recording: " + search.missing.joined(separator: ", ") + ".") }
+
+    // What was asked of the owner, what they said they'd do, and dates still ahead.
+    let commitments = asksAboutCommitments(asked)
+    let ahead = asksAboutDates(asked)
+    if commitments || ahead {
+      let recent = library.recordings.filter { rec in
+        rec.state == .ready && (window != nil ? inPeriod(rec) || (ahead && !commitments) : now.timeIntervalSince(rec.captured ?? rec.created) < 30 * 86_400)
+      }
+      let today = Calendar.current.startOfDay(for: now)
+      let topic = search.terms.filter { t in t.typed && !["ask", "asked", "need", "want", "owe", "week", "say", "agree", "promise", "do", "lately", "anyone", "still"].contains(t.word) && !search.people.contains { $0.lowercased().contains(t.word) } }
+      var ranked = [(find: Find, rec: Entry, score: Double)]()
+      var onTopic = Set<String>()
+      for rec in recent {
+        let speakers = Set(library.spans(of: rec.id).compactMap(\.speaker))
+        for f in noticed(rec) {
+          if !commitments, let day = f.day, day < today { continue }
+          if !commitments, f.day == nil, !topic.isEmpty { continue }
+          var score = f.kind == .date && commitments ? 0.6 : 1.0
+          if !search.people.isEmpty {
+            guard !speakers.isDisjoint(with: search.people) else { continue }
+            score += f.speaker.map(search.people.contains) ?? false ? 1 : 0
+          }
+          let words = Set(Finds.words((f.text + " " + (f.context ?? "") + " " + rec.text).lowercased()).map(Search.stem))
+          let matched = topic.filter { words.contains(Search.stem($0.word)) }.count
+          score += Double(matched) + (search.recordings[rec.id] ?? 0) / max(1, search.recordings.values.max() ?? 1)
+          if !commitments, !topic.isEmpty, matched == 0 { continue }
+          ranked.append((f, rec, score))
+          if matched > 0 { onTopic.insert(f.id) }
+        }
+      }
+      // "What did I agree to for robotics": once some are about it, the rest are not the answer.
+      if !onTopic.isEmpty { ranked.removeAll { !onTopic.contains($0.find.id) } }
+      let limit = commitments ? budget * 6 / 10 : budget / 3
+      for (f, rec, _) in ranked.sorted(by: { $0.score == $1.score ? ($0.rec.captured ?? $0.rec.created) > ($1.rec.captured ?? $1.rec.created) : $0.score > $1.score }).prefix(small ? 4 : 10) {
+        let all = lines(rec)
+        guard let i = all.firstIndex(where: { $0.id == f.line }), !covered.contains(f.line) else { continue }
+        let near = Array(all[max(0, i - 3)...min(all.count - 1, i + 3)])
+        let who = f.speaker == nil ? "someone" : library.isOwner(f.speaker) ? "you" : f.speaker!
+        let what = switch f.kind {
+        case .asked: "Asked of you by " + who
+        case .promised: "You said you’d do this"
+        case .reminder: "A reminder you spoke to yourself"
+        case .date: "A date mentioned by " + who
+        }
+        let day = f.day.flatMap { d in f.dayClear ? " · for " + d.formatted(.dateTime.weekday(.wide).month(.wide).day()) + (d < today ? " (past)" : "") : nil } ?? f.when.map { " · “\($0)”, exact day unclear" } ?? ""
+        let text = near.map(Recall.render).joined(separator: "\n")
+        guard used + text.utf8.count <= limit else { break }
+        out.append(Context(id: f.line, kind: "span", text: text, label: rec.text, detail: what + day + " · " + when(rec, now: now),
+                           shown: shown(rec, at: f.offset), focus: [f.context, f.text].compactMap { $0 }.joined(separator: " … ") + " (" + what.lowercasedFirst + day + ")"))
+        covered.formUnion(near.map(\.id))
+        used += text.utf8.count
+      }
+    }
+
+    // Transcript passages from the recordings the question is about.
+    let broad = window == nil && reflective(asked)
+    var ids = search.best(small ? 3 : 6)
+    let gist = wantsGist(asked)
+    if window != nil {
+      ids += library.recordings.filter { inPeriod($0) && !ids.contains($0.id) && !Clarity.mostlyUnclear(library.spans(of: $0.id)) }
+        .sorted { library.spans(of: $0.id).count > library.spans(of: $1.id).count }.map(\.id)
+    }
+    if broad {
+      // Advice and feedback: recent conversations, ones where the owner speaks first.
+      let recent = library.recordings.filter { !ids.contains($0.id) }
+        .sorted { ($0.captured ?? $0.created) > ($1.captured ?? $1.created) }.prefix(24)
+        .filter { r in [.conversation, .meeting].contains(library.kind(of: r)) }
+      let speaks = recent.filter { r in library.spans(of: r.id).contains { library.isOwner($0.speaker) && Clarity.isClear($0) } }
+      ids += (speaks + recent.filter { r in !speaks.contains { $0.id == r.id } }).prefix(3).map(\.id)
+    }
+    ids = Array(ids.prefix(small ? 3 : 6))
+    let top = ids.compactMap { search.recordings[$0] }.max() ?? 1
+    var remaining = min(budget - used, budget * 8 / 10)
+    for (n, id) in ids.enumerated() where remaining > 200 {
+      guard let rec = library.entry(id) else { continue }
+      let all = lines(rec)
+      guard !all.isEmpty else { continue }
+      let score = search.recordings[id] ?? 0
+      let share = n == ids.count - 1 ? remaining : min(remaining, max(remaining / 5, Int(Double(remaining) * (score > 0 ? 0.55 * score / top : 0.4))))
+      var hits = [Int: Double]()
+      for (i, l) in all.enumerated() { if let s = search.lines[l.id], !covered.contains(l.id) { hits[i] = s } }
+      // Keep the lines that matter: a common word said forty times shouldn't crowd out the answer.
+      let strongest = hits.values.max() ?? 0
+      hits = hits.filter { $0.value >= strongest * 0.45 }
+      let leading = n == 0 || score >= top * 0.8
+      if hits.isEmpty || (gist && leading) {
+        for i in Search.salient(all, count: max(4, share / 450)) where hits[i] == nil { hits[i] = strongest > 0 ? strongest * 0.5 : 0.5 }
+      }
+      let whole = Recall.cost(all, 0...(all.count - 1)) <= share
+      let ranges = whole ? [0...(all.count - 1)] : Recall.passages(all, hits: hits, budget: share, radius: gist ? 12 : 30, reach: gist ? 40 : 150)
+      for r in ranges.sorted(by: { a, b in (a.compactMap { hits[$0] }.max() ?? 0) > (b.compactMap { hits[$0] }.max() ?? 0) }) {
+        let part = Array(all[r])
+        guard let first = part.first, let last = part.last else { continue }
+        let key = r.max { (hits[$0] ?? 0) < (hits[$1] ?? 0) } ?? r.lowerBound
+        guard !covered.contains(all[key].id) else { continue }
+        covered.formUnion(part.map(\.id))
+        let text = part.map(Recall.render).joined(separator: "\n")
+        var detail = when(rec, now: now) + " · " + Recall.stamp(first.offset) + "–" + Recall.stamp(last.offset)
+        let kind = library.kind(of: rec)
+        if kind == .lecture { detail += " · a class or talk" }
+        let days = dayNotes(part, rec: rec, now: now)
+        if !days.isEmpty { detail += " · " + days }
+        let title = library.topics(in: rec.id).first { $0.contains(all[key].offset) }?.title
+        out.append(Context(id: all[key].id, kind: "span", text: text, label: title.map { rec.text + " · " + $0 } ?? rec.text, detail: detail,
+                           shown: shown(rec, at: all[key].offset), focus: focus(all, at: key, in: r)))
+        used += text.utf8.count
+        remaining -= text.utf8.count
+      }
+    }
+
+    // Memories, notes, recordings and conversation summaries.
     let pool: [(id: String, text: String)] =
       MemoRecall.distributed(library.memories.filter { $0.status == .confirmed }, limit: 400).map { ($0.id, $0.searchable ?? $0.text) }
       + MemoRecall.distributed(library.rows.filter { $0.kind == .note || ($0.kind == .recording && $0.summary != nil) }, limit: 400).map { ($0.id, $0.summary ?? $0.text) }
       + MemoRecall.distributed(library.topics, limit: 400).map { ($0.id, $0.title + ". " + ($0.summary ?? "")) }
-    let lexical = (try? Vault(reading: directory))?.lexical(terms: terms, exact: Recall.expansions(query), limit: 150) ?? []
     let ranked = Recall.semantic(query, pool: pool, cache: vectors)
-    let semantic = ranked.ranked
-
-    var briefs = [String: Brief.Result?]()
-    func brief(_ rec: Entry) -> Brief.Result? {
-      if let known = briefs[rec.id] { return known }
-      let made = library.brief(of: rec)
-      briefs[rec.id] = made
-      return made
-    }
-
-    // Transcript passages.
-    // Unclear speech (background video, a barely audible voice) is never evidence.
-    let spanHits = lexical.filter { $0.kind == Kind.span.rawValue }.map(\.id)
-      .filter { library.entry($0).map(Clarity.isClear) ?? false }
-    var recordingIDs = [String]()
-    for id in spanHits where recordingIDs.count < 8 {
-      if let r = library.entry(id)?.source, !recordingIDs.contains(r) { recordingIDs.append(r) }
-    }
-    if let window {
-      for r in library.recordings where window.contains(r.captured ?? r.created) && !recordingIDs.contains(r.id) { recordingIDs.append(r.id) }
-    }
-    // Advice and feedback: recent conversations, ones where the owner speaks first.
-    let broad = window == nil && reflective(question ?? query)
-    if broad {
-      let recent = library.recordings.filter { !recordingIDs.contains($0.id) }
-        .sorted { ($0.captured ?? $0.created) > ($1.captured ?? $1.created) }.prefix(24)
-        .filter { r in brief(r).map { [.conversation, .meeting].contains($0.kind) } ?? false }
-      let speaks = recent.filter { r in library.spans(of: r.id).contains { library.isOwner($0.speaker) && Clarity.isClear($0) } }
-      recordingIDs += (speaks + recent.filter { r in !speaks.contains { $0.id == r.id } }).prefix(3).map(\.id)
-    }
-    let sources: [Recall.Source] = recordingIDs.compactMap { id in
-      guard let rec = library.entry(id) else { return nil }
-      let lines = library.spans(of: rec.id).filter(Clarity.isClear).map { Recall.Line(id: $0.id, offset: $0.offset, speaker: $0.speaker, text: $0.text) }
-      guard !lines.isEmpty else { return nil }
-      return Recall.Source(id: rec.id, date: rec.captured ?? rec.created, lines: lines, topics: library.topics(in: rec.id).map { $0.start...$0.end })
-    }
-    // A recording that is mostly unclear is named without its words, so Memo can say what it was
-    // instead of answering from another recording.
-    var heardIDs = lexical.filter { $0.kind == Kind.span.rawValue }.compactMap { library.entry($0.id)?.source }
-    if let window { heardIDs += library.recordings.filter { window.contains($0.captured ?? $0.created) }.map(\.id) }
-    if query.lowercased().contains("background") { heardIDs += library.recordings.map(\.id) }
-    var noted = Set<String>()
-    let backgroundNotes: [Context] = heardIDs.compactMap { id in
-      guard noted.count < 2, noted.insert(id).inserted, let rec = library.entry(id),
-            Clarity.mostlyUnclear(library.spans(of: id)) else { return nil }
-      let date = (rec.captured ?? rec.created).formatted(date: .abbreviated, time: .shortened)
-      return Context(id: rec.id, kind: "recording",
-                     text: "Mostly unclear background speech, likely a video or voices playing nearby. Its words aren't reliable, so none are included.",
-                     label: rec.text, detail: "Recording · " + date + " · background audio", shown: date)
-    }
-    let transcriptBudget = sources.isEmpty ? 0 : budget * 7 / 10
-    var out = [Context]()
-    var used = 0
-    var briefed = Set<String>()
-    // Passages first, so a date heard inside a passage is never listed twice. A date item and a
-    // passage starting on the same line used to share an id, and the second was dropped as a
-    // duplicate: the lecture that held the answer disappeared whenever its date was listed.
-    var passages = [Context]()
-    var covered = Set<String>()
-    for p in Recall.gather(hits: spanHits, sources: sources, window: window, budget: transcriptBudget,
-                                maxRecordings: broad ? 4 : 3, broad: broad) {
-      guard let source = sources.first(where: { $0.id == p.recording }), let rec = library.entry(p.recording) else { continue }
-      let lines = p.range.map { source.lines[$0] }
-      guard let first = lines.first, let last = lines.last else { continue }
-      covered.formUnion(lines.map(\.id))
-      let text = lines.map(Recall.render).joined(separator: "\n")
-      let dated = rec.captured == nil ? "Imported · date unverified · " : rec.origin == "Recorded here" ? "Recorded " : ""
-      var detail = dated + source.date.formatted(date: .abbreviated, time: .shortened)
-        + " · " + Recall.stamp(first.offset) + "–" + Recall.stamp(last.offset)
-      if p.whole { detail += " · whole conversation" }
-      if let lead = Recall.dominant(lines) { detail += " · \(lead.speaker) said \(Int(lead.share * 100))% of it" }
-      if !briefed.contains(rec.id), let b = brief(rec) {
-        briefed.insert(rec.id)
-        detail += " · " + b.digest(stamp: Recall.stamp)
-      }
-      let title = library.topics(in: rec.id).first { $0.contains(first.offset) }?.title
-      passages.append(Context(id: first.id, kind: "span", text: text, label: title.map { rec.text + " · " + $0 } ?? rec.text, detail: detail,
-                              shown: source.date.formatted(date: .abbreviated, time: .shortened) + " · " + Recall.stamp(first.offset)))
-    }
-    // Questions about what's coming up get the dates heard in recent recordings: a few hundred
-    // bytes that often answer without reading any transcript.
-    if asksAboutDates(query) {
-      for h in library.comingUp(days: 30, limit: 6, now: now, brief: brief) where !covered.contains(h.item.line) {
-        let text = "\(h.item.label) · \(h.item.when ?? "") (\(h.item.date?.formatted(date: .complete, time: .omitted) ?? "")) · heard: \"\(h.item.quote)\""
-        guard used + text.utf8.count <= budget / 4 else { break }
-        out.append(Context(id: h.item.line, kind: "span", text: "[\(Recall.stamp(h.item.offset))] " + text,
-                           label: h.recording.text, detail: "Date heard in a recording · " + (h.recording.captured ?? h.recording.created).formatted(date: .abbreviated, time: .shortened)))
-        used += text.utf8.count
-      }
-    }
-    for p in passages {
-      out.append(p)
-      used += p.text.utf8.count
-    }
-
-    // Memories, notes, recordings and conversation summaries.
-    let others = lexical.filter { $0.kind != Kind.span.rawValue }.map(\.id)
-    let matches = Set(semantic + others)
+    let others = (vault?.lexical(terms: Recall.terms(query), exact: Recall.expansions(query), limit: 150) ?? []).filter { $0.kind != Kind.span.rawValue }.map(\.id)
+    let matches = Set(ranked.ranked + others)
     let confirmed = library.memories.filter { $0.status == .confirmed && matches.contains($0.id) }.map(\.id)
-    let shown = Set(out.flatMap { c in c.kind == "span" ? [library.entry(c.id)?.source ?? ""] : [] })
+    let read = Set(out.flatMap { c in c.kind == "span" ? [library.entry(c.id)?.source ?? ""] : [c.id] })
     var added = 0
-    for id in Fuse.rrf([others, semantic, confirmed]) {
-      guard !shown.contains(id), let c = library.context(id), used + c.text.utf8.count <= budget else { continue }
+    for id in Fuse.rrf([others, ranked.ranked, confirmed]) {
+      guard !read.contains(id), let c = library.context(id), used + c.text.utf8.count <= budget else { continue }
+      if let topic = library.topics.first(where: { $0.id == id }), read.contains(topic.recording) || !(library.entry(topic.recording).map(inPeriod) ?? true) { continue }
       out.append(c)
       used += c.text.utf8.count
       added += 1
       if added >= 6 { break }
     }
-    return (backgroundNotes + out, ranked.computed)
+    let named = !search.people.isEmpty && search.terms.filter(\.typed).count <= search.people.count
+    let solid = !out.isEmpty && (search.coverage >= 0.5 || !extra.isEmpty && search.reach >= 0.5 || named || (commitments && out.contains { $0.focus != nil }) || (window != nil && !ids.isEmpty && search.missing.isEmpty))
+    return Found(contexts: out, computed: ranked.computed, notes: notes, solid: solid)
   }
+
+  /// The best line with just enough around it to make sense on its own.
+  static func focus(_ lines: [Recall.Line], at i: Int, in r: ClosedRange<Int>) -> String {
+    var low = i, high = i
+    func text() -> String { lines[low...high].map { ($0.speaker.map { $0 + ": " } ?? "") + $0.text }.joined(separator: "\n") }
+    while text().count < 160 {
+      if high < r.upperBound { high += 1 } else if low > r.lowerBound { low -= 1 } else { break }
+      if low > r.lowerBound, i - low < 1 { low -= 1 }
+      if high - low > 5 { break }
+    }
+    return text()
+  }
+}
+
+nonisolated extension Shelf {
+  func kind(of rec: Entry) -> Brief.Kind {
+    Brief.classify(spans(of: rec.id).map { Brief.Line(id: $0.id, offset: $0.offset, speaker: $0.speaker, owner: isOwner($0.speaker), text: $0.text, clear: Clarity.isClear($0)) }).kind
+  }
+}
+
+private nonisolated extension String {
+  var lowercasedFirst: String { prefix(1).lowercased() + dropFirst() }
 }

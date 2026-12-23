@@ -1,0 +1,1240 @@
+# key: lb1 | title: Recording | day: -12 | time: 10:02 | dated: yes | kind: lecture
+[0:11] ?: alright let's get going phones down or at least pretend
+[0:25~] ?: so we the um the to the
+[1:07] Speaker 1: last time we left off with aggregate demand sloping downward and somebody was unhappy about why
+[2:11] Speaker 1: today money what it is and why the central bank cares how much of it there is
+[2:25] ?: three jobs medium of exchange unit of account store of value
+[2:40] ?: where was i
+[2:47] ?: if it can't do all three it's doing a bad job of being money
+[3:15] ?: can you all hear me in the back
+[3:22] ?: sorry say again
+[4:05] ?: does a gift card count
+[4:12~] ?: you can't the the on it
+[4:40] ?: a gift card is terrible money you can only spend it one place
+[4:54] ?: so anyway
+[5:23] ?: now banks here's the part people don't believe
+[6:05] ?: you deposit a hundred dollars and the bank keeps say ten
+[6:48] ?: lends the other ninety that ninety gets deposited somewhere else
+[7:30] Speaker 1: which keeps nine and lends eighty one and round it goes
+[7:45] ?: i'll come back to that
+[8:48] ?: good question
+[9:10] ?: so the multiplier is one over the reserve ratio in the textbook world one over point one is ten
+[10:14] Speaker 1: in the real world it's smaller because people hold cash and banks sit on reserves
+[10:56] ?: okay
+[11:39] ?: so is the textbook wrong
+[11:53] ?: one sec
+[12:14] ?: the textbook is a cartoon a useful cartoon
+[12:36] ?: so anyway
+[13:39] ?: suppose you have a bond that pays fifty a year and you paid a thousand for it
+[14:01] ?: if rates go up to ten percent nobody wants your five percent bond
+[14:43] ?: so its price falls to about five hundred prices and rates move opposite
+[14:50] Speaker 1: say a payment of two thousand is owed on the first of june and you discount it at eight percent
+[15:19] ?: where was i
+[15:40] ?: i'll come back to that
+[16:44] ?: hang on the clicker
+[17:05] ?: does that make sense
+[17:19] ?: mm hm
+[18:23] ?: you don't need the exact number you need to see why it's less than two thousand today
+[18:30~] ?: i'll come back to that
+[18:37] ?: yeah
+[19:41~] ?: and the of the it was the
+[19:55] ?: nineteen twenty three germany people burned marks because it was cheaper than wood
+[20:17] ?: good question
+[20:24] ?: so anyway
+[20:38] ?: hang on the clicker
+[21:21] ?: so anyway
+[21:28] ?: nineteen seventy nine volcker takes over and pushes rates up near twenty
+[22:32] Speaker 1: imagine mortgages at eighteen percent your parents remember that or your grandparents god help me
+[22:53] ?: next slide
+[23:07] ?: okay
+[24:11~] ?: is that the the no
+[24:18] ?: my dad talks about it
+[24:32] ?: so demand for money you want to hold it when rates are low because you give up less
+[25:36] ?: draw this with me interest rate up the side quantity of money along the bottom
+[25:57] ?: the supply is vertical because we're pretending the central bank just picks it
+[26:12] ?: demand slopes down where they cross that's your rate
+[26:33~] ?: is that the the no
+[26:54] ?: now shift supply out what happens to the rate
+[27:58] ?: good question
+[29:02] ?: okay
+[29:09] ?: one sec
+[29:16] ?: falls
+[29:30] ?: falls and then investment goes up and then aggregate demand shifts right
+[29:52] ?: that chain is the whole lecture if you remember nothing else remember the chain
+[30:13] ?: and if rates are already zero
+[30:41~] ?: mm the the yeah the
+[31:02] ?: so anyway
+[31:10] Speaker 1: then you're pushing on a string we call it a liquidity trap and people hold the extra cash
+[32:13] ?: okay
+[32:42] ?: japan spent years there
+[33:10] ?: will the trap be on the exam
+[33:24] ?: one sec
+[33:31] ?: it's on the syllabus under week nine so draw your own conclusions
+[33:39] ?: yeah
+[34:00] ?: my other section the afternoon one has a quiz on this tomorrow you do not so relax
+[35:04] ?: who was it asked about the syllabus yes participation is ten percent not fifteen there was a typo
+[35:11] ?: open market operations the fed buys bonds reserves go up sells bonds reserves go down
+[35:25] ?: mm hm
+[35:32] ?: sorry say again
+[36:15] ?: yeah
+[36:57] ?: let me back up a second
+[38:01] ?: can you all hear me in the back
+[38:44] ?: since two thousand eight they mostly move the rate they pay on reserves instead
+[39:48] ?: yeah
+[40:30] ?: um
+[40:44] ?: hang on the clicker
+[41:06] ?: which is why your textbook from two thousand six is a museum piece
+[42:09] ?: oh before i lose you to lunch
+[42:17] ?: mm hm
+[42:38~] ?: it's a for the of
+[42:45] ?: where was i
+[43:28] ?: next slide
+[43:49] ?: okay
+[44:53] ?: so anyway
+[45:14] ?: where was i
+[45:28] ?: that money market problem set the syllabus has it at the end of the month ignore the syllabus
+[45:42] ?: the grader is leaving town so it closes on the portal {+5} eleven fifty nine
+[46:46] ?: okay
+[47:50] ?: can you all hear me in the back
+[48:18] ?: wait this {+5}
+[48:33] Speaker 1: this coming one yes i know i know
+[49:15] Speaker 1: okay back to it the taylor rule
+[49:22] ?: rate equals neutral plus inflation plus half the inflation gap plus half the output gap
+[49:29] ?: next slide
+[49:44] ?: where was i
+[50:05] ?: can you all hear me in the back
+[50:12] ?: next slide
+[50:19] ?: next slide
+[50:26~] ?: you can't the the on it
+[50:55] Speaker 1: let's say inflation's at five and target's two output one percent above
+[51:37] ?: okay
+[51:44~] ?: and the of the it was the
+[52:27] ?: yeah
+[53:31] ?: next slide
+[53:38] ?: so anyway
+[53:45] ?: next slide
+[53:52] ?: plug it in don't do it now do it at home if you love me
+[54:06] ?: next slide
+[54:13] ?: can you all hear me in the back
+[54:27] ?: hypothetically if i told you the final was in the gym at midnight you'd still have to show up
+[54:49] ?: good question
+[55:53] ?: so anyway
+[56:07] ?: um
+[56:21] ?: one sec
+[56:35] ?: that's a commitment device which is week eleven
+[57:18] Speaker 1: review session for the midterm we lost the seminar room so it'll be in the basement of the law building same hour
+[57:32] ?: sorry say again
+[57:39] ?: the one with the pillar
+[57:53] ?: um
+[58:00] ?: the one with the pillar sit on the left
+[58:07] ?: next slide
+[58:50] ?: where was i
+[58:57] ?: expectations if everyone believes inflation is coming they ask for raises and it comes
+[59:18] ?: where was i
+[59:25] ?: let me back up a second
+[59:33] ?: um
+[1:00:15] ?: okay
+[1:00:29] ?: can you all hear me in the back
+[1:00:36] ?: that's why central bankers talk so carefully the talking is a tool
+[1:01:19] ?: does that make sense
+[1:01:26] ?: credibility takes years to build and one bad meeting to lose
+[1:01:54] ?: right so
+[1:02:58] ?: good question
+[1:04:02~] ?: the part where the
+[1:04:31] ?: marcus you were going to say something about argentina
+[1:04:59] ?: mm hm
+[1:05:06] ?: just that they've tried pegging it
+[1:05:20] ?: um
+[1:05:42] ?: mm hm
+[1:05:56] ?: good question
+[1:06:17] ?: hang on the clicker
+[1:06:31] Speaker 1: they have and we'll do exchange rates after break
+[1:06:52] ?: one more thing and then go
+[1:07:00] ?: hang on the clicker
+[1:07:14] ?: right so
+[1:07:35] ?: good question
+[1:07:56] ?: for the term paper i can't approve forty topics the week they're due
+[1:08:11] ?: so nobody walks into break without sending me two lines saying which data series you want to use
+[1:08:25] ?: two lines no attachments the subject line has your name
+[1:08:53] ?: i'll come back to that
+[1:09:57] ?: right so
+[1:10:40] ?: does that make sense
+[1:10:54] ?: does unemployment count
+[1:11:08] ?: unemployment counts
+[1:11:15] ?: go eat
+[1:11:43] ?: where was i
+[1:11:51~] ?: mm the the yeah the
+
+# key: lb2 | title: geo_lecture_rec.m4a | day: -27 | time: 13:30 | dated: no | kind: lecture
+[0:04] ?: rocks today and i know some of you took this thinking it was the easy science
+[0:29] ?: good question
+[1:08~] ?: it's a for the of
+[1:28] ?: i'll come back to that
+[1:34] Speaker 1: three families igneous sedimentary metamorphic you've heard this since you were eight
+[1:54] ?: what you haven't heard is why grain size tells you a story
+[2:07] ?: let me back up a second
+[2:13] ?: um
+[2:20~] ?: and the of the it was the
+[2:26] ?: mm hm
+[2:46] ?: um
+[3:12] ?: let me back up a second
+[3:25] ?: magma that cools slowly underground has time to grow big crystals that's your granite
+[4:23] Speaker 1: magma that hits air or water cools fast tiny crystals that's basalt
+[4:30] ?: um
+[4:36] ?: obsidian cools so fast there are no crystals at all it's glass
+[4:49] ?: i'll come back to that
+[5:15] ?: sorry say again
+[5:54] ?: next slide
+[6:33] ?: one sec
+[6:40] ?: can you all hear me in the back
+[7:19] ?: sorry say again
+[7:58~] ?: good question
+[8:11] ?: good question
+[8:24] ?: is pumice the same
+[8:50] ?: good question
+[9:29] ?: pumice is glass full of gas bubbles like a rock meringue
+[9:55] ?: bowen worked out in the nineteen twenties the order minerals freeze out
+[10:01] ?: olivine first quartz last which is why they rarely show up together
+[10:27] Speaker 1: sedimentary you take old rock break it move it drop it squash it
+[10:40] ?: i'll come back to that
+[10:47] ?: so anyway
+[11:00] ?: right so
+[11:19] ?: sorry say again
+[11:38] ?: so anyway
+[11:58] ?: i'll come back to that
+[12:04] ?: right so
+[12:17] ?: where was i
+[12:24] ?: the further it travels the rounder and the better sorted
+[13:03] ?: so a jagged jumble means it didn't go far think landslide
+[13:16] ?: metamorphic is heat and pressure without melting
+[13:29] ?: shale becomes slate then schist then gneiss as you turn up the dial
+[13:35] Speaker 1: limestone becomes marble which is why acid rain eats statues
+[14:14] ?: does it have to be deep
+[14:53] ?: not always contact metamorphism happens right next to an intrusion
+[15:06] ?: one sec
+[15:45] ?: right so
+[16:44] ?: right so
+[16:57] ?: let's say you find a layer of ash dated at two million years under your fossil
+[17:16~] ?: and the of the it was the
+[17:55] ?: and another at one point eight above it what can you say
+[18:15] ?: right so
+[18:21] ?: right so
+[18:47] ?: next slide
+[19:00] ?: next slide
+[19:39] ?: where was i
+[19:46] ?: it's between
+[19:59] ?: where was i
+[20:05] ?: it's between you cannot say one point nine please do not say one point nine
+[20:25] ?: um
+[20:38] ?: um
+[21:17] Speaker 1: mount st helens may eighteenth nineteen eighty the north face just slid off
+[21:30] ?: krakatoa eighteen eighty three they heard it in australia
+[21:56] ?: can you all hear me in the back
+[22:02] ?: superposition oldest on the bottom unless something flipped it
+[22:28] ?: okay
+[22:34] ?: cross cutting whatever cuts is younger than what it cuts
+[22:41] ?: imagine you're a consultant and a developer wants to build on a shale slope by june
+[23:39] ?: one sec
+[23:52] ?: good question
+[23:59] ?: yeah
+[24:25] ?: you'd say not without drainage and they'd fire you and hire someone cheerful
+[24:38] ?: good question
+[25:36] ?: where was i
+[26:15] ?: does that make sense
+[26:28] ?: right so
+[27:27] ?: so anyway
+[27:33] ?: okay
+[27:40] ?: next slide
+[27:53] ?: does that make sense
+[28:06] ?: sorry say again
+[28:12] ?: right so
+[28:19] ?: let me back up a second
+[28:45] ?: let me back up a second
+[28:58] ?: the hand sample kits if you want to stare at them outside of lab the t a has the room open most afternoons
+[29:24~] ?: it's a for the of
+[29:30~] ?: mm the the yeah the
+[30:29~] ?: is that the the no
+[30:55] ?: do we sign in
+[31:08] ?: there's a clipboard
+[31:14] ?: does that make sense
+[31:40] ?: okay
+[31:47] ?: right so
+[31:53] Speaker 1: half lives carbon is five thousand seven hundred thirty years useless for dinosaurs
+[32:06] ?: hang on the clicker
+[32:19~] ?: you can't the the on it
+[32:45] ?: so anyway
+[33:11] Speaker 1: you want uranium lead for the old stuff zircon crystals are little clocks
+[33:24] ?: let me back up a second
+[34:22] ?: i'll come back to that
+[34:29] ?: the oldest ones are about four point four billion
+[34:42] ?: the tuesday lab section your field write up was due last week and i have nine of twenty two
+[35:21] ?: can you all hear me in the back
+[36:19] ?: right so
+[36:58] ?: not you people you haven't gone yet
+[37:05~] ?: so we the um the to the
+[37:11] ?: which brings me to it
+[37:37] ?: mm hm
+[37:50] ?: the outcrop visit is {+4} and the van does not wait
+[37:57] ?: seven forty at the loading dock behind this building not the front steps
+[38:55] ?: closed toe boots with ankles if you show up in canvas shoes you stay and do the alternate assignment which is worse
+[39:34] ?: um
+[40:00] ?: how long are we out
+[40:07] ?: mm hm
+[41:05] ?: so anyway
+[41:25] ?: okay
+[41:31] ?: back by three if nobody falls in the creek
+[41:38] ?: um
+[42:36] ?: let me back up a second
+[43:02] ?: right so
+[43:15] ?: next slide
+[43:41] ?: i'll come back to that
+[44:20] ?: yeah
+[44:33] ?: okay plate boundaries quickly
+[44:52] ?: right so
+[45:51] ?: okay
+[45:57] ?: sorry say again
+[46:04] Speaker 1: divergent you get new crust mid atlantic ridge a couple centimeters a year
+[46:23] ?: i'll come back to that
+[47:02] ?: i'll come back to that
+[47:28~] ?: the part where the
+[47:35] ?: next slide
+[48:14] ?: hang on the clicker
+[48:20] ?: next slide
+[48:33] ?: convergent oceanic goes under because it's denser and you get trenches and volcanoes
+[49:12] ?: transform they slide past that's the san andreas no volcanoes just earthquakes
+[49:25] ?: wegener said continents move in nineteen twelve and people laughed for decades
+[49:45~] ?: it's a for the of
+[49:51] ?: why did they laugh
+[50:04] ?: hang on the clicker
+[50:24] ?: where was i
+[50:30] ?: sorry say again
+[51:29] ?: i'll come back to that
+[52:08] ?: mm hm
+[52:21] ?: no mechanism he had the what and not the how
+[53:00] ?: does that make sense
+[53:13] ?: one sec
+[53:19] ?: let me back up a second
+[54:18] ?: um
+[54:44] ?: read chapter six or don't and be confused
+
+# key: lb3 | title: Recording | day: -41 | time: 15:00 | dated: yes | kind: lecture
+[0:02] ?: memory is not a video camera say it with me
+[0:35] ?: it's closer to reconstructing a meal from the dirty dishes
+[0:41] ?: okay
+[0:52] ?: ebbinghaus eighteen eighty five memorizing nonsense syllables on himself
+[1:03] ?: hang on the clicker
+[1:36] ?: forgetting is steep in the first day and then flattens
+[1:47] ?: spacing your study flattens it more than cramming the same hours
+[1:59] ?: hang on the clicker
+[2:21] ?: so don't cram
+[2:26] ?: sorry say again
+[2:38] ?: one sec
+[2:54] ?: mm hm
+[3:00~] ?: it's a for the of
+[3:50] ?: where was i
+[4:07] ?: so anyway
+[4:57] ?: i'll come back to that
+[5:14] ?: so anyway
+[5:30] ?: um
+[5:42~] ?: you can't the the on it
+[5:58] ?: so anyway
+[6:48] ?: you will anyway but now you'll feel bad
+[7:39] ?: loftus showed cars to people and asked how fast when they smashed versus when they hit
+[8:12] ?: mm hm
+[8:18] ?: smashed got higher speeds and some people remembered broken glass that wasn't there
+[8:29] ?: good question
+[8:40] ?: okay
+[9:30] ?: okay
+[9:36] ?: let me back up a second
+[10:26] ?: okay
+[10:37] ?: can you all hear me in the back
+[10:48] ?: so anyway
+[10:59] ?: next slide
+[11:11] ?: i'll come back to that
+[11:16] ?: sorry say again
+[12:06] ?: hang on the clicker
+[12:23] ?: mm hm
+[13:13] ?: so anyway
+[13:24] ?: good question
+[14:14] ?: mm hm
+[14:20] ?: hang on the clicker
+[14:37] ?: working memory seven plus or minus two was miller fifty six nowadays we say about four chunks
+[14:54] ?: try this i'll read digits and you hold them
+[15:16] ?: eight three nine one four six two
+[15:21~] ?: it's a for the of
+[15:27] ?: mm hm
+[15:38] ?: right so
+[15:44] ?: sorry say again
+[16:06] ?: eight three nine one something
+[16:56] ?: hang on the clicker
+[17:46] ?: mm hm
+[18:03] ?: okay
+[18:25] ?: does that make sense
+[18:31] ?: um
+[18:48] ?: exactly
+[18:59] ?: yeah
+[19:32] Speaker 1: prospective memory is remembering to do something later buy milk call your mother
+[19:49] ?: it fails when the cue isn't there at the moment you need it
+[20:22] ?: good question
+[20:45] ?: does that make sense
+[20:56] ?: one sec
+[21:13] ?: um
+[21:24] ?: so if i say remember to email me you won't because nothing in your kitchen says email
+[21:29] ?: don't actually email me that was an example
+[21:35] ?: you should remember that recognition is easier than recall
+[22:25] ?: so anyway
+[22:36] ?: that's why multiple choice feels friendlier than a blank page
+[22:53] ?: i'll come back to that
+[23:26] ?: okay
+[23:43] ?: where was i
+[24:17] ?: does that make sense
+[25:07~] ?: and the of the it was the
+[25:29] ?: suppose your rent is due on the first and you only think of it on the third
+[25:51] ?: good question
+[25:57] ?: right so
+[26:08] ?: mm hm
+[26:58] ?: does that make sense
+[27:04] ?: so anyway
+[27:54] ?: the intention was stored fine the retrieval cue never showed up
+[28:44] ?: i'll come back to that
+[29:06~] ?: mm the the yeah the
+[29:12] ?: henry molaison surgery in nineteen fifty three could not form new long term memories
+[29:23] ?: where was i
+[29:29] ?: one sec
+[30:19] ?: good question
+[30:25] ?: um
+[30:36] ?: okay
+[30:47] ?: does that make sense
+[30:58] ?: yeah
+[31:09] ?: good question
+[31:43] ?: but he got better at mirror drawing without knowing he'd practiced
+[31:48] ?: let me back up a second
+[32:22] ?: i'll come back to that
+[32:55] ?: so there's more than one system declarative and procedural
+[33:06] ?: sorry say again
+[33:23] ?: is riding a bike procedural
+[33:29~] ?: is that the the no
+[33:40] ?: um
+[33:51] ?: hang on the clicker
+[33:56] ?: yes
+[34:19] ?: um
+[34:52] ?: good question
+[35:09] ?: right so
+[35:20] ?: hang on the clicker
+[35:26] ?: let me back up a second
+[35:48] ?: one sec
+[36:38] ?: i'll come back to that
+[36:44] ?: will we have to know the dates
+[37:00] ?: let me back up a second
+[37:06] ?: where was i
+[37:17] ?: i'll come back to that
+[37:51] ?: i'll come back to that
+[37:56] ?: the names yes the dates roughly check the syllabus
+[38:46] ?: my section last year had an essay on this due before spring you don't you have the exam
+[38:52] ?: there was going to be a pop quiz today and i've decided against it
+[39:03] ?: a study sign up went around last month that window is closed so don't ask
+[39:14] ?: um
+[39:20~] ?: right so
+[39:31] ?: okay
+[40:21] ?: jenna can you read the definition off the slide
+[41:11] ?: i'll come back to that
+[42:01] ?: um encoding specificity retrieval is best when the context matches
+[42:52] ?: thank you
+[43:08~] ?: so we the um the to the
+[43:14] ?: next slide
+[43:19] ?: divers who learned words underwater recalled them better underwater
+[44:10] ?: okay
+[44:21] ?: next slide
+[44:26] ?: let me back up a second
+[45:17] ?: which does not mean study in the bath
+[45:28] ?: can you all hear me in the back
+[45:33] ?: flashbulb memories people are very confident and not very accurate
+[45:56] ?: confidence and accuracy are cousins not twins
+[46:07] ?: yeah
+[46:12] ?: okay chew on that next time attention
+[46:35] ?: let me back up a second
+[46:40~] ?: the part where the
+[46:51] ?: so anyway
+[47:02] ?: right so
+[47:36] ?: where was i
+[47:42~] ?: and then they to the thing of
+
+# key: lb4 | title: Recording | day: -6 | time: 19:10 | dated: yes | kind: group
+[0:03] ?: okay kirchhoff who actually gets it
+[0:15] ?: sorry go on
+[0:33] ?: my laptop's dying
+[0:45~] ?: and then they to the thing of
+[0:57] ?: what page
+[1:10~] ?: mm the the yeah the
+[1:16] ?: current in equals current out
+[2:11] ?: pass the chips
+[2:23] ?: my laptop's dying
+[3:18] ?: what page
+[3:36] Nia: that's the junction one
+[3:54] ?: my laptop's dying
+[4:00] Theo: and the loop one is voltages add to zero
+[4:13] ?: mm
+[5:08] ?: hm
+[5:14] ?: is it cold in here or
+[5:38] ?: anyway
+[6:33] ?: is it cold in here or
+[6:39] ?: is it cold in here or
+[6:57] ?: okay okay
+[7:04] ?: sorry go on
+[7:16] ?: zero going all the way round right
+[7:28] Theo: yeah and you have to pick a direction and stick with it
+[7:46] ?: mm
+[8:23] ?: i never stick with it
+[8:41] ?: anyway
+[9:36] ?: my laptop's dying
+[10:01] ?: my laptop's dying
+[10:13] ?: problem four two resistors in parallel six and three ohms
+[10:25] ?: wait what
+[11:20] You: um two
+[11:32] ?: okay okay
+[11:38] ?: yes one over six plus one over three is a half flip it
+[11:44] ?: hold on
+[12:39] ?: hm
+[12:51] ?: that's fair
+[13:10] ?: and then in series with the four
+[13:16] ?: what page
+[13:28] Theo: six total so from twelve volts you get two amps
+[13:46~] ?: and then they to the thing of
+[13:59] ?: why is my answer four
+[14:17] ?: mm
+[14:53] ?: mm
+[15:12] ?: you added the parallel ones straight
+[15:18] ?: hm
+[15:42] ?: sorry go on
+[16:01~] ?: it's a for the of
+[16:07] ?: oh my god
+[16:19] ?: i mean
+[16:25] ?: capacitors are backwards from that right
+[16:37] ?: series capacitors combine like parallel resistors
+[16:55] ?: r c time constant is r times c
+[17:32] ?: i mean
+[18:27] ?: okay okay
+[18:45] ?: what page
+[18:51] ?: is it cold in here or
+[19:46] ?: my laptop's dying
+[20:23] ?: what page
+[21:18] ?: okay okay
+[21:30] ?: after one time constant it's about sixty three percent charged
+[22:07] ?: i mean
+[23:02] You: say if it's due in three tau that's like ninety five
+[23:08] ?: uh huh
+[23:44~] ?: so we the um the to the
+[23:50] ?: uh huh
+[24:03~] ?: mm the the yeah the
+[24:21] ?: anyway
+[24:45] ?: yeah
+[24:58] ?: yeah
+[25:22] ?: lol
+[25:59] ?: the example in the book with the ten microfarad
+[26:11] ?: the flash in a camera
+[26:47] ?: did you hear the other section already had theirs
+[27:00] ?: uh huh
+[27:06] ?: no totally
+[27:24] ?: same
+[27:36] ?: uh huh
+[28:13] ?: sorry go on
+[29:08] ?: hm
+[30:03] ?: is it cold in here or
+[30:15] ?: hm
+[31:10] ?: theirs was last week apparently brutal
+[32:05] ?: sorry go on
+[33:00] You: great
+[33:55] Theo: my roommate's in it he said no derivations
+[34:07] ?: is that for us too
+[34:19] ?: is it cold in here or
+[34:43] ?: wait what
+[34:56] ?: uh huh
+[35:08] ?: wait what
+[35:14] ?: yeah
+[35:20] ?: don't count on it
+[36:15] ?: i was going to host saturday but my parents are coming so scrap that
+[37:10] ?: wait what
+[37:16] ?: mm
+[37:28] ?: okay okay
+[37:34] ?: we could maybe do this again over the weekend or something
+[38:29] ?: pass the chips
+[38:41~] ?: okay okay
+[38:47] Nia: maybe see how we feel
+[38:54~] ?: the part where the
+[39:00~] ?: the part where the
+[39:36] You: problem seven has two batteries
+[40:31] ?: that's where you need both loops
+[40:43] ?: i mean
+[40:49] ?: wait what
+[40:56] ?: i hate it
+[41:20] ?: write i one i two i three and just grind
+[41:57] You: i keep losing the sign
+[42:21] Nia: if you go through the resistor with the current it's a drop
+[42:33] Theo: there's only so much room on the one page we're allowed
+[42:45] ?: hm
+[43:40] ?: has anyone made one
+[44:35] You: leave the sheet to me i already started something in my notes
+[45:00] ?: my laptop's dying
+[45:06] ?: okay okay
+[45:30] ?: that's fair
+[45:36] ?: what page
+[46:31] ?: hold on
+[46:37] ?: sorry go on
+[46:50] ?: for real
+[47:02] You: yeah you'll have it in the chat {+2} at the latest
+[47:20] Nia: hero
+[47:38] ?: put the time constant graph on it
+[47:57] ?: anyway
+[48:09] ?: yeah yeah
+[48:21~] ?: and the of the it was the
+[49:16] ?: mm
+[49:22] ?: magnetism isn't on this one right
+[50:17] ?: not till the final
+[51:12] ?: the professor's example with the two thousand dollar oscilloscope
+[51:24] ?: what page
+[51:49] ?: no totally
+[52:25] ?: he just likes saying how much it cost
+[52:43] ?: same
+[52:56] ?: try nine it's the light bulbs
+[53:20] You: brighter in parallel
+[53:57] ?: same
+[54:03] ?: is it cold in here or
+[54:27] ?: each one gets the full voltage
+[54:33] ?: unless the battery has internal resistance
+[54:46] ?: pass the chips
+[54:58] ?: mm
+[55:22] ?: don't
+[55:40] ?: ugh my calculator screen is fading
+[55:53] ?: is it cold in here or
+[56:17] ?: uh huh
+[56:29] ?: lol
+[56:48] You: if that dies mid exam i'm done
+[56:54] You: okay triple a's on the way home i am writing it on my arm
+[57:49] ?: mm
+[58:07] ?: hold on
+[58:13] ?: uh huh
+[58:31] ?: you can borrow mine
+[58:37] ?: my laptop's dying
+[58:50] ?: anyway
+[58:56] You: you need yours
+[59:02] ?: mm
+[59:57~] ?: the part where the
+[1:00:15] ?: what page
+[1:00:27] ?: anyway
+[1:00:39] ?: jess can you bring the printed practice tests next time
+[1:01:04] ?: uh huh
+[1:01:28] ?: yeah if i remember
+[1:01:40~] ?: the part where the
+[1:01:47] ?: pass the chips
+[1:02:23] ?: i'm gonna head out soon
+[1:03:00] ?: anyway
+[1:03:36] ?: one more the rc one
+[1:03:42] ?: mm
+
+# key: lb5 | title: sustainability meeting | day: -19 | time: 17:45 | dated: yes | kind: group
+[0:08] Priya: okay agenda is scope then who does what
+[0:12] ?: lol
+[0:29] Omar: i thought we were doing composting
+[0:43] ?: is it cold in here or
+[1:09] ?: we were and then the professor said too broad
+[1:13~] ?: is that the the no
+[1:18] ?: my laptop's dying
+[1:22] ?: hold on
+[1:27] ?: yeah
+[1:31] ?: food waste in one dining hall is the new thing
+[1:40] ?: which one
+[1:44] ?: the north one it's smaller
+[1:53] ?: hm
+[2:33] ?: anyway
+[2:59] ?: do they even weigh it
+[3:17] ?: there was a study two years ago said like four hundred pounds a week
+[3:43] ?: is it cold in here or
+[3:52] ?: hold on
+[4:09] ?: what page
+[4:18] ?: is it cold in here or
+[4:27] ?: my laptop's dying
+[4:31] ?: that's insane
+[4:45] ?: hold on
+[4:58~] ?: you can't the the on it
+[5:02] ?: it's old though we need this year's
+[5:28] ?: my laptop's dying
+[5:55] ?: i could do a survey
+[6:04] ?: survey yes but keep it under five questions
+[6:21] ?: is it cold in here or
+[6:30] ?: say we charge a fee for leftovers fifty cents hypothetically
+[6:39] ?: hm
+[6:43] ?: people would riot
+[6:52] ?: sorry go on
+[7:32] ?: sorry go on
+[7:40] ?: that's fair
+[7:45] ?: it's a thought experiment
+[7:49~] ?: so we the um the to the
+[8:07] ?: uh huh
+[8:20] ?: i mean
+[9:00~] ?: it's a for the of
+[9:39] ?: mm
+[10:19] Priya: photos just dump them in the shared folder i made one
+[10:23] ?: i mean
+[11:03] ?: sorry go on
+[11:07] Lena: is it the one called stuff
+[11:25] ?: yes stuff
+[11:33] ?: is it cold in here or
+[11:38] ?: the midterm check in was the eighth right
+[11:42] ?: hold on
+[11:47] Priya: we did that it's done
+[12:04] ?: did we pass
+[12:09] ?: anyway
+[12:13] ?: we passed
+[12:53] ?: what about the slides from last time
+[12:57] ?: sorry go on
+[13:06] ?: wait what
+[13:45] ?: okay okay
+[13:50] ?: okay okay
+[13:59] ?: i mean
+[14:25] Priya: scrapping those new topic
+[14:42] Lena: i'll do charts
+[14:47] ?: sorry go on
+[14:51] Omar: i'll do the intro i guess
+[14:56] Priya: jordan the numbers you've got the easiest in since your shift is next door
+[15:04] Priya: go bother the manager for the weekly waste figures and whatever they'll say on camera or off
+[15:44] ?: i can do that
+[16:02] Priya: i want them in hand when we meet {+3} or the charts are fiction
+[16:15] ?: sorry go on
+[16:24] ?: wait what
+[16:41] ?: is the manager the tall guy
+[17:21] ?: uh huh
+[17:30] You: no that's the chef
+[17:38] ?: we could film at lunch
+[17:47] ?: i'm thinking {+4} for filming
+[17:56] ?: wait what
+[18:05] ?: actually no filming they need a permit forget the video
+[18:09] Omar: oh good
+[18:36] ?: uh huh
+[19:15] ?: sorry go on
+[19:19] ?: so no video
+[19:33] ?: okay okay
+[20:12~] ?: and then they to the thing of
+[20:21~] ?: is that the the no
+[20:25] ?: no video
+[20:34] ?: i mean
+[20:39] ?: same
+[21:05] ?: no totally
+[21:14] ?: what page
+[21:23] ?: anyway
+[21:49] ?: i mean
+[22:02] Lena: what's the grading again
+[22:11] ?: no totally
+[22:29~] ?: it's a for the of
+[22:33] ?: forty percent presentation
+[22:51] ?: i mean
+[23:04] ?: wait what
+[23:13] ?: sorry go on
+[23:30] ?: that's fair
+[23:48] ?: same
+[23:56] Priya: and the presentation itself he posted it it's two weeks from {+6} in the evening slot
+[24:23] ?: hm
+[24:32] ?: hm
+[25:11] ?: hm
+[25:20~] ?: it's a for the of
+[25:38] ?: what page
+[25:42~] Omar: that's the one with outside judges
+[25:51] Priya: yes real humans so we dress like it
+[26:04] ?: do we need a projector for the dry run
+[26:17] ?: hm
+[26:26~] ?: so we the um the to the
+[26:30] ?: we do and mine is broken
+[27:10~] ?: you can't the the on it
+[27:14] ?: mm
+[27:19] You: the library lends them i think
+[27:28] You: i'll go ask at the desk about one leave it with me
+[27:41] ?: anyway
+[27:58] Priya: you're a saint
+[28:12] ?: my laptop's dying
+[28:16] ?: same
+[28:55] ?: mm
+[29:04] ?: sorry go on
+[29:44] ?: sorry go on
+[29:53] ?: if we had ten thousand dollars i'd buy a composter
+[30:32] ?: my laptop's dying
+[30:41] ?: we don't
+[30:50] ?: imagine
+[31:03] ?: my other group has something due tonight so i have to go in a bit
+[31:21] ?: go go
+[31:29] ?: omar can you send me the old study
+[31:56] ?: that's fair
+[32:00] ?: what page
+[32:05] ?: hold on
+[32:18] ?: sure
+[32:35] ?: hm
+[33:02] Priya: and lena draft the survey whenever
+[33:10] ?: wait what
+[33:28] ?: hold on
+[33:32] Lena: yep
+[33:37] ?: okay okay
+[34:16] ?: what page
+[34:34] ?: wait what
+[34:38] ?: i mean
+[34:56] ?: hm
+[35:36] ?: are we getting food after
+[36:15] ?: from the north dining hall for research
+[36:42] ?: i mean
+[36:46] You: absolutely not
+[36:59] ?: lol
+[37:39] ?: is it cold in here or
+[37:47] ?: lol
+
+# key: lb6 | title: Recording | day: -9 | time: 11:15 | dated: no | kind: one-on-one
+[0:08] Speaker 2: come in sorry about the boxes
+[0:16~] ?: so we the um the to the
+[0:21] ?: no worries are you moving
+[0:30] ?: i see
+[0:43] ?: okay
+[0:52] ?: i see
+[1:05] ?: let me pull that up
+[1:31~] ?: and the of the it was the
+[1:45] ?: sure
+[1:49] Speaker 2: three doors down apparently it's been planned since august
+[2:29] ?: okay
+[2:38] Speaker 2: so how's the semester treating you
+[2:46~] ?: it's a for the of
+[3:00] ?: okay mostly stats is a lot
+[3:08] ?: um
+[3:26] ?: stats is a lot for everyone what are you thinking long term
+[3:35] ?: okay
+[3:44] You: i don't know maybe something in health policy
+[4:23] ?: yeah
+[4:32] Speaker 2: there's a public health minor you might poke around in the description online when you're bored
+[4:41] ?: okay
+[5:21] ?: this system is so slow
+[6:00] ?: um
+[6:09] ?: this system is so slow
+[6:18~] ?: the part where the
+[6:27] You: i'll look
+[6:36] ?: you've done the writing requirement
+[6:49] ?: let me pull that up
+[6:58] You: i think so the first year seminar
+[7:16] ?: mm hm
+[7:42] Speaker 2: that's half of it the other half is an upper level one
+[7:51] ?: i see
+[7:55] ?: this system is so slow
+[8:04] ?: yeah
+[8:17~] ?: so we the um the to the
+[8:57] ?: okay
+[9:37] ?: okay
+[9:41] ?: i see
+[9:54~] ?: and then they to the thing of
+[10:08] Speaker 2: let's see if you took the ethics course in spring that'd count
+[10:47] ?: yeah
+[11:01] ?: it's at the same time as lab
+[11:05~] ?: mm the the yeah the
+[11:09] Speaker 2: then it wouldn't
+[11:14] Speaker 2: hypothetically if you went abroad junior fall you'd want that done first
+[11:23] ?: right
+[11:31] You: i was looking at the one in lisbon
+[11:40] Speaker 2: good program the deadline for this year's passed though you'd be next cycle
+[12:20] ?: let me pull that up
+[12:33] You: oh okay
+[12:42] ?: i see
+[12:51] ?: this system is so slow
+[13:00] ?: yeah
+[13:09~] ?: sure
+[13:26] ?: um
+[13:35] ?: okay
+[14:01] ?: would your methods course transfer that's the question
+[14:41] ?: this system is so slow
+[14:46] ?: okay
+[15:03] ?: yeah
+[15:12] ?: this system is so slow
+[15:16] ?: this system is so slow
+[15:25] ?: this system is so slow
+[15:43] ?: sure
+[16:09] ?: i don't know the answer the study abroad people do
+[16:18] You: i'll write them and ask about methods
+[16:45] ?: good do that before you fall in love with lisbon
+[16:54~] ?: the part where the
+[16:58] ?: now i'm looking at your record and there's a red flag not metaphorical
+[17:38] ?: i see
+[17:51] ?: this system is so slow
+[18:00] ?: what
+[18:26] ?: right
+[18:31] ?: okay
+[18:35] Speaker 2: a financial hold forty dollars it looks like a library thing or parking
+[18:44] ?: okay
+[18:53] ?: sure
+[19:02] ?: um
+[19:28] ?: i don't have a car
+[19:37] ?: let me pull that up
+[20:03] Speaker 2: then library
+[20:30] ?: right
+[21:09] ?: you cannot register with that sitting there
+[21:18] ?: so go to the bursar and make it go away before {+6} please
+[21:27] ?: mm hm
+[22:07] You: yeah okay
+[22:24] ?: this system is so slow
+[22:29] ?: i mean it people find out at seven in the morning and cry
+[22:42] ?: speaking of which your window opens a week from tomorrow for sophomores
+[22:55] ?: eight a m your time get your alternates lined up
+[23:09] ?: mm hm
+[23:35] ?: okay
+[23:39] ?: yeah
+[23:44] ?: a week from tomorrow okay
+[24:02] ?: right
+[24:15] ?: my other advisee was just here he's a senior his thesis form is due friday poor thing
+[24:32] ?: right
+[24:37] ?: sure
+[24:41] ?: not your problem
+[24:50~] ?: and then they to the thing of
+[25:08] ?: let me pull that up
+[25:47] ?: mm hm
+[26:01] ?: yeah
+[26:10] ?: this system is so slow
+[26:14] ?: i see
+[26:18] ?: okay
+[26:45] Speaker 2: the audit the system here shows last year's
+[26:54] Speaker 2: can you pull a fresh degree audit and your transcript and shoot them to me
+[27:02] ?: no rush but by {+4} so i can look before we lock your plan
+[27:11] ?: yeah
+[27:29] You: sure i'll send both
+[27:33] ?: let's say you take five courses a term you finish a semester early
+[27:38] ?: and save money
+[27:42] ?: right
+[27:47] ?: this system is so slow
+[27:51] ?: about nine thousand dollars in this made up world yes
+[28:09] ?: is that realistic
+[28:22] Speaker 2: four and a half is realistic
+[28:48] ?: sure
+[29:02] Speaker 2: we were going to meet again on the second but i have jury duty so i'll send a new time
+[29:06] ?: sure
+[29:10] You: no problem
+[29:37] ?: yeah
+[29:55] ?: anything else worrying you
+[29:59] ?: mm hm
+[30:03] ?: let me pull that up
+[30:08] ?: my roommate but that's not your department
+[30:21] Speaker 2: it is very much not
+[30:39] ?: okay
+[30:48] ?: okay
+
+# key: lb7 | title: Recording | day: -33 | time: 22:05 | dated: yes | kind: media
+[0:13] ?: welcome in to side door the show about jobs nobody told you about
+[0:23] ?: this week's sponsor is a budgeting app that yells at you gently
+[0:56] ?: yeah yeah
+[1:06] ?: a hundred percent
+[1:55] ?: no i hear you
+[2:06] ?: sign up before {+3} and your first three months are free
+[2:16] ?: and we're back
+[2:38] ?: that's wild
+[2:43] ?: that's wild
+[2:54] ?: and we're back
+[3:10] ?: okay so
+[3:16] ?: and we're back
+[3:21] ?: go to the link in the notes you do not want to miss this
+[3:43~] ?: it's a for the of
+[4:31] ?: yeah yeah
+[4:53] ?: i actually use it
+[5:04~] ?: so we the um the to the
+[5:25] ?: right
+[5:36~] ?: you can't the the on it
+[5:52] Speaker 1: you're contractually obligated
+[6:14] ?: huh
+[6:24] ?: right
+[6:30] ?: go on
+[6:46] ?: right
+[6:51~] ?: so we the um the to the
+[7:24] ?: true
+[7:35] ?: go on
+[7:40] ?: right
+[7:56] ?: yeah yeah
+[8:28] ?: huh
+[9:17] ?: a hundred percent
+[10:06~] ?: the part where the
+[10:38] ?: okay so
+[10:49] ?: no i hear you
+[11:37] ?: right
+[11:48] ?: right
+[11:59] ?: yeah yeah
+[12:09~] ?: and then they to the thing of
+[12:20] ?: that's wild
+[12:31] ?: and we're back
+[13:20] ?: our guest restores pipe organs how does someone end up doing that
+[13:36] ?: okay so
+[13:41] ?: go on
+[13:57] ?: huh
+[14:03~] ?: mm the the yeah the
+[14:35] ?: that's wild
+[14:46] ?: a hundred percent
+[14:51] ?: and we're back
+[15:02] ?: go on
+[15:13] ?: i broke one
+[15:18] ?: mm
+[15:40] ?: no i hear you
+[15:45] ?: i was nineteen and i stepped where you don't step
+[15:56] Speaker 2: the man who came to fix it said well now you owe me a summer
+[16:17] ?: no i hear you
+[16:23] ?: that's wild
+[16:34] ?: and that was
+[16:50] ?: go on
+[17:06] ?: a hundred percent
+[17:11] ?: okay so
+[17:17] Speaker 2: nineteen ninety four
+[17:28] ?: that's wild
+[17:33] ?: that's wild
+[17:49] ?: okay so
+[17:55] ?: huh
+[18:00] ?: what does a day look like
+[18:11] ?: you spend six hours in a box the size of a closet tuning one rank
+[18:59] ?: mm
+[19:21] ?: someone downstairs holds a key and you shout up
+[19:32] ?: do you have to remember all the pipes
+[19:53] ?: you write everything down always write it down
+[19:59] ?: no i hear you
+[20:20] ?: okay so
+[20:42] ?: i tell apprentices you need to label the pipe before you pull it
+[20:52] ?: huh
+[21:25] ?: okay so
+[21:46] ?: not after before
+[21:52] ?: go on
+[22:40] ?: what's the worst call you've had
+[22:51] ?: go on
+[23:02] ?: a hundred percent
+[23:07] ?: huh
+[23:18] ?: okay so
+[24:06] ?: no i hear you
+[24:23] ?: that's wild
+[24:55] ?: that's wild
+[25:44] ?: no i hear you
+[26:16] ?: a church phoned the day before a wedding
+[26:48] ?: the bride's father said fix it by tomorrow or i'll sue
+[27:10] ?: did you
+[27:21] ?: mouse nest ten minutes charged them three hundred dollars
+[27:42] ?: listeners send us your mouse stories
+[27:53] Speaker 1: email the show we read them on the last episode of the month
+[28:04] Speaker 2: if you want to apprentice apply in the spring the guild closes applications april first
+[28:52~] ?: mm the the yeah the
+[29:03] ?: you heard it
+[29:52] ?: huh
+[30:08] ?: yeah yeah
+[30:13] ?: huh
+[30:18] ?: no i hear you
+[30:24] ?: mm
+[31:12] Speaker 2: though they didn't take anyone last year
+[31:18] ?: quick break
+[31:34] Speaker 1: are you tired of meal kits that arrive sad
+[31:39] ?: yeah yeah
+[32:28] ?: that's wild
+[33:00] ?: and we're back
+[33:06] ?: try crate and fork use code door for half off your first box offer ends soon
+[33:11] ?: and we're back
+[33:16] ?: money question could you live on it
+[33:38] ?: that's wild
+[33:54] ?: okay so
+[34:10~] ?: you can't the the on it
+[34:16] ?: and we're back
+[34:21] ?: say you do twelve jobs a year at four thousand each
+[35:10] ?: huh
+[35:15] ?: and we're back
+[36:03] Speaker 2: sounds lovely until you buy leather
+[36:14] ?: any advice for a student listening
+[36:25] ?: no i hear you
+[36:36~] ?: the part where the
+[36:41] ?: go knock on a workshop door this week don't wait
+[37:03] ?: right
+[37:35] ?: and we're back
+[37:57] Speaker 2: you should bring something you made
+[38:07] ?: huh
+[38:13] ?: okay so
+[38:29] ?: next week a woman who names paint colors
+[38:45] ?: mm
+[38:56] ?: that's wild
+[39:07] Speaker 1: you have to hear it
+[39:28] Speaker 2: i'd listen
+[39:34] ?: that's wild
+[39:50] ?: no i hear you
+[40:11] ?: okay so
+[40:33] ?: and we're back
+[40:55] ?: no i hear you
+[41:16~] Speaker 1: you won't
+[42:05] ?: no i hear you
+[42:15] ?: huh
+[42:48] ?: yeah yeah
+[43:09] ?: no i hear you
+[43:15] ?: i won't
+[43:47] ?: right
+[43:53] ?: subscribe rate us tell your enemies
+
+# key: lb8 | title: Recording | day: -3 | time: 07:05 | dated: yes | kind: work
+[0:10] ?: morning you're on bar i'm on pastry
+[0:58] ?: the printer's jamming again
+[1:14] ?: hi there what can i get you
+[2:03] You: cool
+[3:16] Speaker 3: oat milk lives on the left now not the door
+[3:24] ?: the printer's jamming again
+[4:37] You: left got it
+[5:50] ?: sorry about the wait
+[6:06] ?: the printer's jamming again
+[6:55~] ?: and the of the it was the
+[7:43] ?: yep
+[7:59] ?: behind you
+[8:32] ?: we need more sleeves
+[8:48] ?: the printer's jamming again
+[9:04] ?: who's on register
+[9:53] ?: can i get a medium latte
+[10:17] ?: for here or to go
+[10:25] ?: to go
+[10:33] ?: thank you have a good one
+[10:50] ?: who's on register
+[11:22] ?: sorry about the wait
+[11:30] ?: the delivery was supposed to be at six
+[11:46] Speaker 3: they moved it to tomorrow never mind i'll tell the morning person
+[11:54] ?: hot coming through
+[12:27] ?: hi there what can i get you
+[13:15] ?: the printer's jamming again
+[14:28] ?: that'll be right up
+[14:36] ?: two drip coffees and a muffin
+[15:09] ?: nine fifty
+[15:17] ?: behind you
+[15:33] ?: thank you have a good one
+[15:49] ?: yep
+[16:14~] Devon: did you watch the game
+[17:02] ?: that'll be right up
+[17:10] ?: order for tess
+[17:26] ?: hot coming through
+[17:59] ?: the printer's jamming again
+[18:15] You: i fell asleep
+[18:23] ?: thank you have a good one
+[18:47] Devon: they blew it in the last minute
+[19:04] ?: can i get that iced
+[19:12] ?: my landlord says the rent's going up fifty bucks starting on the first
+[19:28] ?: hot coming through
+[19:36] ?: yep
+[19:44~] ?: is that the the no
+[20:00] ?: who's on register
+[20:33] ?: got it
+[21:05] ?: the printer's jamming again
+[21:13] ?: who's on register
+[21:46] ?: behind you
+[22:59] ?: that's rough
+[23:07] ?: got it
+[23:55] ?: we need more sleeves
+[24:44] ?: kelsey can you wipe the tables when you get a second
+[24:52] ?: hot coming through
+[25:00] ?: we need more sleeves
+[25:08] ?: hi there what can i get you
+[25:41] ?: behind you
+[26:29] ?: thank you have a good one
+[26:37] ?: hot coming through
+[27:10] ?: yep
+[27:26~] ?: it's a for the of
+[27:58~] ?: you can't the the on it
+[28:47~] ?: so we the um the to the
+[29:36] ?: when i started here the inspection was a guy with a clipboard who just wanted a scone
+[30:24] You: did he get one
+[30:32] ?: he got two
+[30:48] ?: behind you
+[32:01] ?: we need more sleeves
+[32:34] ?: this one's not like that
+[32:42] Speaker 3: health department's coming {+2} they sent the letter
+[32:58] Speaker 3: i need your handler card physically in the building jordan the picture on your phone won't cut it
+[33:14] You: it's in my other wallet i think
+[33:39] ?: order for tess
+[33:55] ?: the printer's jamming again
+[34:11] ?: can you grab that
+[34:27] ?: we need more sleeves
+[34:43] ?: hi there what can i get you
+[34:52] ?: that'll be right up
+[35:08] ?: that'll be right up
+[35:16] ?: hot coming through
+[36:29] ?: who's on register
+[36:37] ?: order for tess
+[36:53] ?: order for tess
+[37:17] ?: think harder and have it on you {+2}
+[37:25] ?: that'll be right up
+[37:34] ?: hi there what can i get you
+[38:22~] ?: the part where the
+[38:46~] ?: and the of the it was the
+[38:55] ?: sorry about the wait
+[39:03] ?: hot coming through
+[39:11] ?: order for tess
+[39:19] You: yes okay
+[39:35] ?: do you have almond
+[39:59] ?: behind you
+[40:07] ?: got it
+[40:40] ?: we do
+[41:53] ?: okay favor
+[42:09] ?: the printer's jamming again
+[42:41] Devon: i've got a dentist thing and i'm down to open
+[43:54] ?: who's on register
+[44:19] ?: that'll be right up
+[45:07] ?: that'll be right up
+[45:23] ?: one sec
+[45:40] ?: hot coming through
+[45:56] ?: who's on register
+[46:12] ?: thank you have a good one
+[46:28] ?: yep
+[46:44] You: which day
+[47:01] ?: sorry about the wait
+[47:17~] ?: the part where the
+[47:25] ?: we need more sleeves
+[48:14] ?: {+5} five thirty
+[49:26] You: five thirty
+[49:43] Devon: i'll owe you forever
+[49:51] You: fine yeah i'll open for you {+5}
+[50:23] Devon: you're the best i'm texting her now
+[50:31] ?: the printer's jamming again
+[51:44~] ?: so we the um the to the
+[52:17] ?: order for tess
+[53:30] ?: as long as somebody has keys
+[53:38] ?: order for tess
+[53:46] ?: order for tess
+[54:10] ?: behind you
+[54:18~] ?: and then they to the thing of
+[54:42] ?: the printer's jamming again
+[55:07] ?: can you grab that
+[56:20] ?: is the bathroom code the same
+[56:36] You: same one
+[56:44] ?: that'll be right up
+[57:08] Speaker 3: if anyone wants extra hours over the holiday put your name on the sheet or don't no pressure
+[57:41] ?: yep
+[57:57] ?: that'll be right up
+[59:10] ?: behind you
+[59:26] ?: hi there what can i get you
+[59:42] Devon: i'm not
+[59:58] ?: thank you have a good one
+[1:00:06] ?: one sec
+[1:00:15] ?: the printer's jamming again
+[1:01:27] ?: a large mocha extra hot
+[1:02:00] ?: we need more sleeves
+[1:02:24] ?: hi there what can i get you
+[1:02:32] ?: we might do a tasting on the fifteenth or we might not corporate keeps changing it
+[1:03:05] ?: thank you have a good one
+[1:03:29] ?: scratch that they cancelled it
+[1:03:45] ?: more cups under the counter
+[1:03:53] ?: order for tess
+[1:04:10~] ?: is that the the no
+[1:04:42] ?: i was charged twice yesterday
+[1:05:14] ?: can you grab that
+[1:06:27] ?: got it
+[1:06:43] Speaker 3: let me see i'll refund it right now
+[1:07:00] ?: order for tess
+[1:07:16] ?: there done
+[1:07:24] ?: yep
+[1:07:56] ?: my final's in like nine days and i haven't opened the book
+[1:08:13] ?: what class
+[1:08:29] ?: accounting
+[1:08:45~] ?: you can't the the on it
+[1:08:53] ?: thank you have a good one
+[1:09:09] ?: sorry about the wait
+[1:10:22] ?: say i owe you twelve dollars and pay in a week
+[1:10:30] ?: behind you
+[1:10:38] ?: thank you have a good one
+[1:10:55] ?: order for tess
+[1:11:03] ?: sorry about the wait
+[1:11:11] ?: hot coming through
+[1:11:27] ?: who's on register
+[1:11:43] ?: the printer's jamming again
+[1:11:59] ?: one sec
+[1:12:24] ?: hot coming through
+[1:13:37] ?: that'll be right up
+[1:14:25] ?: yep
+[1:14:33] ?: then you owe me thirteen
+[1:14:49] ?: less accounting more milk

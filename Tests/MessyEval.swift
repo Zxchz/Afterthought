@@ -156,16 +156,35 @@ import FoundationModels
   // MARK: Questions
 
   /// The context a question gets, assembled as `Store.respond` does with nothing said before.
-  static func context(_ q: String, _ shelf: Shelf, _ dir: URL, total: Int) -> [Context] {
-    let matched = Evidence.gather(shelf, directory: dir, query: q, budget: total * 3 / 4, question: q, vectors: [:]).contexts
+  #if BASELINE
+  typealias Found = (contexts: [Context], notes: [String])
+  #else
+  typealias Found = Evidence.Found
+  #endif
+  static func context(_ q: String, _ shelf: Shelf, _ dir: URL, total: Int, model: Bool = false) async -> Found {
+    var matched = Evidence.gather(shelf, directory: dir, query: q, budget: total * 3 / 4, question: q, vectors: [:])
+    #if !BASELINE
+    if model, !matched.solid, let reply = try? await LanguageModelSession(instructions: Prompts.otherWords).respond(to: q, options: GenerationOptions(sampling: .greedy)).content {
+      let words = Prompts.words(from: reply)
+      if !words.isEmpty { matched = Evidence.gather(shelf, directory: dir, query: q, budget: total * 3 / 4, question: q, vectors: [:], extra: words) }
+      detail("     \(q) → \(words.joined(separator: " "))")
+    }
+    #endif
     var remaining = total
     var seen = Set<String>()
-    return matched.filter { c in
+    let kept = matched.contexts.filter { c in
       let cost = c.detail.utf8.count + c.text.utf8.count + 40
       guard remaining >= cost, seen.insert(c.id).inserted else { return false }
       remaining -= cost
       return true
     }
+    #if BASELINE
+    return (kept, [])
+    #else
+    var found = matched
+    found.contexts = kept
+    return found
+    #endif
   }
 
   static func questions(_ mode: String, _ library: MessyLibrary, _ shelf: Shelf, _ dir: URL, _ out: URL?) async throws {
@@ -174,7 +193,8 @@ import FoundationModels
     let names = Dictionary(library.ids.map { ($1, $0) }, uniquingKeysWith: { a, _ in a })
     for q in library.labels.questions {
       let small = mode == "answer"
-      let items = context(q.q, shelf, dir, total: small ? Evidence.budget(onDevice: true, local: true) : mode == "plain" ? 5_400 : Evidence.budget(onDevice: false, local: false))
+      let got = await context(q.q, shelf, dir, total: small ? Evidence.budget(onDevice: true, local: true) : mode == "plain" ? 5_400 : Evidence.budget(onDevice: false, local: false), model: mode != "plain")
+      let items = got.contexts
       let wanted = (q.evidence ?? []).compactMap { shelf.entry(library.ids[$0]) }
       if !wanted.isEmpty {
         let hit = wanted.contains { w in items.contains { c in
@@ -185,7 +205,11 @@ import FoundationModels
         if mode == "evidence" { detail("\(hit ? "ok  " : "MISS") \(q.id) \(q.q)" + (hit ? "" : "  got: " + items.prefix(4).map { name(library, names, $0) }.joined(separator: ", "))) }
       }
       let system = Prompts.memo(now: Date(), timeZone: .current, hasEvidence: !items.isEmpty, reflective: Evidence.reflective(q.q))
+      #if BASELINE
       let request = Prompts.memoRequest(q.q, context: items)
+      #else
+      let request = Prompts.memoRequest(q.q, context: items, notes: got.notes)
+      #endif
       switch mode {
       case "prompts":
         guard let out else { break }
@@ -198,7 +222,7 @@ import FoundationModels
           : "Here’s what I found.\n\n" + top.enumerated().map { "• " + String($0.element.text.prefix(220)) + " [\($0.offset + 1)]" }.joined(separator: "\n"),
           cited: top.map { names[$0.id] ?? $0.label }))
         #else
-        let plain = PlainAnswer.make(q.q, context: items)
+        let plain = PlainAnswer.make(q.q, found: got)
         replies.append(Reply(id: q.id, question: q.q, answer: plain.text, cited: plain.used.map { names[$0.id] ?? $0.label }))
         #endif
       case "answer":

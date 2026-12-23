@@ -33,6 +33,18 @@ nonisolated enum Prompts {
 }
 
 nonisolated extension Prompts {
+  static let otherWords = "People look for things in transcripts of their own conversations, but often use different words from the ones that were said. Reply with up to 10 single words that people might have said out loud in that conversation, most likely first, separated by commas. No names, no explanation."
+
+  /// The words in a reply to `otherWords`: single words only, so nothing else can slip in.
+  static func words(from reply: String) -> [String] {
+    var out = [String]()
+    for part in reply.lowercased().prefix(400).split(whereSeparator: { ",\n;".contains($0) }) {
+      let words = Finds.words(String(part)).filter { $0.count > 2 && !Vault.stopwords.contains($0) && !Recall.filler.contains($0) }
+      if words.count <= 2 { for w in words where !out.contains(w) { out.append(w) } }
+    }
+    return Array(out.prefix(10))
+  }
+
   /// Title and summary from a free-text reply. Tolerates models that drop the keys or add markdown.
   static func topicReply(_ text: String) -> (title: String, summary: String?)? {
     if let t = field("TITLE", text) { return (sentenceCase(t), field("SUMMARY", text).map(sentenceCase)) }
@@ -98,7 +110,7 @@ nonisolated extension Prompts {
 
 nonisolated extension Prompts {
   /// The user turn for a chat reply: numbered evidence inside <data>, then the owner's request.
-  static func memoRequest(_ prompt: String, context: [Context]) -> String {
+  static func memoRequest(_ prompt: String, context: [Context], notes: [String] = []) -> String {
     let evidence = context.enumerated().map { index, c in
       let source = c.kind == "memory" ? "Confirmed memory \(c.id) · \(c.detail)" : c.detail
       return "[\(index + 1)] " + ConversationIntent.data(source + " — " + c.text)
@@ -106,7 +118,7 @@ nonisolated extension Prompts {
     // Names the question uses that no item mentions: the model must not pin other items on them.
     let text = context.map { $0.label + " " + $0.text + " " + $0.detail }.joined(separator: " ").lowercased()
     let missing = PeopleIndex.namesIn(prompt).filter { !text.contains($0.lowercased()) }
-    let note = missing.isEmpty ? "" : "\nNo item mentions " + missing.joined(separator: " or ") + "."
+    let note = (missing.isEmpty ? [] : ["No item mentions " + missing.joined(separator: " or ") + "."]).map { "\n" + $0 }.joined() + notes.map { "\n" + $0 }.joined()
     return evidence.isEmpty ? prompt + note : "<data>\n" + evidence + "\n</data>" + note + "\nOwner request: " + prompt
   }
 }

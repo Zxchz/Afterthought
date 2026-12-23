@@ -15,7 +15,7 @@ nonisolated enum Recall {
     "stuff", "something", "anything", "everything", "mean", "actually", "basically", "let", "make",
     "see", "look", "sure", "way", "go", "says", "talk", "talked", "told", "heard", "hear",
     "remember", "recording", "recordings", "conversation", "please", "memo", "should", "supposed",
-    "us", "he", "she", "him", "her", "his", "hers", "not", "no", "again", "much", "many",
+    "us", "guy", "guys", "person", "people", "someone", "anyone", "somebody", "anybody", "he", "she", "him", "her", "his", "hers", "not", "no", "again", "much", "many",
   ]
 
   /// Words people use interchangeably for the same thing. A question about the midterm must
@@ -33,6 +33,14 @@ nonisolated enum Recall {
     ["grade", "grades", "graded", "grading", "points", "weight", "worth"],
     ["birthday", "bday"],
     ["doctor", "dentist", "appointment"],
+    ["code", "passcode", "password", "pin", "combination", "combo", "keypad"],
+    ["concert", "gig", "show", "band"],
+    ["apartment", "place", "unit", "rental"],
+    ["boss", "manager", "supervisor"],
+    ["mom", "mother"], ["dad", "father"],
+    ["photo", "photos", "picture", "pictures"],
+    ["trip", "travel", "vacation", "flight"],
+    ["movie", "film"], ["job", "shift", "work"],
   ]
 
   /// Search terms for a question, with synonyms. Original terms come first so they survive the cap.

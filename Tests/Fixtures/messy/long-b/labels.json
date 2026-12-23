@@ -1,0 +1,431 @@
+{
+ "moments": [
+  {
+   "at": "lb1@45:42",
+   "also": [
+    "lb1@45:28"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": -7,
+   "who": null,
+   "what": "The problem set on the money market is now due earlier than the syllabus says."
+  },
+  {
+   "at": "lb1@1:08:11",
+   "also": [
+    "lb1@1:08:25"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": null,
+   "who": null,
+   "what": "The professor asked everyone to send a short note naming their data topic for the term paper before leaving for break."
+  },
+  {
+   "at": "lb1@57:18",
+   "also": [],
+   "value": "ok",
+   "kind": "other",
+   "day": null,
+   "who": "Speaker 1",
+   "what": "Review session moves to a different room."
+  },
+  {
+   "at": "lb2@37:50",
+   "also": [
+    "lb2@37:57",
+    "lb2@38:55"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": -23,
+   "who": null,
+   "what": "The geology field trip leaves early from the loading dock and boots are required."
+  },
+  {
+   "at": "lb2@28:58",
+   "also": [],
+   "value": "ok",
+   "kind": "other",
+   "day": null,
+   "who": null,
+   "what": "Rock sample kits can be looked at in the lab outside class hours."
+  },
+  {
+   "at": "lb4@44:35",
+   "also": [
+    "lb4@47:02"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -4,
+   "who": "You",
+   "what": "You said you'd make a formula sheet for the circuits exam and share it with the group."
+  },
+  {
+   "at": "lb4@56:54",
+   "also": [
+    "lb4@56:48"
+   ],
+   "value": "clear",
+   "kind": "reminder",
+   "day": null,
+   "who": "You",
+   "what": "You told yourself to get new batteries for your calculator before the exam."
+  },
+  {
+   "at": "lb4@37:34",
+   "also": [],
+   "value": "ok",
+   "kind": "date",
+   "day": null,
+   "who": null,
+   "what": "The group loosely talked about meeting again over the weekend."
+  },
+  {
+   "at": "lb5@16:02",
+   "also": [
+    "lb5@14:56",
+    "lb5@15:04"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -16,
+   "who": "Priya",
+   "what": "The group asked you to interview the dining hall manager and get the food waste numbers."
+  },
+  {
+   "at": "lb5@23:56",
+   "also": [
+    "lb5@25:51"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": 1,
+   "who": "Priya",
+   "what": "The project's final presentation date was set."
+  },
+  {
+   "at": "lb5@27:28",
+   "also": [],
+   "value": "clear",
+   "kind": "promised",
+   "day": null,
+   "who": "You",
+   "what": "You said you'd ask the library about borrowing a projector for the pitch."
+  },
+  {
+   "at": "lb5@10:19",
+   "also": [],
+   "value": "ok",
+   "kind": "other",
+   "day": null,
+   "who": "Priya",
+   "what": "The group will use a shared folder for photos."
+  },
+  {
+   "at": "lb6@27:02",
+   "also": [
+    "lb6@26:54"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -5,
+   "who": null,
+   "what": "Your adviser asked you to send your updated transcript and degree audit."
+  },
+  {
+   "at": "lb6@22:42",
+   "also": [
+    "lb6@22:55"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": -1,
+   "who": null,
+   "what": "Spring registration opens for your class standing."
+  },
+  {
+   "at": "lb6@16:18",
+   "also": [
+    "lb6@16:45"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": null,
+   "who": "You",
+   "what": "You agreed to email the study abroad office about whether your course would transfer."
+  },
+  {
+   "at": "lb6@21:18",
+   "also": [
+    "lb6@22:29"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -3,
+   "who": null,
+   "what": "Your adviser asked you to get the hold on your account cleared at the bursar."
+  },
+  {
+   "at": "lb6@4:32",
+   "also": [],
+   "value": "ok",
+   "kind": "other",
+   "day": null,
+   "who": "Speaker 2",
+   "what": "Your adviser suggested reading about a public health minor."
+  },
+  {
+   "at": "lb8@37:17",
+   "also": [
+    "lb8@32:42",
+    "lb8@32:58"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -1,
+   "who": null,
+   "what": "Your manager asked you to bring your food handler card for the inspection."
+  },
+  {
+   "at": "lb8@49:51",
+   "also": [
+    "lb8@50:23"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 2,
+   "who": "You",
+   "what": "You agreed to open for Devon."
+  },
+  {
+   "at": "lb8@3:16",
+   "also": [],
+   "value": "ok",
+   "kind": "other",
+   "day": null,
+   "who": "Speaker 3",
+   "what": "The new oat milk goes on the left of the fridge."
+  }
+ ],
+ "questions": [
+  {
+   "id": "lb01",
+   "q": "how do banks make money multiply",
+   "type": "lookup",
+   "evidence": [
+    "lb1@6:05",
+    "lb1@6:48",
+    "lb1@9:10"
+   ],
+   "expect": [
+    [
+     "lend",
+     "loan"
+    ],
+    [
+     "reserve",
+     "keep",
+     "again",
+     "redeposit"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Banks keep a fraction and lend the rest, which gets redeposited and lent again; in the textbook the multiplier is one over the reserve ratio."
+  },
+  {
+   "id": "lb02",
+   "q": "why granite chunky but basalt not",
+   "type": "lookup",
+   "evidence": [
+    "lb2@3:25",
+    "lb2@4:23"
+   ],
+   "expect": [
+    [
+     "slow"
+    ],
+    [
+     "fast",
+     "quick"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Granite cools slowly underground so crystals grow big; basalt cools fast at the surface."
+  },
+  {
+   "id": "lb03",
+   "q": "cramming vs spreading it out",
+   "type": "lookup",
+   "evidence": [
+    "lb3@1:36",
+    "lb3@1:47"
+   ],
+   "expect": [
+    [
+     "spac",
+     "spread"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Forgetting is steep at first; spacing study flattens the curve more than cramming."
+  },
+  {
+   "id": "lb04",
+   "q": "car crash word thing memory",
+   "type": "lookup",
+   "evidence": [
+    "lb3@8:18"
+   ],
+   "expect": [
+    [
+     "smash"
+    ],
+    [
+     "faster",
+     "higher",
+     "speed",
+     "glass"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Asking with smashed rather than hit gave higher speed estimates and some false memories of broken glass."
+  },
+  {
+   "id": "lb05",
+   "q": "what did i say i'd make for physics",
+   "type": "asks",
+   "evidence": [
+    "lb4@44:35",
+    "lb4@47:02"
+   ],
+   "expect": [
+    [
+     "formula",
+     "sheet"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "A formula sheet for the group, in the chat within two days of the study session."
+  },
+  {
+   "id": "lb06",
+   "q": "when can i sign up for classes",
+   "type": "lookup",
+   "evidence": [
+    "lb6@22:42",
+    "lb6@22:55"
+   ],
+   "expect": [
+    [
+     "week",
+     "8",
+     "eight"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "A week from the day after the advising meeting, at 8 a.m."
+  },
+  {
+   "id": "lb07",
+   "q": "why cant i register",
+   "type": "person",
+   "evidence": [
+    "lb6@21:18"
+   ],
+   "expect": [
+    [
+     "hold"
+    ],
+    [
+     "bursar",
+     "forty",
+     "$40",
+     "library"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "A forty dollar financial hold, to be cleared at the bursar."
+  },
+  {
+   "id": "lb08",
+   "q": "what does priya want from me",
+   "type": "person",
+   "evidence": [
+    "lb5@14:56",
+    "lb5@15:04",
+    "lb5@16:02"
+   ],
+   "expect": [
+    [
+     "waste"
+    ],
+    [
+     "dining",
+     "manager"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "The weekly food waste figures from the north dining hall manager."
+  },
+  {
+   "id": "lb09",
+   "q": "organ guy how he got started",
+   "type": "lookup",
+   "evidence": [
+    "lb7@15:13",
+    "lb7@15:56"
+   ],
+   "expect": [
+    [
+     "broke",
+     "broken",
+     "stepped"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "They broke an organ at nineteen and owed the repairer a summer."
+  },
+  {
+   "id": "lb10",
+   "q": "when is the chem final",
+   "type": "absent",
+   "evidence": [],
+   "expect": [],
+   "forbid": [],
+   "absent": true,
+   "answer": "Not in the library."
+  },
+  {
+   "id": "lb11",
+   "q": "dentist number",
+   "type": "absent",
+   "evidence": [],
+   "expect": [],
+   "forbid": [],
+   "absent": true,
+   "answer": "Not in the library."
+  },
+  {
+   "id": "lb12",
+   "q": "what did mom say about flights home",
+   "type": "absent",
+   "evidence": [],
+   "expect": [],
+   "forbid": [],
+   "absent": true,
+   "answer": "Not in the library."
+  }
+ ]
+}

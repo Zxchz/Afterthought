@@ -1,0 +1,315 @@
+{
+ "moments": [
+  {
+   "at": "sc03@1:04",
+   "also": [
+    "sc03@0:41"
+   ],
+   "value": "clear",
+   "kind": "reminder",
+   "day": null,
+   "who": "You",
+   "what": "You reminded yourself to cancel the free trial before you get charged."
+  },
+  {
+   "at": "sc04@0:34",
+   "also": [
+    "sc04@0:23"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": 1,
+   "who": "Speaker 2",
+   "what": "Your roommate asked you to be home on {sc04+3} to let the repair person in."
+  },
+  {
+   "at": "sc05@1:15",
+   "also": [
+    "sc05@0:07",
+    "sc05@0:28"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": -1,
+   "who": null,
+   "what": "Your scholarship form has to be in by {sc05+4}."
+  },
+  {
+   "at": "sc06@0:40",
+   "also": [
+    "sc06@0:31"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": null,
+   "who": "Speaker 2",
+   "what": "Your dad asked you to send him a photo of the car's insurance card."
+  },
+  {
+   "at": "sc08@0:40",
+   "also": [
+    "sc08@0:17"
+   ],
+   "value": "clear",
+   "kind": "reminder",
+   "day": null,
+   "who": "You",
+   "what": "You reminded yourself to buy a new phone charger."
+  },
+  {
+   "at": "sc09@0:48",
+   "also": [
+    "sc09@0:13"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -1,
+   "who": "Theo",
+   "what": "Theo asked you to feed their cat starting {sc09+6} while they're away."
+  },
+  {
+   "at": "sc14@0:56",
+   "also": [
+    "sc14@0:11"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": 2,
+   "who": "You",
+   "what": "You have your driving road test in three days."
+  },
+  {
+   "at": "sc19@0:43",
+   "also": [
+    "sc19@0:33"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": 5,
+   "who": "You",
+   "what": "Your sister's recital is on {sc19+5} and you're expected."
+  },
+  {
+   "at": "sc20@1:06",
+   "also": [
+    "sc20@0:50"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": null,
+   "who": "Priya",
+   "what": "Priya asked you to bring the folding chairs back."
+  },
+  {
+   "at": "sc30@1:00",
+   "also": [
+    "sc30@0:28"
+   ],
+   "value": "clear",
+   "kind": "reminder",
+   "day": -3,
+   "who": "You",
+   "what": "You reminded yourself to move the car before street cleaning tomorrow."
+  },
+  {
+   "at": "sc35@0:48",
+   "also": [
+    "sc35@0:12"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -4,
+   "who": "You",
+   "what": "You said you'd send Ana your notes from the lecture she missed."
+  },
+  {
+   "at": "sc36@0:58",
+   "also": [
+    "sc36@0:25"
+   ],
+   "value": "clear",
+   "kind": "reminder",
+   "day": -4,
+   "who": "You",
+   "what": "You reminded yourself to bring your lab goggles in two days."
+  },
+  {
+   "at": "sc38@0:58",
+   "also": [
+    "sc38@0:28"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -4,
+   "who": "You",
+   "what": "You said you'd have the flyer design to Marco in two days."
+  },
+  {
+   "at": "sc42@1:12",
+   "also": [
+    "sc42@0:27"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -1,
+   "who": "You",
+   "what": "You told your manager you'd bring in your signed tax form tomorrow."
+  },
+  {
+   "at": "sc50@0:55",
+   "also": [
+    "sc50@0:38"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": null,
+   "who": "You",
+   "what": "You said you'd lend Sam your camping stove."
+  },
+  {
+   "at": "sc55@0:59",
+   "also": [
+    "sc55@0:52"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": null,
+   "who": "You",
+   "what": "You told Riley you'd look over their cover letter."
+  },
+  {
+   "at": "sc60@0:50",
+   "also": [
+    "sc60@0:24"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -1,
+   "who": "Speaker 1",
+   "what": "Your manager asked you to cover the opening shift in two days."
+  },
+  {
+   "at": "sc65@1:05",
+   "also": [
+    "sc65@0:25",
+    "sc65@0:47"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": 2,
+   "who": null,
+   "what": "Your statistics midterm is the day after tomorrow."
+  },
+  {
+   "at": "sc67@0:37",
+   "also": [
+    "sc67@0:20"
+   ],
+   "value": "clear",
+   "kind": "reminder",
+   "day": -3,
+   "who": "You",
+   "what": "You noted that your library books are due on {sc67+4}."
+  },
+  {
+   "at": "sc71@0:50",
+   "also": [
+    "sc71@0:05"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": null,
+   "who": "You",
+   "what": "You said you'd pick up the birthday cake for Devon's party."
+  },
+  {
+   "at": "sc72@1:00",
+   "also": [
+    "sc72@0:36"
+   ],
+   "value": "clear",
+   "kind": "reminder",
+   "day": null,
+   "who": "You",
+   "what": "You reminded yourself to ask the pharmacy about your refill."
+  },
+  {
+   "at": "sc73@0:51",
+   "also": [
+    "sc73@0:30"
+   ],
+   "value": "clear",
+   "kind": "reminder",
+   "day": -3,
+   "who": "You",
+   "what": "You reminded yourself to ask your manager for your paycheck stub."
+  },
+  {
+   "at": "sc74@0:44",
+   "also": [
+    "sc74@0:26"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": 3,
+   "who": "Speaker 1",
+   "what": "Your passport interview is on the {sc74+12} appointment, twelve days out."
+  },
+  {
+   "at": "sc77@1:16",
+   "also": [
+    "sc77@0:46"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": 5,
+   "who": "You",
+   "what": "Your dentist appointment is on {sc77+8}."
+  },
+  {
+   "at": "sc78@0:59",
+   "also": [
+    "sc78@0:38"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -4,
+   "who": "You",
+   "what": "You said you'd call your grandma on {sc78+3}."
+  },
+  {
+   "at": "sc81@0:58",
+   "also": [
+    "sc81@0:17"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": null,
+   "who": "Speaker 1",
+   "what": "Your professor asked you to email your project topic."
+  },
+  {
+   "at": "sc91@0:49",
+   "also": [
+    "sc91@0:28"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": -4,
+   "who": "You",
+   "what": "Your landlord is coming to your apartment tomorrow to look at the radiator."
+  },
+  {
+   "at": "sc97@0:30",
+   "also": [
+    "sc97@0:23"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": null,
+   "who": "Mei",
+   "what": "Your lab partner Mei asked you to write up the methods section."
+  }
+ ],
+ "questions": []
+}

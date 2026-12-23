@@ -145,6 +145,9 @@ nonisolated enum Finds {
     /// Said to someone else by name or role: "Mom, can you pass the salt".
     func toSomeoneElse(_ i: Int) -> Bool {
       let w = Finds.words(lower[i])
+      // "Marcus, I need that report": the first word is a name, and not the owner's.
+      if w.count > 3, let first = w.first, first != name, !Finds.leadIns.contains(first), !Finds.openers.contains(first),
+         w[1] == "i" && ["need", "want"].contains(w[2]) { return true }
       guard let ask = w.indices.dropLast().first(where: { ["can", "could", "would", "will"].contains(w[$0]) && w[$0 + 1] == "you" }), ask > 0 else { return false }
       let before = w[ask - 1]
       return before != name && !Finds.leadIns.contains(before) && (ask == 1 || Finds.leadIns.contains(w[ask - 2]))
@@ -203,7 +206,9 @@ nonisolated enum Finds {
       guard Finds.vague(lower[i]) else { return nil }
       let mine = turn(i)
       let own = mine.filter { $0 != i && Finds.content(lower[$0]).count >= 1 }
-      if let best = own.max(by: { Finds.content(lower[$0]).count < Finds.content(lower[$1]).count }) { return best }
+      // "Can you make us one": what "one" is was said before it, if the speaker said it at all.
+      let before = own.filter { $0 < i }
+      if let best = (before.isEmpty ? own : before).max(by: { Finds.content(lower[$0]).count < Finds.content(lower[$1]).count }) { return best }
       return near(i, back: 3).reversed().dropFirst().first { Finds.content(lower[$0]).count >= 2 }
     }
 
@@ -213,8 +218,11 @@ nonisolated enum Finds {
 
     /// Something the owner told themselves: a voice memo, or "remind me to…" in their own voice.
     func reminder(_ i: Int) -> Candidate? {
-      let asked = Finds.matches(lower[i], #"\b(?:remind me (?:to|about|that)|(?:need|have) to remember|don't let me forget|note to self)\b"#)
-      guard asked && (lines[i].owner || note) || note && (times[i] != nil || Finds.matches(lower[i], Finds.mustDo)) else { return nil }
+      guard !near(i, back: 6, ahead: 3).contains(where: { Finds.matches(lower[$0], Finds.device) }) else { return nil }
+      // "These go back Sunday, Jordan": talking to yourself, by name, in company or alone.
+      let toSelf = lines[i].owner && name.map { Brief.contains(lower[i], word: $0) } == true && !Finds.matches(lower[i], Finds.introduces) && (Finds.matches(lower[i], Finds.mustDo) || turn(i).contains { times[$0] != nil })
+      let asked = toSelf || Finds.matches(lower[i], #"\b(?:remind me (?:to|about|that)|(?:need|have) to remember|future me|don't let me forget|note to self|remind me (?!what|how|of|when|again|where|why|who|not|later|the|this|it)\w+|reminder to (?:self|me|myself))\b"#)
+      guard asked && (lines[i].owner || note) || note && (times[i] != nil || Finds.matches(lower[i], Finds.mustDo) && !Finds.matches(lower[i], #"\byou (?:have|need|got) to\b"#) || Finds.matches(lower[i], #"^(?:okay |um |uh )*note (?:\w+ )?(?:to )?(?:buy|get|call|bring|pay|return|cancel|send|email|text|book|ask|pick up|renew|check|order|move|take|find)\b"#)) else { return nil }
       let about = explains(i)
       guard Finds.content(lower[i]).count + (about.map { Finds.content(lower[$0]).count } ?? 0) >= 2, !Finds.matches(lower[i], Finds.dreaming) else { return nil }
       let day = time(i) ?? turn(i).lazy.compactMap { times[$0] }.first
@@ -228,8 +236,10 @@ nonisolated enum Finds {
             !Finds.matches(lower[i], Finds.refuses), !Finds.matches(lower[i], Finds.dreaming), !Finds.matches(lower[i], #"\b(?:said|told|says)\b"#) else { return nil }
       guard let time = time(i) ?? turn(i).lazy.compactMap({ times[$0] }).first ?? later(i, within: 3) else {
         // Without a day it needs a real errand and someone counting on it.
-        guard Finds.matches(lower[i], Finds.errands), Finds.content(lower[i]).count >= 2, !Finds.matches(lower[i], #"\bi can\b"#),
-              near(i, ahead: 4).dropFirst().contains(where: { !lines[$0].owner && Finds.matches(lower[$0], Finds.relies) }) else { return nil }
+        let taken = Finds.matches(lower[i], #"\bleave (?:it|that|them|this|the \w+) (?:to|with) me\b|\b(?:to|for) you\b|\b(?:is|are) mine\b"#)
+        guard taken || Finds.matches(lower[i], Finds.errands), Finds.content(lower[i]).count + (explains(i).map { Finds.content(lower[$0]).count } ?? 0) >= 2, !Finds.matches(lower[i], #"\bi can\b"#),
+              Finds.matches(lower[i], #"\b(?:to|for) you\b"#) && Finds.matches(lower[i], Finds.errands)
+                || near(i, ahead: 4).dropFirst().contains(where: { !lines[$0].owner && Finds.matches(lower[$0], Finds.relies) }) else { return nil }
         return Candidate(kind: .promised, at: i, time: nil, context: explains(i))
       }
       if Finds.vague(lower[i]) {
@@ -251,10 +261,11 @@ nonisolated enum Finds {
       guard !note, !lines[i].owner, isRequest(i), !turn(i).contains(where: toSomeoneElse), !refused(after: i), !unreal(i) else { return nil }
       let yes = accepted(after: i)
       let time = time(i) ?? turn(i).lazy.compactMap { times[$0] }.first ?? yes.flatMap { self.time($0) } ?? later(i, within: 5)
-      let byName = turn(i).contains(where: named)
+      let byName = near(i, back: 6).contains { named($0) && (lines[$0].speaker == lines[i].speaker || lines[$0].speaker == nil) }
       let two = present && Set(near(i, back: 12, ahead: 12).map { lines[$0].owner ? "" : lines[$0].speaker ?? "?" }).count == 2
       guard byName || yes != nil || (two && ownerNear(i)) else { return nil }
-      let firm = yes.map { Finds.matches(lower[$0], Finds.agreesFirmly) } == true && (turn(i) .map { $0 } + (yes.map { [$0] } ?? [])).contains { Finds.matches(lower[$0], Finds.errands) }
+      let anyone = byName ? near(i, ahead: 4).dropFirst().first { lines[$0].speaker != lines[i].speaker && Finds.matches(lower[$0], Finds.agrees) } : nil
+      let firm = (yes.map { Finds.matches(lower[$0], Finds.agreesFirmly) } == true || anyone != nil) && Set(turn(i).flatMap { Finds.content(lower[$0]) }).count >= 2 && (turn(i) .map { $0 } + (yes.map { [$0] } ?? [])).contains { Finds.matches(lower[$0], Finds.errands) }
       guard time != nil || firm else { return nil }
       return Candidate(kind: .asked, at: i, time: time, context: explains(i), answers: Set(turn(i).map { lines[$0].id } + (yes.map { [lines[$0].id] } ?? [])))
     }
@@ -274,16 +285,25 @@ nonisolated enum Finds {
 
     /// Talk that only sounds like a plan: examples, quotes, other people's business, the past.
     func unreal(_ i: Int) -> Bool {
-      Finds.matches(said(i), Finds.supposing) || Finds.question(lower[i]) || Finds.aboutOthers(lower[i])
+      Finds.matches(said(i), Finds.supposing) || near(i, back: 4).contains { Finds.matches(lower[$0], Finds.quoting) }
+        || near(i, back: 4, ahead: 1).contains { Finds.matches(lower[$0], Finds.newsreader) }
+        || !lines[i].owner && Finds.matches(lower[i], #"\bi(?:'ve got to| have to| need to| gotta|'d(?! need| like| want)| was)\b"#)
+        || Finds.question(lower[i]) || Finds.aboutOthers(lower[i])
         || Finds.matches(lower[i], #"\b(?:was|were) (?:due|supposed)\b|\b(?:he|she|they) (?:\w+ )?(?:said|told|asked|says)\b|\b(?:i'm|i was|he's|he was|she's|she was|they're|they were) like\b|\bquote\b|\b(?:years?|months?) ago\b"#)
+    }
+
+    /// Somebody else's obligation, or a bare "three days" that answers no question about when.
+    func retold(_ i: Int) -> Bool {
+      near(i, back: 5, ahead: 5).contains { Finds.matches(lower[$0], Finds.notMine) }
+        || Finds.content(lower[i]).count == 0 && Finds.words(lower[i]).count < 4 && !near(i, back: 4).contains { Finds.matches(lower[$0], #"^when\b|\bwhen(?:'s| is)? (?:it|that)?\b"#) }
     }
 
     /// A day that binds the owner: a limit or an occasion, said to a room or a person they are.
     func deadline(_ i: Int) -> Candidate? {
-      guard !note, let time = time(i), !unreal(i), !Finds.matches(lower[i], Finds.available), !Finds.matches(lower[i], Finds.arrives), !turn(i).contains(where: toSomeoneElse), !refused(after: i) else { return nil }
+      guard !note, let time = time(i), !unreal(i), !retold(i), !Finds.matches(lower[i], Finds.available), !Finds.matches(lower[i], Finds.arrives), !turn(i).contains(where: toSomeoneElse), !refused(after: i) else { return nil }
       let around = said(i)
       let limit = Finds.matches(lower[i], Finds.limits) || Finds.matches(around, Finds.duty) || Finds.matches(around, Finds.consequence)
-      let occasion = Finds.matches(around, Finds.exams) || Finds.matches(lower[i], #"\byour (?:\w+ ){0,3}\w+(?:'s| is| starts| are)\b"#)
+      let occasion = Finds.matches(around, Finds.exams) || Finds.matches(lower[i], #"\byour (?:\w+ ){0,3}\w+(?:'s| is| starts| are| opens| closes| ends| begins| expires)\b"#)
       guard limit || occasion, !Finds.matches(around, Finds.optional) else { return nil }
       func find(_ sure: Bool = true, kind: Find.Kind = .date) -> Candidate {
         Candidate(kind: kind, at: i, time: time, context: explains(i), sure: sure, answers: Set(turn(i).map { lines[$0].id }))
@@ -300,7 +320,7 @@ nonisolated enum Finds {
 
     /// Something happening on a day with the owner part of it.
     func event(_ i: Int) -> Candidate? {
-      guard !note, !lecture, let time = time(i), !unreal(i), !Finds.matches(lower[i], Finds.available), !Finds.matches(said(i), Finds.optional) else { return nil }
+      guard !note, !lecture, let time = time(i), !unreal(i), !retold(i), !Finds.matches(lower[i], Finds.available), !Finds.matches(said(i), Finds.optional) else { return nil }
       // A booking read back, or "come by Friday", that the owner says yes to.
       if !lines[i].owner, Finds.matches(lower[i], Finds.booked), accepted(after: i) != nil || near(i, ahead: 3).dropFirst().contains(where: { lines[$0].owner && times[$0]?.phrase == time.phrase }) {
         return Candidate(kind: .date, at: i, time: time, context: explains(i), answers: Set(turn(i).map { lines[$0].id }))
@@ -338,7 +358,7 @@ nonisolated enum Finds {
   static let broadcastCue = #"\b(?:stay tuned|subscribe|this episode|our sponsors?|sponsored by|brought to you by|tickets (?:go |are )?on sale|live show|gates open|welcome back to|previously on|after the break|right back after|our listeners|link in the (?:bio|description)|season tickets|call now|terms apply|back to you|operators are|offer ends|don't go anywhere|in this (?:tutorial|video)|hey guys|post ?game)\b"#
   static let leadIns: Set<String> = ["and", "so", "oh", "hey", "okay", "ok", "um", "uh", "also", "but", "yeah", "please", "well", "then", "like", "now", "wait", "sorry", "hi", "actually", "or", "just", "because", "if", "maybe", "anyway", "yo", "dude", "bro", "man", "today", "tomorrow", "tonight", "later", "that", "it", "is", "what", "how", "when", "where", "why", "there", "right", "didn't", "they", "thing", "one"]
 
-  static let asks = #"\b(?:can|could|would|will) (?:you|u|one of you|someone|somebody)\b|\bi(?:'d| still)? need (?:you|your|the|it|that|those|them)\b|\bneed (?:it|that|them) (?:back|in|by)\b|\bif (?:i could get|you could|you can|you'd)\b|\b(?:send|get|bring|give|drop|email|text) (?:me|it to me|them to me|it back)\b|\bdon't forget to\b|\bmake sure (?:you|to)\b|\bbe sure to\b|\byou're on (?:the|for)\b|\bplease \w+|\bi need (?:someone|somebody|anyone) to\b|\bi'd like (?:from )?you\b|\bhave (?:it|them|that) (?:done|ready|in)\b|\bcome (?:get|grab|pick) \w+|\bstick yours\b"#
+  static let asks = #"\b(?:can|could|would|will) (?:you|u|one of you|someone|somebody)\b|\bi(?:'d| still)? need (?:you|your|the|it|that|those|them)\b|\bneed (?:it|that|them) (?:back|in|by)\b|\bif (?:i could get|you could|you can|you'd)\b|\b(?:send|get|bring|give|drop|email|text) (?:me|it to me|them to me|it back)\b|\bdon't forget to\b|\bmake sure (?:you|to)\b|\bbe sure to\b|\byou're on (?:the|for)\b|\bplease \w+|\bi need (?:someone|somebody|anyone) to\b|\bi'd like (?:from )?you\b|\bi want (?:it|them|that|those|you to)\b|\bwithout (?:sending|giving|telling|emailing) me\b|\bhave (?:it|them|that) (?:done|ready|in)\b|\bcome (?:get|grab|pick) \w+|\bstick yours\b"#
   /// Questions about someone's time, and a booking read back to them.
   static let available = #"\b(?:are|is) (?:you|u) (?:\w+ )?(?:busy|free|around|doing anything|working|available)\b|\b(?:you|u) (?:\w+ ){0,4}(?:busy|free|around|available)\b|\bwhat (?:does|do|are|is) your? \w+"#
   /// Something turning up by a day: news, not a limit on anyone.
@@ -349,15 +369,15 @@ nonisolated enum Finds {
   /// Requests that are over before the sentence is, and questions that only look like requests.
   static let smallTalk = #"\b(?:can|could|would|will) you (?:please |just )?(?:pass|hand|hold|hear|see|believe|imagine|stop|move|scoot|wait|shut|turn|repeat|say|tell|even|not|guess|smell|feel|taste|watch my|hang on|slow|speak|read|visit|name)\b"#
   static let errands = #"\b(?:order|buy|get|grab|send|email|e-mail|text|call|book|sign|submit|print|return|pay|cover|take|bring|finish|write|pick up|drop|drop off|fill|make|design|fix|schedule|reserve|register|apply|update|share|forward|cut|close|open|lend|mail|ask|talk to|go to|file|clean|look up|find)\b"#
-  static let agrees = #"^(?:um |uh |oh |and |no )*(?:yeah|yes|yep|yup|sure|ok|okay|alright|fine|absolutely|of course|no problem|definitely|totally|got it|will do|noon|mm hm)\b|\bi can\b|\bi'll\b|\bi will\b|\bi got it\b|\bgot it\b|\bon it\b|\bwill do\b|\bno problem\b|\bsend it (?:to me|over)\b"#
-  static let agreesFirmly = #"\bi can (?:do|get|take|cover|bring|order|send|go)\b|\bi'll\b|\bi will\b|\bi got it\b|\bgot it\b|\bon it\b|\bwill do\b|\bno problem\b|\byes\b|\bof course\b"#
+  static let agrees = #"^(?:um |uh |oh |and |no |oof |ugh |then |well )*(?:yeah|yes|yep|yup|sure|ok|okay|alright|fine|absolutely|of course|no problem|definitely|totally|got it|will do|noon|mm hm)\b|\bi can\b|\bi'll\b|\bi will\b|\bi got it\b|\bgot it\b|\bon it\b|\bwill do\b|\bno problem\b|\bsend it (?:to me|over)\b"#
+  static let agreesFirmly = #"^(?:yeah |yes |sure |okay )*i can$|\bi can (?:do|get|take|cover|bring|order|send|go)\b|\bi'll\b|\bi will\b|\bi got it\b|\bgot it\b|\bon it\b|\bwill do\b|\bno problem\b|\byes\b|\bof course\b"#
   static let refuses = #"\b(?:i can't|i cannot|i won't|i'm not (?:going|gonna)|no way|absolutely not|i don't think i can|i'll pass|i would never|count me out|no thanks|i'm out|i'm good)\b|^(?:nah|nope)\b"#
   static let acknowledges = #"^(?:um |uh |oh )?(?:ok|okay|yeah|yes|yep|sure|alright|got it|will do|noted|both of us)\b|\bokay$|\bgot it\b"#
   /// Someone counting on a promise.
-  static let relies = #"\b(?:thank you|thanks|perfect|you're the best|appreciate|lifesaver|great|awesome|good)\b|^(?:ok|okay)\b|\b(?:writing|putting) (?:it|that|you) down\b"#
-  static let takesBack = #"\b(?:never ?mind|forget (?:it|that|about (?:it|that)|\w+day)|scratch that|it's (?:off|cancel+ed)|(?:is|was|got|been|they|he|she) cancel+ed|don't worry about it|just kidding|i'm kidding|i'm joking|we're not (?:meeting|going|doing it)|no longer|not happening|called it off|don't bother (?:now|with it))\b"#
+  static let relies = #"\b(?:thank you|thanks|perfect|you're the best|appreciate|lifesaver|great|awesome|good|you're (?:a|an|the) \w+|love you|owe you)\b|^(?:ok|okay)\b|\b(?:writing|putting) (?:it|that|you) down\b"#
+  static let takesBack = #"\b(?:never ?mind|already (?:sent|did|done|turned|handed|paid|gave|submitted|finished|booked|bought|got)|forget (?:it|that|about (?:it|that)|\w+day)|scratch that|it's (?:off|cancel+ed)|(?:is|was|got|been|they|he|she) cancel+ed|don't worry about it|just kidding|i'm kidding|i'm joking|we're not (?:meeting|going|doing it)|no longer|not happening|called it off|don't bother (?:now|with it))\b"#
   static let corrects = #"^(?:oh |um |uh )?(?:no |wait |actually|sorry|i mean|i meant|scratch that|make (?:it|that)|(?:they|we|it) (?:got )?moved)"#
-  static let commits = #"\bi(?:'ll| will|'m gonna|'m going to| gotta| have to| need to| can| am going to| should probably| promise)\b|\blet me (?:send|email|call|text|ask|check with|get back)\b"#
+  static let commits = #"\bi(?:'ll| will|'m gonna|'m going to| gotta| have to| need to| can| am going to| should probably| promise)\b|\blet me (?:send|email|call|text|ask|check with|get back)\b|\bleave (?:it|that|them|this|the \w+) (?:to|with) me\b|\bi(?:'ve)? got it covered\b|\byou'll have (?:it|them)\b|\b(?:is|are) mine\b"#
   /// Over in a moment, or not a commitment at all.
   static let passing = #"\b(?:in a (?:sec|second|minute|bit|moment)|real quick|right now|right back|be (?:right )?there|on my way|get a (?:water|drink|coffee|snack)|i can (?:see|hear|tell|imagine|feel)|i'll (?:see|think|never|always|be honest|admit|say|bet|pass|live|probably|try)|i was gonna|sometime|someday|one of these days|at some point|eventually)\b"#
   static let dreaming = #"\b(?:if i|maybe|might|wish|i was gonna|used to|hypothetically)\b"#
@@ -365,11 +385,19 @@ nonisolated enum Finds {
   static let limits = "\\b(?:by|before|until|till|no later than) (?:the )?(?:(?:end of (?:the )?day|end of|close of|midnight|noon|this|next|lab|class|lunch|\\w+) (?:on )?)?(?:\(Brief.weekdays.joined(separator: "|"))|tomorrow|tonight|then|that)\\b"
   static let duty = #"\b(?:due|deadline|submit|hand (?:it |them |this |that |your )?(?:\w+ )?in|turn (?:it |them |this |that |your )?(?:\w+ )?in|sign(?:ing)? ?-?up|application|upload(?:ed)?|register|renew(?:ed|al)?|expires?|closes|shuts|dropbox|no later than|last day|r\.?s\.?v\.?p|payment is|rent is|goes? back|back by|bring (?:it|them|that|the \w+|your \w+) back|pick (?:it|them|that) up|midnight|11:59|eleven fifty ?-?nine|(?:has|have|need|needs) to be|i need|i'd need|get (?:it|them) to me|send (?:it|me|them)|miss it)\b"#
   static let consequence = #"\bor (?:you|i|they|it|she|he|we|else|don't)\b|\botherwise\b|\bif you (?:don't|miss|forget|'re late|are late)\b|\bif you're (?:late|not)\b|\bno excuses\b|\bor you're\b|\bso bring\b"#
-  static let exams = #"\b(?:midterms?|finals?|exams?|quiz(?:zes)?|orals?|auditions?|presentations?|clinicals?|try ?outs?|orientation)\b"#
+  static let exams = #"\b(?:midterms?|finals?|exams?|quiz(?:zes)?|orals?|auditions?|presentations?|clinicals?|try ?outs?|orientation|field trips?|visits?)\b"#
   static let addressed = #"\b(?:you|you're|your|yours|you'll|we|we're|our|us|whoever|everyone|everybody|anyone|anything of yours|none of you|bring|send|email|i'd need|i need|i'll need|has to|have to|must|hand it|turn it|i do not accept)\b"#
   static let school = #"\b(?:homework|midterm|exam|exams|quiz|syllabus|lecture|chapters?|slides?|textbook|assignment|essay|semester|professor|lab|office hours|section|class|students?|project|paper|portal|clinical|studio|auditions?|the board|reports?|worksheet|reading|rehearsal|module|shift|payroll|schedule)\b"#
   /// Teaching examples, stories and conditions, not plans.
-  static let supposing = #"\b(?:imagine|let's say|suppose|for example|say (?:the|you|your)|who (?:say|says|want|wants)|back when|when i (?:started|was)|if i ever|hypothetically|would have|worked example|pretend)\b"#
+  static let supposing = #"\b(?:imagine|let's say|suppose|for example|say (?:the|you|your)|who (?:say|says|want|wants)|back when|when i (?:started|was)|if i ever|hypothetically|would have|worked example|pretend|what would you|if (?:she|he|they) asks?|(?:i|you|he|she|they|we)'d have to|if i (?:had|won|were))\b"#
+  /// Words that were read, played or acted, not said to anyone here.
+  static let quoting = #"\b(?:it says (?:hey|hi|you|i|we|please)|says hey|said quote|voicemail|read (?:it|this|that) (?:to me|out|aloud)|listen to this|(?:she|he|they) (?:sent|texted|wrote)|forwarded it|from the top|the (?:email|text|sign|letter|script) (?:says|said)|in character)\b"#
+  /// "Hers", "my sister's team": somebody else's obligation, retold.
+  static let notMine = #"^(?:obviously |it's |no |that's )?(?:hers|his|theirs)$|\b(?:it's|that's) (?:hers|his|theirs|for (?:her|him|them)|my \w+'s)\b|\bmy (?:sister|brother|mom|dad|roommate|cousin|friend)'s (?:team|class|section|job|group)\b"#
+  static let newsreader = #"\b(?:tonight's forecast|forecast|residents|traffic on|in local news|breaking news|passengers|attention (?:shoppers|passengers))\b"#
+  static let device = #"\b(?:hey (?:siri|google|alexa|speaker)|alexa|siri|set (?:a|an|the) timer|when it goes off|timer)\b"#
+  static let introduces = #"\b(?:this is|i'm|it's|name is|name's)\b"#
+  static let openers: Set<String> = ["i", "all", "guys", "everyone", "everybody", "listen", "look", "next", "first", "still", "only", "really", "thanks", "alright", "yes", "no", "perfect", "great"]
   static let optional = #"\b(?:optional|if anyone's (?:curious|interested)|if you're (?:curious|bored|around)|no pressure)\b"#
   static let clock = #"\b(?:at|around|from|by|till|until) (?:about |like )?(?:\d{1,2}(?::\d\d)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|noon|midnight)\b|\b\d{1,2}(?::\d\d)? ?(?:am|pm|a\.m\.|p\.m\.)|\b(?:o'clock|noon)\b"#
   static let occasions = #"\b(?:appointment|interview|signing|meeting|flight|train|game|show|gig|concert|party|dinner|lunch|brunch|shift|practice|rehearsal|viewing|wedding|birthday|trip|dentist|doctor|check-?up|ceremony|graduation|recital|move in|moving|leaving|leave|pick(?:ing)? (?:me|you|him|her|us|them) up)\b"#
@@ -380,6 +408,7 @@ nonisolated enum Finds {
 
   /// "My brother's dog", "she has", "their": someone else's plans.
   static func aboutOthers(_ lower: String) -> Bool {
+    matches(lower, #"\b(?:my|the|her|his) other (?:section|class|group|team)\b|\bnot you\b|\byou (?:do not|don't|guys don't)(?: so| relax|$)"#) ||
     matches(lower, #"\b(?:my|his|her|their|your) (?:\w+ )?(?:brother|sister|mom|mother|dad|father|cousin|roommate|friend|partner|uncle|aunt|boss|neighbor|girlfriend|boyfriend|wife|husband|son|daughter|kid)(?:'s| has| is| was| wants| said| told| asked)\b"#)
       || (matches(lower, #"\b(?:he|she|they)(?:'s|'re|'ll| is| has| have| are| was| were| will)\b"#) && !matches(lower, #"\b(?:you|your|we|whoever|us|due)\b"#))
   }
@@ -404,7 +433,8 @@ nonisolated enum Finds {
   /// A day ahead said in a line. Without a recording date the spoken day is kept and not resolved:
   /// guessing from the day a file was imported puts things on the wrong day.
   static func time(in lower: String, captured: Date?, calendar: Calendar) -> Time? {
-    var text = lower.replacingOccurrences(of: #"\bnot (?:until )?(?:next week|this week|today|tomorrow|(?:this |next )?\w+day)\b"#, with: " ", options: .regularExpression)
+    var text = lower.replacingOccurrences(of: #"\bnot tomorrow,? (?:but )?the day after\b"#, with: "the day after tomorrow", options: .regularExpression)
+    text = text.replacingOccurrences(of: #"\bnot (?:until )?(?:next week|this week|today|tomorrow|(?:this |next )?\w+day)\b"#, with: " ", options: .regularExpression)
     text = text.replacingOccurrences(of: #"\b(?:last|since|every|on|each) (?:\w+days\b|(?<=last |since |every |each )\w+day\b)"#, with: " ", options: .regularExpression)
     if let fix = text.range(of: #"\b(?:no sorry|no wait|wait no|sorry|i mean|make that)\b"#, options: [.regularExpression, .backwards]) {
       let rest = String(text[fix.upperBound...])
@@ -427,6 +457,10 @@ nonisolated enum Finds {
     }
     let plain = text.replacingOccurrences(of: "day after tomorrow", with: " ")
     if plain != text, Brief.contains(plain, word: "tomorrow") { text = plain }
+    if let m = text.range(of: "^(?:um |like |it's |in )*(?:\(count)) days\\b", options: .regularExpression), text.split(separator: " ").count <= 5,
+       captured != nil, let n = text[m].split(separator: " ").dropLast().last.flatMap({ numbers[String($0)] ?? Int($0) }), n > 1 {
+      return made(add(n), "in \(n) days")
+    }
     if text.contains("day after tomorrow") { return made(add(2), "the day after tomorrow") }
     // With several days in a line, the one set as a limit is the one that matters: "it's due
     // Wednesday, so if I could get your notes by Tuesday". Otherwise a named day outlasts "tonight".
@@ -546,4 +580,18 @@ nonisolated extension Finds {
 nonisolated extension Entry {
   /// Dismissals are kept as moments in the recording, so they survive a new transcript.
   func dismissed(_ f: Find) -> Bool { (dismissedFinds ?? []).contains { abs($0 - f.offset) < 45 } }
+}
+
+nonisolated extension Finds {
+  /// Lines that could be worth showing but that the rules won't vouch for. Only a language model
+  /// the owner allows may promote one of these.
+  static func possible(_ lines: [Line], ownerName: String?) -> [String] {
+    let room = Room(lines.filter { $0.clear && $0.text.count >= 3 }, captured: .now, ownerName: ownerName, calendar: .current)
+    guard !room.broadcast, room.present || room.note || room.lecture else { return [] }
+    return room.lines.indices.filter { i in
+      guard !question(room.lower[i]) || room.isRequest(i), !matches(room.lower[i], passing) else { return false }
+      if room.lines[i].owner { return matches(room.lower[i], commits) && (room.time(i) != nil || matches(room.lower[i], errands)) || matches(room.lower[i], mustDo) && content(room.lower[i]).count >= 2 }
+      return room.isRequest(i) && content(room.said(i)).count >= 2 || room.time(i) != nil && matches(room.said(i), addressed)
+    }.map { room.lines[$0].id }
+  }
 }
