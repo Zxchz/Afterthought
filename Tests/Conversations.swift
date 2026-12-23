@@ -95,15 +95,7 @@ import Foundation
     try check(Review.title("Memo. Remind me to email Mr. Patel about the letter tomorrow.")
       == "Email Mr. Patel about the letter tomorrow")
     try check(Review.title("Memo, don't remind me to call Dr. Lee.").isEmpty)
-    // One request split across recognizer segments produces one suggestion.
-    let parts = spans([
-      (30, "Memo.", "You"), (31, "Remind me to email Mr.", "You"), (33, "Patel about my letter tomorrow.", "You"),
-    ], in: "rec")
-    let found = Review.suggestions(parts, prior: [], source: "rec")
-    try check(found.count == 1, "\(found.map(\.text))")
-    try check(found.first?.text == "Email Mr. Patel about my letter tomorrow", found.first?.text ?? "")
-    try check(found.first?.state == .review)
-    print("Request titles with abbreviations and split-segment dedupe passed")
+    print("Request titles with abbreviations passed")
   }
 
   static func storage() throws {

@@ -124,6 +124,8 @@ struct Primary: ButtonStyle {
     configuration.label
       .font(Typeface.headline)
       .foregroundStyle(Palette.canvas)
+      .multilineTextAlignment(.center)
+      .padding(.horizontal, 20)
       .frame(maxWidth: .infinity, minHeight: 52)
       .background(Palette.ink, in: Capsule())
       .scaleEffect(configuration.isPressed && enabled && !reduce ? 0.98 : 1)
@@ -142,6 +144,7 @@ struct Secondary: ButtonStyle {
     configuration.label
       .font(compact ? Typeface.callout.weight(.medium) : Typeface.headline)
       .foregroundStyle(Palette.ink)
+      .multilineTextAlignment(.center)
       .padding(.horizontal, compact ? 14 : 20)
       .frame(maxWidth: compact ? nil : .infinity, minHeight: compact ? 44 : 52)
       .background(configuration.isPressed ? Palette.fill : Palette.raised, in: Capsule())

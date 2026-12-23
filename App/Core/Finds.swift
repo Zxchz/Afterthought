@@ -249,6 +249,9 @@ nonisolated enum Finds {
     /// The nearby line that says what this one is about, when it doesn't say so itself.
     func explains(_ i: Int) -> Int? {
       guard Finds.vague(lower[i]) else { return nil }
+      // "Can you make us one", after "I need a flyer".
+      if Finds.matches(lower[i], #"\b(?:one|some)\b"#),
+         let need = near(i, back: 8).reversed().dropFirst().first(where: { Finds.matches(lower[$0], #"\b(?:need|want|looking for|out of|have to get)\b.* (?:a|an|some|another|more) \w+"#) && !Finds.content(lower[$0]).isEmpty }) { return need }
       let mine = turn(i)
       let own = mine.filter { $0 != i && Finds.content(lower[$0]).count >= 1 }
       // "Can you make us one": what "one" is was said before it, if the speaker said it at all.
@@ -633,6 +636,11 @@ nonisolated extension Shelf {
 }
 
 nonisolated extension Finds {
+  /// Once one find has been shown on a day, only that one may appear until the next.
+  static func paced(_ finds: [Find], today: Set<String>) -> [Find] {
+    today.isEmpty ? finds : finds.filter { today.contains($0.id) }
+  }
+
   /// Drops what was dismissed, has passed or was said too long ago, and anything another recording
   /// already said. Soonest known day first; things without a known day last.
   static func current(_ found: [(recording: Entry, finds: [Find])], now: Date, calendar: Calendar = .current) -> [Find] {

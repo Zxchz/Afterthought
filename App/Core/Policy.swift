@@ -59,66 +59,6 @@ nonisolated enum Parse {
   }
 }
 
-/// The context known about one candidate at evaluation time.
-nonisolated struct Candidate: Sendable {
-  var intent: Intent
-  var source: RuleSource
-  var spokenAt: Date?
-  var ownerVoice: Bool
-  var otherSpeakers: Bool
-  var transcriptComplete: Bool
-}
-
-nonisolated enum Decision: Equatable, Sendable {
-  case automatic
-  case preview(String)
-  case review(String)
-}
-
-nonisolated enum RulePolicy {
-  /// Deterministic gate for hands-free execution. Anything uncertain becomes a review.
-  static func evaluate(
-    _ c: Candidate, rule: Rule, todayRuns: Int, now: Date = Date(), destinationReady: Bool
-  ) -> Decision {
-    guard rule.enabled else { return .review("Rule paused") }
-    guard rule.target == c.intent.target else { return .review("Different destination") }
-    guard rule.sources.contains(c.source) else { return .review("Not enabled for this source") }
-    if c.source == .imported {
-      // A Files export cannot prove which device recorded it or when.
-      return rule.mode == .review ? .review("Imported recording") : .preview("Imported recording")
-    }
-    var reasons = [String]()
-    if c.source == .recordedHere {
-      if rule.ownerVoiceOnly && !c.ownerVoice { reasons.append("Your voice wasn’t confirmed") }
-      if c.otherSpeakers { reasons.append("Another speaker overlapped") }
-      if !c.transcriptComplete { reasons.append("Transcript incomplete") }
-      if let t = c.spokenAt {
-        let age = now.timeIntervalSince(t)
-        if age < -60 {
-          reasons.append("Recording time is in the future")
-        } else if age > Double(max(0, rule.maxAgeMinutes)) * 60 {
-          reasons.append("Older than \(rule.maxAgeMinutes) minutes")
-        }
-      } else {
-        reasons.append("Unknown recording time")
-      }
-    }
-    if todayRuns >= min(5, rule.dailyCap) { reasons.append("Daily limit reached") }
-    if !destinationReady { reasons.append("\(rule.target.label) isn’t connected") }
-    if let r = reasons.first { return rule.mode == .preview ? .preview(r) : .review(r) }
-    // Recorder provenance, replay resistance and the handoff's shadow-mode release
-    // gate are not implemented. Voice matching alone must never open this path.
-    if c.source == .recordedHere && rule.mode == .automatic {
-      return .preview("Recorded automation is not yet validated")
-    }
-    switch rule.mode {
-    case .automatic: return .automatic
-    case .preview: return .preview("Preview mode")
-    case .review: return .review("Rule asks first")
-    }
-  }
-}
-
 nonisolated enum Extract {
   /// Cheap, model-free memory candidates from explicit first-person statements.
   /// `spoken` is true for recording transcripts. Speech is full of quotation, sarcasm, hypotheticals

@@ -558,44 +558,4 @@ nonisolated enum Review {
     }
     return ""
   }
-  static func suggestions(_ parts: [Entry], prior: [Entry], source: String)
-    -> [Entry]
-  {
-    let context = prior + parts
-    var result = [Entry]()
-    var anchors = Set<String>()
-    for i in prior.count..<context.count {
-      let s = context[i]
-      // Unclear speech, such as a video playing nearby, never proposes a task.
-      guard Clarity.isClear(s) else { continue }
-      let joined = i > 0 ? context[i - 1].text + " " + s.text : s.text
-      guard
-        Entry.cue(s.text)
-          || (i > 0 && !Entry.cue(context[i - 1].text)
-            && Entry.cue(joined))
-      else { continue }
-      let quote = context[max(0, i - 2)...min(i + 2, context.count - 1)].map(\.text).joined(
-        separator: " ")
-      let mark = s.text.localizedCaseInsensitiveContains("bookmark this")
-      let proposed = mark ? quote : title(quote)
-      // One spoken request may place the invocation and destination in separate ASR segments.
-      if let last = result.last, s.offset - last.offset < 6,
-        last.evidence == quote || last.text == proposed || proposed.isEmpty
-          || proposed.lowercased().hasPrefix(last.text.lowercased()) || last.text.lowercased().hasPrefix(proposed.lowercased())
-      {
-        // The same request split across recognizer segments. Keep the more complete title.
-        if proposed.count > last.text.count { result[result.count - 1].text = proposed }
-        continue
-      }
-      // A cue with no request behind it ("a big to-do about", "she said add milk") is not a task.
-      guard mark || !proposed.isEmpty else { continue }
-      guard anchors.insert(s.id).inserted else { continue }
-      var e = Entry(
-        kind: mark ? .bookmark : .task, text: proposed, source: source, offset: s.offset,
-        state: mark ? .ready : .review, evidence: quote, anchor: s.id)
-      e.speaker = s.speaker
-      result.append(e)
-    }
-    return result
-  }
 }

@@ -173,7 +173,7 @@ struct SettingRow: View {
     LabeledContent {
       HStack(spacing: 6) {
         if warning { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.caution).accessibilityLabel("Needs attention") }
-        if let value { Text(value).lineLimit(size.isAccessibilitySize ? 3 : 1).multilineTextAlignment(.trailing) }
+        if let value { Text(value).lineLimit(size.isAccessibilitySize ? 3 : 1).multilineTextAlignment(size.isAccessibilitySize ? .leading : .trailing) }
       }
     } label: {
       Label(title, systemImage: symbol).labelStyle(SettingLabel())
@@ -315,7 +315,7 @@ struct IntelligenceView: View {
         Section {
           Toggle("Summarize on this iPhone", isOn: Binding(get: { !summariesOff }, set: { summariesOff = !$0 }))
         } footer: {
-          Text("Uses Apple Intelligence, when available, for titles, summaries and memory suggestions.")
+          Text("Uses Apple Intelligence, when available, for titles and summaries.")
         }
       }
       if config.kind.leavesDevice {

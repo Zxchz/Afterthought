@@ -1,13 +1,6 @@
 import Foundation
 import NaturalLanguage
 
-nonisolated struct PersonQuestion: Identifiable, Sendable, Hashable {
-  var name: String
-  var role: String?
-  var evidence: [Entry]
-  var id: String { InboxFile.fingerprint(PeopleIndex.key(name)) }
-}
-
 nonisolated enum PeopleIndex {
   static func key(_ text: String) -> String {
     text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US"))
@@ -28,7 +21,7 @@ nonisolated enum PeopleIndex {
     "then", "also", "listen", "look", "see", "true", "exactly", "totally", "definitely", "perfect", "fine",
     "hmm", "huh", "ugh", "yay", "congrats", "congratulations", "cheers", "welcome", "excuse", "pardon",
   ]
-  /// Assistants, devices and services people talk to or about. Never asked about as people.
+  /// Assistants, devices and services people talk to or about. Never taken for people.
   static let products: Set<String> = [
     "claude", "chatgpt", "chat gpt", "gpt", "openai", "anthropic", "alexa", "siri", "gemini", "bard", "copilot",
     "cortana", "bixby", "google", "hey google", "ok google", "memo", "afterthought", "plaud", "notepin", "tiktok",
@@ -37,7 +30,6 @@ nonisolated enum PeopleIndex {
     "perplexity", "grok", "llama", "deepseek", "mistral", "midjourney", "tick tick", "ticktick",
   ]
 
-  /// Whether a tagged name is plausibly a person: not filler, not a product, not the owner or wake word.
   /// Capitalised words after the first that could be names, such as "Marcus" in
   /// "What did Marcus tell me?". Weekdays, months and filler are skipped.
   static func namesIn(_ question: String) -> [String] {
@@ -53,61 +45,13 @@ nonisolated enum PeopleIndex {
     return out
   }
 
-  static func plausibleName(_ name: String, excluding: Set<String> = []) -> Bool {
+  /// Whether a tagged name is plausibly a person: not filler and not a product.
+  static func plausibleName(_ name: String) -> Bool {
     let k = key(name)
     let words = k.split(separator: " ").map(String.init)
-    guard !words.isEmpty, !products.contains(k), !excluding.contains(where: { key($0) == k }) else { return false }
+    guard !words.isEmpty, !products.contains(k) else { return false }
     if words.contains(where: { notNames.contains($0) || products.contains($0) }) { return false }
     return true
-  }
-
-  static func questions(_ spans: [Entry], excluding: Set<String> = []) -> [PersonQuestion] {
-    guard let titled = try? NSRegularExpression(pattern: #"\b(?i:Mr|Mrs|Ms|Miss|Dr|Professor|Coach)\.?\s+[\p{Lu}][\p{L}’'-]{1,40}\b"#) else { return [] }
-    var groups = [String: PersonQuestion]()
-    let tagger = NLTagger(tagSchemes: [.nameType])
-    for line in spans where line.kind == .span && line.source != nil && Clarity.isClear(line) {
-      if Task.isCancelled { return [] }
-      let text = line.text
-      var names = Set<String>()
-      for match in titled.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
-        guard let range = Range(match.range, in: text) else { continue }
-        names.insert(String(text[range]))
-      }
-      tagger.string = text
-      tagger.enumerateTags(in: text.startIndex..<text.endIndex, unit: .word, scheme: .nameType,
-                           options: [.joinNames, .omitWhitespace, .omitPunctuation]) { tag, range in
-        let candidate = String(text[range])
-        if tag == .personalName, candidate.count >= 3, candidate.count <= 60,
-           !names.contains(where: { mentions(candidate, in: $0) || mentions($0, in: candidate) }) {
-          names.insert(candidate)
-        }
-        return true
-      }
-      let normalized = key(text)
-      for name in names.sorted() {
-        let k = key(name)
-        guard k.count >= 3, !Segmenter.isAnonymous(name), plausibleName(name, excluding: excluding),
-              groups[k]?.evidence.last?.id != line.id else { continue }
-        var q = groups[k] ?? PersonQuestion(name: name, evidence: [])
-        if q.evidence.count < 8 { q.evidence.append(line) }
-        let roles = ["government", "history", "math", "english", "science", "physics", "chemistry", "biology", "spanish", "computer science"]
-        if let subject = roles.first(where: { subject in
-          ["\(k) teaches \(subject)", "\(k) is my \(subject) teacher", "my \(subject) teacher \(k)", "\(k) s \(subject) class", "\(k) is our \(subject) teacher"].contains { normalized.contains($0) }
-        }) {
-          q.role = subject + " teacher"
-          if q.evidence.first?.id != line.id {
-            q.evidence.removeAll { $0.id == line.id }
-            q.evidence.insert(line, at: 0)
-          }
-        }
-        groups[k] = q
-      }
-    }
-    return groups.values.filter { $0.evidence.count >= 2 }.sorted {
-      if ($0.role != nil) != ($1.role != nil) { return $0.role != nil }
-      if $0.evidence.count != $1.evidence.count { return $0.evidence.count > $1.evidence.count }
-      return $0.name < $1.name
-    }
   }
 
   static func terms(_ text: String) -> Set<String> {

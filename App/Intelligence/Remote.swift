@@ -61,7 +61,7 @@ nonisolated struct CompatibleModel: ChatModel {
         let delta = choice["delta"] as? [String: Any] ?? [:]
         if let piece = delta["content"] as? String, !piece.isEmpty {
           text += piece
-          await onText(answer + text)
+          await onText(Prompts.spoken(answer + text))
         }
         for c in delta["tool_calls"] as? [[String: Any]] ?? [] {
           let i = c["index"] as? Int ?? 0
@@ -76,13 +76,12 @@ nonisolated struct CompatibleModel: ChatModel {
       guard finished else { throw ModelError.incomplete }
       if calls.isEmpty {
         // Reasoning models sometimes spend a turn thinking and say nothing. Ask once more, plainly.
-        if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && answer.isEmpty && !nudged && round < rounds - 1 {
+        if Prompts.spoken(text).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && answer.isEmpty && !nudged && round < rounds - 1 {
           nudged = true
           messages.append(["role": "user", "content": "Please answer my last question now, in a few plain sentences."])
           continue
         }
-        answer += text
-        return answer
+        return Prompts.spoken(answer + text)
       }
       let ordered = calls.sorted { $0.key < $1.key }.map(\.value)
       messages.append([
@@ -100,7 +99,7 @@ nonisolated struct CompatibleModel: ChatModel {
         messages.append(["role": "tool", "tool_call_id": c.id, "content": result])
       }
     }
-    return answer
+    return Prompts.spoken(answer)
   }
 }
 

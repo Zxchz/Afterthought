@@ -176,17 +176,4 @@ nonisolated enum Guards {
       return line
     }.joined(separator: "\n")
   }
-
-  /// The registry matches substrings of server names, so "hugging face" finds nothing while
-  /// "huggingface" does. Try the text as typed, then joined, then its longest word.
-  static func variants(_ q: String) -> [String] {
-    let words = q.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
-    var out = [q.trimmingCharacters(in: .whitespaces)]
-    if words.count > 1 {
-      out.append(words.joined())
-      if let longest = words.max(by: { $0.count < $1.count }), longest.count > 3 { out.append(longest) }
-    }
-    var seen = Set<String>()
-    return out.filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
-  }
 }

@@ -221,7 +221,10 @@ struct LibraryRow: View {
   }
   static func highlighted(_ text: String, _ query: String) -> AttributedString {
     var a = AttributedString(text)
-    if !query.isEmpty, let r = a.range(of: query, options: .caseInsensitive) {
+    // The phrase as typed, or each of its words when they were said apart.
+    let whole = a.range(of: query, options: .caseInsensitive) != nil
+    for part in whole ? [query] : query.split(separator: " ").map(String.init) where !part.isEmpty {
+      guard let r = a.range(of: part, options: .caseInsensitive) else { continue }
       a[r].foregroundColor = Palette.ink
       a[r].inlinePresentationIntent = .stronglyEmphasized
     }
@@ -237,6 +240,7 @@ struct LibraryRow: View {
         Text(e.kind == .recording ? store.title(of: e) : String(e.text.prefix(80)))
           .font(Typeface.body.weight(e.kind == .recording ? .medium : .regular))
           .foregroundStyle(Palette.ink).lineLimit(size.isAccessibilitySize ? 4 : 2)
+          .fixedSize(horizontal: false, vertical: true)
         if !size.isAccessibilitySize { Spacer(minLength: Space.s) }
         if let time = e.kind == .note ? e.created : e.captured {
           Text(hit == nil ? time.formatted(date: .omitted, time: .shortened) : time.dayLabel).font(Typeface.mono).foregroundStyle(Palette.tertiary)

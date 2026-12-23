@@ -17,19 +17,16 @@ import Foundation
       let url = URL(fileURLWithPath: path)
       var item = try await Audio.ingest(url, dir: root)
       let (spans, _, done) = try await Audio.scan(root.appending(path: item.evidence!), start: 0)
-      let reviews = Review.suggestions(spans, prior: [], source: item.id)
-      guard done, !spans.isEmpty, !reviews.isEmpty, reviews.allSatisfy({ $0.state == .review })
-      else { throw Issue.audio }
+      guard done, !spans.isEmpty else { throw Issue.audio }
       item.state = .ready
       try db.transaction {
         try db.save(item)
-        for var entry in spans + reviews {
+        for var entry in spans {
           entry.source = item.id
           try db.save(entry)
         }
       }
-      let matching = try Vault(root).load().filter { $0.source == item.id && $0.kind == .task }
-      print(url.pathExtension, spans.count, "segments", matching.map(\.text))
+      print(url.pathExtension, spans.count, "segments")
     }
   }
 }

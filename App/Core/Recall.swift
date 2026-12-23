@@ -16,6 +16,7 @@ nonisolated enum Recall {
     "see", "look", "sure", "way", "go", "says", "talk", "talked", "told", "heard", "hear",
     "remember", "recording", "recordings", "conversation", "please", "memo", "should", "supposed",
     "us", "guy", "guys", "person", "people", "someone", "anyone", "somebody", "anybody", "he", "she", "him", "her", "his", "hers", "not", "no", "again", "much", "many",
+    "gist", "recap", "summary", "summarize", "overview", "takeaway", "takeaways", "rundown",
   ]
 
   /// Words people use interchangeably for the same thing. A question about the midterm must
@@ -223,114 +224,10 @@ nonisolated enum Recall {
     return share >= 0.6 ? (top.key, share) : nil
   }
 
-  // MARK: Gathering
-
-  /// One recording's transcript and conversation ranges, as Recall needs them.
-  struct Source: Sendable {
-    var id: String
-    var date: Date
-    var lines: [Line]
-    /// Conversation ranges in seconds, in time order.
-    var topics: [ClosedRange<Double>] = []
-  }
-
-  /// What Memo will read from one recording.
-  struct Passage: Sendable, Hashable {
-    var recording: String
-    var range: ClosedRange<Int>
-    /// True when this is a whole conversation rather than a stretch around matches.
-    var whole: Bool
-  }
-
-  /// Chooses transcript passages for a question. `hits` are matching line ids, best first.
-  /// Matching recordings share the budget by how well they match. A conversation that holds most
-  /// of a recording's matches is read whole when it fits; otherwise Memo reads the stretches
-  /// around the matches. With a time window, recordings from that period come first, and when
-  /// nothing there matches, the period's recordings are read anyway: "What did we cover in class
-  /// today?" should not depend on the words matching.
-  /// With `broad`, recordings without matches fill the remaining places, newest first: advice
-  /// questions are answered from how conversations went, not from words that match.
-  static func gather(hits: [String], sources: [Source], window: DateInterval?, budget: Int, maxRecordings: Int = 3, broad: Bool = false) -> [Passage] {
-    guard budget > 0, !sources.isEmpty else { return [] }
-    var location = [String: (source: Int, line: Int)]()
-    for (s, source) in sources.enumerated() {
-      for (l, line) in source.lines.enumerated() { location[line.id] = (s, l) }
-    }
-    var weights = [Int: [Int: Double]]()
-    for (rank, id) in hits.enumerated() {
-      guard let at = location[id] else { continue }
-      if let window, !window.contains(sources[at.source].date) { continue }
-      weights[at.source, default: [:]][at.line, default: 0] += 1 / Double(10 + rank)
-    }
-    var order = weights.keys.sorted { weights[$0]!.values.reduce(0, +) > weights[$1]!.values.reduce(0, +) }
-    if order.isEmpty, let window {
-      // Nothing matched in the period: read the period's own recordings, newest first.
-      order = sources.indices.filter { window.contains(sources[$0].date) }.sorted { sources[$0].date > sources[$1].date }
-    }
-    if broad, order.count < maxRecordings {
-      let rest = sources.indices.filter { weights[$0] == nil }.sorted { sources[$0].date > sources[$1].date }
-      order += rest.prefix(maxRecordings - order.count)
-    }
-    order = Array(order.prefix(maxRecordings))
-    guard !order.isEmpty else { return [] }
-    let total = order.reduce(0.0) { $0 + max(weights[$1]?.values.reduce(0, +) ?? 1, 0.0001) }
-    var remaining = budget
-    var out = [Passage]()
-    for (position, s) in order.enumerated() {
-      let source = sources[s]
-      let score = weights[s]?.values.reduce(0, +) ?? 1
-      // Later recordings may use what earlier ones left over.
-      let share = position == order.count - 1 ? remaining : max(remaining / 4, Int(Double(budget) * score / total))
-      let allowance = min(remaining, share)
-      guard allowance > 80, !source.lines.isEmpty else { continue }
-      let used: Int
-      if let hitsHere = weights[s] {
-        if let range = wholeConversation(source, hits: hitsHere, allowance: allowance) {
-          out.append(Passage(recording: source.id, range: range, whole: true))
-          used = cost(source.lines, range)
-        } else {
-          let ranges = passages(source.lines, hits: hitsHere, budget: allowance)
-          out += ranges.map { Passage(recording: source.id, range: $0, whole: false) }
-          used = ranges.reduce(0) { $0 + cost(source.lines, $1) }
-        }
-      } else {
-        let rendered = source.lines.map(render)
-        let chosen = MemoRecall.recordingEvidence(rendered, budget: allowance).indices.sorted()
-        let ranges = contiguous(chosen)
-        out += ranges.map { Passage(recording: source.id, range: $0, whole: ranges.count == 1 && $0.count == source.lines.count) }
-        used = ranges.reduce(0) { $0 + cost(source.lines, $1) }
-      }
-      remaining -= used
-      if remaining <= 80 { break }
-    }
-    return out
-  }
-
-  /// The conversation holding most of the matches, as line indices, if it fits whole.
-  static func wholeConversation(_ source: Source, hits: [Int: Double], allowance: Int) -> ClosedRange<Int>? {
-    let ranges = source.topics.isEmpty ? [(source.lines.first?.offset ?? 0)...(source.lines.last?.offset ?? 0)] : source.topics
-    let total = hits.values.reduce(0, +)
-    var best: (range: ClosedRange<Int>, weight: Double)?
-    for topic in ranges {
-      let indices = source.lines.indices.filter { topic.contains(source.lines[$0].offset) }
-      guard let low = indices.first, let high = indices.last else { continue }
-      let weight = hits.filter { (low...high).contains($0.key) }.values.reduce(0, +)
-      if weight > (best?.weight ?? 0) { best = (low...high, weight) }
-    }
-    guard let best, best.weight >= total * 0.5, cost(source.lines, best.range) <= allowance else { return nil }
-    return best.range
-  }
+  // MARK: Cost
 
   static func cost(_ lines: [Line], _ range: ClosedRange<Int>) -> Int {
     range.reduce(0) { $0 + render(lines[$1]).utf8.count + 1 }
-  }
-
-  static func contiguous(_ sorted: [Int]) -> [ClosedRange<Int>] {
-    var out = [ClosedRange<Int>]()
-    for i in sorted {
-      if let last = out.last, last.upperBound + 1 == i { out[out.count - 1] = last.lowerBound...i } else { out.append(i...i) }
-    }
-    return out
   }
 
   // MARK: Semantic ranking

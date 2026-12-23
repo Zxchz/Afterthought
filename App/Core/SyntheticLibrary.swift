@@ -50,7 +50,6 @@ nonisolated struct SyntheticLibrary {
       rec.duration = r.duration
       rec.origin = "Recorded here"
       rec.speechEngine = "fixture"
-      rec.memoryScanVersion = MemoryScan.version
       ids[r.key] = rec.id
       entries.append(rec)
       for (i, l) in r.lines.enumerated() {

@@ -82,34 +82,25 @@ import Foundation
     check(vault.lexical(terms: ["\"exam\" OR x"], limit: 5).count <= 5, "quotes and operators in terms are stripped")
 
     // MARK: Passages
-    func source(_ rec: Entry, _ lines: [Entry], topics: [ClosedRange<Double>] = []) -> Recall.Source {
-      Recall.Source(id: rec.id, date: rec.captured!, lines: lines.map {
-        Recall.Line(id: $0.id, offset: $0.offset, speaker: $0.speaker, text: $0.text)
-      }, topics: topics)
+    func source(_ rec: Entry, _ lines: [Entry]) -> [Recall.Line] {
+      lines.map { Recall.Line(id: $0.id, offset: $0.offset, speaker: $0.speaker, text: $0.text) }
     }
-    let sources = [source(lecture, lectureLines), source(hangout, hangoutLines)]
-    let picked = Recall.gather(hits: hits, sources: sources, window: nil, budget: 4_500)
-    check(picked.contains { $0.recording == lecture.id }, "the lecture is read")
-    let lectureBytes = picked.filter { $0.recording == lecture.id }.reduce(0) { $0 + Recall.cost(sources[0].lines, $1.range) }
-    check(lectureBytes >= 1_800, "the lecture gets five minutes either side of the match (\(lectureBytes) bytes)")
-    let read = Set(picked.filter { $0.recording == lecture.id }.flatMap { Array($0.range) }.map { lectureLines[$0].id })
+    let lines = source(lecture, lectureLines)
+    var weights = [Int: Double]()
+    for (rank, id) in hits.enumerated() {
+      if let i = lines.firstIndex(where: { $0.id == id }) { weights[i] = 1 / Double(10 + rank) }
+    }
+    let picked = Recall.passages(lines, hits: weights, budget: 4_500)
+    let bytes = picked.reduce(0) { $0 + Recall.cost(lines, $1) }
+    check(bytes >= 1_800, "the lecture gets five minutes either side of the match (\(bytes) bytes)")
+    let read = Set(picked.flatMap { Array($0) }.map { lectureLines[$0].id })
     check(examIDs.isSubset(of: read), "every exam line, including the formula sheet exchange, is read")
-    let bytes = picked.reduce(0) { total, p in
-      let lines = p.recording == lecture.id ? sources[0].lines : sources[1].lines
-      return total + Recall.cost(lines, p.range)
-    }
     check(bytes <= 4_500, "passages stay inside the budget (\(bytes) bytes)")
-    let text = picked.first { $0.recording == lecture.id }!.range.map { Recall.render(sources[0].lines[$0]) }.joined(separator: "\n")
+    let text = picked.flatMap { Array($0) }.map { Recall.render(lines[$0]) }.joined(separator: "\n")
     check(text.contains("[25:00] Speaker 1: Okay, about the exam next Thursday. It covers chapters four through seven."), "passages carry timestamps and speakers")
-
-    // A conversation that holds the matches is read whole when it fits.
-    let topical = source(lecture, lectureLines, topics: [0...1_419, 1_420...1_700, 1_701...3_000])
-    let whole = Recall.gather(hits: hits, sources: [topical], window: nil, budget: 8_000)
-    check(whole.count == 1 && whole[0].whole, "the exam conversation is read whole")
-    check(whole[0].range == 71...85, "whole conversation covers exactly its range (\(whole[0].range))")
-    let tight = Recall.gather(hits: hits, sources: [topical], window: nil, budget: 700)
-    check(!tight.isEmpty && !tight[0].whole && Recall.cost(topical.lines, tight[0].range) <= 700, "a tight budget falls back to the densest stretch")
-    check(tight.flatMap { Array($0.range) }.contains(75), "the densest stretch keeps the exam line")
+    let tight = Recall.passages(lines, hits: weights, budget: 700)
+    check(!tight.isEmpty && tight.reduce(0) { $0 + Recall.cost(lines, $1) } <= 700, "a tight budget falls back to the densest stretch")
+    check(tight.flatMap { Array($0) }.contains(75), "the densest stretch keeps the exam line")
 
     // MARK: Time windows
     let today = Recall.window("What did we cover in class today?", now: now, calendar: calendar)!
@@ -123,16 +114,10 @@ import Foundation
     check(Recall.window("What's on my midterm?", now: now, calendar: calendar) == nil, "no period, no window")
     check(Recall.window("this morning", now: now, calendar: calendar)!.contains(lecture.captured!), "this morning covers 10 am")
 
-    // With a period, that period's recordings come first even when the words don't match.
-    let broad = Recall.gather(hits: [], sources: sources, window: today, budget: 3_000)
-    check(!broad.isEmpty && broad.allSatisfy { $0.recording == lecture.id }, "today's class is read without a word match")
-    let offPeriod = Recall.gather(hits: hits.filter { !examIDs.contains($0) }, sources: sources, window: yesterday, budget: 3_000)
-    check(offPeriod.allSatisfy { $0.recording == hangout.id }, "matches outside the period are ignored")
-
     // MARK: Who was talking
-    let main = Recall.dominant(sources[0].lines)
+    let main = Recall.dominant(source(lecture, lectureLines))
     check(main?.speaker == "Speaker 1" && (main?.share ?? 0) > 0.9, "the lecturer is the dominant speaker")
-    check(Recall.dominant(sources[1].lines) == nil, "a short back-and-forth has no dominant speaker")
+    check(Recall.dominant(source(hangout, hangoutLines)) == nil, "a short back-and-forth has no dominant speaker")
     check(Recall.stamp(3_725) == "1:02:05" && Recall.stamp(59.9) == "0:59", "timestamps format")
 
     // MARK: Advice and feedback
@@ -143,12 +128,6 @@ import Foundation
     check(Evidence.reflective("How do I come across in meetings?") && Evidence.reflective("Any feedback on how I talk to Sam?"), "feedback questions ask for judgement")
     check(!Evidence.reflective("What's due soon?") && !Evidence.reflective("What did Sam say about the trip?")
           && !Evidence.reflective("What should I study to improve for the midterm?"), "factual and date questions don't")
-    check(Recall.gather(hits: [], sources: sources, window: nil, budget: 3_000).isEmpty, "before: no match and no period read nothing")
-    let wide = Recall.gather(hits: [], sources: sources, window: nil, budget: 3_000, broad: true)
-    check(Set(wide.map(\.recording)) == Set(sources.map(\.id)), "broad reads recent recordings without a match")
-    check(wide.first?.recording == sources.max { $0.date < $1.date }?.id, "broad reads the newest first")
-    let mixed = Recall.gather(hits: hits.filter { !examIDs.contains($0) }, sources: sources, window: nil, budget: 3_000, maxRecordings: 2, broad: true)
-    check(mixed.first?.recording == hangout.id && Set(mixed.map(\.recording)).count == 2, "matches still come first")
     let judge = Prompts.memo(now: now, timeZone: calendar.timeZone, hasEvidence: true, reflective: true)
     check(judge.contains("asks for your judgement") && judge.contains("two or three specific"), "judgement questions get the reasoning instruction")
     check(!Prompts.memo(now: now, timeZone: calendar.timeZone, hasEvidence: true).contains("asks for your judgement"), "factual questions don't")

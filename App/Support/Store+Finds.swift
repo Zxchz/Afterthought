@@ -86,7 +86,9 @@ extension Store {
         let days = shown[f.id] ?? []
         return days.count < Store.shownDays || days.contains(today)
       }
-    if next != currentFinds { currentFinds = next }
+    // One a day. Dealing with it never brings up the next, so there is no queue to work through.
+    let paced = Finds.paced(next, today: Set(shown.filter { $0.value.contains(today) }.keys))
+    if paced != currentFinds { currentFinds = paced }
   }
 
   /// Called when a find is on screen. Seeing it is all the owner ever has to do.
@@ -99,6 +101,7 @@ extension Store {
     let live = Set(recordings.map(\.id))
     shown = shown.filter { live.contains(String($0.key.split(separator: "@").first ?? "")) }
     UserDefaults.standard.set(shown, forKey: Store.shownKey)
+    settleFinds(now: now)
   }
 
   /// One tap, for good. Kept with the recording, so it survives a new transcript and a backup.

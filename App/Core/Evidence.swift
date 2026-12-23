@@ -14,13 +14,6 @@ nonisolated struct Context: Hashable, Sendable {
   var focus: String? = nil
 }
 
-/// A heard item with the recording it came from.
-nonisolated struct HeardItem: Identifiable, Hashable, Sendable {
-  var item: Brief.Item
-  var recording: Entry
-  var id: String { recording.id + item.id }
-}
-
 /// An immutable copy of the library that evidence gathering reads off the main actor. Arrays are
 /// copy-on-write, so taking one costs only the indexes built here.
 nonisolated struct Shelf: Sendable {
@@ -33,7 +26,7 @@ nonisolated struct Shelf: Sendable {
   private let topicsBy: [String: [Topic]]
 
   /// `ignoring` holds recordings the owner told Memo to ignore. Their lines, topics and the
-  /// recordings themselves never reach evidence, Home or memory suggestions.
+  /// recordings themselves never reach evidence or Home.
   init(rows: [Entry], memories: [Memory], topics: [Topic], ownerName: String?, ignoring: Set<String> = []) {
     let rows = ignoring.isEmpty ? rows : rows.filter { e in
       switch e.kind {
@@ -80,30 +73,6 @@ nonisolated struct Shelf: Sendable {
     return (r.captured ?? r.created).addingTimeInterval(r.captured == nil ? 0 : t.start)
   }
 
-  func brief(of recording: Entry) -> Brief.Result? {
-    let lines = spans(of: recording.id)
-    guard !lines.isEmpty else { return nil }
-    return Brief.make(
-      lines.map { Brief.Line(id: $0.id, offset: $0.offset, speaker: $0.speaker, owner: isOwner($0.speaker), text: $0.text, clear: Clarity.isClear($0)) },
-      captured: recording.captured ?? recording.created)
-  }
-
-  /// Dates heard in recent recordings that haven't passed, soonest first.
-  func comingUp(days: Int = 21, limit: Int = 4, now: Date = .now, brief: (Entry) -> Brief.Result?) -> [HeardItem] {
-    let today = Calendar.current.startOfDay(for: now)
-    let since = now.addingTimeInterval(-Double(days) * 86_400)
-    var items = [HeardItem]()
-    var seen = Set<String>()
-    for rec in recordings where rec.state == .ready && (rec.captured ?? rec.created) >= since {
-      for item in brief(rec)?.dates ?? [] {
-        guard let date = item.date, date >= today else { continue }
-        let key = item.label.lowercased() + String(Int(date.timeIntervalSince1970 / 86_400))
-        if seen.insert(key).inserted { items.append(HeardItem(item: item, recording: rec)) }
-      }
-    }
-    return Array(items.sorted { ($0.item.date ?? .distantFuture) < ($1.item.date ?? .distantFuture) }.prefix(limit))
-  }
-
   func context(_ id: String) -> Context? {
     Evidence.context(id, memory: { id in memories.first { $0.id == id } }, topic: { id in topics.first { $0.id == id } },
                      entry: entry, spans: spans(of:), topicDate: date(of:))
@@ -111,7 +80,7 @@ nonisolated struct Shelf: Sendable {
 }
 
 /// Evidence for a question. Transcript matches become whole conversations or the stretches around
-/// them (`Recall.gather`); memories, notes and conversation summaries are fused by reciprocal rank.
+/// them; memories, notes and conversation summaries are fused by reciprocal rank.
 /// Pure and nonisolated: the app runs it off the main actor and the Memo eval runs it on the Mac.
 nonisolated enum Evidence {
   static func context(_ id: String, memory: (String) -> Memory?, topic: (String) -> Topic?, entry: (String?) -> Entry?,
@@ -284,7 +253,7 @@ nonisolated enum Evidence {
     if let window, !library.recordings.contains(where: inPeriod) {
       notes.append("Nothing in the library is known to be recorded in that period (\(window.start.formatted(date: .abbreviated, time: .omitted))).")
     }
-    if !search.missing.isEmpty { notes.append("These words from the question never appear in any recording: " + search.missing.joined(separator: ", ") + ".") }
+    if !search.missing.isEmpty { notes.append("These words from the question never appear in any recording: " + search.missing.joined(separator: ", ") + ". The same thing may have been said in other words, so don’t say it never came up.") }
 
     // What was asked of the owner, what they said they'd do, and dates still ahead.
     let commitments = asksAboutCommitments(asked)

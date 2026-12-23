@@ -94,18 +94,8 @@ import Foundation
     fetched.projectId = "elsewhere"
     precondition(dated.match([fetched]) == nil)
     print("Direct rule, duplicate and deadline tests passed")
-    let parts = ["Memo, I", " have an essay due tonight, added to", " Tick Tick."].map {
-      Entry(kind: .span, text: $0)
-    }
-    let hits = Review.suggestions(parts, prior: [], source: "test")
-    precondition(hits.count == 1 && hits.first?.text == "Essay" && hits.first?.state == .review)
     precondition(Review.title("Memo, add buy milk to Tick Tick tomorrow.") == "Buy milk")
     precondition(Review.title("She said add milk to TickTick").isEmpty)
-    // A cue without a request never leaves a blank task in review.
-    let chatter = ["They make a big to-do about their homemade sauce.", "She said add milk to TickTick."].map {
-      Entry(kind: .span, text: $0)
-    }
-    precondition(Review.suggestions(chatter, prior: [], source: "test").isEmpty)
     // Audio goes after transcription only when another copy exists and processing is done.
     var plaud = Entry(kind: .recording, text: "Synthetic", state: .ready, evidence: "a.caf", digest: "d", finished: Date())
     plaud.origin = "Plaud history"

@@ -38,7 +38,6 @@ import FoundationModels
 
     switch args[0] {
     case "finds": finds(library, only: keys, dump: args.count > 2 ? args[2] : nil)
-    #if !BASELINE
     // What an allowed model is asked about each recording, and the score with its replies.
     case "review-prompts", "review":
       var reviewed = library
@@ -59,7 +58,6 @@ import FoundationModels
         } else { print("no reply for a recording") }
       }
       if args[0] == "review" { finds(reviewed, only: keys, dump: nil) }
-    #endif
     case "score": try score(library, URL(fileURLWithPath: args[2]))
     default:
       let dir = FileManager.default.temporaryDirectory.appending(path: "messy-" + UUID().uuidString)
@@ -78,24 +76,9 @@ import FoundationModels
   static func home(_ shelf: Shelf, now: Date) -> [Shown] {
     let today = Calendar.current.startOfDay(for: Date())
     func day(_ d: Date?) -> Int? { d.map { Calendar.current.dateComponents([.day], from: today, to: Calendar.current.startOfDay(for: $0)).day ?? 0 } }
-    #if BASELINE
-    // Store.comingUp and Store.openAsks with the limits Home used.
-    let since = now.addingTimeInterval(-3 * 86_400)
-    var asks = [HeardItem]()
-    for rec in shelf.recordings.filter({ ($0.captured ?? $0.created) >= since }).sorted(by: { ($0.captured ?? $0.created) > ($1.captured ?? $1.created) }) {
-      guard let b = shelf.brief(of: rec) else { continue }
-      asks += (b.asks + b.promises).map { HeardItem(item: $0, recording: rec) }
-      if asks.count >= 3 { break }
-    }
-    return (shelf.comingUp(now: now) { shelf.brief(of: $0) } + asks.prefix(3)).map {
-      Shown(key: $0.id, line: $0.item.line, recording: $0.recording.id, day: day($0.item.date),
-            text: $0.item.sort.rawValue + ": " + $0.item.label + ($0.item.when.map { " (" + $0 + ")" } ?? "") + ", " + ($0.item.speaker ?? "unlabelled"))
-    }
-    #else
     return shelf.finds(now: now).map {
       Shown(key: $0.id, line: $0.line, recording: $0.recording, day: $0.dayClear ? day($0.day) : nil, text: $0.kind.rawValue + ": " + $0.text)
     }
-    #endif
   }
 
   static func finds(_ library: MessyLibrary, only keys: Set<String>, dump: String?) {
@@ -178,20 +161,14 @@ import FoundationModels
   // MARK: Questions
 
   /// The context a question gets, assembled as `Store.respond` does with nothing said before.
-  #if BASELINE
-  typealias Found = (contexts: [Context], notes: [String])
-  #else
   typealias Found = Evidence.Found
-  #endif
   static func context(_ q: String, _ shelf: Shelf, _ dir: URL, total: Int, model: Bool = false) async -> Found {
     var matched = Evidence.gather(shelf, directory: dir, query: q, budget: total * 3 / 4, question: q, vectors: [:])
-    #if !BASELINE
     if model, !matched.solid, let reply = try? await LanguageModelSession(instructions: Prompts.otherWords).respond(to: q, options: GenerationOptions(sampling: .greedy)).content {
       let words = Prompts.words(from: reply)
       if !words.isEmpty { matched = Evidence.gather(shelf, directory: dir, query: q, budget: total * 3 / 4, question: q, vectors: [:], extra: words) }
       detail("     \(q) → \(words.joined(separator: " "))")
     }
-    #endif
     var remaining = total
     var seen = Set<String>()
     let kept = matched.contexts.filter { c in
@@ -200,13 +177,9 @@ import FoundationModels
       remaining -= cost
       return true
     }
-    #if BASELINE
-    return (kept, [])
-    #else
     var found = matched
     found.contexts = kept
     return found
-    #endif
   }
 
   static func questions(_ mode: String, _ library: MessyLibrary, _ shelf: Shelf, _ dir: URL, _ out: URL?) async throws {
@@ -227,43 +200,22 @@ import FoundationModels
         if mode == "evidence" { detail("\(hit ? "ok  " : "MISS") \(q.id) \(q.q)" + (hit ? "" : "  got: " + items.prefix(4).map { name(library, names, $0) }.joined(separator: ", "))) }
       }
       let system = Prompts.memo(now: Date(), timeZone: .current, hasEvidence: !items.isEmpty, reflective: Evidence.reflective(q.q))
-      #if BASELINE
-      let request = Prompts.memoRequest(q.q, context: items)
-      #else
       let request = Prompts.memoRequest(q.q, context: items, notes: got.notes)
-      #endif
       switch mode {
       case "prompts":
         guard let out else { break }
         try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
         try ("SYSTEM\n" + system + "\n\nUSER\n" + request).write(to: out.appending(path: q.id + ".txt"), atomically: true, encoding: .utf8)
       case "plain":
-        #if BASELINE
-        let top = items.prefix(3)
-        replies.append(Reply(id: q.id, question: q.q, answer: top.isEmpty ? "I couldn’t find that in your recordings or memories."
-          : "Here’s what I found.\n\n" + top.enumerated().map { "• " + String($0.element.text.prefix(220)) + " [\($0.offset + 1)]" }.joined(separator: "\n"),
-          cited: top.map { names[$0.id] ?? $0.label }))
-        #else
         let plain = PlainAnswer.make(q.q, found: got)
         replies.append(Reply(id: q.id, question: q.q, answer: ([plain.text] + plain.used.map { $0.focus ?? $0.text }).joined(separator: "\n\n"), cited: plain.used.map { names[$0.id] ?? $0.label }))
-        #endif
       case "answer":
-        #if BASELINE
-        var text: String
-        do {
-          let session = LanguageModelSession(instructions: system)
-          text = try await session.respond(to: request, options: GenerationOptions(sampling: .greedy)).content
-        } catch { text = "ERROR: \(error)" }
-        let (kept, cited) = Guards.keepCited(text.trimmingCharacters(in: .whitespacesAndNewlines),
-                                             items.map { Citation(id: $0.id, label: $0.label, detail: $0.detail, kind: $0.kind) })
-        #else
         // As the app does: a small model retells only gists, days and advice.
         var (kept, cited) = PlainAnswer.settle(
           got.solid && PlainAnswer.retells(q.q)
             ? try? await LanguageModelSession(instructions: system).respond(to: request, options: GenerationOptions(sampling: .greedy)).content : nil,
           question: q.q, found: got)
         if kept == PlainAnswer.heard || kept.hasSuffix("closest moments.") { kept += "\n\n" + cited.compactMap(\.quote).joined(separator: "\n\n") }
-        #endif
         replies.append(Reply(id: q.id, question: q.q, answer: kept, cited: cited.map { names[$0.id] ?? $0.label }))
       default: break
       }

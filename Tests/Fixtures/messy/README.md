@@ -3,6 +3,7 @@
 A synthetic library shaped like a real one: a wearable recorder worn all day, automatic speech recognition, almost nothing labelled. Every person, place and event is invented. It measures two things: whether what Afterthought shows unprompted deserves a few seconds, and whether its answers are right.
 
 - `dev/` is for diagnosis and tuning.
+- `snips-*/` and `long-*/` are extra banks in the same format. Each was scored once before anyone tuned against it; those first scores are in `evals/messy/README.md`.
 - `held/` is held out. It was written separately. **Score it, never read it and never tune against it.** Report aggregate numbers only.
 
 Never change labels to reach a score. If a label is wrong, record the correction and the reason in `evals/messy/README.md`.
@@ -56,4 +57,4 @@ Any number of recordings per file. `#` starts one:
 
 **Questions** are what the owner would really type. `expect` is a list of groups, and a correct answer contains at least one alternative from every group (case-insensitive). `forbid` must not appear. `absent: true` means the library doesn't hold the answer, so the right reply is that it couldn't be found. `type`: `lookup`, `person`, `period`, `asks`, `advice` or `absent`. `answer` is a reference for a human or model judge.
 
-**Weekdays.** Tests run on any day, so a line never names a fixed weekday that has to be true. `{+3}` in a line is the weekday three days after that recording. `{lot+3}` in a question, an answer or a moment's `what` is the weekday three days after recording `lot`. The loader (`App/Core/MessyLibrary.swift`) fills them in.
+**Weekdays.** Tests run on any day, so a line never names a fixed weekday that has to be true. `{+3}` in a line is the weekday three days after that recording. `{lot+3}` in a question, an answer or a moment's `what` is the weekday three days after recording `lot`. The loader (`App/Core/MessyLibrary.swift`) fills them in. Keep the number under 7: a bare weekday can’t mean a later week.

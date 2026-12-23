@@ -83,6 +83,12 @@ nonisolated struct Memory: Record, Hashable {
   var effectiveBasis: Basis { basis ?? (sources.contains { $0.entry == nil } ? .told : .heardUnattributed) }
 }
 
+nonisolated extension Memory {
+  static func dismissal(_ text: String, subject: String?) -> String {
+    InboxFile.fingerprint("dismissed|" + (subject ?? "") + "|" + text.lowercased())
+  }
+}
+
 // MARK: Conversations in recordings
 
 /// A stretch of one recording about one thing, such as a talk about college applications in a

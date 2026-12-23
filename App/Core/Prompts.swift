@@ -45,6 +45,14 @@ nonisolated extension Prompts {
     return Array(out.prefix(10))
   }
 
+  /// A reply without the reasoning some local models print before it. Nothing is shown while they think.
+  static func spoken(_ reply: String) -> String {
+    guard reply.contains("<think") || reply.contains("</think>") else { return reply }
+    var text = reply.replacingOccurrences(of: #"(?s)<think(?:ing)?>.*?(?:</think(?:ing)?>|$)"#, with: "", options: .regularExpression)
+    if let end = text.range(of: "</think>", options: .backwards) { text = String(text[end.upperBound...]) }
+    return text.trimmingCharacters(in: .whitespacesAndNewlines)
+  }
+
   /// Title and summary from a free-text reply. Tolerates models that drop the keys or add markdown.
   static func topicReply(_ text: String) -> (title: String, summary: String?)? {
     if let t = field("TITLE", text) { return (sentenceCase(t), field("SUMMARY", text).map(sentenceCase)) }
@@ -88,7 +96,7 @@ nonisolated extension Prompts {
       Example of the shape, for a different question: "Your library books are due back Monday, the librarian said [3]."
       Say who each thing came from:
       - A confirmed memory is something the owner told you ("you told me"). Use "you told me" only for confirmed memories.
-      - A transcript passage is what a recording heard. Name the speaker as labelled: "you said" only for lines labelled You, otherwise use the label as written, such as "Alex said" or "Speaker 2 said". Recognition and labels can be wrong, and people joke, quote and speculate.
+      - A transcript passage is what a recording heard. Name the speaker as labelled: "you said" only for lines labelled You, otherwise use the label as written, such as "Alex said" or "Speaker 2 said". Recognition and labels can be wrong, and people joke, quote and speculate. "We" or "I" in someone else's line is about them: "we play Monday" said by Alex is Alex's plan, and includes the owner only if other lines say so.
       - In a class or talk, the speaker who said most of a passage is probably the teacher or presenter. Answer from what they said, such as what an exam covers. Words differ: "the exam" or "the test" can answer a question about the midterm.
       - Machine-written summaries are leads, not facts. An earlier owner message shows what they said then, not that it still holds.
       - "Tomorrow" or "Friday" in a passage means the day given beside it, counted from when it was recorded. Give that day, and say so if it has already passed. When the recording date is unknown, repeat the words said and add that you don't know which day.

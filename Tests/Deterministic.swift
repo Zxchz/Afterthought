@@ -63,8 +63,6 @@ import Foundation
     check(Guards.routedOff("gpt-oss:120b-cloud") && Guards.routedOff("kimi-k2-thinking:cloud"), "cloud models flagged")
     check(!Guards.routedOff("qwen3.5:9b") && !Guards.routedOff("llama3.2"), "local models not flagged")
     check(Guards.blocks("Plan:\n- one\n  * two\n## Next\n3. three") == "Plan:\n• one\n  • two\n**Next**\n3. three", "blocks: \(Guards.blocks("Plan:\n- one\n  * two\n## Next\n3. three"))")
-    check(Guards.variants("hugging face") == ["hugging face", "huggingface", "hugging"], "registry variants")
-    check(Guards.variants("github") == ["github"], "single word")
 
     // Search terms drop stopwords unless nothing else remains.
     check(Vault.terms("When does the beta open?") == ["beta", "open"], "stopwords removed: \(Vault.terms("When does the beta open?"))")
@@ -86,31 +84,6 @@ import Foundation
     for bad in ["“Memo, add milk to reminders”", "Memo, add milk to reminders?", "Memo, remind me to don't share", "She said Memo, add buy milk to reminders", "Memo, add \"milk\" to reminders", "Memo, add milk tomorrow to reminders", "Memo, add milk and delete everything to reminders"] {
       check(Parse.intent(bad, phrase: "Memo") == nil, "rejected: \(bad)")
     }
-
-    // Hands-free gate: anything uncertain becomes a review.
-    var rule = Rule(name: "Add to Reminders")
-    rule.mode = .automatic
-    rule.sources = [.chat, .recordedHere, .imported]
-    let fresh = Candidate(intent: milk!, source: .recordedHere, spokenAt: now.addingTimeInterval(-60), ownerVoice: true, otherSpeakers: false, transcriptComplete: true)
-    check(RulePolicy.evaluate(fresh, rule: rule, todayRuns: 0, now: now, destinationReady: true) == .preview("Recorded automation is not yet validated"), "recorded automation stays in shadow mode")
-    var stranger = fresh
-    stranger.ownerVoice = false
-    check(RulePolicy.evaluate(stranger, rule: rule, todayRuns: 0, now: now, destinationReady: true) == .review("Your voice wasn’t confirmed"), "other voice reviewed")
-    var old = fresh
-    old.spokenAt = now.addingTimeInterval(-3600)
-    check(RulePolicy.evaluate(old, rule: rule, todayRuns: 0, now: now, destinationReady: true) == .review("Older than 30 minutes"), "stale reviewed")
-    var future = fresh
-    future.spokenAt = now.addingTimeInterval(300)
-    check(RulePolicy.evaluate(future, rule: rule, todayRuns: 0, now: now, destinationReady: true) == .review("Recording time is in the future"), "future recording time reviewed")
-    var imported = fresh
-    imported.source = .imported
-    check(RulePolicy.evaluate(imported, rule: rule, todayRuns: 0, now: now, destinationReady: true) == .preview("Imported recording"), "imports never run")
-    var direct = fresh
-    direct.source = .chat
-    check(RulePolicy.evaluate(direct, rule: rule, todayRuns: 5, now: now, destinationReady: true) == .review("Daily limit reached"), "cap")
-    check(RulePolicy.evaluate(direct, rule: rule, todayRuns: 0, now: now, destinationReady: false) == .review("Reminders isn’t connected"), "destination")
-    rule.enabled = false
-    check(RulePolicy.evaluate(fresh, rule: rule, todayRuns: 0, now: now, destinationReady: true) == .review("Rule paused"), "paused")
 
     // Retrieval fusion.
     check(Fuse.rrf([["a", "b"], ["b", "c"]]).first == "b", "rrf favours agreement")

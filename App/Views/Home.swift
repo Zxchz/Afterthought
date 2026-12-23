@@ -12,8 +12,7 @@ struct HomeView: View {
   @State private var importing = false
   @State private var writing = false
   @State private var pendingDelete: Entry?
-  /// The find dismissed on this visit. Another one waits for the next visit, so dismissing never
-  /// feels like working through a pile.
+  /// The find dismissed on this visit, so it can be brought back.
   @State private var dismissed: Find?
   /// The reminder made on this visit. It confirms in the find’s place.
   @State private var reminder: String?
