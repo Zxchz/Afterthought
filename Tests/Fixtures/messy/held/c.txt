@@ -1,0 +1,225 @@
+# key: h_oneB | title: Meeting | day: -18 | time: 11:00 | dated: no | kind: one-on-one
+@topic 0:00-2:45 Conversation at 0:00
+@topic 2:45-8:19 Resume
+@topic 8:19-18:12 Programs
+@topic 18:12-29:00 Classes
+[0:02] ?: come in come in just move those folders
+[0:32] You: thanks for fitting me in
+[0:55] ?: I had a cancellation so you're in luck
+[1:33] ?: what are we doing classes or summer
+[2:07] You: summer mostly I'm kind of panicking
+[2:29] ?: that's the normal amount
+[2:45] ?: I looked at watch you sent um
+[3:23] ?: the climbing gym job is buried at the bottom
+[3:59] ?: I didn't think it counted
+[4:29] ?: you handle money you train new people it counts
+[5:04] ?: move it up
+[5:21] ?: okay
+[5:37] ?: and lose the line that says hard working
+[6:09] ?: that was my best line
+[6:35] ?: everyone's best line
+[6:58~] ?: line of the hard the work in
+[7:21] ?: you should try saying what you did with a number in it
+[8:19] You: I was looking at the marine lab one
+[9:03] ?: the marine lab is lovely and very competitive apply but don't pin your heart on it
+[10:33] ?: the Larkmoor fellowship is the one I'd push you toward
+[11:32] You: the water quality one
+[11:51] ?: that's it they take second years which almost nobody does
+[12:29] ?: and it closes two weeks from {+0} so it is closer than it sounds
+[13:26] You: two weeks okay
+[13:46] ?: they want one reference and a short statement
+[14:15] You: how short
+[14:27] ?: a page resist the urge
+[14:51] You: would you be the reference
+[15:13] ?: ask me again when I've seen a draft
+[15:48] You: that's fair
+[16:02] ?: Doctor Abernathy might be better honestly she's had you in lab
+[16:56] You: I don't think she knows my name
+[17:35] ?: she knows more names than you'd think
+[18:12] You: also should I drop the stats course
+[18:51] ?: what's it doing to you
+[19:09] You: it's fine it's just a lot
+[19:43] ?: a lot is not a reason drowning is a reason
+[20:25] You: not drowning
+[20:39] ?: then stay you'll thank yourself in a lab
+[21:21] ?: there's a story about a student I had who dropped it three times
+[22:16] You: three
+[22:28] ?: three she told me to tell people
+[23:02~] You: three of the of stat
+[23:24~] ?: wen the of the sore it
+[23:51] ?: let me check what's offered in spring
+[24:26] ?: biochem is on there take it with Oyelaran if you can
+[25:15] You: I have her now for chem
+[25:37] ?: oh good so you know
+[26:01] You: I know she says someone always gets it wrong
+[26:26] ?: she's been saying that for nine years
+[26:57] ?: okay I have someone at half past
+[27:40] You: thank you seriously
+[28:00] ?: send me the draft when there is one no rush from my end
+
+# key: h_oneC | title: Recording | day: -7 | time: 15:10 | dated: no | kind: one-on-one
+@topic 0:00-3:46 Conversation at 0:00
+@topic 3:46-8:16 Waffles
+@topic 8:16-16:15 Mom
+@topic 16:15-23:27 School
+@topic 23:27-36:00 Random
+[0:02] ?: can you hear me over the dryer
+[0:47] Speaker 2: barely
+[1:07] ?: I'll sit closer
+[1:33] Speaker 2: did you take my gray hoodie
+[2:15] ?: define take
+[2:30] Speaker 2: is it in your room
+[3:11] ?: it's visiting my room
+[3:46] Speaker 2: Waffles ate a sock again
+[4:11] ?: whole sock
+[4:31] ?: the vet said wait and see and we saw
+[5:06] ?: gross
+[5:22] Speaker 2: it was one of dad's
+[5:58] ?: good he has bad socks
+[6:35~] Speaker 2: sock of the the vet in the
+[7:20] Speaker 2: you should've seen his face not the vet the dog
+[8:16] Speaker 2: oh before I forget
+[8:52] Speaker 2: mom's birthday is {+9} do not forget we're doing the joint present
+[10:26] ?: the pottery wheel class
+[10:50] Speaker 2: the class yes you're paying half
+[11:28] ?: how much is half
+[11:53] Speaker 2: like forty
+[12:10] ?: like forty or forty
+[12:45] Speaker 2: forty five
+[13:08] ?: so not forty
+[13:26] Speaker 2: and you have to act surprised when she says she always wanted it
+[14:29] ?: she has said that every week for a year
+[15:40] Speaker 2: then act unsurprised supportively
+[16:15] ?: how's your chemistry
+[16:42] ?: I blanked on one and I knew it
+[17:30] Speaker 2: you always say that and then you get a B plus
+[18:44] ?: you should be a motivational speaker
+[19:30] Speaker 2: I'd be rich
+[19:56] ?: send me that playlist you had on in the car
+[21:09] Speaker 2: the sad one or the cleaning one
+[22:06] ?: the cleaning one
+[22:25] Speaker 2: yeah
+[22:41~] ?: it to the bin of a the
+[23:27] Speaker 2: did you know dad's trying to learn sourdough
+[24:11] ?: since when
+[24:32] ?: since theirs a jar on the counter with a
+[25:40] Speaker 2: with a name
+[26:00] ?: what's the name
+[26:18] Speaker 2: Gerald
+[26:35] ?: oh no
+[26:49] Speaker 2: we're not allowed to move Gerald
+[27:33~] ?: gerald of the flower the
+[28:07] Speaker 2: the neighbor asked if we can take in their packages next month or something
+[29:27] ?: did you say yes
+[30:04] ?: mom said yes mom can deal with it
+[30:42] ?: I have an appointment thing I should check
+[31:45] ?: what appointment
+[32:06] ?: not mine yours weren't you getting your wisdom teeth looked at {+2}
+[33:09] ?: that got cancelled they're calling to reschedule
+[33:43] ?: lucky
+[34:06] Speaker 2: so lucky me and my teeth
+[34:56] ?: the dryer's done
+[35:15] Speaker 2: that's your cue
+
+# key: h_shift | title: Recording | day: -3 | time: 14:00 | dated: yes | kind: work
+@topic 0:00-15:48 Desk
+@topic 15:48-24:06 Cover
+@topic 24:06-39:42 Floor stuff
+@topic 39:42-56:04 Slow hour
+@topic 56:04-1:04:00 Closing
+[0:02] Speaker 1: hey you're on desk till close and I'm on the floor
+[1:28] You: got it
+[1:55] Speaker 1: the card reader's being weird just restart it if it freezes
+[3:36] You: the little button on the back
+[4:44] Speaker 1: hold it like five seconds
+[5:19] ?: hi do you guys rent shoes
+[6:22] ?: we do what size
+[6:55~] ?: so in the ma of a kin
+[7:39] ?: eight and a half maybe nine
+[8:16] ?: try the eight and a half they stretch
+[9:03] ?: and chalk
+[9:28] You: chalk's in the bin two dollars
+[10:24~] ?: chalk of the two for the kid
+[11:30] ?: do the kids need a parent here the whole time
+[12:40] You: under fourteen yes
+[13:16] ?: even if I signed the form
+[14:24] You: even then sorry
+[14:57] ?: okay I'll stay I'll just sit
+[15:48] Speaker 1: quick thing before I forget
+[16:19] Speaker 1: I need you to take the open on {+4} six thirty Jess has a thing
+[17:45] ?: six thirty in the morning
+[18:44] Speaker 1: that's what open means
+[19:28] You: yeah okay I can do it
+[20:24] Speaker 1: you're a hero I'll put it in the app
+[21:36] Speaker 1: and clock in on the tablet from now on not the paper sheet payroll quit reading the sheet
+[23:43] You: tablet okay
+[24:06] ?: somebody left a harness on the bench
+[25:23] ?: I'll grab it
+[25:47] ?: is the auto belay on lane three working
+[26:38] You: let me check
+[27:10] You: it's tagged out sorry use two or four
+[28:22] ?: how long's it been tagged
+[29:11] You: no idea since before me
+[30:09] ?: Prianka can you flip the music down a touch
+[31:32] Speaker 3: yep
+[31:59] Speaker 1: and can you wipe the holds in the kids corner when it dies down
+[34:01] Speaker 3: in a minute
+[34:28~] Speaker 3: the holds of the the kid with juice
+[35:40] ?: is there a water fountain
+[36:28] You: past the lockers on your left
+[37:33] ?: you should put a sign
+[38:30] You: there is a sign
+[39:18] ?: oh
+[39:42] Speaker 3: did you hear Marco thinks the new route in the cave is a V two
+[41:59] You: it is absolutely not a V two
+[43:16] Speaker 3: you have to tell him
+[44:03] You: I'm not telling Marco anything
+[44:43] Speaker 1: if the phone rings about the birthday party tell them Dana will call back
+[46:57] You: who's Dana
+[47:24] Speaker 1: me I'm Dana you've worked here a year
+[48:13] You: I call you boss
+[49:01] Speaker 1: and keep it that way
+[49:52] ?: can I get a day pass and can my friend use my punch card
+[51:25~] ?: and the there was the for it uh
+[52:08] You: punch card's only for you but first visit's half off for them
+[54:12] Speaker 2: you guys should really do a student night
+[55:15] ?: we do it's {+1}
+[55:44] Speaker 2: oh
+[56:04] Speaker 1: count the drawer twice
+[56:38] You: twice
+[57:03] Speaker 1: last week it was off by forty cents and I aged a year
+[58:59] You: that wasn't me
+[59:29] ?: I didn't say it was
+[1:00:21] Speaker 3: it was me
+[1:00:54] Speaker 1: we know Priyanka
+[1:01:23~] ?: we no the draw her is
+[1:02:20] You: lights in the back
+[1:02:52] Speaker 1: got 'em go home
+
+# key: h_call | title: Recording | day: -14 | time: 9:45 | dated: no | kind: call
+@topic 0:00-7:00 Phone
+[0:02] You: hi yeah I'm calling to move my cleaning
+[0:13] You: it's um the one that was supposed to be this week with Doctor Haddad
+[0:49] You: sure I can hold
+[1:03] You: yes still here
+[1:13] You: last name is on the account under my mom's probably
+[1:40] You: the {+1} one no I have lab all afternoon
+[2:08] You: what about the week after
+[2:18] You: mornings are bad
+[2:25] You: two fifteen on {+8} yeah that works
+[2:43] You: so {+8} at two fifteen
+[2:59~] You: the fif teen of the
+[3:10] You: and it's the same office on Juniper
+[3:29] You: no I haven't had any changes
+[3:42] You: oh the insurance yeah we switched
+[3:52] You: okay so bring the new card with me got it
+[4:14] You: do I need to fill anything out
+[4:32] You: online or there
+[4:40] You: I'll just do it there honestly
+[4:51] You: it's been a little sensitive on the lower left when I drink cold stuff
+[5:28] You: not all the time
+[5:41] You: yeah I'll mention it
+[5:52] You: do you guys still have the fish tank
+[6:11] You: aw
+[6:17] You: no that's everything
+[6:25] You: you too have a good one

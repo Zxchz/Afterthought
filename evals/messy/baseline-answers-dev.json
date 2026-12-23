@@ -1,0 +1,280 @@
+[
+  {
+    "answer" : "- A study in San Francisco [1] said tenants were more likely to stay because of diamond, mcquade and qian, and the affected landlords cut rental supply by around fifteen percent [1].  \n- Rents across the rest of the city went up a few percent [1].  \n- You told me the next person paid [2].  \n- I can remind you to review the San Francisco study findings this Thursday.",
+    "cited" : [
+      "eco3@29:25",
+      "h_shift@0:02"
+    ],
+    "id" : "d01",
+    "question" : "what did we learn about rent control"
+  },
+  {
+    "answer" : "You told me the lecture said the constitution from 1889 modelled a good deal on the Prussian one [1]. Speaker 2 said the emperor was sacred and inviolable [1]. You asked if anything changed for women [1]. I can remind you to submit the paper a week from Wednesday.",
+    "cited" : [
+      "his1@47:47"
+    ],
+    "id" : "d02",
+    "question" : "what was the gist of the meiji restoration lecture"
+  },
+  {
+    "answer" : "- You said [1] forty a month for the spot behind (at 7:39).",
+    "cited" : [
+      "c2@0:03"
+    ],
+    "id" : "d03",
+    "question" : "how much was that place on alder street"
+  },
+  {
+    "answer" : "You couldn't find it in your recordings or memories, as the item about the brake job at Gil's doesn't specify what the guy said was wrong with your brakes [1].",
+    "cited" : [
+      "o4"
+    ],
+    "id" : "d04",
+    "question" : "what did the guy say was wrong with my brakes"
+  },
+  {
+    "answer" : "You didn't mention a cost for fixing the car [1].  \nYou said a rule says both factories cut the same [2], but didn't discuss repair costs [2].  \nI can remind you to check your repair estimates for Wednesday [3].",
+    "cited" : [
+      "Channels and carriers",
+      "eco3@1:52",
+      "h_bio1@42:19"
+    ],
+    "id" : "d05",
+    "question" : "how much is it gonna cost to fix the car so it actually stops"
+  },
+  {
+    "answer" : "You didn't mention a passcode for the robot room [1]. You confirmed the key is on the spoon [2]. I can remind you to check the spoon today.",
+    "cited" : [
+      "w3@0:03",
+      "w3@18:52"
+    ],
+    "id" : "d06",
+    "question" : "whats the passcode to get into the robot room"
+  },
+  {
+    "answer" : "You said (at 47:43) \"a concert hall cannot grow more seats by friday\" — that implies the concert is on Friday [1]. You also said (at 47:21) \"the side that cant run away pays\" — which ties to Friday [1]. I can remind you about the concert date for Friday.",
+    "cited" : [
+      "h_oneC@8:52"
+    ],
+    "id" : "d07",
+    "question" : "when is the concert"
+  },
+  {
+    "answer" : "You said [1] that the acid rain program in the nineties worked better and cheaper than people forecast, and [2] that it lets whoever finds cleaning expensive pay whoever finds it cheap to clean more, with the total still capped. You also said [3] that the fisherman has the right to clean water if the mill pays him, and [3] that you end up with the same river either way, different people richer, and that doesn't seem fair. You told me that fairness is a separate question he's talking about efficiency. I can remind you to revisit the river trade idea today.",
+    "cited" : [
+      "eco3@15:12",
+      "eco3@0:03",
+      "eco3@25:45"
+    ],
+    "id" : "d08",
+    "question" : "did we go over what happens when a company's pollution hurts people who arent buying anything"
+  },
+  {
+    "answer" : "ERROR: Response may contain sensitive or unsafe content",
+    "cited" : [
+
+    ],
+    "id" : "d09",
+    "question" : "how did martin luther's ideas spread so fast"
+  },
+  {
+    "answer" : "You said [1] that a shortage doesn't just sit there, it gets allocated somehow, and you mentioned [1] that lines—knowing a guy—help with allocation. You said [1] that quantity demanded goes up and quantity supplied goes down when a price is set above the market, but it only bites if it's below. I can remind you to check the allocation patterns in your next review.",
+    "cited" : [
+      "eco2@6:11"
+    ],
+    "id" : "d10",
+    "question" : "what makes demand for something stretchy or not"
+  },
+  {
+    "answer" : "You told me [1] about cutting something off after lunch for two weeks and seeing what happens, but you didn't mention an alarm [1]. You said [2] you were working mostly at the cafe, and Dev asked for a free muffin [2], which you refused [2]. I couldn't find anything about an alarm in your recordings or memories [2]. I can remind you to check your schedule for any new alerts today.",
+    "cited" : [
+      "h_pod@15:00",
+      "o3@18:37"
+    ],
+    "id" : "d11",
+    "question" : "whats the deal with the alarm at work now"
+  },
+  {
+    "answer" : "- The county wants the renewed food handler card uploaded by Tuesday [1].  \n- You confirmed it was on the board [1].  \n- I can remind you about the Tuesday deadline.",
+    "cited" : [
+      "w2@0:03"
+    ],
+    "id" : "d12",
+    "question" : "when do i need to renew that certificate thing for the cafe"
+  },
+  {
+    "answer" : "You told me the things to do before moving into an apartment from the show [1].  \n- Read the lease [1].  \n- Photograph everything the day you move in [1].  \n- Ask what utilities cost in January, not in June [1].  \nI can remind you to review the lease this Thursday.",
+    "cited" : [
+      "m3@0:03"
+    ],
+    "id" : "d13",
+    "question" : "what were the things to do before moving into an apartment from that show"
+  },
+  {
+    "answer" : "You told me [1] that she asked you to help her move [1].",
+    "cited" : [
+      "g8@0:03"
+    ],
+    "id" : "d14",
+    "question" : "what did tessa want help with"
+  },
+  {
+    "answer" : "- Devin can you get the check [1]  \n- You told me your cousin can't do Sunday because she's in town [2]  \nI can remind you to check with Devin about the check today.",
+    "cited" : [
+      "eco2@20:39",
+      "h_dinner@30:15"
+    ],
+    "id" : "d15",
+    "question" : "what has dev been up to"
+  },
+  {
+    "answer" : "- Marcus said [1] they play Monday at nine, load in is seven thirty, and there was a cancellation [1].  \n- Marcus said Jordan did the thing for the robot fundraiser, needs a flyer by Wednesday, and nobody should invite Kyle's band.  \n- Marcus said [1] he needs a flyer, and asked for the cable.  \nI can remind you about the flyer deadline for Wednesday.",
+    "cited" : [
+      "g6@12:27"
+    ],
+    "id" : "d16",
+    "question" : "what did marcus tell us"
+  },
+  {
+    "answer" : "- Rosa asked you to stop saying things are haunted in front of customers [1].\n- Rosa asked you to keep the receipt [2].",
+    "cited" : [
+      "w3@9:08",
+      "w3@30:54"
+    ],
+    "id" : "d17",
+    "question" : "what has rosa asked me for lately"
+  },
+  {
+    "answer" : "- Priya needed the application filled out by Sunday [1].\n- Priya also needed the thirty-five dollar fee from you each [1].",
+    "cited" : [
+      "o1@0:03"
+    ],
+    "id" : "d18",
+    "question" : "what did priya need from me"
+  },
+  {
+    "answer" : "You told me the lecture on Dec 14 was about titration [1].  \nYou told me the imported conversation on Dec 23 was about classes [2].  \nYou told me the imported conversation on Dec 23 was the start of class [3].  \nI couldn't find what yesterday's class was about in your recordings or memories.",
+    "cited" : [
+      "h_chem",
+      "Classes",
+      "Start of class"
+    ],
+    "id" : "d19",
+    "question" : "what was yesterdays class about"
+  },
+  {
+    "answer" : "You told me [1] that everything is going to be on the exam eventually [2], and [3] you asked to read the lease [1], which Speaker 1 said to do [1]. You told me [4] that Dev said you need to put the phone in the other room [4], and [5] you said you were working mostly [5]. I can remind you about the lease review today.",
+    "cited" : [
+      "h_bio1@20:51",
+      "h_bio1@1:50",
+      "m3@7:55",
+      "o3@10:02",
+      "o3@19:04"
+    ],
+    "id" : "d20",
+    "question" : "what happened at work today"
+  },
+  {
+    "answer" : "You didn't mention Sunday night in your recordings or memories [1]. The conversation from December 20, 2026 at 2:00 PM includes a request about Thursday at six thirty [1]. I can remind you to check your schedule for Thursday at six thirty.",
+    "cited" : [
+      "h_shift@39:42"
+    ],
+    "id" : "d21",
+    "question" : "what was going on Sunday night"
+  },
+  {
+    "answer" : "You were asked to hand in the paper a week from Wednesday [1]. You were asked about the weekend [2]. You were asked about the steepness of the demand curve [3]. I can remind you of the paper deadline for this week.",
+    "cited" : [
+      "h_oneC@8:52",
+      "g5@14:01",
+      "Weekend idea"
+    ],
+    "id" : "d22",
+    "question" : "did anyone ask me to do anything this week"
+  },
+  {
+    "answer" : "- You said you'd have the flyer to Marcus by Wednesday.",
+    "cited" : [
+
+    ],
+    "id" : "d23",
+    "question" : "what did i say i'd do for marcus"
+  },
+  {
+    "answer" : "You told me [1] that you would mention a sensitivity with the insurance card, but no debt is mentioned [2]. You confirmed [2] the system locks at three today so put your hours in before you leave [2]. I can remind you to check your hours before leaving today.",
+    "cited" : [
+      "h_call@0:02",
+      "w3@9:08"
+    ],
+    "id" : "d24",
+    "question" : "what do i still owe the leasing guy"
+  },
+  {
+    "answer" : "- You told me you would make a flyer for the robot fundraiser by Wednesday [1].",
+    "cited" : [
+      "g6@18:23"
+    ],
+    "id" : "d25",
+    "question" : "what did i agree to for robotics"
+  },
+  {
+    "answer" : "- You told me the midterm covers everything through today including today [1].  \n- You said the midterm is not next week it's the Saturday after that one so you have one extra weekend [1].  \n- You asked if a saturating curve tells you there's a binding site and were told everything is going to be on the exam eventually [2].  \nI can remind you to review the material from the past week.",
+    "cited" : [
+      "eco2@54:08",
+      "h_bio1@18:11"
+    ],
+    "id" : "d26",
+    "question" : "how should i get ready for the econ midterm"
+  },
+  {
+    "answer" : "You told me that crossing over can split genes and the farther apart the more chances to split [1], which might help you think about how to separate things without conflict.  \nYou mentioned Priyanka and that it was a misunderstanding [2], maybe revisiting that could help with the split.  \nI can remind you to talk to Priyanka about the split idea today.",
+    "cited" : [
+      "h_bio2@28:46",
+      "h_shift@56:04"
+    ],
+    "id" : "d27",
+    "question" : "any ideas for how me and priya can split things so we dont fight"
+  },
+  {
+    "answer" : "You couldn't find it in your recordings or memories, as no mention of Tessa or a future location appears.  \n- Speaker 5 said [1] — but that was a general reference to a location, not a personal plan [1].  \nI can remind you to check the draft when it’s ready.",
+    "cited" : [
+      "Living room"
+    ],
+    "id" : "d28",
+    "question" : "did tessa say anything about where shes gonna live next year"
+  },
+  {
+    "answer" : "You couldn't find it in your recordings or memories, and no mention of a robotics end of year banquet.",
+    "cited" : [
+
+    ],
+    "id" : "d29",
+    "question" : "when is the robotics end of year banquet"
+  },
+  {
+    "answer" : "You said [1] about the brake job at Gil's, but Gil didn't mention the transmission [1]. You told me [2] about motor drivers and replacing parts, but Gil didn't speak there [2]. I couldn't find anything in your recordings about Gil's comments on the transmission.",
+    "cited" : [
+      "o4",
+      "Motor drivers"
+    ],
+    "id" : "d30",
+    "question" : "what did gil say about the transmission"
+  },
+  {
+    "answer" : "You said (at 32:18) gasoline this week you pay it gasoline over five years you move closer or buy something smaller [1]. You didn't mention inflation in your recordings [1]. I can remind you about the class discussion on elasticity for Wednesday.",
+    "cited" : [
+      "eco1@29:06"
+    ],
+    "id" : "d31",
+    "question" : "what did professor okafor say about inflation"
+  },
+  {
+    "answer" : "You didn't mention Nadia or a camera in your recordings [1], [2].  \nYou didn't talk about borrowing a camera with anyone [1], [2].  \nI can check your messages later for that.",
+    "cited" : [
+      "h_climb@28:52",
+      "g7@33:19"
+    ],
+    "id" : "d32",
+    "question" : "did nadia text about borrowing my camera"
+  }
+]

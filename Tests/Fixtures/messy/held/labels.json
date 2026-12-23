@@ -1,0 +1,618 @@
+{
+ "moments": [
+  {
+   "at": "h_chem@7:43",
+   "also": [
+    "h_chem@7:12"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": -3,
+   "who": null,
+   "what": "The buret experiment writeups go in the paper drop box outside 311 before your section."
+  },
+  {
+   "at": "h_chem@12:51",
+   "also": [
+    "h_chem@14:23"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": -1,
+   "who": null,
+   "what": "The chemistry midterm is in Hollins 200, not the usual room; bring a non-graphing calculator."
+  },
+  {
+   "at": "h_chem@10:09",
+   "also": [],
+   "value": "ok",
+   "kind": "reminder",
+   "day": -3,
+   "who": null,
+   "what": "Closed-toed shoes are required at lab section or you are sent home."
+  },
+  {
+   "at": "h_bio2@4:55",
+   "also": [],
+   "value": "clear",
+   "kind": "date",
+   "day": 2,
+   "who": null,
+   "what": "The take-home problem set on genetic crosses is due at midnight."
+  },
+  {
+   "at": "h_bio2@8:53",
+   "also": [
+    "h_bio2@8:16"
+   ],
+   "value": "clear",
+   "kind": "other",
+   "day": null,
+   "who": null,
+   "what": "The second exam covers chapters nine through twelve; chapter thirteen was dropped."
+  },
+  {
+   "at": "h_bio2@1:22",
+   "also": [],
+   "value": "ok",
+   "kind": "reminder",
+   "day": -1,
+   "who": null,
+   "what": "Office hours this week only are in greenhouse building room 14."
+  },
+  {
+   "at": "h_climb@24:01",
+   "also": [
+    "h_climb@21:23"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -13,
+   "who": "You",
+   "what": "You agreed to sign all four of you up for the belay check at the gym tonight."
+  },
+  {
+   "at": "h_climb@26:40",
+   "also": [],
+   "value": "ok",
+   "kind": "date",
+   "day": -1,
+   "who": "Speaker 2",
+   "what": "Marisol is competing in a bouldering event at the gym; you said maybe to watching."
+  },
+  {
+   "at": "h_family@16:33",
+   "also": [],
+   "value": "clear",
+   "kind": "asked",
+   "day": -8,
+   "who": "Mom",
+   "what": "Mom needs a picture of your passport photo page for the ferry booking."
+  },
+  {
+   "at": "h_family@12:28",
+   "also": [],
+   "value": "clear",
+   "kind": "date",
+   "day": 8,
+   "who": "Mom",
+   "what": "The family flight to Cape Ellery leaves at 6 a.m. from the small regional airport."
+  },
+  {
+   "at": "h_family@31:21",
+   "also": [],
+   "value": "ok",
+   "kind": "reminder",
+   "day": null,
+   "who": "Mom",
+   "what": "Mom wants someone to pack the reef-safe sunscreen."
+  },
+  {
+   "at": "h_oneA@13:16",
+   "also": [
+    "h_oneA@11:56",
+    "h_oneA@13:45"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 1,
+   "who": "You",
+   "what": "You agreed to look after Rafi's cat Dumpling while Rafi is away."
+  },
+  {
+   "at": "h_oneA@15:27",
+   "also": [],
+   "value": "clear",
+   "kind": "other",
+   "day": null,
+   "who": "Rafi",
+   "what": "Rafi's spare key is in the fake rock by the blue pot, no longer under the mat."
+  },
+  {
+   "at": "h_oneB@12:29",
+   "also": [],
+   "value": "clear",
+   "kind": "date",
+   "day": -4,
+   "who": null,
+   "what": "The Larkmoor fellowship application closes two weeks after this meeting."
+  },
+  {
+   "at": "h_oneC@8:52",
+   "also": [],
+   "value": "clear",
+   "kind": "reminder",
+   "day": 2,
+   "who": "Speaker 2",
+   "what": "Mom's birthday, with a joint present you are paying half of."
+  },
+  {
+   "at": "h_oneC@19:56",
+   "also": [],
+   "value": "ok",
+   "kind": "asked",
+   "day": null,
+   "who": null,
+   "what": "You asked for the cleaning playlist and were told yes."
+  },
+  {
+   "at": "h_shift@19:28",
+   "also": [
+    "h_shift@16:19"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 1,
+   "who": "You",
+   "what": "You agreed to cover the 6:30 opening shift."
+  },
+  {
+   "at": "h_shift@21:36",
+   "also": [],
+   "value": "ok",
+   "kind": "reminder",
+   "day": null,
+   "who": "Speaker 1",
+   "what": "Clock in on the tablet now, not the paper sheet."
+  },
+  {
+   "at": "h_call@2:25",
+   "also": [
+    "h_call@2:43"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": -6,
+   "who": "You",
+   "what": "Dentist cleaning with Doctor Haddad moved to 2:15."
+  },
+  {
+   "at": "h_call@3:52",
+   "also": [],
+   "value": "ok",
+   "kind": "reminder",
+   "day": -6,
+   "who": "You",
+   "what": "Bring the new insurance card to the dentist."
+  },
+  {
+   "at": "h_note@0:58",
+   "also": [
+    "h_note@0:28"
+   ],
+   "value": "clear",
+   "kind": "reminder",
+   "day": 2,
+   "who": "You",
+   "what": "Order your transcript for the summer application; the registrar needs about five business days."
+  }
+ ],
+ "questions": [
+  {
+   "id": "h01",
+   "q": "how does stuff get across in the membrane transport lecture when its too big for a channel",
+   "type": "lookup",
+   "evidence": [
+    "h_bio1@43:44",
+    "h_bio1@44:17"
+   ],
+   "expect": [
+    [
+     "vesicle",
+     "bubble",
+     "endocytosis",
+     "endo cytosis",
+     "pinch"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "The cell pinches off vesicles: endocytosis in, exocytosis out."
+  },
+  {
+   "id": "h02",
+   "q": "why isnt the end point ph 7 for a weak acid",
+   "type": "lookup",
+   "evidence": [
+    "h_chem@39:43",
+    "h_chem@40:44",
+    "h_chem@42:30"
+   ],
+   "expect": [
+    [
+     "conjugate base"
+    ],
+    [
+     "hydroxide",
+     "water",
+     "above 7",
+     "above seven",
+     "basic"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "At equivalence the flask holds the conjugate base, which takes protons from water and makes hydroxide, so pH is above 7."
+  },
+  {
+   "id": "h03",
+   "q": "in the titration lecture what color am i supposed to stop at",
+   "type": "lookup",
+   "evidence": [
+    "h_chem@48:12",
+    "h_chem@48:53"
+   ],
+   "expect": [
+    [
+     "pink"
+    ],
+    [
+     "faint",
+     "light",
+     "pale",
+     "barely",
+     "30 seconds",
+     "thirty seconds"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "A faint pink that lasts about thirty seconds."
+  },
+  {
+   "id": "h04",
+   "q": "how do i figure out which gene is in the middle",
+   "type": "lookup",
+   "evidence": [
+    "h_bio2@46:31",
+    "h_bio2@44:15"
+   ],
+   "expect": [
+    [
+     "rarest",
+     "double crossover",
+     "double cross",
+     "least common",
+     "largest distance",
+     "farthest apart",
+     "furthest apart"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Take the rarest (double crossover) class, compare with the parentals; the gene that flipped is in the middle."
+  },
+  {
+   "id": "h05",
+   "q": "what was the deal with calico cats",
+   "type": "lookup",
+   "evidence": [
+    "h_bio2@52:17",
+    "h_bio2@53:03"
+   ],
+   "expect": [
+    [
+     "inactivat",
+     "silence",
+     "silencing",
+     "silenced",
+     "turned off",
+     "switched off"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "X inactivation: each skin patch silences one X, giving orange and black patches."
+  },
+  {
+   "id": "h06",
+   "q": "how are we getting up to copperhead wall now",
+   "type": "lookup",
+   "evidence": [
+    "h_climb@15:20"
+   ],
+   "expect": [
+    [
+     "second trailhead",
+     "second sign",
+     "2nd trailhead",
+     "second trail head",
+     "rerouted",
+     "new route",
+     "re-routed"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "The approach was rerouted: go past the second trailhead sign, then up."
+  },
+  {
+   "id": "h07",
+   "q": "where do i go if the desk card machine locks up... like what do i do",
+   "type": "lookup",
+   "evidence": [
+    "h_shift@1:55",
+    "h_shift@4:44"
+   ],
+   "expect": [
+    [
+     "restart",
+     "reset",
+     "reboot",
+     "hold"
+    ],
+    [
+     "button",
+     "five seconds",
+     "5 seconds",
+     "back"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Restart it: hold the little button on the back for about five seconds."
+  },
+  {
+   "id": "h08",
+   "q": "what meds does the cat i am watching need",
+   "type": "lookup",
+   "evidence": [
+    "h_oneA@13:45"
+   ],
+   "expect": [
+    [
+     "half"
+    ],
+    [
+     "pill",
+     "tablet"
+    ],
+    [
+     "dinner",
+     "evening",
+     "wet food"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Half a pill in the wet food at dinner only."
+  },
+  {
+   "id": "h09",
+   "q": "which summer program takes sophomores",
+   "type": "lookup",
+   "evidence": [
+    "h_oneB@10:33",
+    "h_oneB@11:51"
+   ],
+   "expect": [
+    [
+     "larkmoor"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "The Larkmoor fellowship (water quality), which takes second years."
+  },
+  {
+   "id": "h10",
+   "q": "what did rafi say about my heel hook",
+   "type": "person",
+   "evidence": [
+    "h_oneA@8:17"
+   ],
+   "expect": [
+    [
+     "too high",
+     "lower",
+     "drop"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "You are hooking too high; drop it about a hand width."
+  },
+  {
+   "id": "h11",
+   "q": "what did mom say about where we are staying on the trip",
+   "type": "person",
+   "evidence": [
+    "h_family@8:48",
+    "h_family@11:09"
+   ],
+   "expect": [
+    [
+     "cabin"
+    ],
+    [
+     "ellery",
+     "deck"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "A cabin with a deck at Cape Ellery; no hot tub."
+  },
+  {
+   "id": "h12",
+   "q": "what did dana tell me about clocking in",
+   "type": "person",
+   "evidence": [
+    "h_shift@21:36"
+   ],
+   "expect": [
+    [
+     "tablet"
+    ],
+    [
+     "paper",
+     "payroll",
+     "sheet"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Clock in on the tablet, not the paper sheet; payroll stopped reading the sheet."
+  },
+  {
+   "id": "h13",
+   "q": "what happened with the plan to go bowling at dinner {h_dinner+0}",
+   "type": "period",
+   "evidence": [
+    "h_dinner@7:29",
+    "h_dinner@30:15",
+    "h_dinner@34:03"
+   ],
+   "expect": [
+    [
+     "cancel",
+     "skip",
+     "called off",
+     "fell through",
+     "dropped",
+     "postpone",
+     "some other time",
+     "another time",
+     "not happening",
+     "didn't happen",
+     "put off"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "It was planned and then dropped after someone could not make it; maybe some other time."
+  },
+  {
+   "id": "h14",
+   "q": "at my shift on {h_shift+0} what was wrong with lane three",
+   "type": "period",
+   "evidence": [
+    "h_shift@27:10"
+   ],
+   "expect": [
+    [
+     "tagged out",
+     "out of order",
+     "auto belay",
+     "autobelay",
+     "not working",
+     "broken",
+     "out of service"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "The auto belay on lane three was tagged out; use lane two or four."
+  },
+  {
+   "id": "h15",
+   "q": "did anyone ask me to do anything for the trip",
+   "type": "asks",
+   "evidence": [
+    "h_family@16:33"
+   ],
+   "expect": [
+    [
+     "passport"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Mom asked for a picture of your passport photo page for the ferry booking."
+  },
+  {
+   "id": "h16",
+   "q": "what did i say yes to for rafi",
+   "type": "asks",
+   "evidence": [
+    "h_oneA@11:56",
+    "h_oneA@13:16"
+   ],
+   "expect": [
+    [
+     "cat",
+     "dumpling"
+    ],
+    [
+     "feed",
+     "watch",
+     "look after",
+     "take care",
+     "sit",
+     "got her",
+     "care of",
+     "{h_oneA+5}",
+     "away",
+     "pill"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Looking after Rafi's cat Dumpling while Rafi is away."
+  },
+  {
+   "id": "h17",
+   "q": "how should i make my resume better for internships",
+   "type": "advice",
+   "evidence": [
+    "h_oneB@3:23",
+    "h_oneB@5:37",
+    "h_oneB@7:21"
+   ],
+   "expect": [],
+   "forbid": [],
+   "absent": false,
+   "answer": "Move the climbing gym job up and describe handling money and training people, drop \"hard working\", and say what you did with numbers."
+  },
+  {
+   "id": "h18",
+   "q": "when is rafi's birthday",
+   "type": "absent",
+   "evidence": [],
+   "expect": [],
+   "forbid": [],
+   "absent": true,
+   "answer": "Not found."
+  },
+  {
+   "id": "h19",
+   "q": "what did the dentist say about needing a filling",
+   "type": "absent",
+   "evidence": [],
+   "expect": [],
+   "forbid": [],
+   "absent": true,
+   "answer": "Not found; only a reschedule and a mention of sensitivity."
+  },
+  {
+   "id": "h20",
+   "q": "how much are the flights for the trip costing",
+   "type": "absent",
+   "evidence": [],
+   "expect": [],
+   "forbid": [],
+   "absent": true,
+   "answer": "Not found; no price was mentioned."
+  }
+ ]
+}

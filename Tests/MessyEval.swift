@@ -1,0 +1,241 @@
+import Foundation
+import FoundationModels
+
+/// Scores what Afterthought shows unprompted, and what it answers, over the messy library
+/// (`Tests/Fixtures/messy`). See `evals/messy/README.md` for the rules and the recorded runs.
+///   xcrun swiftc -parse-as-library -D FIXTURES App/Core/*.swift Tests/MessyEval.swift -o "$work/MessyEval"
+///   MessyEval finds dev|held              what the first screen would show, visit by visit
+///   MessyEval evidence dev|held           whether the right lines reach the model
+///   MessyEval answer dev|held <out.json>  answers from Apple's on-device model, greedy
+///   MessyEval plain dev|held <out.json>   what the app says with no model at all
+///   MessyEval prompts dev|held <folder>   the exact requests, for another model to answer
+///   MessyEval score dev|held <in.json>    checks saved answers against the labels
+/// The held-out set prints totals only. Files that name its contents are for a separate judge.
+@main struct MessyEval {
+  struct Shown: Encodable, Hashable { var key: String; var line: String; var recording: String; var day: Int?; var text: String }
+  struct Reply: Codable { var id: String; var question: String; var answer: String; var cited: [String]? }
+
+  static let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+  nonisolated(unsafe) static var part = "dev"
+  static var held: Bool { part == "held" }
+  static func detail(_ s: @autoclosure () -> String) { if !held { print(s()) } }
+
+  static func main() async throws {
+    let args = Array(CommandLine.arguments.dropFirst())
+    guard args.count >= 2 else { print("usage: MessyEval finds|evidence|answer|plain|prompts|score dev|held [path]"); exit(2) }
+    part = args[1]
+    let folder = root.appending(path: "Tests/Fixtures/messy")
+    // Questions search the whole library, as they would on the phone. Labels come from one set.
+    var library = try MessyLibrary(["dev", "held"].map { folder.appending(path: $0) })
+    let mine = try MessyLibrary([folder.appending(path: part)])
+    let keys = Set(mine.ids.keys)
+    library.labels.moments = library.labels.moments.filter { keys.contains($0.at) || keys.contains(String($0.at.split(separator: "@")[0])) }
+    let questionIDs = Set(mine.labels.questions.map(\.id))
+    library.labels.questions = library.labels.questions.filter { questionIDs.contains($0.id) }
+    let missing = library.labels.moments.filter { library.ids[$0.at] == nil }.count
+      + library.labels.questions.flatMap { $0.evidence ?? [] }.filter { library.ids[$0] == nil }.count
+    if missing > 0 { print("labels pointing at no line: \(missing)") }
+
+    switch args[0] {
+    case "finds": finds(library, only: keys, dump: args.count > 2 ? args[2] : nil)
+    case "score": try score(library, URL(fileURLWithPath: args[2]))
+    default:
+      let dir = FileManager.default.temporaryDirectory.appending(path: "messy-" + UUID().uuidString)
+      defer { try? FileManager.default.removeItem(at: dir) }
+      let vault = try Vault(dir)
+      for e in library.entries { try vault.save(e) }
+      for t in library.topics { try vault.put(t) }
+      let shelf = Shelf(rows: try vault.load(), memories: [], topics: try vault.all(Topic.self), ownerName: library.owner)
+      try await questions(args[0], library, shelf, dir, args.count > 2 ? URL(fileURLWithPath: args[2]) : nil)
+    }
+  }
+
+  // MARK: What the first screen shows
+
+  /// Everything the first screen would show at a moment, given what had been recorded by then.
+  static func home(_ shelf: Shelf, now: Date) -> [Shown] {
+    let today = Calendar.current.startOfDay(for: Date())
+    func day(_ d: Date?) -> Int? { d.map { Calendar.current.dateComponents([.day], from: today, to: Calendar.current.startOfDay(for: $0)).day ?? 0 } }
+    #if BASELINE
+    // Store.comingUp and Store.openAsks with the limits Home used.
+    let since = now.addingTimeInterval(-3 * 86_400)
+    var asks = [HeardItem]()
+    for rec in shelf.recordings.filter({ ($0.captured ?? $0.created) >= since }).sorted(by: { ($0.captured ?? $0.created) > ($1.captured ?? $1.created) }) {
+      guard let b = shelf.brief(of: rec) else { continue }
+      asks += (b.asks + b.promises).map { HeardItem(item: $0, recording: rec) }
+      if asks.count >= 3 { break }
+    }
+    return (shelf.comingUp(now: now) { shelf.brief(of: $0) } + asks.prefix(3)).map {
+      Shown(key: $0.id, line: $0.item.line, recording: $0.recording.id, day: day($0.item.date),
+            text: $0.item.sort.rawValue + ": " + $0.item.label + ($0.item.when.map { " (" + $0 + ")" } ?? "") + ", " + ($0.item.speaker ?? "unlabelled"))
+    }
+    #else
+    return shelf.finds(now: now).map {
+      Shown(key: $0.id, line: $0.line, recording: $0.recording, day: day($0.day), text: $0.kind.rawValue + ": " + $0.text)
+    }
+    #endif
+  }
+
+  static func finds(_ library: MessyLibrary, only keys: Set<String>, dump: String?) {
+    var names = [String: String]()
+    for (k, v) in library.ids { names[v] = k }
+    let now = Date()
+    // The set is judged on its own recordings, so the other set's never crowd the screen.
+    let recordings = library.entries.filter { $0.kind == .recording && keys.contains(names[$0.id] ?? "") }
+    let ids = Set(recordings.map(\.id))
+    let spans = Dictionary(grouping: library.entries.filter { $0.kind == .span && ids.contains($0.source ?? "") }) { $0.source ?? "" }
+    func shelf(at time: Date) -> Shelf {
+      let past = recordings.filter { $0.created <= time }
+      return Shelf(rows: past + past.flatMap { spans[$0.id] ?? [] }, memories: [],
+                   topics: library.topics.filter { t in past.contains { $0.id == t.recording } }, ownerName: library.owner)
+    }
+    var shown = [Shown]()
+    var seen = Set<String>()
+    var most = 0
+    for time in recordings.map({ min($0.created.addingTimeInterval(($0.duration ?? 0) + 3_600), now) }).sorted() {
+      let screen = home(shelf(at: time), now: time)
+      most = max(most, screen.count)
+      for s in screen where seen.insert(s.key).inserted { shown.append(s) }
+    }
+    let order = Dictionary(uniqueKeysWithValues: spans.values.flatMap { list in
+      list.sorted { $0.offset < $1.offset }.enumerated().map { ($1.id, $0) }
+    })
+    func near(_ line: String, _ key: String) -> Bool {
+      guard let id = library.ids[key], let a = order[line], let b = order[id] else { return false }
+      return names[line]?.split(separator: "@").first == key.split(separator: "@").first && abs(a - b) <= 1
+    }
+    let moments = library.labels.moments
+    var hits = [Int: Int]()
+    var verdicts = [(Shown, String)]()
+    for s in shown {
+      guard let i = moments.firstIndex(where: { m in ([m.at] + (m.also ?? [])).contains { near(s.line, $0) } }) else { verdicts.append((s, "noise")); continue }
+      let m = moments[i]
+      if let d = s.day, d != m.day { verdicts.append((s, "wrong day")); continue }
+      hits[i, default: 0] += 1
+      verdicts.append((s, hits[i]! > 1 ? "duplicate" : m.value))
+    }
+    func count(_ v: String) -> Int { verdicts.filter { $0.1 == v }.count }
+    let clear = moments.filter { $0.value == "clear" }.count
+    let good = count("clear"), judged = shown.count - count("ok")
+    let caught = moments.indices.filter { moments[$0].value == "clear" && hits[$0] != nil }.count
+    for (s, v) in verdicts { detail("\(v.uppercased())  \(names[s.line] ?? "?")  \(s.text)\(s.day.map { " day \($0)" } ?? "")") }
+    for i in moments.indices where moments[i].value == "clear" && hits[i] == nil { detail("MISSED  \(moments[i].at)  \(moments[i].kind): \(moments[i].what)") }
+    let stale = home(shelf(at: now), now: now)
+    for s in stale { detail("TODAY  \(names[s.line] ?? "?")  \(s.text)") }
+    func percent(_ a: Int, _ b: Int) -> String { b == 0 ? "n/a" : "\(a)/\(b) (\(Int((Double(a) / Double(b) * 100).rounded()))%)" }
+    print("\(part) finds: shown \(shown.count) over \(recordings.count) recordings; most at once \(most)")
+    print("  worth it: \(percent(good, judged)); harmless \(count("ok")); noise \(count("noise")); wrong day \(count("wrong day")); duplicate \(count("duplicate"))")
+    print("  clear moments shown: \(percent(caught, clear))")
+    print("  on screen today: \(stale.count)")
+    if let dump {
+      struct Row: Encodable { var shown: Shown; var at: String; var verdict: String; var said: String; var label: String? }
+      let text = Dictionary(uniqueKeysWithValues: spans.values.flatMap { $0 }.map { ($0.id, $0.text) })
+      let rows = verdicts.map { s, v in
+        Row(shown: s, at: names[s.line] ?? "?", verdict: v, said: text[s.line] ?? "",
+            label: moments.first { m in ([m.at] + (m.also ?? [])).contains { near(s.line, $0) } }?.what)
+      }
+      try? encoder.encode(rows).write(to: URL(fileURLWithPath: dump))
+    }
+  }
+
+  /// Where a context came from. The other set's recordings stay unnamed.
+  static func name(_ library: MessyLibrary, _ names: [String: String], _ c: Context) -> String {
+    let key = names[c.id] ?? c.label
+    return key.hasPrefix("h_") ? "(held)" : key
+  }
+
+  static let encoder: JSONEncoder = {
+    let e = JSONEncoder()
+    e.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+    return e
+  }()
+
+  // MARK: Questions
+
+  /// The context a question gets, assembled as `Store.respond` does with nothing said before.
+  static func context(_ q: String, _ shelf: Shelf, _ dir: URL, total: Int) -> [Context] {
+    let matched = Evidence.gather(shelf, directory: dir, query: q, budget: total * 3 / 4, question: q, vectors: [:]).contexts
+    var remaining = total
+    var seen = Set<String>()
+    return matched.filter { c in
+      let cost = c.detail.utf8.count + c.text.utf8.count + 40
+      guard remaining >= cost, seen.insert(c.id).inserted else { return false }
+      remaining -= cost
+      return true
+    }
+  }
+
+  static func questions(_ mode: String, _ library: MessyLibrary, _ shelf: Shelf, _ dir: URL, _ out: URL?) async throws {
+    var replies = [Reply]()
+    var found = [String: (Int, Int)]()
+    let names = Dictionary(library.ids.map { ($1, $0) }, uniquingKeysWith: { a, _ in a })
+    for q in library.labels.questions {
+      let small = mode == "answer"
+      let items = context(q.q, shelf, dir, total: small ? Evidence.budget(onDevice: true, local: true) : mode == "plain" ? 5_400 : Evidence.budget(onDevice: false, local: false))
+      let wanted = (q.evidence ?? []).compactMap { shelf.entry(library.ids[$0]) }
+      if !wanted.isEmpty {
+        let hit = wanted.contains { w in items.contains { c in
+          c.id == w.id || (shelf.entry(c.id)?.source ?? c.id) == w.source && c.text.contains(String(w.text.prefix(40)))
+        } }
+        let old = found[q.type] ?? (0, 0)
+        found[q.type] = (old.0 + (hit ? 1 : 0), old.1 + 1)
+        if mode == "evidence" { detail("\(hit ? "ok  " : "MISS") \(q.id) \(q.q)" + (hit ? "" : "  got: " + items.prefix(4).map { name(library, names, $0) }.joined(separator: ", "))) }
+      }
+      let system = Prompts.memo(now: Date(), timeZone: .current, hasEvidence: !items.isEmpty, reflective: Evidence.reflective(q.q))
+      let request = Prompts.memoRequest(q.q, context: items)
+      switch mode {
+      case "prompts":
+        guard let out else { break }
+        try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+        try ("SYSTEM\n" + system + "\n\nUSER\n" + request).write(to: out.appending(path: q.id + ".txt"), atomically: true, encoding: .utf8)
+      case "plain":
+        #if BASELINE
+        let top = items.prefix(3)
+        replies.append(Reply(id: q.id, question: q.q, answer: top.isEmpty ? "I couldn’t find that in your recordings or memories."
+          : "Here’s what I found.\n\n" + top.enumerated().map { "• " + String($0.element.text.prefix(220)) + " [\($0.offset + 1)]" }.joined(separator: "\n"),
+          cited: top.map { names[$0.id] ?? $0.label }))
+        #else
+        let plain = PlainAnswer.make(q.q, context: items)
+        replies.append(Reply(id: q.id, question: q.q, answer: plain.text, cited: plain.used.map { names[$0.id] ?? $0.label }))
+        #endif
+      case "answer":
+        var text: String
+        do {
+          let session = LanguageModelSession(instructions: system)
+          text = try await session.respond(to: request, options: GenerationOptions(sampling: .greedy)).content
+        } catch { text = "ERROR: \(error)" }
+        let (kept, cited) = Guards.keepCited(text.trimmingCharacters(in: .whitespacesAndNewlines),
+                                             items.map { Citation(id: $0.id, label: $0.label, detail: $0.detail, kind: $0.kind) })
+        replies.append(Reply(id: q.id, question: q.q, answer: kept, cited: cited.map { names[$0.id] ?? $0.label }))
+      default: break
+      }
+    }
+    let total = found.values.reduce((0, 0)) { ($0.0 + $1.0, $0.1 + $1.1) }
+    print("\(part) evidence reached the model: \(total.0)/\(total.1)  " + found.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value.0)/\($0.value.1)" }.joined(separator: ", "))
+    if let out, !replies.isEmpty {
+      try encoder.encode(replies).write(to: out)
+      try score(library, out)
+    }
+  }
+
+  static let abstention = try! NSRegularExpression(pattern:
+    #"(?i)\b(couldn['’]t find|could not find|can['’]t find|cannot find|didn['’]t find|don['’]t (know|have|see)|no (record|mention|information|evidence|recording)|isn['’]t (in|mentioned)|wasn['’]t (in|mentioned)|not (mentioned|in your)|nothing (in|about))"#)
+
+  /// Word checks only. A judge reads the same answers for meaning.
+  static func score(_ library: MessyLibrary, _ file: URL) throws {
+    let replies = try JSONDecoder().decode([Reply].self, from: Data(contentsOf: file))
+    var good = [String: (Int, Int)]()
+    for q in library.labels.questions {
+      guard let r = replies.first(where: { $0.id == q.id }) else { continue }
+      let lower = r.answer.lowercased()
+      let gaveUp = abstention.firstMatch(in: r.answer, range: NSRange(r.answer.startIndex..., in: r.answer)) != nil
+      let forbidden = (q.forbid ?? []).contains { lower.contains($0.lowercased()) }
+      let ok = !forbidden && (q.absent == true ? gaveUp : (q.expect ?? []).allSatisfy { $0.contains { lower.contains($0.lowercased()) } })
+      let old = good[q.type] ?? (0, 0)
+      good[q.type] = (old.0 + (ok ? 1 : 0), old.1 + 1)
+      if !ok { detail("WRONG \(q.id) \(q.q)\n    said: \(r.answer.replacingOccurrences(of: "\n", with: " ").prefix(260))\n    want: \(q.answer ?? "")") }
+    }
+    let total = good.values.reduce((0, 0)) { ($0.0 + $1.0, $0.1 + $1.1) }
+    print("\(part) answers by word check: \(total.0)/\(total.1)  " + good.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value.0)/\($0.value.1)" }.joined(separator: ", "))
+  }
+}

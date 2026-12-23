@@ -1,0 +1,416 @@
+# key: h_bio1 | title: Membrane transport | day: -16 | time: 10:05 | dated: no | kind: lecture
+@topic 0:00-10:10 Start of class
+@topic 10:10-22:31 Channels and carriers
+@topic 22:31-33:44 Gradients
+@topic 33:44-42:36 Secondary transport
+@topic 42:36-52:00 Vesicles
+[0:02] ?: okay um settle down settle down we have a lot to get through
+[0:44] ?: if you're in the back and you cant hear me move up there's like forty seats
+[1:50] ?: so last time we ended on the lipids and why they they arrange themselves that way
+[2:26] ?: heads hide from nothing tails hide from water that was the whole cartoon
+[3:35] ?: today is about getting stuff across it
+[4:12] Speaker 2: is this slide posted
+[4:37] ?: its posted it's been posted since this morning
+[5:04~] ?: the the fossil lip it buy where and the of
+[5:35] ?: alright so picture the wall around the cell as a very picky bouncer
+[6:07] ?: small and greasy gets in no questions
+[6:30] ?: oxygen carbon dioxide they just wander through
+[6:50] ?: big or charged things do not wander
+[7:23] ?: glucose is not wandering anywhere on its own
+[7:53] Speaker 1: what about water though
+[8:17] ?: great question water is small but it's polar so it gets through slowly
+[9:17~] ?: to the in of a shh
+[9:40] ?: and slowly is not good enough if you're a kidney
+[10:10] ?: so their are these proteins there called
+[10:36] ?: aqua porins
+[10:46] ?: aquaporins one word
+[11:04] ?: basically a water slide with a very narrow middle
+[11:32] ?: single file water molecules going through billions a second
+[11:58] ?: and somehow protons dont get through which should bother you
+[12:50] ?: it should keep you up at night
+[13:18~] Speaker 1: she said bother wrote bother in the what
+[14:02] ?: the reason is orientation theres a spot in the middle where the water has to flip
+[15:26] ?: you should really try drawing that it makes way more sense when you draw it
+[16:30] ?: okay channels versus carriers
+[16:46] ?: a channel is a door you hold open
+[17:11] ?: a carrier is more like a revolving door it changes shape for each passenger
+[17:53] ?: so carriers saturate
+[18:11] ?: channels mostly dont at normal concentrations
+[18:38] Speaker 2: wait so is the glucose one a channel
+[19:06] ?: no carrier glut one thats a carrier
+[19:25] ?: g l u t not like your glutes
+[19:55] ?: thank you one person laughed
+[20:16] ?: make sure you understand why a saturating curve tells you there's a binding site
+[20:51] ?: if you take nothing else
+[21:10] Speaker 1: is that going to be on the exam
+[21:38] ?: everything is going to be on the exam eventually
+[22:12] ?: that's how exams work
+[22:31] ?: now everything so far is downhill
+[22:59] ?: high to low no energy bill
+[23:32] ?: but your sells are obsessed with keeping things on even
+[24:05] ?: potassium high inside sodium high outside
+[24:24] ?: and that does not happen for free
+[24:49~] ?: of a the pen it of
+[25:10] ?: somebody is paying rent on that gradient
+[25:42] ?: the some body is a tea pee
+[26:11] ?: so the sodium potassium pump
+[26:31] ?: three sodium out two potassium in one ATP
+[26:54] ?: three out two in say it in your sleep
+[27:37] Speaker 3: which direction again
+[27:55] ?: three sodium out
+[28:12] ?: the way I remember it is you want to kick out more guests than you let in
+[29:26] ?: that pump alone is something like a fifth of your resting energy
+[30:25] ?: in neurons more like two thirds
+[30:43~] ?: to third of the new ron bill is as is a
+[31:16] ?: so when people say your brain is expensive this is a lot of why
+[32:08~] ?: so the tal in the what
+[32:38] ?: let me check my notes on that number actually
+[33:14] ?: yeah roughly two thirds in neurons fine
+[33:44] ?: now the clever part
+[34:01] ?: once you've built a sodium gradient you can spend it
+[34:33] ?: sodium wants back in very badly
+[35:06] ?: so you make a carrier that only lets sodium in if it drags glucose with it
+[36:30] ?: that's a sim porter same direction
+[36:56] ?: anti porter is opposite directions
+[37:18] Speaker 2: so the glucose is going uphill
+[37:38] ?: uphill yes paid for by sodium going downhill
+[38:13] ?: and the sodium gradient was paid for by ATP so indirectly ATP
+[38:49] ?: this is why oral rehydration solution works
+[39:22] ?: salt and sugar together not one or the other
+[39:52] ?: that has saved millions of lives its a remarkably cheap idea
+[40:34] ?: you have to see the numbers on it sometime it's wild
+[41:29] ?: can you go back one slide
+[41:52] ?: I can go back one slide
+[42:19] ?: you've got ten seconds
+[42:36] ?: last chunk and then you're free
+[43:03] ?: some cargo is too big for any door
+[43:44] ?: so the cell pinches off a little bubble
+[44:17] ?: endo cytosis coming in exo cytosis going out
+[45:02] ?: receptor mediated is the fancy version where it waits for the right customer
+[45:48] ?: cholesterol uptake is the classic one
+[46:13] ?: and when the receptor is broken you get very high cholesterol from a young age
+[47:17] ?: there was a family I read about three generations of it
+[48:00] Speaker 3: is that treatable now
+[48:21] ?: better than it used to be ask me after
+[48:52] ?: okay reading is the same chapter as last week just keep going
+[49:21] ?: there's no new anything from me today
+[49:49] ?: go eat something
+[50:01] Speaker 2: did you get the sim porter thing
+[50:25] Speaker 3: sort of send me your picture of the board later
+[51:08] Speaker 2: you should honestly just come sit closer
+
+# key: h_chem | title: Titration lecture | day: -9 | time: 13:00 | dated: yes | kind: lecture
+@topic 0:00-7:12 Housekeeping
+@topic 7:12-11:43 Lab writeups
+@topic 11:43-16:15 Exam
+@topic 16:15-32:33 Weak and strong
+@topic 32:33-46:25 The curve
+@topic 46:25-1:03:00 Indicators
+[0:02] ?: alright alright phones face down or at least pretend
+[0:58] ?: I have um two or three announcements and then acid base
+[1:55] ?: first one the problem set
+[2:23] ?: I had written that it's due {+2}
+[2:54] ?: actually no scratch that I pushed it there is no problem set this week at all
+[4:03] Speaker 2: so nothing {+2}
+[4:20] ?: nothing {+2} you're welcome
+[4:37] ?: second the lab rooms are cold bring a layer
+[5:21~] ?: in lair the fume hood is is pulling the bowl
+[6:13] ?: second and a half somebody left a water bottle last time its on the front desk
+[7:12] ?: the buret experiment the writeups
+[7:43] ?: I want those in the drop box before you walk into your section {+6} not after not during
+[9:04] Speaker 1: sorry is that paper or online
+[9:30] ?: paper the box outside three eleven
+[10:09] ?: and same day {+6} closed toed shoes or your TA sends you home I'm not arguing about it
+[10:56] ?: what if theyre like leather sandals
+[11:22] ?: then they are sandals
+[11:43] ?: third thing and write this one down
+[12:22] ?: the midterm is not in this room
+[12:51] ?: we are in Hollins two hundred on {+8} bring a calculator that does not graph
+[14:23] ?: Hollins two hundred
+[14:38] ?: same time as class
+[15:00] ?: same time
+[15:15] ?: you should also sleep the night before people forget that one
+[16:15] ?: okay chemistry
+[16:29] ?: strong acid falls apart completely weak acid mostly holds on
+[17:03] ?: hydrochloric all of it gives up the proton
+[17:49] ?: acetic the vinegar one maybe one in a hundred or two hundred
+[18:56] ?: that ratio is what K a is describing
+[19:37] ?: big K a generous acid
+[20:11] ?: p K a is the negative log so it runs backwards which will annoy you for a week
+[21:23] Speaker 1: so smaller pKa is stronger
+[21:49] ?: smaller is stronger yes
+[22:12] ?: say it to yourself on the bus
+[22:38] ?: now the conjugate base of a weak acid wants that proton back
+[23:46] ?: not desperately but it wants it
+[24:08] ?: that's the entire reason buffers exist
+[24:30] ?: a buffer is just having both the giver and the taker sitting in the same beaker
+[26:04~] ?: the beak her with the bow of them in the in
+[26:52] ?: so you add a little strong acid the taker eats it
+[27:29] ?: add a little base the giver covers it
+[28:19] ?: p h barely moves until you run out of one of them
+[29:00] ?: henderson hassel balch is just the equilibrium expression wearing a hat
+[29:49] ?: p H equals p K a plus log of base over acid
+[30:23] ?: when they're equal the log is zero
+[30:49] ?: so p H equals p K a remember that sentence
+[31:35] Speaker 2: is that the half way thing
+[32:10] ?: you're ahead of me but yes
+[32:33] ?: so here's the curve
+[33:00] ?: you're dripping sodium hydroxide into your weak acid
+[33:43] ?: at the start pee age climbs a bit fast
+[34:31] ?: then it goes flat that flat part is your buffer
+[35:35] ?: middle of the flat part is half equivalence
+[36:13~] ?: by the of an to it
+[36:33] ?: half your acid has been converted so giver equals taker
+[37:04] ?: and you can read the p K a straight off the graph
+[38:15] ?: no calculator
+[38:27] ?: then it shoots up
+[38:47] ?: the steep part that's equivalence
+[39:16] ?: and here's the trap
+[39:43] ?: equivalence for a weak acid is not seven
+[40:29] ?: why not
+[40:44] ?: because what's in the flask at that point is the conjugate base
+[41:32] ?: and what did we say it does
+[42:16] Speaker 3: wants the proton
+[42:30] ?: wants the proton takes it from water you get hydroxide
+[43:08] ?: so equivalence lands above seven maybe eight and a half nine
+[44:18] ?: strong strong lands at seven weak strong does not
+[44:51] ?: I will test you on that and you will still write seven
+[46:00] ?: someone always writes seven
+[46:25] ?: in the cators are just week acids that change color
+[47:16] ?: you pick one whose color change sits on the steep part
+[48:12] ?: phenol thaylene is your friend here colorless to pink
+[48:53] ?: faint pink that lasts about thirty seconds
+[49:37] ?: not hot pink if its hot pink you went past
+[50:08] Speaker 1: how faint
+[50:21~] ?: and a rin of the the
+[50:58~] ?: the mur of it is a
+[51:34] ?: embarrassingly faint
+[51:50] ?: you have to see it once and then you know
+[52:44] ?: swirl constantly
+[52:57] ?: and read the bottom of the meniscus at eye level please eye level
+[54:01] ?: I've seen people read it from below kneeling
+[54:42~] Speaker 2: neil ing on the floor like a
+[55:24] ?: estimate one digit past the smallest line
+[55:52] ?: so if it's marked to tenths you give me hundredths
+[56:31] ?: let me check the time
+[56:55] ?: okay one more idea
+[57:14] ?: poly protic acids have more than one proton to lose so you get two humps
+[58:33] ?: phosphoric has three though the third one you barely see
+[59:19] ?: we'll come back to that I promise
+[59:43] ?: go make sure you understand the half equivalence argument before lab
+[1:00:49] ?: that's it get out
+[1:01:13] Speaker 3: are you going to the review thing
+[1:01:56] ?: I might you should come it's usually empty
+
+# key: h_bio2 | title: Recording | day: -2 | time: 9:30 | dated: yes | kind: lecture
+@topic 0:00-11:13 Opening
+@topic 11:13-19:29 Meiosis recap
+@topic 19:29-28:46 Mendel
+@topic 28:46-39:49 Linkage
+@topic 39:49-48:10 Mapping
+@topic 48:10-58:00 Sex linkage
+[0:02] ?: morning um I know it's early
+[0:29] ?: somebody's coffee is very loud
+[0:52] ?: before genetics two bits of logistics
+[1:22] ?: my office hours this week only are in the greenhouse building room fourteen {+1} afternoon
+[2:49] ?: just this week my regular office is getting painted
+[3:39] ?: is that the one behind the library
+[4:24] ?: behind the library yes green door
+[4:55] ?: the take home problem set on crosses goes up tonight and I need it back by midnight {+4}
+[6:13] ?: is it group or
+[6:32] ?: talk to each other write your own
+[7:07~] ?: the bright your own on the of pea
+[7:46] ?: and then the second exam
+[8:16] ?: change from what the syllabus says
+[8:53] ?: it's chapters nine through twelve thirteen is out we are not going to get there
+[10:17] Speaker 3: thirteen is out
+[10:33] ?: out gone don't study it
+[11:02] ?: okay
+[11:13] ?: so meiosis one separates the pairs meiosis two separates the copies
+[11:53] ?: if you blur those two you will have a bad time
+[12:46] ?: in one the homologs line up together
+[13:07] ?: that's the only time they're really in the same room
+[14:05] ?: and they swap pieces crossing over
+[14:35] ?: which is why your sibling is not a clone of you despite what your aunt says
+[15:28] ?: independent a sort mint each pear flips its own coin
+[16:11] ?: twenty three pairs two to the twenty third combinations from that alone
+[17:13~] ?: the sat of a the mo
+[17:35] ?: eight million something
+[17:57] ?: a bit over eight million and that's before crossing over
+[18:47] ?: so you're very unlikely put that on a mug
+[19:29] ?: alright Mendel monk peas patience
+[19:50] ?: he crosses true breeding purple with true breeding white
+[20:35] ?: everything comes out purple
+[20:53] ?: white didnt disappear its hiding
+[21:12] ?: cross those with each other white shows up again three to one
+[22:18] ?: three to one is a ratio of what you see
+[22:58] ?: one two one is what's actually in there
+[23:43] ?: phenotype and genotype
+[24:01] ?: yes and please use those words correctly in your problem set
+[24:52] ?: a test cross is when you don't know if a purple plant is carrying white
+[25:50] ?: so you cross it to a white one
+[26:36] ?: any white babies and you've got your answer
+[27:21] ?: no white babies you're probably fine but how many babies did you look at
+[28:16] ?: you should always ask how many
+[28:46] ?: now the part Mendel got lucky on
+[29:14] ?: his genes mostly behaved as if they were independent
+[30:08] ?: two jeans close together on the same chromosome dont flip
+[30:52] ?: separate coins
+[31:07~] ?: for the gull of in and
+[31:38] ?: they travel together like two friends who won't leave a party without each other
+[32:19] ?: crossing over can split them
+[32:42] ?: the farther apart the more chances to split
+[33:26] ?: so recombination frequency is a distance
+[33:58] ?: one percent recombinants one centi morgan
+[34:22] Speaker 3: is it morgan like the captain
+[34:45] ?: Morgan like the fly guy not the rum
+[35:32] ?: flies white eyes a room full of bananas
+[36:18~] ?: bananas and and the fly room smelled of the
+[37:11] ?: it tops out at fifty percent
+[37:34] ?: fifty means they look unlinked even if theyre on the same chromosome
+[38:29] ?: that trips people up every single year
+[39:01] ?: let me check if this pen works
+[39:32] ?: it does not
+[39:49] ?: three genes A B C
+[40:17] ?: A to B is eight B to C is twelve A to C is nineteen
+[41:25] ?: so B is in the middle
+[41:46] ?: why is it nineteen not twenty
+[42:06] Speaker 1: double crossover
+[42:18] ?: double crossover thank you
+[42:45] ?: two swaps between A and C looks like no swap
+[43:42] ?: so long distances get under counted
+[44:15] ?: you have to see the rarest class in your data that's your double crossover
+[45:09] ?: compare it to the parentals whichever gene flipped is the middle one
+[46:02] Speaker 2: can you say that again
+[46:31] ?: rarest class compare to parental odd one out is in the middle
+[47:10] ?: try it on the examples in the back of nine
+[48:10] ?: last thing x linked
+[48:38] ?: males have one x so whatever's on it shows
+[49:05] ?: red green color blindness is the usual example
+[49:35] ?: affected fathers don't pass it to sons because sons get the y
+[50:18] ?: daughters of an affected father are all carriers at least
+[51:16] Speaker 3: what about calico cats
+[51:43] ?: oh I love this question
+[52:17] ?: x inactivation each patch of skin picked one x to silence
+[53:03] ?: so orange patches and black patches
+[53:33] ?: a male calico usually has an extra x
+[54:02] ?: if you own one tell me I want pictures
+[54:29~] ?: uh the kay in of the
+[55:01] ?: that's not an assignment
+[55:24] ?: alright see you next time make sure you understand the three point thing
+[56:37] Speaker 1: did she say thirteen is out
+[57:15] Speaker 2: yeah
+[57:30] ?: amazing
+
+# key: h_pod | title: Recording | day: -8 | time: 18:45 | dated: no | kind: media
+@topic 0:00-34:00 Audio
+[0:02] Speaker 1: Welcome back to the show. Today we're talking about sleep, and why so many of us are bad at it.
+[1:31] Speaker 2: I'm very bad at it. I want that on the record.
+[2:38] Speaker 1: It's on the record. Before we start, you have to tell people about your week.
+[3:42] Speaker 2: My week was fine until Thursday, when the smoke alarm decided three in the morning was its moment.
+[5:08] Speaker 1: Did you change the battery?
+[5:35] Speaker 2: Can you not. Yes. Eventually.
+[6:00] Speaker 1: So our guest sent over some notes, and the first one is about consistency.
+[6:58] Speaker 2: Meaning the same bedtime.
+[7:17] Speaker 1: Actually, more the same wake time. That's the anchor.
+[7:57] Speaker 2: So you should get up at the same hour on weekends.
+[8:58] Speaker 1: That's the advice. Do people do it? They do not.
+[9:53] Speaker 2: I'll do it starting Monday.
+[10:11] Speaker 1: You said that in March.
+[10:32] Speaker 2: March was a different person.
+[10:51] Speaker 1: The second note is about light. Get outside early if you can.
+[11:28] Speaker 2: Ten minutes?
+[11:39] Speaker 1: Ten to thirty, depending on how gray it is where you live.
+[12:42] Speaker 2: Let me write that down.
+[13:04] Speaker 1: You're not writing anything down.
+[13:33] Speaker 2: I'm writing it in my heart.
+[14:10] Speaker 1: Then caffeine. The half life is roughly five hours, though it varies a lot between people.
+[15:00] Speaker 2: So my four o'clock cup is still with me at nine.
+[15:40] Speaker 1: About half of it, yes.
+[16:00] Speaker 2: That explains a great deal about my life.
+[16:27] Speaker 1: Listeners, try cutting it off after lunch for two weeks and see what happens.
+[17:53] Speaker 2: And email us. Send us your results by the end of the month.
+[19:07] Speaker 1: We will read the good ones on air.
+[19:59] Speaker 2: We will read the petty ones too.
+[20:25] Speaker 1: Third note. Alcohol helps you fall asleep and then ruins the second half of the night.
+[21:30] Speaker 2: Rude.
+[21:46] Speaker 1: Very rude. It fragments your sleep and cuts into the dreaming stages.
+[22:21] Speaker 2: What about naps?
+[22:41] Speaker 1: Short and early. Twenty minutes, before three.
+[23:25] Speaker 2: I took a nap last Sunday that had a plot.
+[24:26] Speaker 1: That was not a nap. That was a second night.
+[25:24] Speaker 2: Do you remember when your sister asked you to water her plants?
+[26:10] Speaker 1: I do not want to discuss it.
+[26:51] Speaker 2: She told you three times.
+[27:13] Speaker 1: She said she was back on the fifteenth. She was back on the fifth.
+[28:12] Speaker 2: So the fern didn't make it.
+[28:34] Speaker 1: The fern is in a better place.
+[28:58] Speaker 2: Okay. Screens. Everyone says put the phone away.
+[29:24] Speaker 1: The light matters less than people think. What you're doing on it matters more.
+[30:18] Speaker 2: So arguing with strangers at midnight.
+[30:54] Speaker 1: Not ideal.
+[31:09] Speaker 2: What if I'm winning?
+[31:27] Speaker 1: Especially if you're winning.
+[31:47] Speaker 2: We'll take a quick break. When we come back, I need you to explain melatonin to me like I'm five.
+[33:02] Speaker 1: You need to stop volunteering me for things.
+[33:29] Speaker 2: Stick around.
+
+# key: h_tv | title: Recording | day: -1 | time: 21:40 | dated: no | kind: media
+@topic 0:00-26:00 Living room
+[0:02] ?: you cant just walk in here after six years
+[1:16] ?: marguerite please
+[1:38~] ?: the the ledger in the of the harbor
+[2:35] ?: I burned the ledger
+[2:57] ?: no you didn't you never burn anything you keep every receipt
+[4:04] ?: meet me at the boathouse {+2} at midnight
+[5:05] ?: and if I don't
+[5:41] ?: then the whole town finds out about your father
+[6:24] Speaker 2: pass the chips
+[6:47] ?: you have to tell her before the wedding
+[7:42] ?: the wedding is on the ninth
+[8:12] ?: is it I thought they moved it
+[9:01~] ?: in spec tore wants to to a word with
+[9:39] ?: inspector wants a word
+[10:14] ?: detective actually
+[10:31] ?: where were you the evening of the regatta
+[11:17] Speaker 2: she was at the boathouse obviously
+[12:02] ?: shh
+[12:23] ?: I was feeding the horses
+[13:09] ?: you don't own horses
+[13:42] ?: I feed other people's
+[14:08~] Speaker 2: is this the one where the where the
+[14:44~] ?: it's the it's a the wan
+[15:32] ?: no that's the next one
+[16:13] ?: can you bring the car around
+[16:44] ?: call the solicitor and tell him Friday is off
+[17:53] ?: turn it up a little
+[18:25] ?: promise me you won't go back there
+[19:00] ?: I promise
+[19:16] ?: she's going back there
+[19:45] Speaker 3: a hundred percent she's going back there
+[20:40] ?: next time on Harrow Point
+[21:15] ?: a letter arrives
+[21:37] ?: you're not my sister
+[22:10] ?: don't forget who paid for that boat
+[22:39~] ?: and so the the tide co ming for
+[23:38] Speaker 2: are we doing another one
+[24:18] ?: I should sleep but yeah
+[24:52] Speaker 2: you should try lying down and watching it that way you get both
+
+# key: h_note | title: Recording | day: 0 | time: 8:10 | dated: no | kind: note
+@topic 0:00-4:00 Morning
+[0:02] You: okay talking to myself on the walk
+[0:13] You: um what was I going to say
+[0:28] You: the transcript thing for the summer application the registrar takes like five business days
+[0:58] You: so I need to order it by {+2} or it doesnt get there in time
+[1:25] You: that's the one that actually matters
+[1:38] You: also I should get better shoes
+[1:52~] You: the shoe of the the walk in
+[2:02] You: and I keep saying I'll learn to cook something that isn't eggs
+[2:27] You: maybe maybe next month
+[2:37] You: did I feed did I yes I did
+[2:53] You: that dog at the corner house has so much to say
+[3:07] You: hi buddy hi
+[3:14] You: you're very loud
+[3:19] You: I should text people back more in general
+[3:30] You: whatever it's a nice morning

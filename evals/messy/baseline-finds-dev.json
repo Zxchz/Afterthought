@@ -1,0 +1,289 @@
+[
+  {
+    "at" : "w1@39:19",
+    "said" : "Jordan can you grab cups",
+    "shown" : {
+      "key" : "B6A6E75E-C324-4354-8F7B-795E25C7C25EaskD0BCF708-CF6B-4BD8-AD26-595B61E0E3D1Grab cups",
+      "line" : "D0BCF708-CF6B-4BD8-AD26-595B61E0E3D1",
+      "recording" : "B6A6E75E-C324-4354-8F7B-795E25C7C25E",
+      "text" : "ask: Grab cups, unlabelled"
+    },
+    "verdict" : "noise"
+  },
+  {
+    "at" : "g2@5:59",
+    "said" : "so my lab partner wants to move the whole presentation to sunday and I'm like sure you present sunday",
+    "shown" : {
+      "day" : -10,
+      "key" : "BD539367-09D4-43FE-BE81-B741CB7E7023date04348D93-578F-40E3-895E-74DF1AE860D9Presentation",
+      "line" : "04348D93-578F-40E3-895E-74DF1AE860D9",
+      "recording" : "BD539367-09D4-43FE-BE81-B741CB7E7023",
+      "text" : "date: Presentation (Sunday), Speaker 2"
+    },
+    "verdict" : "noise"
+  },
+  {
+    "at" : "g2@3:48",
+    "said" : "can you pass the hot sauce",
+    "shown" : {
+      "key" : "BD539367-09D4-43FE-BE81-B741CB7E7023ask605CB010-83B6-41D3-A59E-A6349EE61D57Pass the hot sauce",
+      "line" : "605CB010-83B6-41D3-A59E-A6349EE61D57",
+      "recording" : "BD539367-09D4-43FE-BE81-B741CB7E7023",
+      "text" : "ask: Pass the hot sauce, unlabelled"
+    },
+    "verdict" : "noise"
+  },
+  {
+    "at" : "g2@13:00",
+    "label" : "Priya asked you to send your $62 share of power and internet before Sunday; you agreed.",
+    "said" : "can you send me yours before Sunday because it autopays off my card",
+    "shown" : {
+      "key" : "BD539367-09D4-43FE-BE81-B741CB7E7023ask52E4AD12-3846-4143-B157-04F122D77C22Send me yours before Sunday because it autopays off my card",
+      "line" : "52E4AD12-3846-4143-B157-04F122D77C22",
+      "recording" : "BD539367-09D4-43FE-BE81-B741CB7E7023",
+      "text" : "ask: Send me yours before Sunday because it autopays off my card, Priya"
+    },
+    "verdict" : "clear"
+  },
+  {
+    "at" : "g3@10:18",
+    "said" : "you should try reseating the whole connector",
+    "shown" : {
+      "key" : "DD1AA0C6-DB26-4F42-9F3E-BC51B681DF41ask0FC19808-C524-406A-89D5-7DA69A515DB3Try reseating the whole connector",
+      "line" : "0FC19808-C524-406A-89D5-7DA69A515DB3",
+      "recording" : "DD1AA0C6-DB26-4F42-9F3E-BC51B681DF41",
+      "text" : "ask: Try reseating the whole connector, unlabelled"
+    },
+    "verdict" : "noise"
+  },
+  {
+    "at" : "g3@11:03",
+    "said" : "I did reseat it you need to understand I have reseated it like nine times",
+    "shown" : {
+      "key" : "DD1AA0C6-DB26-4F42-9F3E-BC51B681DF41ask27392C37-188C-4534-97BB-4962D3AB9ABBUnderstand I have reseated it like nine times",
+      "line" : "27392C37-188C-4534-97BB-4962D3AB9ABB",
+      "recording" : "DD1AA0C6-DB26-4F42-9F3E-BC51B681DF41",
+      "text" : "ask: Understand I have reseated it like nine times, Ansh"
+    },
+    "verdict" : "noise"
+  },
+  {
+    "at" : "eco2@2:26",
+    "label" : "The econ midterm is the Saturday after next, not next week, and covers everything through this lecture.",
+    "said" : "the midterm is not next week it's the Saturday after that one so you have one extra weekend",
+    "shown" : {
+      "day" : -2,
+      "key" : "E73CA5EA-0DE1-4448-A6A6-48EB75A0F7A5date7AF1E6DA-EE84-419D-A3B6-04E960D5C441Midterm",
+      "line" : "7AF1E6DA-EE84-419D-A3B6-04E960D5C441",
+      "recording" : "E73CA5EA-0DE1-4448-A6A6-48EB75A0F7A5",
+      "text" : "date: Midterm (next week), Speaker 1"
+    },
+    "verdict" : "wrong day"
+  },
+  {
+    "at" : "eco2@57:16",
+    "said" : "hey can you hold the door",
+    "shown" : {
+      "key" : "E73CA5EA-0DE1-4448-A6A6-48EB75A0F7A5ask5C5820F4-6A61-44BE-94DF-536BA977CD13Hold the door",
+      "line" : "5C5820F4-6A61-44BE-94DF-536BA977CD13",
+      "recording" : "E73CA5EA-0DE1-4448-A6A6-48EB75A0F7A5",
+      "text" : "ask: Hold the door, unlabelled"
+    },
+    "verdict" : "noise"
+  },
+  {
+    "at" : "o2@14:02",
+    "label" : "You agreed to send Tessa notes on the cover letter by Tuesday.",
+    "said" : "would you read it and mark it up it's due Wednesday so if I could get your notes by Tuesday that gives me a night",
+    "shown" : {
+      "day" : -1,
+      "key" : "D0EEB8E3-D1A4-4505-8522-4B8E8114D70FdateBDB932D7-0018-453D-ACD7-3DEB1DC3C045Due",
+      "line" : "BDB932D7-0018-453D-ACD7-3DEB1DC3C045",
+      "recording" : "D0EEB8E3-D1A4-4505-8522-4B8E8114D70F",
+      "text" : "date: Due (Tuesday), Tessa"
+    },
+    "verdict" : "clear"
+  },
+  {
+    "at" : "o2@8:40",
+    "said" : "I'm on the last part you have to read it",
+    "shown" : {
+      "key" : "D0EEB8E3-D1A4-4505-8522-4B8E8114D70Fask92EC3D2D-DE66-4870-8C8C-D25C261D8FB4Read it",
+      "line" : "92EC3D2D-DE66-4870-8C8C-D25C261D8FB4",
+      "recording" : "D0EEB8E3-D1A4-4505-8522-4B8E8114D70F",
+      "text" : "ask: Read it, unlabelled"
+    },
+    "verdict" : "noise"
+  },
+  {
+    "at" : "o2@14:02",
+    "label" : "You agreed to send Tessa notes on the cover letter by Tuesday.",
+    "said" : "would you read it and mark it up it's due Wednesday so if I could get your notes by Tuesday that gives me a night",
+    "shown" : {
+      "key" : "D0EEB8E3-D1A4-4505-8522-4B8E8114D70FaskBDB932D7-0018-453D-ACD7-3DEB1DC3C045Read it and mark it up it's due Wednesday…",
+      "line" : "BDB932D7-0018-453D-ACD7-3DEB1DC3C045",
+      "recording" : "D0EEB8E3-D1A4-4505-8522-4B8E8114D70F",
+      "text" : "ask: Read it and mark it up it's due Wednesday…, Tessa"
+    },
+    "verdict" : "duplicate"
+  },
+  {
+    "at" : "o2@25:19",
+    "label" : "You said you'd email Lindqvist about a paper extension Saturday morning.",
+    "said" : "I'm gonna email them Saturday morning no matter what",
+    "shown" : {
+      "key" : "D0EEB8E3-D1A4-4505-8522-4B8E8114D70Fpromise1C3D3869-03F1-4EC7-AB94-7125A235C9A8Email them Saturday morning no matter what",
+      "line" : "1C3D3869-03F1-4EC7-AB94-7125A235C9A8",
+      "recording" : "D0EEB8E3-D1A4-4505-8522-4B8E8114D70F",
+      "text" : "promise: Email them Saturday morning no matter what, You"
+    },
+    "verdict" : "clear"
+  },
+  {
+    "at" : "n2@3:07",
+    "said" : "you should check it",
+    "shown" : {
+      "key" : "8944BEA1-6840-4CD5-AC9A-750F2EB83B43askA40CCC58-AAFB-4078-89E6-15D4A0699B3ECheck it",
+      "line" : "A40CCC58-AAFB-4078-89E6-15D4A0699B3E",
+      "recording" : "8944BEA1-6840-4CD5-AC9A-750F2EB83B43",
+      "text" : "ask: Check it, unlabelled"
+    },
+    "verdict" : "noise"
+  },
+  {
+    "at" : "g6@9:24",
+    "said" : "you should try tuning it before we start crazy idea",
+    "shown" : {
+      "key" : "9C7DF4F6-0273-4090-9452-B674E28720D8askAA4E8363-9DCF-418C-B816-18A2B118DBBFTry tuning it before we start crazy idea",
+      "line" : "AA4E8363-9DCF-418C-B816-18A2B118DBBF",
+      "recording" : "9C7DF4F6-0273-4090-9452-B674E28720D8",
+      "text" : "ask: Try tuning it before we start crazy idea, Marcus"
+    },
+    "verdict" : "noise"
+  },
+  {
+    "at" : "g6@23:14",
+    "label" : "You said you'd get Marcus the gig flyer by Wednesday.",
+    "said" : "Jordan you did the thing for the robot fundraiser can you make us one",
+    "shown" : {
+      "key" : "9C7DF4F6-0273-4090-9452-B674E28720D8ask6F8DD33B-DEF0-42CF-9F66-C18835F8AC96Make us one",
+      "line" : "6F8DD33B-DEF0-42CF-9F66-C18835F8AC96",
+      "recording" : "9C7DF4F6-0273-4090-9452-B674E28720D8",
+      "text" : "ask: Make us one, Marcus"
+    },
+    "verdict" : "clear"
+  },
+  {
+    "at" : "g6@34:52",
+    "said" : "can you pass me the cable",
+    "shown" : {
+      "key" : "9C7DF4F6-0273-4090-9452-B674E28720D8ask1E133837-4317-4F74-87F2-94118DDF89E5Pass me the cable",
+      "line" : "1E133837-4317-4F74-87F2-94118DDF89E5",
+      "recording" : "9C7DF4F6-0273-4090-9452-B674E28720D8",
+      "text" : "ask: Pass me the cable, Speaker 3"
+    },
+    "verdict" : "noise"
+  },
+  {
+    "at" : "his2@11:26",
+    "said" : "indulgences you need to understand what he was actually mad about",
+    "shown" : {
+      "key" : "5AAC3C44-9D86-4B77-9B8B-36FE78831497askA19BA07C-8A5F-4FCC-8B8E-05618BFF4579Understand what he was actually mad about",
+      "line" : "A19BA07C-8A5F-4FCC-8B8E-05618BFF4579",
+      "recording" : "5AAC3C44-9D86-4B77-9B8B-36FE78831497",
+      "text" : "ask: Understand what he was actually mad about, unlabelled"
+    },
+    "verdict" : "noise"
+  },
+  {
+    "at" : "his2@42:27",
+    "said" : "make sure you understand the difference between carried and caused before we I mean meet again",
+    "shown" : {
+      "key" : "5AAC3C44-9D86-4B77-9B8B-36FE78831497askF5BD7B62-80A2-4CE5-A38C-F1852E5057AEUnderstand the difference between carried and caused before we I mean meet…",
+      "line" : "F5BD7B62-80A2-4CE5-A38C-F1852E5057AE",
+      "recording" : "5AAC3C44-9D86-4B77-9B8B-36FE78831497",
+      "text" : "ask: Understand the difference between carried and caused before we I mean meet…, unlabelled"
+    },
+    "verdict" : "noise"
+  },
+  {
+    "at" : "w3@44:20",
+    "said" : "you have to tare it with the cup on",
+    "shown" : {
+      "key" : "E47D0484-DEB2-4AF3-A960-2B8692E4105EaskAEF8B8D3-1DC6-484D-BC9A-F9F21ACF36FBTare it with the cup on",
+      "line" : "AEF8B8D3-1DC6-484D-BC9A-F9F21ACF36FB",
+      "recording" : "E47D0484-DEB2-4AF3-A960-2B8692E4105E",
+      "text" : "ask: Tare it with the cup on, unlabelled"
+    },
+    "verdict" : "noise"
+  },
+  {
+    "at" : "w3@47:03",
+    "said" : "you need to stop saying things are haunted in front of customers",
+    "shown" : {
+      "key" : "E47D0484-DEB2-4AF3-A960-2B8692E4105Eask078AA9AE-A95E-403F-AEEF-1D3255AD7249Stop saying things are haunted in front of customers",
+      "line" : "078AA9AE-A95E-403F-AEEF-1D3255AD7249",
+      "recording" : "E47D0484-DEB2-4AF3-A960-2B8692E4105E",
+      "text" : "ask: Stop saying things are haunted in front of customers, unlabelled"
+    },
+    "verdict" : "noise"
+  },
+  {
+    "at" : "m1@9:24",
+    "said" : "Mom's birthday is Sunday. Are you coming or not?",
+    "shown" : {
+      "day" : 4,
+      "key" : "9C61AA69-9960-437E-A2FE-DC577B49D1DBdate5C06461C-E20D-4BD2-9E34-0D165A3FD77EBirthday",
+      "line" : "5C06461C-E20D-4BD2-9E34-0D165A3FD77E",
+      "recording" : "9C61AA69-9960-437E-A2FE-DC577B49D1DB",
+      "text" : "date: Birthday (Sunday), unlabelled"
+    },
+    "verdict" : "noise"
+  },
+  {
+    "at" : "his1@1:02:10",
+    "label" : "History paper proposal (one paragraph, two sources) is due in section a week from Wednesday.",
+    "said" : "hand it in a week from Wednesday in section or don't bother writing the paper because I won't read it",
+    "shown" : {
+      "day" : 7,
+      "key" : "592C906A-56A6-46E8-9E17-43FE949FEE66date3B8A05C7-5844-44CD-BABD-4875966A47E0Paper",
+      "line" : "3B8A05C7-5844-44CD-BABD-4875966A47E0",
+      "recording" : "592C906A-56A6-46E8-9E17-43FE949FEE66",
+      "text" : "date: Paper (in a week), unlabelled"
+    },
+    "verdict" : "wrong day"
+  },
+  {
+    "at" : "eco1@1:32",
+    "said" : "today I want to ask how steep and why you should care how steep",
+    "shown" : {
+      "key" : "B94D9EB6-D6C4-431F-9077-3024D8A61131ask1C1258C4-EE55-4763-AE1F-0840C94CBF59Care how steep",
+      "line" : "1C1258C4-EE55-4763-AE1F-0840C94CBF59",
+      "recording" : "B94D9EB6-D6C4-431F-9077-3024D8A61131",
+      "text" : "ask: Care how steep, unlabelled"
+    },
+    "verdict" : "noise"
+  },
+  {
+    "at" : "eco1@18:42",
+    "said" : "you should try computing it at two points",
+    "shown" : {
+      "key" : "B94D9EB6-D6C4-431F-9077-3024D8A61131askFEF14D57-791E-435F-869B-7C13A8EC9588Try computing it at two points",
+      "line" : "FEF14D57-791E-435F-869B-7C13A8EC9588",
+      "recording" : "B94D9EB6-D6C4-431F-9077-3024D8A61131",
+      "text" : "ask: Try computing it at two points, unlabelled"
+    },
+    "verdict" : "noise"
+  },
+  {
+    "at" : "eco1@49:16",
+    "said" : "you need to understand that before we do welfare loss or it'll be noise",
+    "shown" : {
+      "key" : "B94D9EB6-D6C4-431F-9077-3024D8A61131ask903FB00C-A151-40D8-8DB3-6C97AF1D936EUnderstand that before we do welfare loss or it'll be noise",
+      "line" : "903FB00C-A151-40D8-8DB3-6C97AF1D936E",
+      "recording" : "B94D9EB6-D6C4-431F-9077-3024D8A61131",
+      "text" : "ask: Understand that before we do welfare loss or it'll be noise, unlabelled"
+    },
+    "verdict" : "noise"
+  }
+]

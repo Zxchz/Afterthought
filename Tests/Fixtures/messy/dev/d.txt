@@ -1,0 +1,239 @@
+# key: m2 | title: Recording | day: -8 | time: 19:45 | dated: yes | kind: media
+[0:03] Speaker 2: And we're back in the bottom of the seventh, Harbor City leading four to three.
+[1:31] Speaker 2: Delgado steps in, two for three on the night.
+[2:29] Speaker 3: He's been sitting on that inside fastball, you have to see this swing from the fourth.
+[3:58] Speaker 2: Just a rocket down the line.
+[4:49] Speaker 2: Here's the pitch. Outside, ball one.
+[5:40] Speaker 3: Kessler doesn't want to give him anything to pull.
+[6:37] Speaker 2: And why would you.
+[7:09] Speaker 2: Fouled straight back, one and one.
+[7:52] Speaker 3: If I'm the manager I've got somebody warming up right now.
+[9:01] Speaker 2: They do. It's Ruiz, the young left hander.
+[9:54] Speaker 3: Let me check my card here, Ruiz threw thirty pitches on Tuesday.
+[11:09] Speaker 2: Ground ball to short, could be two, throws to second, on to first, double play!
+[12:17] Speaker 3: Oh, you can't draw it up any better than that.
+[13:12] Speaker 2: That'll do it for the inning.
+[14:11] Speaker 2: Don't forget, this Saturday is bobblehead night, gates open at five thirty.
+[15:23] Speaker 3: First ten thousand fans.
+[16:09] Speaker 2: So get there early.
+[16:49] ?: Call now and switch your coverage. You could save hundreds a year.
+[17:57] ?: Offer ends the thirtieth. Don't wait.
+[19:04] Speaker 2: Top of the eighth, and Morales will lead it off.
+[23:00] Speaker 3: You know he had that wrist thing in August.
+[24:05] Speaker 2: Looks fine tonight. Lifts one to deep center, back goes Whitfield, to the wall, he's got it!
+[25:27] Speaker 3: Unbelievable. Can you believe that catch?
+[26:11] Speaker 2: The crowd on its feet.
+[27:04] Speaker 2: One away.
+[27:36] Speaker 3: Somebody buy that man dinner.
+[28:11] Speaker 2: Strike three called, and Morales does not like it.
+[29:10] Speaker 3: He's going to want to talk about that.
+[30:02] Speaker 2: Manager's out, and he's gone! He's been tossed!
+[31:09] Speaker 3: Well, he'll be watching the rest on television like everyone else.
+[32:12] Speaker 2: We'll be right back after this.
+
+# key: m3 | title: Recording | day: -7 | time: 22:10 | dated: no | kind: media
+[0:03] Speaker 1: Welcome back to the show. Today: five things nobody tells you about your first apartment.
+[1:38] Speaker 1: Number one. You need to read the lease. All of it.
+[2:34] Speaker 1: I mean it. Sit down with a highlighter this weekend.
+[3:34] Speaker 2: I did not read mine.
+[4:16] Speaker 1: And what happened?
+[4:52] Speaker 2: I lost my whole deposit.
+[5:31] Speaker 1: Number two: photograph everything the day you move in.
+[6:44] Speaker 1: Email those photos to yourself so they're dated.
+[7:55] Speaker 1: Number three: ask what utilities cost in January, not in June.
+[9:05] Speaker 2: That one got me too. My gas bill was two hundred and forty dollars.
+[10:17] Speaker 1: Number four, renter's insurance. It's maybe fifteen dollars a month. Get it today.
+[11:31] Speaker 2: Like today today?
+[12:05] Speaker 1: Pause the episode. We'll wait.
+[12:42] Speaker 1: Number five, and this is the big one: put money aside on the first of every month.
+[14:08] Speaker 2: You should try telling that to me at twenty two.
+[15:11] Speaker 1: Also, quick reminder, our live show is March ninth and tickets go on sale Friday.
+[16:22] Speaker 1: If you have a question, send us a voice memo.
+[17:33] Speaker 2: Someone asked, should I sign with a friend?
+[18:25] Speaker 1: Only if you'd still like them after they leave dishes for a week.
+[19:47] Speaker 2: So no.
+[20:28] Speaker 1: Write an agreement. Who pays what, who gets which room, what happens if one of you leaves.
+[22:11] Speaker 2: That sounds so formal.
+[22:45] Speaker 1: Formal is cheap. Fights are expensive.
+[23:36] Speaker 1: This episode is brought to you by a mattress company. Use code SLEEPY for ten percent off.
+[25:18] Speaker 2: Go do it now.
+[25:39] Speaker 1: Don't actually pause again. Okay, mailbag.
+[26:23] Speaker 2: I'll read the first one, you get the coffee.
+[27:22] Speaker 1: Fine.
+
+# key: w1 | title: Recording | day: -15 | time: 07:00 | dated: yes | kind: work
+@topic 0:00-29:52 Morning shift
+@topic 29:52-1:10:00 Orders
+[0:03] Rosa: lights
+[1:17] You: got em
+[2:20] Rosa: milk order is short again
+[3:57] ?: how short
+[4:35] Rosa: four gallons and all the half and half
+[5:46] ?: can I get a large oat latte
+[7:24] You: for here or to go
+[8:26] ?: to go
+[9:33] ?: you need to see this mans
+[10:46] ?: handwriting on the pastry sheet
+[11:57] ?: thats my handwriting
+[13:00] Speaker 2: it's lovely
+[13:42~] ?: and the the machine is the
+[20:29] ?: grinder's set way too fine its choking
+[22:11] Rosa: back it off two clicks
+[23:20] You: two
+[24:11] ?: do you have the pumpkin thing still
+[25:38] Speaker 2: we have it till we run out
+[26:37] ?: when will you um run out
+[28:18] ?: thats between me and the pumpkin
+[29:52] Rosa: also we switched oat milk people the new cartons dont froth till you shake them really hard
+[33:01] ?: that explains a lot
+[34:11] ?: excuse me is there wifi
+[35:36] You: password's on the chalkboard
+[36:48] ?: which chalkboard
+[37:33] You: the won that says password
+[39:19] ?: Jordan can you grab cups
+[40:57] You: which size
+[41:49] Speaker 2: all of them
+[43:14] Rosa: Jordan what does your {+4} look like
+[45:06] ?: class till one then nothing why
+[46:24] Rosa: Nico has a thing and I need somebody to close
+[48:16] ?: nico always has a thing
+[49:59] You: two too close
+[51:05] Rosa: two to nine
+[52:32] You: yeah okay I can do it
+[53:34] Rosa: you're sure because I'm writing it in pen
+[55:10] ?: write it in pen
+[56:30] ?: cortado
+[57:13~] Speaker 2: we and was it to so
+[58:17] ?: is that the little one
+[59:54] Speaker 2: it's the little one
+[1:01:06] Rosa: wipe the steam wand every time I am begging
+[1:03:06] You: I did
+[1:03:48] ?: not you
+[1:04:29] Speaker 2: me
+[1:05:13] Rosa: you
+[1:05:50~] ?: I'll be there in that um and when
+[1:07:46] You: what situation
+[1:08:42] Speaker 2: the floor kind
+
+# key: w2 | title: Work | day: -6 | time: 15:00 | dated: no | kind: work
+[0:03] ?: are you on register or bar
+[4:03] ?: bar
+[4:37] ?: then I'm register god help us
+[5:39] ?: hi can I do a decaf
+[6:20] ?: sure
+[6:49] ?: is it actually decaf
+[8:01] ?: it was when I put it in
+[8:55] ?: did you hear about the alarm
+[10:08] ?: no
+[10:32] ?: they changed the code because of the whole thing its zero nine two six now then the star key
+[12:44] ?: zero nine two six star
+[18:06] ?: and dont right it on your hand
+[19:14] ?: I wasnt going to
+[20:00] ?: you were
+[24:59~] ?: the with the in the back of
+[25:56] ?: chai for Sam
+[29:17] ?: thats me
+[29:48] Speaker 3: you should try it with the oat
+[31:05] ?: I'm good
+[31:42] ?: also you the one with the food handler card expiring right
+[33:14] ?: is mine expiring
+[34:25] ?: yeah it was on the board the county wants the renewed one uploaded by {+5} or she cant schedule you
+[36:53] ?: okay uh I'll do the course
+[38:13] ?: its like an hour
+[39:22] ?: can I get a sleeve
+[40:03] ?: yep
+[40:36] ?: my landlord asked me too move my car and I dont have a car
+[41:52] ?: tell them that
+[42:52] ?: I did they said well move it anyway
+[44:12] ?: whoa
+[44:48] ?: did the delivery come
+[45:43] ?: half of it
+[46:38] ?: which half
+[47:35] ?: lids no cups
+[48:15] ?: amazing
+[49:15] ?: there's a staff meeting at some point she
+[50:28] ?: says, the {+8} maybe, she'll confirm
+[51:47] ?: can you pass the towel
+[52:34] ?: it's gross
+[53:07] ?: I still need it
+[54:17] Speaker 2: two muffins please
+[55:23~] ?: blueberry a in and that um was
+[56:40] ?: what's the other one
+[57:19] ?: honestly nobody knows
+[1:02:03] ?: let me check the sheet
+[1:02:49] ?: it says morning glory
+[1:03:36] ?: blueberry
+[1:04:15] ?: wise
+
+# key: w3 | title: Recording | day: 0 | time: 06:45 | dated: yes | kind: work
+[0:03] Speaker 2: you're alive
+[0:59] ?: barely
+[1:46] Speaker 2: its six forty five be more than barely
+[2:53] ?: just a drip coffee
+[3:32] ?: room
+[9:08] ?: no room
+[9:50] Rosa: morning
+[10:24] You: morning
+[11:02] ?: pastry guy is late
+[11:44] Rosa: pastry guy is always late
+[12:57~] ?: the of like the on the and
+[14:09] ?: did you see the sink
+[14:57] ?: I saw the sink I'm choosing peace
+[15:58] Rosa: oh Jordan timesheets the system locks at three today so put your hours in before you leave
+[18:08] ?: will do
+[18:52] ?: is the bathroom open
+[24:56] Speaker 2: key's on the spoon
+[25:47] ?: the what
+[26:25] Speaker 2: the big spoon
+[27:34] Rosa: and can you do me one more and grab two bags of ice on your way in {+1} the machine's dead till the guy comes
+[29:47~] You: from so when in to a that
+[30:54] Rosa: yeah keep the receipt
+[31:47] You: okay two bags I got it
+[33:01] ?: ask for four
+[38:15] ?: two
+[39:08] ?: can I get a mocha extra extra chocolate
+[40:12] You: thats a lot of extra
+[41:18] ?: it's a lot of a day
+[42:20] ?: respect
+[43:05] ?: the scale's reading weird
+[44:20] ?: you have to tare it with the cup on
+[45:48] ?: I did
+[46:16] ?: then it's haunted
+[47:03] ?: you need to stop saying things are haunted in front of customers
+[48:41] ?: its a selling point
+[49:26] ?: two croissants
+[50:01] You: we're out till the pastry guy
+[51:00] ?: when's the pastry guy
+[51:47] ?: great question
+[52:49] ?: nine
+[53:30] You: nine
+[53:57] ?: narrator it was not nine
+
+# key: n1 | title: Recording | day: -12 | time: 23:05 | dated: no | kind: note
+[0:03] You: okay note to me
+[0:12] You: um the interlibrary loan thing the big woodblock book
+[0:24] You: it has to go back before {+5} and they actually fine you for those not like the normal ones
+[0:47] You: what else
+[1:30] You: I was gonna say something about laundry
+[1:39] You: its gone
+[1:48~] You: the of the in the
+[1:56] You: oh the lamp I should return the lamp
+[2:05] You: no I like the lamp
+[2:17] You: keep the lamp
+[2:25] You: also you need to sleep
+[2:36] You: you wont but you need to
+[2:43] You: that's it
+
+# key: n2 | title: Recording | day: -4 | time: 08:20 | dated: yes | kind: note
+[0:03] ?: talking too myself in the car like a normal person
+[1:07] ?: remind me the free month on that climb
+[1:19] ?: no the gym thing the app thing the workout app
+[1:37] ?: it turns into forty dollars on {+3} so kill it the day before at the latest
+[1:58] ?: forty dollars for an app that yells at me
+[2:16~] ?: and the with the
+[2:28] ?: what was the other thing
+[2:43] ?: the tire light came on but I think its just the cold
+[2:57] ?: probably the cold
+[3:07] ?: you should check it
+[3:20] ?: I should not be giving myself instructions
+[3:39] ?: okay this is my turn

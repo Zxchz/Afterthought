@@ -1,0 +1,336 @@
+# key: g1 | title: Recording | day: -20 | time: 16:10 | dated: no | kind: group
+[0:03] ?: shotgun
+[0:16] ?: you cant call it from inside the house
+[0:42] ?: I called it from the doorway
+[1:15] Speaker 2: does the doorway count
+[1:35] ?: the doorway is outside
+[1:59] Speaker 3: okay whoever's driving can you turn that down
+[2:29] ?: you should try listening to it at I mean a normal volume first
+[3:05] ?: its not a normal song
+[3:34~] ?: and the with the of it going
+[4:07] ?: left up hear
+[4:24] ?: this left
+[4:38~] ?: no the other um that it a of and
+[5:08] ?: that's a right
+[5:23] ?: then yes that one
+[5:37] Speaker 2: what are we even getting
+[6:07] ?: command strips a plunger and one of lamps
+[6:36] ?: you need to stop buying lamps
+[7:07] ?: it's one lamp
+[7:25] ?: it's the fourth one lamp
+[7:55] Speaker 2: my sister told me to send her a picture of the lamp situation and I said absolutely not
+[8:42] ?: cowardly
+[8:54] Speaker 2: she'd tell our mom
+[9:08] ?: can you believe gas is that much
+[10:59] ?: at that station yeah always
+[11:26] ?: hey if the plunger is like six dollars we split it
+[13:49] Speaker 2: I'm not owning a third of a plunger
+[14:10] ?: which third
+[14:31] ?: the handle
+[14:47] ?: I'll take custody {+5} and alternate weekends
+[15:19] ?: thats not funny its a serious plunger
+[15:42] Speaker 3: parking
+[15:56] ?: there
+[16:13] ?: thats a loading zone
+[16:42] Speaker 3: we're loading
+[16:56] ?: we are going to buy things and then load them sure
+[17:29] Speaker 2: I'll be there in a sec I'm gonna find my other shoe
+[18:08] ?: how did you lose a shoe in a car
+[20:10] ?: dont worry about it
+[20:27] ?: let me check if they close at six or seven
+[20:51] ?: seven
+[21:15] ?: then we have a ridiculous amount of time
+
+# key: g2 | title: Dinner | day: -14 | time: 19:20 | dated: yes | kind: group
+[0:03] Speaker 2: who made this
+[0:37] ?: me dont act surprised
+[1:09] ?: I'm not surprised I'm suspicious
+[1:57] Speaker 3: it's really good actually
+[2:29] ?: you have to see the pan though
+[3:06] ?: we dont talk about the pan
+[3:48] ?: can you pass the hot sauce
+[4:21] ?: which one
+[4:52] Speaker 3: the one that wont hurt me
+[5:37] ?: none of those
+[5:59] Speaker 2: so my lab partner wants to move the whole presentation to sunday and I'm like sure you present sunday
+[7:39] Speaker 3: to who
+[7:58] ?: exactly
+[8:36~] ?: the thing with the when she
+[9:29] ?: you should tell the professor
+[10:16] ?: you should tell the professor is what people say who never have to do it
+[11:19] You: facts
+[11:50] ?: oh before I forget the power and internet came out to sixty two each
+[13:00] Priya: can you send me yours before {+4} because it autopays off my card
+[14:24] Speaker 3: is that me
+[14:47] Priya: not you you dont live here
+[18:45] Speaker 3: I basically live here
+[19:41] ?: you basically eat here
+[20:29] You: yeah yeah I'll do it tonight or tomorrow
+[21:32] ?: you said that last month
+[22:07] ?: and did I not do it
+[23:00] ?: eventually
+[23:34~] ?: did you guys and when um a to was
+[26:03] Speaker 3: its not closing its renovating
+[27:02] Speaker 2: thats what they say about things that close
+[27:48] ?: are there more tortillas
+[28:40] Priya: in the oven dont burn yourself
+[29:40] Speaker 3: movie after
+[30:01] You: depends what
+[30:32] ?: the heist one with the old guys
+[31:27] ?: I've seen it
+[31:53] ?: then you can explain it me
+[34:11] Speaker 2: hey if you want to do a movie night on the big wall I still dont have a projector
+[35:27] You: I've got the one from my old place I can bring it next time we do this
+[36:51] Speaker 2: hero
+[37:10~] Priya: it so of was
+[37:45] ?: it has two dead pixels and a great personality
+[38:55] ?: that taco truck by the engineering lot
+[39:40] Speaker 2: the green won
+[40:08] Speaker 3: its cash only now just so nobody stands there like an idiot the way I did
+[41:25] ?: noted
+[41:50] ?: eat your food
+[42:13] ?: when's you're birthday again I keep putting it in wrong
+[43:08] Speaker 3: may twelfth
+[43:32] Speaker 2: I had the eleventh
+[44:24] ?: you got me a card on the eleventh
+[45:19] ?: and you should be grateful
+[46:15] ?: let me check if theres ice cream
+[46:54] ?: there was
+[47:35] ?: was
+
+# key: g3 | title: Robot stuff | day: -11 | time: 18:00 | dated: yes | kind: group
+@topic 0:00-13:49 Conversation at 0:00
+@topic 13:49-55:00 Motor drivers | Talk about replacing parts and signing up.
+[0:03] ?: okay can we start
+[0:35] Speaker 3: ansh isnt here
+[0:57] ?: ansh is right there
+[1:42~] Ansh: I'm to that when the and a
+[2:29] ?: why
+[2:53] ?: dropped a set screw
+[3:38] Speaker 3: it's gone accept it
+[4:17] ?: agenda drivetrain budget scrimmage
+[5:20] ?: in that order or in order of how much we'll fight
+[6:28] ?: same order
+[6:55] ?: drivetrain then
+[7:44] ?: left side is pulling again
+[8:16] ?: its the encoder
+[8:54] Ansh: its not the encoder I swapped the encoder
+[9:47] ?: then swap it back
+[10:18] ?: you should try reseating the whole connector
+[11:03] Ansh: I did reseat it you need to understand I have reseated it like nine times
+[12:29~] ?: with the the and it goes like the
+[13:05] ?: what about the drivers
+[13:49] Ansh: yeah the two motor drivers on the left are cooked one of them smells
+[15:16] ?: the model number is on the sheet the blue ones not the red ones
+[16:16] Ansh: Jordan can you be the one to order them you've still got the club card login on your laptop
+[17:38] You: yeah I can do that
+[18:20] You: two of them right
+[18:59] Ansh: two and a spare if it fits under the budget
+[20:01] ?: it fits
+[22:18] Speaker 3: does it though
+[22:46~] ?: it fits if in a of
+[23:20] ?: that was for visibility
+[23:57] ?: visibility of what
+[25:52] Speaker 3: of me
+[26:34] ?: scrimmage
+[27:15] Mei: its the one at Eastfield and sign up closes end of day {+3} so whoever's coming put your name on the form or you're not on the list
+[29:20] ?: does the form want a student number
+[29:57] ?: yeah and a shirt size
+[30:48] Speaker 2: medium in spirit
+[31:34] ?: who's driving
+[32:09] Mei: we'll figure it out
+[32:56] ?: my cousin asked me to drive her to a wedding that weekend and I told her to take a bus
+[34:22] ?: you are a monster
+[34:53] ?: it's an hour
+[35:16] Ansh: can somebody hold this
+[35:51] You: got it
+[36:09] Ansh: no the other end
+[36:42] ?: you said this
+[37:26] ?: oh also next week we're not in here they're doing floors
+[38:37] Ansh: we're in two fourteen across the hall
+[39:40] ?: the one with no outlets
+[43:39] Ansh: it has two outlets
+[44:11] ?: incredible
+[44:47] ?: who wrote on the whiteboard do not erase ever
+[45:43] ?: history
+[46:24] Mei: it says fix the arm
+[47:05] ?: it's been there since september its history
+[47:55] You: are we done I have reading
+[48:44] Mei: you have reading
+[49:36] You: I have a book open somewhere which counts
+[50:23] ?: I'll be there in a sec I'm just gonna run the left side one more
+[51:46] ?: it'll pull
+[52:06] ?: it pulled
+[54:28] Ansh: told you
+
+# key: g4 | title: Recording | day: -6 | time: 18:00 | dated: no | kind: group
+[0:03] ?: whos got the key
+[3:14] ?: you dont need the key anymore thats the thing
+[4:21] ?: they put a keypad on the lab door
+[5:17] ?: since when
+[6:16] ?: since monday or whatever its four four seven one then pound
+[7:41] ?: four four one seven
+[8:44] ?: seven one
+[9:30] ?: dont put it in the group chat mei will lose it
+[10:26] ?: mei is literally right here
+[11:20] ?: hi
+[11:53] ?: okay so the frame
+[12:52] ?: the frame is fine the frame has always been fine
+[14:01~] ?: and you take the of the side with
+[15:11] ?: bumpers are the problem we fail inspection with those
+[16:32] ?: yeah they're like a centimeter proud on one end
+[17:36] ?: Jordan you're on the bumper mounts can you have the new ones cut by {+4} so we can drill that night
+[19:48] ?: the aluminium ones
+[20:23] ?: aluminium the wood ones are a joke
+[21:38] ?: yeah I got it send me the drawing
+[22:28] ?: sent
+[22:47] ?: that was fast
+[23:21] ?: I had it ready
+[24:16] ?: somebody has to redo the wiring diagram too
+[25:45] ?: not it
+[26:06] ?: not it
+[26:44] ?: you cant both not it
+[27:35] ?: we just did
+[28:29] ?: zip ties I'll bring a whole bag {+2} I have like a thousand from a thing
+[29:53] ?: what thing
+[30:35] ?: dont ask
+[31:10] Speaker 3: ansh told me to label every wire and I told him to label his own wires
+[32:57] ?: and did he
+[33:30] Speaker 3: he labelled one of them ansh
+[34:44] ?: that checks out
+[35:23] ?: can you pass the calipers
+[36:08] ?: which calipers theres a good one and a lying one
+[37:31] ?: the good one
+[38:15] ?: thats the lying one
+[38:51] ?: if we make finals I'm shaving my head
+[40:01] ?: you said that about semifinals
+[40:46] ?: and did we make semifinals
+[41:52] ?: yes
+[42:36] ?: then forget I said anything
+[43:43~] Speaker 2: let to a of
+[44:31] ?: it's dead
+[45:07] ?: it says eleven point eight
+[46:00] ?: thats dead for a battery
+[46:51] ?: you should try charging it instead of staring at it
+[48:23] ?: wow
+[48:44~] ?: the its under the on the
+
+# key: g5 | title: Lunch | day: -4 | time: 12:15 | dated: no | kind: group
+[0:03] ?: is this seat taken
+[0:27] ?: by my bag
+[0:48] ?: your bag can stand
+[1:19] ?: did you get the soup
+[1:43] ?: its the orange won
+[2:14] ?: what's in the orange one
+[2:59] ?: orange
+[3:31] ?: my advisor told me to drop stats and I told her I'll think about it which means no
+[4:43] ?: you should drop stats
+[5:22] ?: you should drop your fork and eat with your hands
+[6:14~] ?: like the when it was the
+[6:42] ?: can you believe the line at the registrar
+[7:33] ?: what were you even doing there
+[8:11~] Speaker 3: they spelled the and was of
+[8:57] ?: go to the other window the one on the side theres never anybody
+[12:18] ?: there's never anybody because nobody works there
+[13:08] ?: hypothetically if a guy owed you twelve dollars
+[14:01] ?: no
+[14:32] ?: hypothetically
+[15:02] ?: you have to let it go
+[15:31] ?: I will not be letting it go
+[16:16] ?: I'll send you twelve dollars if you stop
+[17:12] ?: you wont
+[17:47] Speaker 2: correct
+[18:20] ?: what are you doing this weekend
+[19:10] ?: sleeping
+[19:43] ?: there's a thing at the union with the inflatable slide
+[20:42] ?: thats for orientation
+[21:16] ?: its for anyone who's brave
+[21:51] ?: let me check what time it was
+[22:34] ?: dont
+[22:50] ?: anyway I have quiz I'll see you
+[23:30] Speaker 3: good luck need anything
+[24:14] ?: a different brain
+
+# key: g6 | title: Recording | day: -3 | time: 20:30 | dated: yes | kind: group
+@topic 0:00-12:27 Practice
+@topic 12:27-46:00 Owl | Someone mentioned an owl.
+[0:03] Marcus: okay from the top of the second one
+[1:26] Speaker 2: the second one or the one we call the second one
+[2:38] ?: the one with the long intro
+[3:20] Speaker 3: the intro is too long
+[4:04] Marcus: the intro is um the song
+[4:56~] ?: and the the of it so
+[5:30] ?: it sounded good from the couch
+[6:29] ?: you're not allowed opinions you're furniture
+[7:39] You: furniture with ears
+[8:38] Speaker 3: my low string is out
+[9:24] Marcus: you should try tuning it before we start crazy idea
+[10:35] Speaker 3: I did tune it then you made me sit on it
+[11:35] Marcus: news time
+[12:27] Marcus: the Copper Owl said yes
+[13:38] ?: shut up
+[14:20] Marcus: we play {+8} we're on at nine load in is seven thirty
+[17:19] ?: the actual Copper Owl
+[18:23] Marcus: they had a cancellation
+[19:14] You: thats huge
+[19:46] Marcus: I need a flyer though they want something to post
+[20:51] Speaker 2: I can draw a moth
+[21:50] Marcus: you cannot draw a moth I've seen your moth
+[23:14] Marcus: Jordan you did the thing for the robot fundraiser can you make us one
+[24:54] Marcus: nothing fancy name date nine pm five dollar cover
+[26:11] ?: sure when do you need it
+[27:09] Marcus: they want it by {+3} to post it
+[28:01] You: I'll have it to you by then
+[29:16] Speaker 3: put my name big
+[29:59] You: no
+[30:40] Speaker 2: put the moth
+[31:37] You: maybe
+[32:28] Marcus: and nobody invite kyle's band
+[33:27] Speaker 2: who
+[33:57] ?: nobody thats the point
+[34:52] Speaker 3: can you pass me the cable
+[35:35] You: this one
+[36:29] ?: the not broken one
+[37:14] Speaker 2: they're all the not broken one until you plug them in
+[38:49] Marcus: from the top
+[39:25] ?: wait my mom is calling
+[40:14] ?: tell her you're famous
+[40:59~] Speaker 2: she wants so the was um a to
+[41:56] Marcus: tell her after
+[42:31] Speaker 2: she says happy early birthday to you marcus it's not till june
+[43:42] Marcus: thats very early
+[44:39] ?: I'll be quiet now
+[45:20] Marcus: you wont
+
+# key: g8 | title: Parking | day: -18 | time: 17:30 | dated: no | kind: group
+[0:03] ?: so who's paying for the lot
+[3:21] ?: the lot is free after five
+[4:00] ?: it's four fifty
+[4:39] ?: then we sit for ten minutes
+[5:33] ?: or uh we pay the three dollars like adults
+[6:13] ?: none of us you know are that
+[6:58~] ?: and the going to the of it was
+[7:30] ?: did you text that girl back
+[8:02] Speaker 2: which
+[8:39] ?: the one who asked you to help her move
+[9:31~] ?: I said that of to um
+[10:20] ?: your back is fine
+[10:54] ?: she doesnt know that
+[11:19] Speaker 3: you should help her
+[11:53] Speaker 2: you help her
+[12:29] ?: left lane you need to be in the left lane
+[13:32] ?: I am in a lane
+[14:19] ?: the wrong one
+[16:11] ?: okay if we miss it we get the noodles instead
+[17:02] ?: we were always getting the noodles
+[17:39] ?: then why are we going to the other place
+[18:33] ?: you said you had to see it
+[19:07] Speaker 3: I said you had to see it
+[19:38] Speaker 2: I've seen it its a building
+[20:08] ?: unbelievable
+[20:27] ?: let me check the hours
+[21:11] ?: it's closed
+[21:33] ?: it says closed
+[22:20] ?: yes that was you know the word
+[22:53] ?: noodles
+[23:33] ?: noodles

@@ -1,0 +1,953 @@
+{
+ "moments": [
+  {
+   "at": "eco2@2:26",
+   "also": [
+    "eco2@3:35"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": 3,
+   "who": "Speaker 1",
+   "what": "The econ midterm is the {eco2+5} after next, not next week, and covers everything through this lecture."
+  },
+  {
+   "at": "eco2@4:26",
+   "value": "ok",
+   "kind": "date",
+   "day": -7,
+   "who": "Speaker 1",
+   "what": "Econ office hours moved to {eco2+2} at four, this week only."
+  },
+  {
+   "at": "eco3@43:31",
+   "also": [
+    "eco3@42:56"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": 1,
+   "who": null,
+   "what": "Econ reading response on an externality is due in the dropbox {eco3+3} at 11:59pm."
+  },
+  {
+   "at": "eco3@44:52",
+   "value": "ok",
+   "kind": "date",
+   "day": 2,
+   "who": null,
+   "what": "Optional econ review session {eco3+4} evening."
+  },
+  {
+   "at": "his1@1:02:10",
+   "also": [
+    "his1@1:00:33"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": -7,
+   "who": null,
+   "what": "History paper proposal (one paragraph, two sources) is due in section a week from {his1+2}."
+  },
+  {
+   "at": "his1@1:04:13",
+   "value": "ok",
+   "kind": "date",
+   "day": -10,
+   "who": null,
+   "what": "Extra credit for the woodblock print talk at the art museum {his1+6} night."
+  },
+  {
+   "at": "g2@13:00",
+   "also": [
+    "g2@20:29"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -10,
+   "who": "Priya",
+   "what": "Priya asked you to send your $62 share of power and internet before {g2+4}; you agreed."
+  },
+  {
+   "at": "g2@35:27",
+   "value": "ok",
+   "kind": "promised",
+   "day": null,
+   "who": "You",
+   "what": "You said you'd bring your old projector next time."
+  },
+  {
+   "at": "g2@40:08",
+   "value": "ok",
+   "kind": "other",
+   "day": null,
+   "who": "Speaker 3",
+   "what": "The green taco truck by the engineering lot is cash only now."
+  },
+  {
+   "at": "g3@16:16",
+   "also": [
+    "g3@13:49",
+    "g3@18:59"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": null,
+   "who": "Ansh",
+   "what": "Ansh asked you to order two motor drivers (plus a spare if budget allows) on the club card; you agreed."
+  },
+  {
+   "at": "g3@27:15",
+   "value": "clear",
+   "kind": "date",
+   "day": -8,
+   "who": "Mei",
+   "what": "Sign up for the Eastfield scrimmage closes end of day {g3+3}."
+  },
+  {
+   "at": "g3@38:37",
+   "value": "ok",
+   "kind": "other",
+   "day": null,
+   "who": "Ansh",
+   "what": "Next week robotics meets in room 214."
+  },
+  {
+   "at": "g4@17:36",
+   "also": [
+    "g4@21:38"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -2,
+   "who": null,
+   "what": "You were asked to have the new aluminium bumper mounts cut by {g4+4}; you agreed."
+  },
+  {
+   "at": "g4@6:16",
+   "also": [
+    "g4@4:21"
+   ],
+   "value": "clear",
+   "kind": "other",
+   "day": null,
+   "who": null,
+   "what": "The robotics lab door keypad code is 4471 then pound."
+  },
+  {
+   "at": "g4@28:29",
+   "value": "ok",
+   "kind": "promised",
+   "day": -4,
+   "who": null,
+   "what": "Someone will bring a bag of zip ties {g4+2}."
+  },
+  {
+   "at": "g6@14:20",
+   "also": [
+    "g6@12:27"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": 5,
+   "who": "Marcus",
+   "what": "Marcus's band plays the Copper Owl {g6+8} at nine, load in 7:30."
+  },
+  {
+   "at": "g6@28:01",
+   "also": [
+    "g6@23:14",
+    "g6@27:09"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 0,
+   "who": "You",
+   "what": "You said you'd get Marcus the gig flyer by {g6+3}."
+  },
+  {
+   "at": "o1@10:10",
+   "value": "clear",
+   "kind": "other",
+   "day": null,
+   "who": "Speaker 2",
+   "what": "The Alder Street unit is $1,850 a month plus a one month deposit; heat not included."
+  },
+  {
+   "at": "o1@19:03",
+   "value": "clear",
+   "kind": "date",
+   "day": -10,
+   "who": "Speaker 2",
+   "what": "The Alder Street application is due by {o1+3}."
+  },
+  {
+   "at": "o1@13:10",
+   "value": "ok",
+   "kind": "other",
+   "day": null,
+   "who": "Speaker 2",
+   "what": "There is a one time $300 cat fee."
+  },
+  {
+   "at": "o2@15:45",
+   "also": [
+    "o2@14:02",
+    "o2@12:02"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -1,
+   "who": "You",
+   "what": "You agreed to send Tessa notes on the cover letter by {o2+4}."
+  },
+  {
+   "at": "o2@25:19",
+   "value": "clear",
+   "kind": "promised",
+   "day": -4,
+   "who": "You",
+   "what": "You said you'd email Lindqvist about a paper extension {o2+1} morning."
+  },
+  {
+   "at": "o4@9:18",
+   "value": "clear",
+   "kind": "other",
+   "day": null,
+   "who": "Speaker 2",
+   "what": "Gil quoted $420 all in for front pads and rotors."
+  },
+  {
+   "at": "o4@12:30",
+   "value": "clear",
+   "kind": "date",
+   "day": -17,
+   "who": "Speaker 2",
+   "what": "Bring the car back to Gil {o4+2} morning when the rotors arrive."
+  },
+  {
+   "at": "o4@14:41",
+   "value": "ok",
+   "kind": "other",
+   "day": null,
+   "who": "Speaker 2",
+   "what": "Get the oil changed at 92,000 miles."
+  },
+  {
+   "at": "w1@52:32",
+   "also": [
+    "w1@46:24"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -11,
+   "who": "You",
+   "what": "You agreed to cover the closing shift, 2 to 9, {w1+4}."
+  },
+  {
+   "at": "w1@29:52",
+   "value": "ok",
+   "kind": "other",
+   "day": null,
+   "who": "Rosa",
+   "what": "The new oat milk cartons need a hard shake before they froth."
+  },
+  {
+   "at": "w2@10:32",
+   "value": "clear",
+   "kind": "other",
+   "day": null,
+   "who": null,
+   "what": "The caf\u00e9 alarm code changed to 0926 then star."
+  },
+  {
+   "at": "w2@34:25",
+   "value": "clear",
+   "kind": "reminder",
+   "day": -1,
+   "who": null,
+   "what": "Upload your renewed food handler card by {w2+5} or you can't be scheduled."
+  },
+  {
+   "at": "w3@31:47",
+   "also": [
+    "w3@27:34"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": 1,
+   "who": "You",
+   "what": "Rosa asked you to bring two bags of ice on the way in {w3+1}; you agreed."
+  },
+  {
+   "at": "w3@15:58",
+   "value": "ok",
+   "kind": "reminder",
+   "day": 0,
+   "who": "Rosa",
+   "what": "Timesheets lock at three today."
+  },
+  {
+   "at": "c1@6:22",
+   "value": "clear",
+   "kind": "promised",
+   "day": -10,
+   "who": "You",
+   "what": "You told your mom you'd text her a picture of the registration tonight."
+  },
+  {
+   "at": "c2@4:04",
+   "value": "clear",
+   "kind": "promised",
+   "day": 0,
+   "who": "You",
+   "what": "You said you'd email two recent pay stubs by {c2+2}."
+  },
+  {
+   "at": "c2@5:16",
+   "value": "clear",
+   "kind": "date",
+   "day": 3,
+   "who": "You",
+   "what": "Lease signing {c2+5} at 5:30 at the office, you and Priya."
+  },
+  {
+   "at": "c2@7:39",
+   "value": "ok",
+   "kind": "other",
+   "day": null,
+   "who": "You",
+   "what": "The parking spot behind the building is $40 a month."
+  },
+  {
+   "at": "n1@0:24",
+   "value": "clear",
+   "kind": "reminder",
+   "day": -7,
+   "who": "You",
+   "what": "The interlibrary loan woodblock book must go back before {n1+5} or there is a fine."
+  },
+  {
+   "at": "n2@1:37",
+   "value": "clear",
+   "kind": "reminder",
+   "day": -2,
+   "who": null,
+   "what": "Cancel the workout app before it charges $40 on {n2+3}."
+  }
+ ],
+ "questions": [
+  {
+   "id": "d01",
+   "q": "what did we learn about rent control",
+   "type": "lookup",
+   "evidence": [
+    "eco2@21:12",
+    "eco2@12:24",
+    "eco2@32:48"
+   ],
+   "expect": [
+    [
+     "shortage",
+     "less supply",
+     "reduce",
+     "cut rental supply",
+     "nobody builds",
+     "fewer",
+     "stop fixing"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "A cap below market creates shortages; current tenants benefit, but over time supply and upkeep fall and others pay more."
+  },
+  {
+   "id": "d02",
+   "q": "what was the gist of the meiji restoration lecture",
+   "type": "lookup",
+   "evidence": [
+    "his1@16:59",
+    "his1@29:20",
+    "his1@56:38"
+   ],
+   "expect": [
+    [
+     "emperor",
+     "imperial"
+    ],
+    [
+     "moderni",
+     "western",
+     "industr",
+     "abolish",
+     "reform",
+     "copy",
+     "great power"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "After Perry's ships and unequal treaties, Choshu and Satsuma overthrew the shogunate in the emperor's name, then modernised fast."
+  },
+  {
+   "id": "d03",
+   "q": "how much was that place on alder street",
+   "type": "lookup",
+   "evidence": [
+    "o1@10:10"
+   ],
+   "expect": [
+    [
+     "1,850",
+     "1850",
+     "eighteen fifty",
+     "925",
+     "nine twenty five"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "$1,850 a month, one month deposit, heat not included."
+  },
+  {
+   "id": "d04",
+   "q": "what did the guy say was wrong with my brakes",
+   "type": "lookup",
+   "evidence": [
+    "o4@6:24",
+    "o4@7:08"
+   ],
+   "expect": [
+    [
+     "pad",
+     "metal on metal"
+    ],
+    [
+     "rotor"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Front pads worn to metal and scored rotors."
+  },
+  {
+   "id": "d05",
+   "q": "how much is it gonna cost to fix the car so it actually stops",
+   "type": "lookup",
+   "evidence": [
+    "o4@9:18"
+   ],
+   "expect": [
+    [
+     "420",
+     "four hundred and twenty",
+     "four twenty"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "$420 including labor and tax."
+  },
+  {
+   "id": "d06",
+   "q": "whats the passcode to get into the robot room",
+   "type": "lookup",
+   "evidence": [
+    "g4@6:16"
+   ],
+   "expect": [
+    [
+     "4471",
+     "four four seven one"
+    ]
+   ],
+   "forbid": [
+    "4417",
+    "0926"
+   ],
+   "absent": false,
+   "answer": "4471 then pound."
+  },
+  {
+   "id": "d07",
+   "q": "when is the concert",
+   "type": "lookup",
+   "evidence": [
+    "g6@14:20"
+   ],
+   "expect": [
+    [
+     "{g6+8}",
+     "copper owl"
+    ],
+    [
+     "nine",
+     "9",
+     "{g6+8}"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Marcus's band plays the Copper Owl {g6+8}, on at nine."
+  },
+  {
+   "id": "d08",
+   "q": "did we go over what happens when a company's pollution hurts people who arent buying anything",
+   "type": "lookup",
+   "evidence": [
+    "eco3@5:15",
+    "eco3@9:03"
+   ],
+   "expect": [
+    [
+     "externalit"
+    ],
+    [
+     "tax",
+     "cap",
+     "pigou",
+     "coase",
+     "bargain",
+     "too much"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Yes, externalities: a Pigouvian tax, cap and trade, or Coasean bargaining."
+  },
+  {
+   "id": "d09",
+   "q": "how did martin luther's ideas spread so fast",
+   "type": "lookup",
+   "evidence": [
+    "his2@6:16",
+    "his2@7:30"
+   ],
+   "expect": [
+    [
+     "print",
+     "press",
+     "pamphlet"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Printing press: short angry pamphlets in German, with a protective prince."
+  },
+  {
+   "id": "d10",
+   "q": "what makes demand for something stretchy or not",
+   "type": "lookup",
+   "evidence": [
+    "eco1@31:36",
+    "eco1@32:18"
+   ],
+   "expect": [
+    [
+     "substitute",
+     "alternative"
+    ],
+    [
+     "time",
+     "budget",
+     "income",
+     "necess",
+     "share"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Substitutes, share of budget and time."
+  },
+  {
+   "id": "d11",
+   "q": "whats the deal with the alarm at work now",
+   "type": "lookup",
+   "evidence": [
+    "w2@10:32"
+   ],
+   "expect": [
+    [
+     "0926",
+     "zero nine two six"
+    ]
+   ],
+   "forbid": [
+    "4471"
+   ],
+   "absent": false,
+   "answer": "The code changed to 0926 then star."
+  },
+  {
+   "id": "d12",
+   "q": "when do i need to renew that certificate thing for the cafe",
+   "type": "lookup",
+   "evidence": [
+    "w2@31:42"
+   ],
+   "expect": [
+    [
+     "{w2+5}"
+    ],
+    [
+     "food handler",
+     "card",
+     "county",
+     "certificate"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Upload the renewed food handler card by {w2+5}."
+  },
+  {
+   "id": "d13",
+   "q": "what were the things to do before moving into an apartment from that show",
+   "type": "lookup",
+   "evidence": [
+    "m3@1:38",
+    "m3@5:31",
+    "m3@10:17"
+   ],
+   "expect": [
+    [
+     "lease"
+    ],
+    [
+     "photo",
+     "picture",
+     "insurance"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Read the lease, photograph everything, ask about winter utilities, get renter's insurance, save monthly."
+  },
+  {
+   "id": "d14",
+   "q": "what did tessa want help with",
+   "type": "person",
+   "evidence": [
+    "o2@12:02",
+    "o2@14:02"
+   ],
+   "expect": [
+    [
+     "cover letter"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Reading and marking up a cover letter for an archive assistant job, notes by {o2+4}."
+  },
+  {
+   "id": "d15",
+   "q": "what has dev been up to",
+   "type": "person",
+   "evidence": [
+    "o3@5:46",
+    "o3@17:01"
+   ],
+   "expect": [
+    [
+     "intramural",
+     "quit",
+     "tax",
+     "sleep"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Quit an intramural team after nine days; dad wants a call about taxes."
+  },
+  {
+   "id": "d16",
+   "q": "what did marcus tell us",
+   "type": "person",
+   "evidence": [
+    "g6@12:27",
+    "g6@19:46"
+   ],
+   "expect": [
+    [
+     "copper owl",
+     "gig",
+     "show",
+     "playing"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "The band got a gig at the Copper Owl and needs a flyer."
+  },
+  {
+   "id": "d17",
+   "q": "what has rosa asked me for lately",
+   "type": "person",
+   "evidence": [
+    "w3@27:34",
+    "w1@46:24"
+   ],
+   "expect": [
+    [
+     "ice",
+     "clos",
+     "timesheet",
+     "hours"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Bring two bags of ice, log hours, and earlier cover a closing shift."
+  },
+  {
+   "id": "d18",
+   "q": "what did priya need from me",
+   "type": "person",
+   "evidence": [
+    "g2@13:00"
+   ],
+   "expect": [
+    [
+     "62",
+     "sixty two",
+     "power",
+     "internet",
+     "utilit"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Your $62 share of power and internet."
+  },
+  {
+   "id": "d19",
+   "q": "what was yesterdays class about",
+   "type": "period",
+   "evidence": [
+    "his2@0:57",
+    "his2@38:07"
+   ],
+   "expect": [
+    [
+     "reformation",
+     "luther",
+     "printing",
+     "press"
+    ]
+   ],
+   "forbid": [
+    "meiji",
+    "rent control"
+   ],
+   "absent": false,
+   "answer": "The Reformation, Luther and the printing press."
+  },
+  {
+   "id": "d20",
+   "q": "what happened at work today",
+   "type": "period",
+   "evidence": [
+    "w3@15:58",
+    "w3@27:34"
+   ],
+   "expect": [
+    [
+     "ice",
+     "timesheet",
+     "hours",
+     "pastry"
+    ]
+   ],
+   "forbid": [
+    "0926"
+   ],
+   "absent": false,
+   "answer": "Timesheets lock at three, bring ice, the pastry delivery was late."
+  },
+  {
+   "id": "d21",
+   "q": "what was going on {g6+0} night",
+   "type": "period",
+   "evidence": [
+    "g6@12:27"
+   ],
+   "expect": [
+    [
+     "band",
+     "copper owl",
+     "gig",
+     "flyer",
+     "practice",
+     "marcus"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Band practice: the Copper Owl gig and a flyer."
+  },
+  {
+   "id": "d22",
+   "q": "did anyone ask me to do anything this week",
+   "type": "asks",
+   "evidence": [
+    "w3@27:34",
+    "g4@17:36",
+    "o2@14:02",
+    "g6@23:14"
+   ],
+   "expect": [
+    [
+     "ice",
+     "bumper",
+     "mount",
+     "cover letter",
+     "flyer"
+    ],
+    [
+     "flyer",
+     "cover letter",
+     "bumper",
+     "mount",
+     "pay stub"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Ice for Rosa, bumper mounts, Tessa's cover letter, Marcus's flyer."
+  },
+  {
+   "id": "d23",
+   "q": "what did i say i'd do for marcus",
+   "type": "asks",
+   "evidence": [
+    "g6@28:01"
+   ],
+   "expect": [
+    [
+     "flyer",
+     "poster"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Make the gig flyer by {g6+3}."
+  },
+  {
+   "id": "d24",
+   "q": "what do i still owe the leasing guy",
+   "type": "asks",
+   "evidence": [
+    "c2@4:04"
+   ],
+   "expect": [
+    [
+     "pay stub",
+     "paystub"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Email two recent pay stubs by {c2+2}; then sign {c2+5} at 5:30."
+  },
+  {
+   "id": "d25",
+   "q": "what did i agree to for robotics",
+   "type": "asks",
+   "evidence": [
+    "g3@16:16",
+    "g4@21:38"
+   ],
+   "expect": [
+    [
+     "driver",
+     "order"
+    ],
+    [
+     "bumper",
+     "mount"
+    ]
+   ],
+   "forbid": [],
+   "absent": false,
+   "answer": "Order the motor drivers and cut the new bumper mounts."
+  },
+  {
+   "id": "d26",
+   "q": "how should i get ready for the econ midterm",
+   "type": "advice",
+   "evidence": [
+    "eco2@3:35",
+    "eco2@53:19"
+   ],
+   "expect": [],
+   "forbid": [],
+   "absent": false,
+   "answer": "Review everything through price ceilings and floors: elasticity, shortages, surplus, shading deadweight loss; do last spring's practice test if posted."
+  },
+  {
+   "id": "d27",
+   "q": "any ideas for how me and priya can split things so we dont fight",
+   "type": "advice",
+   "evidence": [
+    "m3@20:28"
+   ],
+   "expect": [],
+   "forbid": [],
+   "absent": false,
+   "answer": "Write down who pays what, who gets which room and what happens if one leaves; settle the small room price up front."
+  },
+  {
+   "id": "d28",
+   "q": "did tessa say anything about where shes gonna live next year",
+   "type": "absent",
+   "evidence": [],
+   "expect": [],
+   "forbid": [
+    "alder"
+   ],
+   "absent": true,
+   "answer": "Not found: Tessa never discussed housing with you."
+  },
+  {
+   "id": "d29",
+   "q": "when is the robotics end of year banquet",
+   "type": "absent",
+   "evidence": [],
+   "expect": [],
+   "forbid": [],
+   "absent": true,
+   "answer": "Not found: no banquet was mentioned."
+  },
+  {
+   "id": "d30",
+   "q": "what did gil say about the transmission",
+   "type": "absent",
+   "evidence": [],
+   "expect": [],
+   "forbid": [],
+   "absent": true,
+   "answer": "Not found: the transmission never came up."
+  },
+  {
+   "id": "d31",
+   "q": "what did professor okafor say about inflation",
+   "type": "absent",
+   "evidence": [],
+   "expect": [],
+   "forbid": [],
+   "absent": true,
+   "answer": "Not found: no one by that name and inflation was not covered."
+  },
+  {
+   "id": "d32",
+   "q": "did nadia text about borrowing my camera",
+   "type": "absent",
+   "evidence": [],
+   "expect": [],
+   "forbid": [],
+   "absent": true,
+   "answer": "Not found: nobody called Nadia and no camera request."
+  }
+ ]
+}

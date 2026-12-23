@@ -11,8 +11,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		0000000000000000000000D1 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Base.xcconfig; sourceTree = "<group>"; };
 		0000000000000000000000A8 /* Afterthought.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Afterthought.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0000000000000000000000D1 /* Config/Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Base.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -35,7 +35,7 @@
 			isa = PBXGroup;
 			children = (
 				0000000000000000000000A7 /* App */,
-				0000000000000000000000D1 /* Base.xcconfig */,
+				0000000000000000000000D1 /* Config/Base.xcconfig */,
 				0000000000000000000000A8 /* Afterthought.app */,
 			);
 			sourceTree = "<group>";
@@ -140,7 +140,7 @@
 		};
 		0000000000000000000000B4 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 0000000000000000000000D1 /* Base.xcconfig */;
+			baseConfigurationReference = 0000000000000000000000D1 /* Config/Base.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CURRENT_PROJECT_VERSION = 5;
@@ -164,7 +164,7 @@
 		};
 		0000000000000000000000B5 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 0000000000000000000000D1 /* Base.xcconfig */;
+			baseConfigurationReference = 0000000000000000000000D1 /* Config/Base.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CURRENT_PROJECT_VERSION = 5;

@@ -1,0 +1,510 @@
+# key: eco1 | title: Recording | day: -23 | time: 10:05 | dated: no | kind: lecture
+[0:03] ?: ok is it on can the hear me
+[0:25] ?: yeah
+[0:36] ?: good alright so last time we left off with the demand curve just sloping down and everybody nodding
+[1:32] ?: today I want to ask how steep and why you should care how steep
+[2:05] ?: imagine you sell coffee on the quad and you raise the price fifty cents
+[2:48] ?: do you lose three customers or do you lose all of them
+[3:22] ?: depends if theres another cart
+[3:41] ?: it depends if their's another cart good
+[4:12] ?: that dependence has a name its elasticity
+[4:35] ?: percent change in quantity over percent change in price
+[5:11] ?: percent over percent not units over units please understand that
+[5:43] ?: because if I measure coffee in cups or in gallons I dont want my answer to change
+[6:23] Speaker 2: sorry is it quantity on top
+[6:48] ?: quantity on top price on the bottom
+[7:22] ?: and it comes out negative almost always and we get lazy and drop the sign
+[7:59] ?: so when I say elasticity of two I mean minus two
+[8:28] ?: wait
+[8:47] ?: yes
+[9:10] ?: if it's bigger than one thats elastic
+[10:57] ?: bigger than one in absolute value elastic less than one inelastic exactly one we call unit
+[11:45] ?: now think about insulin
+[12:17] ?: you do not shop around for insulin you don't say oh it went up I'll have less
+[12:55~] ?: the of the curve when its and the like a
+[13:31] ?: so the curve is nearly vertical
+[13:55] ?: compare that to one brand of cereal
+[14:18] ?: raise that a dollar and people just reach six inches to the left
+[14:51] ?: here's the part students get wrong every single year
+[15:23] ?: elasticity is not the slope
+[15:54] ?: a straight line has one slope everywhere but the elasticity changes as you walk down it
+[16:38] ?: up top a is a small percent of the price and one unit is a huge percent of the quantity
+[17:28] ?: down at the bottom it flips
+[17:56] Speaker 2: so the same line is both
+[18:18] ?: the same line is both
+[18:42] ?: you should try computing it at two points
+[19:06] ?: tonight just to convince yourself
+[19:27] ?: is that graded
+[19:43] ?: it is not graded fun is graded
+[20:12] ?: okay revenue
+[20:31] ?: price times quantity that's what goes in the till
+[21:02] ?: if demand is elastic and you raise price what happens the till
+[21:42] ?: goes down
+[22:00] ?: goes down because you lost more in people than you gained per cup
+[23:34] ?: and if inelastic
+[24:00] ?: up
+[24:20] ?: up so ask yourself who has inelastic customers
+[26:36] Speaker 3: the stadium
+[26:56] ?: the stadium selling water yes you have nowhere else
+[27:32] ?: to go you've already paid to get in
+[28:07] ?: airlines are the fun case
+[28:35] ?: the business traveller booking yesterday inelastic
+[29:06] ?: the family booking in march very elastic
+[29:45] ?: so charge the two of them differently and everyone on the plane hates everyone
+[30:24] Speaker 2: is that legal
+[30:43~] ?: mostly yes we'll come that when of
+[31:15] ?: determinants write these down
+[31:36] ?: substitutes first and biggest
+[32:02~] ?: then share of of a that
+[32:18] ?: then time
+[32:40] ?: gasoline this week you pay it gasoline over five
+[33:18] ?: years you move closer or buy something smaller
+[33:52] ?: professor can go back a slide
+[34:24] ?: I can
+[36:31] ?: there
+[36:51] ?: let me check I didnt skip the cross price one
+[37:26] ?: I did skip it
+[37:47] ?: cross prize elasticity how does the quantity of
+[39:43] ?: good A react to the price of good B
+[40:17] ?: positive means substitutes negative means compliments complements sorry not compliments
+[41:13] ?: like hot dogs and buns
+[41:36~] ?: hot dogs and buns was to that um so
+[42:08] ?: income elasticity same idea with income
+[42:31] ?: negative income elasticity we call inferior
+[43:06] ?: instant noodles is the classic no offence to anyone's dinner
+[43:47] ?: too late
+[44:13] ?: now supply has one too and it's mostly about time and capacity
+[44:57] ?: a concert hall cannot grow more seats by friday
+[45:27] ?: a tee shirt printer can run a night shift
+[45:56] ?: so who ends up paying a tax
+[46:25] ?: this is the punchline of the whole day
+[46:47] ?: it does not matter who the law says writes the check
+[47:21] ?: the side that cant run away pays
+[47:43] Speaker 3: cant run away meaning inelastic
+[48:04] ?: meaning inelastic you got it
+[48:23] ?: if smokers keep smoking the smokers pay the cigarette tax even if the store sends it in
+[49:16] ?: you need to understand that before we do welfare loss or it'll be noise
+[49:53] ?: are you posting these
+[50:12] ?: the slides go up after my other section
+[51:29] ?: go eat
+
+# key: eco2 | title: Econ 201 – price ceilings and rent control | day: -9 | time: 10:05 | dated: yes | kind: lecture
+[0:03] ?: did you finish the reading
+[0:29] ?: I finished looking at it
+[1:03] Speaker 1: settle down
+[1:36] ?: before anything a housekeeping thing because people keep emailing me
+[2:26] Speaker 1: the midterm is not next week it's the {+5} after that one so you have one extra weekend
+[3:35] Speaker 1: covers everything through today including today
+[4:26] Speaker 1: and my office hours this week only are moved to {+2} at four same room
+[5:27] ?: in Harmon
+[5:47] Speaker 1: in Harmon two oh eight
+[6:11] Speaker 1: okay
+[6:26] Speaker 1: so markets find a price and somebody doesnt like the price
+[7:06] Speaker 1: and the somebody calls their representative
+[7:40] ?: a ceiling is a legal maximum you may not charge more than this
+[8:30] Speaker 1: first question if I set the maximum above where the market already is what happens
+[9:36] ?: nothing
+[10:05~] ?: nothing it's in um was so
+[10:35] Speaker 1: it only bites if it's below
+[11:10] Speaker 1: and when it bites I mean quantity demanded goes up and
+[12:00] ?: quantity supplied goes down
+[12:24] Speaker 1: so you have a shortage and a shortage doesn't just sit there
+[13:14] ?: it gets allocated somehow
+[13:53] ?: how
+[14:19] Speaker 2: lines
+[14:45] Speaker 1: lines
+[15:06] ?: knowing a guy
+[15:24] Speaker 1: knowing a guy economists call that search and connections but yes
+[16:19] ?: under the table you know payments key money
+[16:55] Speaker 1: landlords who suddenly love references and three of pay stubs
+[17:49] ?: now the famous case
+[18:26] ?: apartments in a city where the number is fixed by the council
+[19:12~] Speaker 1: short run the was the in so to
+[19:43] ?: so the tenant in the unit wins and it looks like a triumph
+[20:39] ?: give it fifteen years
+[21:12] Speaker 1: nobody builds the thing that's capped
+[21:41] Speaker 1: owners convert to condos they stop fixing the radiator
+[22:18] Speaker 1: your understanding should be that
+[22:46] ?: the long run elasticity is what does the damage
+[23:35] ?: but what if new buildings are exempt
+[24:17] Speaker 1: excellent many places do exactly that
+[24:46] Speaker 1: then the question becomes do developers believe the exemption will last
+[25:46] Speaker 1: a promise from a city is worth what exactly
+[26:34~] ?: and then there's the for the the when
+[27:14] ?: my parents have one of those apartments
+[27:48] Speaker 1: and are they ever moving
+[28:19] Speaker 3: absolutely not
+[28:37] Speaker 1: that's the lock in effect thank your parents for the example
+[29:15] Speaker 1: someone who should live across town near a new job stays put because leaving means losing the deal
+[30:30] ?: misallocation
+[30:58] Speaker 1: there was a study in san francisco diamond mcquade and qian
+[31:45] ?: covered tenants were much more likely to stay that's the win and it's real
+[32:48] Speaker 1: the affected landlords cut rental supply by around fifteen percent
+[33:37] ?: and rents across the rest of the city went
+[34:23] ?: up a few percent
+[34:56] Speaker 1: so who paid
+[36:59] Speaker 2: the next person
+[37:20~] ?: the person who hasn't was it so to that the
+[39:21] Speaker 1: I'm not telling you the policy is evil
+[39:52] Speaker 1: if you're goal is keeping this particular grandmother in this particular flat it works
+[40:54] Speaker 1: if your goal is cheap housing four everyone it works against you
+[41:38] Speaker 1: say which goal before you argue
+[42:10] Speaker 1: floors now quickly
+[42:30] Speaker 1: a floor is a legal minimum
+[43:09] Speaker 1: above the market price it bites and you get surplus
+[43:49] Speaker 1: governments buying cheese
+[44:19] ?: the cheese caves
+[46:52] ?: the cheese caves are real I encourage you to look
+[47:42] Speaker 1: minimum wage is a floor and the simple model says unemployment
+[48:29] ?: the data are messier than the simple model
+[49:16] Speaker 1: card and krueger new jersey pennsylvania fast food
+[49:58] Speaker 1: we'll do monopsony later which
+[50:32] ?: is one reason it can go the other way
+[51:09] Speaker 2: will monopsony be on the exam
+[51:32] Speaker 1: no
+[51:50] Speaker 1: deadweight loss the triangle
+[52:16] ?: trades that both sides wanted and that now don't happen
+[52:51] ?: draw it
+[53:19] Speaker 1: shade it
+[53:35] Speaker 1: if you can't shade it come see me
+[54:08] ?: and can you believe some of you still label the backwards
+[54:59] Speaker 1: price is vertical I didn't make the rule blame marshall
+[55:45] ?: will there be a practice test
+[56:14] ?: I'll put last spring's up when I find it
+[56:52] Speaker 1: that's it
+[57:16] ?: hey can you hold the door
+
+# key: eco3 | title: Recording | day: -2 | time: 10:05 | dated: no | kind: lecture
+@topic 0:00-42:56 Conversation at 0:00
+@topic 42:56-47:00 Response | An assignment is described.
+[0:03] ?: is this the class that got moved
+[0:34] ?: no you're in the right place
+[0:51] ?: okay quiet
+[1:14] ?: so far every trade we drew made two people happier and hurt nobody
+[1:52] ?: that was a lie of convenience
+[2:14] ?: a paper mill upstream sells paper to a printer
+[2:45] ?: both delighted
+[4:49] ?: the fisherman downstream was not consulted
+[5:15] ?: cost that lands on someone outside the deal is an externality
+[5:45] ?: negative in this case
+[6:07] ?: the market price is too low because it only counts the mills own costs
+[6:43] ?: so we get too much paper not zero paper
+[7:05] ?: is the right amount
+[7:21] ?: too much
+[7:31] Speaker 2: how do you know how much the fish are worth
+[7:56] ?: badly
+[8:09] ?: we estimate it badly and
+[8:29] ?: it's still better than pretending it's zero
+[9:03] ?: pigou said tax it
+[9:20] ?: put a tax equal to the harm and now the mill feels what the fisherman feels
+[10:01] ?: the lovely part is you dont have to tell the mill how to clean up
+[10:34] ?: it finds the cheapest way because it's saving money
+[11:04] Speaker 3: cheapest for them or for everybody
+[12:15] ?: for them which happens to be cheapest for everybody that's the trick
+[12:50] ?: two factories one can cut smoke for ten dollars a ton the other for ninety
+[13:24] ?: a rule says both cut the same
+[13:52~] ?: and you've burned a that of was in and the
+[14:22] ?: what stops the cheap one from lying
+[14:44] ?: monitors on the stack and fines that are
+[15:12] ?: bigger than the lying
+[15:40] ?: compare that to a rule saying install this exact scrubber
+[16:09] ?: what if the government guesses the harm wrong
+[18:20] ?: then you get the wrong amount of pollution with great precision
+[18:56] ?: cap and trade flips it you pick the quantity and let the price float
+[19:34] ?: acid rain program in the nineties worked better and cheaper than people forecast
+[20:22] ?: isnt that just letting rich companies pollute
+[20:51] ?: it lets whoever finds cleaning expensive pay whoever finds it cheap to clean more
+[21:35] ?: total is still capped
+[21:59] ?: you can dislike you know it but dislike the right thing
+[22:41~] ?: in the of when it was the thing about
+[23:06] ?: now coase
+[23:28] ?: coase says hang on why do
+[23:54] ?: we need the government at all
+[24:21] ?: if rights are clear and bargaining
+[24:46] ?: is cheap the two of them will sort it out
+[25:13] ?: if the mill has the right to dump the fisherman pays it to dump less
+[25:45] ?: if the fisherman has the right to clean water the mill pays him
+[26:16] ?: you end up with the same river either way
+[26:38] ?: different people richer
+[27:04] ?: that doesn't seem fair
+[27:23] ?: fairness is a um separate question he's talking about efficiency
+[27:55] ?: and notice the two ifs
+[28:11] ?: clear rights cheap bargaining
+[28:40] ?: ten million drivers and everyone with lungs cannot sit down at a table
+[29:25] ?: so it basically never applies
+[29:53] ?: it applies to your roommate playing drums
+[30:18] ?: oh no
+[30:30] ?: it applies to neighbours and fences and a bakery next to a doctors office
+[31:08~] ?: positive a so of to in
+[32:16] ?: vaccines flu shot protects you and the person next to you
+[32:46] ?: bee keeper and the orchard
+[33:09] ?: the market gives too little of those so you subsidise
+[33:38] ?: you should really think about which of these your own university is
+[34:24] ?: tuition subsidies who else benefits when you learn something
+[35:07] ?: debatable
+[35:25] ?: highly debatable in your case
+[35:45] ?: public goods next non rival non excludable
+[36:22] ?: a lighthouse fireworks national defense
+[36:47] ?: my using it doesn't use it
+[37:08] ?: up and you cant keep me out
+[37:25~] ?: so everyone waits that when of in the so
+[37:52] ?: you've all done a group project
+[38:16] Speaker 3: yeah
+[39:45] ?: commons is the other corner rival but not excludable
+[40:14] ?: the shared fridge
+[40:34] ?: your labelled yogurt has no legal force
+[40:55] ?: it should
+[41:09] ?: ostrom got a nobel showing villages manage commons with their own rules
+[41:42] ?: fisheries irrigation channels it's not always tragedy
+[42:14] ?: small group repeat faces and someone who'll say something
+[42:42] ?: okay reading response
+[42:56] ?: two hundred fifty words on one externality you personally ran into
+[43:31] ?: it goes in the dropbox {+3} eleven fifty nine at night and I do not accept it by email
+[44:12] ?: eleven fifty nine pm
+[44:35] ?: pm yes
+[44:52] ?: and if you want the review session it's {+4} in the evening optional no slides just questions
+[45:43] ?: where
+[46:01] ?: I'll post the room
+[46:25] ?: alright thats enough
+
+# key: his1 | title: The Meiji Restoration | day: -16 | time: 13:30 | dated: no | kind: lecture
+@topic 0:00-1:00:33 Lecture
+@topic 1:00:33-1:06:00 Paper | Housekeeping at the end of class.
+[0:03~] ?: can you a um of it that
+[0:27] ?: there's no sheet today
+[1:04] ?: okay
+[1:25] ?: imagine it is eighteen fifty three and you are a fisherman and four black ships are sitting in your bay
+[2:24] ?: two of them make smoke and move against the wind
+[2:55] ?: the man in charge perry has a letter from a president you have never heard of
+[3:51] ?: and he says he be back
+[4:20] ?: next year for the answer
+[4:46] ?: what does the shogunate do
+[5:10] ?: stall
+[5:28] ?: stall and then sign
+[5:52] ?: and signing is what poisons it
+[6:32] ?: the tokugawa had held power for two hundred and fifty years partly on the claim that they keep the barbarians out
+[7:36] ?: that's literally in the title the generalissimo who subdues barbarians
+[8:33] ?: so when the treaties come and theyre unequal treaties
+[9:24] ?: low tariffs tried in their own courts
+[9:53] ?: every angry young samurai has a slogan
+[11:40] ?: revere the emperor expel the barbarians
+[12:21] Speaker 2: how do you spell the domain
+[13:01] ?: choshu c h o s h u and satsuma
+[13:30] ?: these two hated each other that matters
+[14:05] ?: sakamoto ryoma plays matchmaker in sixty six
+[16:15] ?: rumour has it very theatrically
+[16:59] ?: and in january eighteen sixty eight they seize the palace and announce the emperor rules directly
+[18:06] ?: the emperor is fifteen
+[18:33] ?: so ask who is actually ruling
+[19:04] ?: the guys who seized the palace
+[19:33] ?: the guys who seized the palace now in nicer clothes
+[20:07] ?: there is a civil war boshin it lasts about a year and a half
+[20:47] ?: hear is what makes this strange
+[21:27] ?: they ran on expel the foreigners
+[21:57] ?: and within months they are
+[22:37] ?: sending people abroad to copy them
+[23:07] ?: charter oath knowledge shall be sought throughout the world
+[23:50] Speaker 3: that's a flip
+[24:15] ?: a complete flip and the best explanation is they had seen what western guns did to kagoshima
+[25:12~] ?: and the the other one with the the port it
+[25:48] ?: you cant expel what you cant sink
+[28:38] ?: so first dismantle the old order
+[29:20] ?: eighteen seventy one the domains are abolished and become prefectures
+[30:18] ?: the lords get pensions which is a very polite way to fire someone
+[31:11] ?: then the samurai
+[31:46] ?: conscription in seventy three so a farmers son can carry a rifle
+[32:44] ?: then the stipends get converted into bonds
+[33:24] ?: then you're told you cant wear your swords
+[34:08] ?: imagine being told your entire identity is now a uniform violation
+[34:49] ?: did they just accept that
+[35:25] ?: no
+[35:44] ?: saigo takamori who had been a hero of the whole thing leads the satsuma rebellion in seventy seven
+[36:55] ?: and the conscript army of peasants beats him
+[37:38] ?: that's the moment it's over
+[38:05] ?: land tax this is the unglamorous part and the important one
+[38:43] ?: taxed on land value paid in cash not in rice
+[39:32] ?: now the state has a predictable budget
+[41:25] ?: and farmers carry all the risk of a bad harvest
+[42:06] ?: there were riots quite a lot of them
+[42:39] ?: schooling compulsory from seventy two on paper attendance took decades
+[43:28] ?: the iwakura mission two years going around america europe
+[44:19] ?: they come back convinced industry first war with korea later
+[45:16] ?: later being the operative word
+[45:44] ?: state builds model factories tomioka silk mill
+[46:29] ?: then sells many of them off cheap to friends
+[47:05] ?: and there you get the big family conglomerates
+[47:47] Speaker 2: is that the zaibatsu
+[48:13] ?: zaibatsu yes
+[50:12] ?: constitution eighteen eighty nine modelled a good deal on the prussian one
+[50:59] ?: emperor sacred and inviolable
+[51:26~] ?: parliament exists but the a um so to
+[52:11] ?: keep that sentence in your head for november of this course because it ends very badly
+[53:11] ?: ninety five they beat china
+[53:37] ?: nineteen oh five they beat russia
+[54:20] ?: and the unequal treaties have been renegotiated
+[56:38] ?: half a century from black ships to great power
+[57:18] ?: the question I want you to argue with is was it a revolution
+[57:59] ?: it says restoration
+[58:20] ?: it says restoration because that's how you sell it
+[58:55] ?: did anything change for women
+[59:25~] ?: less you'd hope to in so um the
+[59:50] ?: now your paper
+[1:00:10] ?: before I let you go
+[1:00:33] ?: I don't want the paper yet I want one paragraph
+[1:01:16] ?: what's your question and two sources you actually opened
+[1:02:10] ?: hand it in a week from {+2} in section or don't bother writing the paper because I won't read it
+[1:03:20] ?: a week from {+2} or this {+2}
+[1:03:51] ?: a week from
+[1:04:13] ?: also there's a talk at the art museum on woodblock prints {+6} night I'll give a couple of points if you go and tell me one thing
+[1:05:35] ?: out
+
+# key: his2 | title: Recording | day: -1 | time: 13:30 | dated: yes | kind: lecture
+[0:03] ?: you look destroyed
+[0:23] ?: I slept like two I mean hours
+[0:42] Speaker 1: good afternoon
+[0:57] Speaker 1: a monk with a complaint
+[1:17] ?: that's where we are fifteen seventeen
+[1:47] Speaker 1: and the myth is he nails it to a door hammer echoing
+[2:25] Speaker 1: the door part is shaky he definitely mailed it an archbishop
+[2:55] Speaker 2: so no hammer
+[4:29] Speaker 1: possibly no hammer I'm sorry
+[4:49] Speaker 1: what's not a myth is what happens next
+[5:23] Speaker 1: within weeks its in german within a couple of months it's everywhere
+[5:55] Speaker 1: why
+[6:03] ?: printing press
+[6:16] Speaker 1: the press yes gutenberg about sixty years earlier
+[6:45] Speaker 1: but a press is just a machine someone has to decide there's money in it
+[7:30] Speaker 1: and printers discovered that angry short and in your own language sells
+[8:14] ?: luther was extremely good at angry and short
+[8:47] ?: he wrote pamphlets you could read aloud in a tavern in ten minutes
+[9:32] ?: with pictures for people who couldnt I mean read
+[10:09] Speaker 1: the pope as a donkey that sort of thing
+[10:34] ?: subtle
+[10:45] Speaker 1: the other side wrote long careful latin and lost the month
+[11:26] ?: indulgences you need to understand what he was actually mad about
+[12:06] ?: a piece of paper reducing time in purgatory
+[12:28] Speaker 1: sold to raise money partly for saint you know peters
+[13:03] Speaker 1: tetzel the salesman had a jingle more or less
+[13:31] Speaker 1: coin in the box soul out of the fire
+[13:55~] ?: of the the when he was in the it
+[14:18] ?: diet of worms fifteen twenty one
+[14:38] Speaker 1: please do not laugh it's a meeting
+[14:57] Speaker 1: they tell him take it back and he says he can't
+[15:24~] Speaker 1: here I stand of in and
+[15:43] ?: is anything real
+[16:09] ?: the printing receipts are real
+[16:28] Speaker 1: something like a quarter of everything printed in german in those years has his name on it
+[17:21] ?: check my number before you quote it
+[17:42] ?: how did the printers get paid
+[18:04] Speaker 1: they just reprinted each other no copyright
+[18:38] Speaker 1: so a sermon in one town is on sale in the next by market day
+[19:18] ?: that's piracy
+[19:35] Speaker 1: that's distribution
+[19:49] Speaker 1: and cranach the painter runs the workshop down the street
+[20:22] Speaker 1: portraits of luther over and over
+[20:46] Speaker 1: so people know the face
+[21:14] ?: a brand basically though I hate that word here
+[21:40] Speaker 1: frederick of saxony hides him in a castle
+[22:06] ?: where he translates the new testament in about eleven weeks
+[22:46] Speaker 1: that translation does more for the german language than any king
+[23:16] ?: then the peasants read it
+[23:37] Speaker 1: and they say christian freedom great we'd like some
+[24:14] Speaker 1: twelve articles fifteen twenty five
+[25:45] Speaker 1: and luther sides with the princes viciously
+[26:07] Speaker 3: really
+[26:16] Speaker 1: go read it um it's ugly
+[26:31] Speaker 1: the revolt is crushed and the dead are in the tens of thousands
+[27:14] Speaker 1: estimates vary a lot
+[27:31~] Speaker 1: and the the of when they was in the
+[28:01] ?: then augsburg fifty five
+[28:29] Speaker 1: whose realm his religion the prince picks
+[28:55] ?: and if you disagree
+[29:12] ?: you pack
+[29:35] Speaker 1: which is something and isn't toleration
+[30:05] Speaker 2: what about the catholics did they just sit there
+[30:32~] Speaker 1: no trent meets um and the a
+[30:58] Speaker 1: they fix a lot of what he complained about the selling especially
+[31:32] Speaker 1: they found seminaries they commission very loud ceilings
+[32:03] ?: baroque
+[32:11] Speaker 1: baroque arguing by ceiling
+[32:38] ?: and the index of banned books which is
+[33:12] ?: also a response to the press
+[33:37] Speaker 1: you don't list books unless books are winning
+[34:14] Speaker 3: did people actually obey it
+[34:30] Speaker 1: unevenly
+[34:42] Speaker 1: venice printed what sold
+[36:08] Speaker 1: for your section think about what today's cheap press is and who the patron is
+[36:56] Speaker 1: don't write me that it's memes without doing some work
+[37:35] Speaker 1: so when we say the press caused the reformation push back
+[38:07] Speaker 1: it carried it
+[38:22] Speaker 1: there were reformers before hus was burned for much the same ideas
+[38:58] Speaker 1: the difference is hus didn't have the print shops
+[39:29] Speaker 1: and he didn't have a prince who found it convenient not to send money to rome
+[40:17] ?: technology plus a patron plus a grievance
+[40:40] Speaker 1: you have too see the wittenberg prints they're projecting
+[41:19] Speaker 1: these at the library sometime
+[41:46] ?: when
+[42:06] Speaker 1: I forget
+[42:27] ?: make sure you understand the difference between carried and caused before we I mean meet again
+[43:15] Speaker 1: that's all
+[43:30] ?: can you believe he ended on time
+
+# key: m4 | title: Recording | day: -24 | time: 02:10 | dated: no | kind: media
+[0:03~] ?: and the of the wanting to for
+[0:27~] ?: it was it was the um over the
+[0:54~] ?: sell them on the the hollow
+[1:33] ?: thank you
+[2:00~] ?: in a the went when we
+[3:46~] ?: so the so the barrel of
+[4:06~] ?: nine of them or or
+[4:39] ?: okay
+[5:02~] ?: with a lather and the going
+[5:38~] ?: you can the the you can
+[6:15~] ?: pressure is the is is
+[6:49~] ?: from the morning of the was
+[7:17~] ?: mm and then the
+[7:35] ?: right
+[7:51~] ?: dough for the window sill going
+[8:23~] ?: and that's how the the
+[8:50~] ?: um the
+[9:04~] ?: over there by the by the
+[9:27~] ?: a lot of it was was
+[9:55~] ?: yeah no the
+[10:20~] ?: hollering the of a
+[10:42~] ?: it
+[11:10~] ?: subscribe the and the
+[11:40~] ?: to the of
+
+# key: m1 | title: Recording | day: -17 | time: 21:30 | dated: no | kind: media
+[0:03] ?: you shouldn't have come here Elena.
+[0:42] ?: I didn't have a choice. You never answer your phone.
+[1:34] ?: I told you, I'm done with the foundation.
+[2:33] ?: Then tell that to the board on Friday. They're voting at noon.
+[3:41] ?: Is that a threat?
+[4:24] ?: It's a calendar invitation, Richard.
+[5:16] Speaker 2: Can you get me the Holloway file before morning?
+[6:16] ?: I don't have access anymore.
+[6:45] Speaker 2: Then get access. You need to understand what happens if she finds it first.
+[7:52] ?: And if I say no?
+[8:36] Speaker 2: You won't. You never do.
+[9:24] ?: Mom's birthday is Sunday. Are you coming or not?
+[10:09] ?: Tell her I'll try.
+[10:41] ?: You said that last year.
+[11:22] ?: Meet me at the boathouse. Nine o'clock. Come alone.
+[12:11] Speaker 3: Doctor, we've got the results back.
+[12:56] ?: Give me a minute.
+[13:18] Speaker 3: She doesn't have a minute.
+[13:55] ?: Call her husband. Tell him to bring the insurance papers.
+[14:52] ?: I kept every letter you sent me.
+[15:22] ?: Then burn them.
+[15:45] ?: I can't.
+[16:24] ?: Promise me you won't go to the police.
+[17:17] ?: I promise.
+[17:56] Speaker 2: Previously on this channel, nothing. Stay tuned.
+[18:51] ?: Where were you the night of the fourteenth?
+[19:47] ?: Home.
+[20:23] ?: Anyone who can confirm that?
+[21:12] ?: My dog.
+[21:27] ?: We'll need your car keys, your laptop, and you'll need to come down to the station tomorrow at ten.
+[22:52] ?: Am I under arrest?
+[23:20] ?: Not yet.
