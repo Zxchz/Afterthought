@@ -1,0 +1,409 @@
+{
+ "moments": [
+  {
+   "at": "sd01@1:07",
+   "also": [
+    "sd01@0:34",
+    "sd01@1:02"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": null,
+   "who": "?",
+   "what": "You took on ringing the optician to book your gran an appointment.",
+   "why": "Asked indirectly and accepted; easy to forget once the call ends."
+  },
+  {
+   "at": "sd02@0:42",
+   "also": [
+    "sd02@1:06"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": 17,
+   "who": "?",
+   "what": "Your second travel vaccine dose is booked for {sd02+19} at 10:40.",
+   "why": "A booked medical appointment weeks out; missing it restarts the course."
+  },
+  {
+   "at": "sd04@0:56",
+   "also": [
+    "sd04@0:41",
+    "sd04@0:47"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -2,
+   "who": "You",
+   "what": "You said you'd collect your bike from the repair shop on {sd04+2}, after three, with the ticket.",
+   "why": "Own commitment with a deadline and a storage fee."
+  },
+  {
+   "at": "sd05@0:52",
+   "also": [
+    "sd05@0:36"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": 1,
+   "who": "?",
+   "what": "Your coach needs page two of your league form, signed, before the match on {sd05+6}.",
+   "why": "Directed at you by name, with a consequence."
+  },
+  {
+   "at": "sd06@0:30",
+   "also": [
+    "sd06@0:24"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 1,
+   "who": "You",
+   "what": "You said you'd post a one-page summary of enzyme kinetics to the study chat before {sd06+3}.",
+   "why": "Specific promise others are relying on."
+  },
+  {
+   "at": "sd06@0:57",
+   "also": [
+    "sd06@0:48"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -1,
+   "who": "Speaker 2",
+   "what": "Give Speaker 2's calculator back: they need it for tomorrow's quiz.",
+   "why": "Small but time-bound and easy to forget."
+  },
+  {
+   "at": "sd07@1:07",
+   "also": [
+    "sd07@0:44",
+    "sd07@1:01"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": 2,
+   "who": "?",
+   "what": "You can resubmit your essay for remarking by {sd07+8}; you accepted the offer.",
+   "why": "A one-off deadline that affects a grade."
+  },
+  {
+   "at": "sd08@1:09",
+   "also": [
+    "sd08@0:57"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -3,
+   "who": "You",
+   "what": "You said you'd email a second job reference tonight.",
+   "why": "The application depends on it."
+  },
+  {
+   "at": "sd10@0:40",
+   "also": [
+    "sd10@0:35"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 3,
+   "who": "You",
+   "what": "You're booking a library room for the group to practise on {sd10+4} around three.",
+   "why": "Your job in the group; others are waiting on it."
+  },
+  {
+   "at": "sd11@0:52",
+   "also": [
+    "sd11@0:37"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": 1,
+   "who": "?",
+   "what": "You're on the food bank rota {sd11+5}, nine till one.",
+   "why": "A shift you agreed to that others count on."
+  },
+  {
+   "at": "sd13@0:54",
+   "also": [
+    "sd13@0:42"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -3,
+   "who": "?",
+   "what": "Send your passport number to the group by {sd13+2} for the flight booking.",
+   "why": "Directed at you, with a date and a cost if missed."
+  },
+  {
+   "at": "sd14@0:45",
+   "also": [
+    "sd14@0:33"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": 9,
+   "who": "?",
+   "what": "The choir concert has moved to {sd14+12}, call time 7pm, black top.",
+   "why": "A changed date you're part of; you mentioned needing to swap a shift."
+  },
+  {
+   "at": "sd15@0:36",
+   "also": [
+    "sd15@0:32"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 2,
+   "who": "You",
+   "what": "You said you'd pay your flatmate the £46 electric when you get paid on {sd15+3}.",
+   "why": "Money you owe and already late on."
+  },
+  {
+   "at": "sd17@1:01",
+   "also": [
+    "sd17@0:55"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": 4,
+   "who": "?",
+   "what": "Your tutor wants a short Spanish paragraph about your weekend, sent by {sd17+6}.",
+   "why": "Homework with a send-by date."
+  },
+  {
+   "at": "sd18@0:43",
+   "also": [
+    "sd18@0:27",
+    "sd18@0:37"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": null,
+   "who": "You",
+   "what": "You said you'd forward the banner receipt to the treasurer so you can be paid back.",
+   "why": "Your own money; easy to forget."
+  },
+  {
+   "at": "sd20@0:26",
+   "also": [
+    "sd20@0:16"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": 6,
+   "who": "?",
+   "what": "Your exam on {sd20+9} now starts at 9, not 10, in the Carter building.",
+   "why": "Change of time and place for your exam."
+  },
+  {
+   "at": "sd21@0:26",
+   "also": [
+    "sd21@0:22"
+   ],
+   "value": "clear",
+   "kind": "reminder",
+   "day": 3,
+   "who": "You",
+   "what": "Collect your parcel from the depot with ID before {sd21+5}.",
+   "why": "Spoken reminder with a return deadline."
+  },
+  {
+   "at": "sd23@0:47",
+   "also": [
+    "sd23@0:36"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -1,
+   "who": "You",
+   "what": "You told student finance you'd upload your tenancy agreement by {sd23+4}.",
+   "why": "Payment is delayed if you don't."
+  },
+  {
+   "at": "sd24@0:51",
+   "also": [
+    "sd24@0:37"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 6,
+   "who": "You",
+   "what": "You agreed to babysit again on {sd24+7}.",
+   "why": "A new booking a week out that the family is relying on."
+  },
+  {
+   "at": "sd27@0:29",
+   "also": [
+    "sd27@0:25"
+   ],
+   "value": "ok",
+   "kind": "date",
+   "day": 2,
+   "who": "You",
+   "what": "You might try the free beginners lifting class on {sd27+4}.",
+   "why": "Only a tentative intention; a nudge is harmless but not needed."
+  },
+  {
+   "at": "sd28@0:57",
+   "also": [
+    "sd28@0:40"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 5,
+   "who": "You",
+   "what": "You're driving the car pool on {sd28+6}, leaving at 7:45.",
+   "why": "Two people will be stranded if you forget."
+  },
+  {
+   "at": "sd30@0:29",
+   "also": [
+    "sd30@0:24"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": 6,
+   "who": "?",
+   "what": "Grandad's 80th is lunch at the Crown on {sd30+10} at one; you said you'll be there and bring a card.",
+   "why": "A family occasion you committed to."
+  },
+  {
+   "at": "sd32@0:27",
+   "also": [
+    "sd32@0:21"
+   ],
+   "value": "ok",
+   "kind": "other",
+   "day": null,
+   "who": "?",
+   "what": "Your auntie Jo is recovering and would love a call.",
+   "why": "A kind, open-ended suggestion you only half agreed to."
+  },
+  {
+   "at": "sd35@0:37",
+   "also": [
+    "sd35@0:21",
+    "sd35@0:34"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": 0,
+   "who": "?",
+   "what": "Pick up your sick flatmate's inhaler from the pharmacy before six today.",
+   "why": "Urgent same-day errand you accepted."
+  },
+  {
+   "at": "sd37@0:46",
+   "also": [
+    "sd37@0:30",
+    "sd37@0:37"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 3,
+   "who": "You",
+   "what": "You're bringing salads for twenty to the society dinner on {sd37+5}.",
+   "why": "A contribution you volunteered for."
+  },
+  {
+   "at": "sd38@0:26",
+   "also": [
+    "sd38@0:22"
+   ],
+   "value": "clear",
+   "kind": "reminder",
+   "day": null,
+   "who": "You",
+   "what": "Renew your railcard before booking Easter travel.",
+   "why": "A spoken reminder to yourself."
+  },
+  {
+   "at": "sd40@0:35",
+   "also": [
+    "sd40@0:23"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": 3,
+   "who": "?",
+   "what": "Redo your food hygiene certificate online before your shift on {sd40+5}.",
+   "why": "Required to work; you agreed."
+  },
+  {
+   "at": "sd40@1:01",
+   "also": [
+    "sd40@0:55"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 7,
+   "who": "You",
+   "what": "You're covering the late shift on {sd40+9} in a swap with Mo.",
+   "why": "Shift swap you confirmed."
+  },
+  {
+   "at": "sd41@0:25",
+   "also": [
+    "sd41@0:21"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": null,
+   "who": "Ana",
+   "what": "You're meeting Ana for the museum on the third at two, outside the main doors; entry is timed.",
+   "why": "Plan confirmed with a timed ticket."
+  },
+  {
+   "at": "sd42@0:37",
+   "also": [
+    "sd42@0:29"
+   ],
+   "value": "ok",
+   "kind": "asked",
+   "day": 2,
+   "who": "?",
+   "what": "You might move the play set from Ben's garage before {sd42+6}, depending on the tree's size.",
+   "why": "Asked of the room and only half taken on."
+  },
+  {
+   "at": "sd43@0:32",
+   "also": [
+    "sd43@0:27"
+   ],
+   "value": "ok",
+   "kind": "date",
+   "day": 2,
+   "who": "?",
+   "what": "There's a talk by Dr Amadi on {sd43+3} at five in seminar room two that you said you'd try to attend.",
+   "why": "Optional event, soft interest."
+  },
+  {
+   "at": "sd44@0:47",
+   "also": [
+    "sd44@0:31",
+    "sd44@0:40"
+   ],
+   "value": "ok",
+   "kind": "promised",
+   "day": null,
+   "who": "You",
+   "what": "You said you'd message the barber to book your next cut before Christmas fills up.",
+   "why": "Real but low stakes."
+  },
+  {
+   "at": "sd48@0:36",
+   "also": [
+    "sd48@0:27",
+    "sd48@0:31"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": 10,
+   "who": "?",
+   "what": "Take proof of address to the surgery desk within 14 days (by {sd48+14}) or your registration is binned.",
+   "why": "A required step with a deadline."
+  }
+ ],
+ "questions": []
+}

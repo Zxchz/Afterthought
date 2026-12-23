@@ -67,6 +67,7 @@ struct RecordingView: View {
   var focusOffset: Double? = nil
   /// When set, the screen shows one conversation: its range of the transcript and its own title.
   var topic: String? = nil
+  @State private var scrolled = false
   @State private var player = Player()
   @State private var focusedSpan: String?
   @State private var identifying: String?
@@ -203,7 +204,9 @@ struct RecordingView: View {
     return scroll
     .canvas()
     .navigationBarTitleDisplayMode(.inline)
-    .navigationTitle(title)
+    // The name is on the page; the bar shows it once that has scrolled away.
+    .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 60 } action: { _, now in scrolled = now }
+    .navigationTitle(scrolled ? title : "")
     // A solid bar, so the transcript scrolls under it and Back and More are always hit-testable.
     .toolbarBackground(.visible, for: .navigationBar)
     .toolbarBackground(Palette.canvas, for: .navigationBar)
@@ -434,7 +437,7 @@ struct RecordingView: View {
   private func meta(_ e: Entry, speakers: Int) -> String {
     var parts = [e.captured.map { $0.formatted(date: .abbreviated, time: .shortened) }
       ?? "Recording date unknown · imported " + e.created.formatted(date: .abbreviated, time: .omitted)]
-    if let d = e.duration { parts.append(Duration.seconds(d).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated, maximumUnitCount: 2))) }
+    if let d = e.duration { parts.append(Entry.length(d)) }
     if speakers > 1 { parts.append("\(speakers) speakers") }
     if let o = e.origin, o != "Imported" { parts.append(o) }
     return parts.joined(separator: " · ")

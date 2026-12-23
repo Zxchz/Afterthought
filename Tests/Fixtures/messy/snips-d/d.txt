@@ -1,0 +1,683 @@
+# key: sd01 | title: Call | day: -3 | time: 18:20 | dated: yes | kind: call
+[0:05] ?: hi sweetheart can you hear me.
+[0:10] You: yeah I can hear you
+[0:15] ?: your dad's done his back again so don't get him started.
+[0:24] You: oh no is he alright
+[0:28] ?: he's fine he's being dramatic
+[0:34] ?: listen while I've got you. It would really take a weight off if you could ring the optician for your gran,
+[0:46] ?: she can't work the menus and I'm on shifts all week
+[0:52] You: the one by the post office?
+[0:57] ?: that one
+[1:02] ?: she's after an appointment any morning.
+[1:07] You: yeah leave it with me
+[1:12] ?: you're a good egg
+[1:18] ?: are you eating
+[1:22] You: I had toast.
+[1:26] ?: toast is not a meal
+
+# key: sd02 | title: Recording | day: -2 | time: 09:15 | dated: yes | kind: errand
+[0:06] ?: morning. Name please
+[0:10] You: Jordan, I'm here about the travel jabs
+[0:17] ?: right you're a bit early take a seat
+[0:23] ?: sorry one second. phones
+[0:27] ?: okay so that's the first dose done today.
+[0:34] You: and there's a second one
+[0:39] ?: there is
+[0:42] ?: I've got you down for {+19} at ten forty for the second
+[0:50] You: ten forty okay
+[0:55] ?: if you miss it we have to start the course again
+[1:01] You: oh. Right
+[1:06] ?: so {+19}, ten forty, don't eat a huge breakfast
+[1:13] ?: that's a joke eat what you like
+[1:18] ?: bye now
+
+# key: sd03 | title: Recording | day: -1 | time: 16:40 | dated: yes | kind: errand
+[0:07] ?: what are we doing then
+[0:11] You: just a tidy up. Short on the sides
+[0:16] ?: you should grow the top out. seriously
+[0:21] You: you think
+[0:24] ?: I would. Come back in a month and see
+[0:29] You: maybe
+[0:32] ?: my other fella went blonde last week
+[0:37] ?: regretted it by the {+2}
+[0:41] ?: can you tip your head for me
+[0:46] ?: bit more
+[0:49] ?: there
+[0:52] ?: if I was your age I'd get a mullet and not apologise
+[0:58] You: I'll pass
+[1:01] ?: everyone says that
+
+# key: sd04 | title: Recording | day: -4 | time: 12:05 | dated: yes | kind: errand
+[0:08] ?: so it's the rear wheel it's buckled
+[0:13] You: I hit a pothole
+[0:18] ?: yeah you did.
+[0:23] ?: I can true it but two spokes are gone
+[0:28] You: how much
+[0:32] ?: twenty two with labour
+[0:38] You: go for it
+[0:41] ?: it'll be ready {+2} after three
+[0:47] ?: we only hang on to them a week after that then there's storage
+[0:56] You: okay I'll come get it {+2}
+[1:00] ?: bring the ticket
+[1:05] You: this one
+[1:10] ?: that's the one don't lose it
+
+# key: sd05 | title: Practice | day: -5 | time: 19:30 | dated: yes | kind: group
+[0:04] ?: bring it in bring it in
+[0:08] ?: good session. Sloppy at the end
+[0:15] ?: Dani you're on cones next week
+[0:21] Speaker 2: again?
+[0:24] ?: again.
+[0:29] ?: league forms. half of you haven't done them
+[0:36] ?: Jordan you're one of the half
+[0:41] You: I thought I did
+[0:47] ?: you did page one
+[0:52] ?: I need page two with a signature before the match on {+6} or you're not on the sheet
+[1:01] You: got it
+[1:06] ?: Sam ice that ankle
+[1:11] ?: and someone take these bibs home and wash them
+[1:17] Speaker 3: not it
+[1:22] You: not it
+
+# key: sd06 | title: Recording | day: -2 | time: 15:00 | dated: yes | kind: group
+[0:05] ?: okay chapter six who actually read it
+[0:10] You: I skimmed
+[0:13] Speaker 2: same
+[0:16] ?: great. So nobody
+[0:20] Speaker 3: can we split it
+[0:24] ?: yeah Jordan you take the enzyme kinetics bit
+[0:30] You: sure I'll make a one pager and put it in the chat before we meet {+3}
+[0:37] Speaker 2: I'll do inhibition
+[0:41] ?: what's a kay em again
+[0:45] Speaker 3: don't
+[0:48] Speaker 2: oh and Jordan you've still got my calculator
+[0:54] You: I do. sorry
+[0:57] Speaker 2: I need it back for the quiz tomorrow
+[1:02] You: yeah I'll have it on me
+[1:06] ?: right page one forty
+
+# key: sd07 | title: Recording | day: -6 | time: 14:10 | dated: yes | kind: one-on-one
+[0:06] ?: come in come in. Sit anywhere that isn't paper
+[0:12] You: I wanted to ask about the essay feedback
+[0:18] ?: yes the argument's good the sourcing is thin
+[0:26] You: how thin
+[0:29] ?: two websites and a textbook
+[0:34] You: yeah
+[0:39] ?: look I don't normally do this
+[0:44] ?: if you were to send me a revised version by {+8} I'd remark it
+[0:52] You: really
+[0:57] ?: capped at a sixty five
+[1:01] ?: by {+8} mind, not the day after
+[1:07] You: I'll take that. Thank you
+[1:13] ?: use the library database not the the search engine
+[1:19] ?: and shut the door it's drafty
+
+# key: sd08 | title: Recording | day: -3 | time: 11:00 | dated: yes | kind: one-on-one
+[0:07] ?: so tell me about a time you dealt with a difficult customer
+[0:14] You: um at the cafe someone's order got lost
+[0:21] You: I apologised and remade it and gave them a cookie
+[0:28] ?: and if it happened twice
+[0:32] You: two cookies
+[0:37] ?: good.
+[0:41] ?: we're seeing a few more people this week
+[0:46] ?: you'd hear from us either way
+[0:53] You: sounds good
+[0:57] ?: one thing your form only has one reference and we need two
+[1:04] You: oh sorry
+[1:09] You: I can email you a second one tonight
+[1:15] ?: that'd be perfect
+[1:19] ?: any questions for us
+[1:25] You: what are the shifts like
+[1:30] ?: mostly evenings.
+
+# key: sd09 | title: Recording | day: -7 | time: 10:30 | dated: yes | kind: one-on-one
+[0:08] ?: so this is the damp
+[0:12] You: behind the wardrobe too
+[0:16] ?: hm.
+[0:19] ?: I'll get a man in. Leave that with me
+[0:24] You: when
+[0:27] ?: I'll ring him. You needn't do anything
+[0:32] ?: if it was my flat I'd keep a window open
+[0:37] You: it's January
+[0:40] ?: just saying.
+[0:43] ?: the boiler was serviced last {-2} so that's fine
+[0:49] You: okay
+[0:52] ?: I'll take the old mattress too while I'm here
+[0:58] You: oh great
+[1:01] ?: no bother
+
+# key: sd10 | title: Recording | day: -1 | time: 13:45 | dated: yes | kind: group
+[0:04] Priya: so we present on the twelfth
+[0:09] Speaker 2: I thought it was the fourteenth
+[0:15] Priya: twelfth. It's on the portal
+[0:21] Speaker 2: ugh
+[0:24] Priya: I'll do the slides
+[0:29] Speaker 2: I'll talk. I like talking
+[0:35] Priya: which leaves a room to practise in
+[0:40] You: put me down for that. I'll book one of the library pods for {+4}
+[0:48] Priya: afternoon
+[0:53] You: yeah around three
+[0:57] Speaker 2: can it have a window
+[1:02] You: no promises
+[1:07] Priya: cool we're done
+
+# key: sd11 | title: Recording | day: -4 | time: 17:00 | dated: yes | kind: work
+[0:05] ?: these tins go on the back shelf
+[0:10] You: beans with beans
+[0:16] ?: beans with beans. You've got it
+[0:22] ?: how did you find your first one
+[0:27] You: good. busy
+[0:32] ?: it gets busier at Christmas
+[0:37] ?: now I'm doing the rota
+[0:41] ?: are you alright for {+5}
+[0:47] You: I can do the morning
+[0:52] ?: lovely I've put you on for {+5} nine till one
+[0:58] ?: and Ray's doing the van
+[1:04] You: who's Ray
+[1:08] ?: you'll know him. Loud.
+[1:12] ?: mind the step
+
+# key: sd12 | title: Recording | day: -2 | time: 06:50 | dated: yes | kind: errand
+[0:06] ?: this is a platform change announcement
+[0:11] ?: the seven oh four will now depart from platform six
+[0:17] You: six okay
+[0:20] ?: passengers are reminded to keep their belongings with them
+[0:27] ?: can you watch my bag a sec
+[0:31] You: sure
+[0:34] ?: ta
+[0:37] ?: did you want anything from the cart
+[0:42] You: no I'm good
+[0:45] ?: you should've got the advance ticket it's half
+[0:51] You: next time
+[0:54] ?: if we miss this one there's another at eight
+
+# key: sd13 | title: Recording | day: -5 | time: 20:15 | dated: yes | kind: group
+[0:07] ?: okay I've got the flights up
+[0:12] You: what's the damage
+[0:17] ?: eighty each if we do it tonight
+[0:24] Speaker 2: do it
+[0:27] ?: doing it
+[0:31] ?: I need everyone's passport details for check in
+[0:39] Speaker 2: sent
+[0:42] ?: Jordan yours isn't in the chat
+[0:48] You: it's in a drawer somewhere
+[0:54] ?: well dig it out I need the number by {+2} or the price of adding you later is mad
+[1:02] You: okay okay
+[1:06] ?: window or aisle
+[1:12] Speaker 2: wing
+[1:15] ?: that's not an option
+
+# key: sd14 | title: Choir | day: -3 | time: 19:00 | dated: yes | kind: group
+[0:08] ?: altos you're dragging
+[0:12] ?: from bar thirty two
+[0:18] ?: better
+[0:22] ?: breathe where it's marked not where you feel like it
+[0:28] ?: announcements
+[0:33] ?: the concert has moved. It's now the {+12} not the Sunday
+[0:41] ?: same church. Black tops
+[0:45] ?: so all of you, new date, {+12}, seven o'clock call
+[0:53] Speaker 2: seven in the evening?
+[0:58] ?: no dawn. yes evening
+[1:02] You: I'll need to swap a shift
+[1:08] ?: then swap it.
+[1:12] ?: once more from thirty two
+
+# key: sd15 | title: Recording | day: -1 | time: 22:05 | dated: yes | kind: one-on-one
+[0:04] ?: I'm not being funny but the electric came out of my account again
+[0:11] You: I know
+[0:14] ?: that's two months
+[0:18] You: I know I know
+[0:21] ?: and you said you'd sort it
+[0:25] You: I did say that
+[0:29] ?: so
+[0:32] ?: it's forty six pound
+[0:36] You: I'll transfer it when I get paid {+3}. All of it
+[0:42] ?: all of it
+[0:45] You: yes
+[0:48] ?: fine. And the pans
+[0:52] You: what about the pans
+[0:56] ?: never mind the pans
+
+# key: sd16 | title: Recording | day: -6 | time: 21:00 | dated: yes | kind: one-on-one
+[0:05] ?: can you do the bins tonight
+[0:09] You: I did them last week
+[0:14] ?: did you
+[0:19] You: yes. It's your week
+[0:23] ?: oh it is.
+[0:27] ?: forget it then
+[0:33] You: forgotten
+[0:36] ?: could you lend me your hair dryer actually
+[0:43] You: it's broken
+[0:48] ?: since when
+[0:51] You: since it smoked
+[0:56] ?: right
+[1:01] ?: you should buy a new one
+[1:05] You: you should
+
+# key: sd17 | title: Recording | day: -2 | time: 16:30 | dated: yes | kind: one-on-one
+[0:06] ?: so the subjunctive again
+[0:10] You: my enemy
+[0:15] ?: say it. if I were
+[0:20] You: if I were rich I'd not be doing this
+[0:25] ?: cheeky. good grammar though
+[0:31] ?: imagine your exam is on the third of June and you haven't revised
+[0:39] You: terrifying
+[0:42] ?: what would you do
+[0:48] You: cry
+[0:52] ?: in Spanish
+[0:55] ?: okay for next time
+[1:01] ?: I'd like a short paragraph about your weekend, send it to me the night before so {+6}
+[1:11] You: the night before. yep
+[1:15] ?: adios
+
+# key: sd18 | title: Recording | day: -4 | time: 18:45 | dated: yes | kind: group
+[0:07] ?: treasurer's report. We have three hundred and some
+[0:13] Speaker 2: and some what
+[0:16] ?: and some I haven't counted
+[0:20] You: and the union grant
+[0:24] ?: not yet
+[0:27] ?: they want receipts. Jordan you bought the banner
+[0:33] You: I did. thirty quid
+[0:37] ?: if I don't have that receipt I can't pay you back
+[0:43] You: I've got the email somewhere I'll forward it to you
+[0:49] ?: by the end of the month please
+[0:54] Speaker 2: any other business
+[0:58] ?: biscuits
+[1:01] You: seconded
+
+# key: sd19 | title: Contract law | day: -1 | time: 10:00 | dated: yes | kind: lecture
+[0:08] ?: right revision. Past papers are your friend
+[0:14] ?: suppose a contract is signed on the first of March
+[0:21] ?: and the goods are due on the {+5}
+[0:28] ?: the buyer should give notice within a reasonable time
+[0:34] ?: you must read the question twice
+[0:40] ?: a student I had wrote four pages on the wrong party
+[0:48] ?: don't be that student
+[0:52] ?: if I asked you to hand in an outline by Monday what would you do
+[1:00] Speaker 2: panic
+[1:05] ?: consideration, offer, acceptance
+[1:10] ?: next slide
+
+# key: sd20 | title: Lecture | day: -3 | time: 12:00 | dated: yes | kind: lecture
+[0:04] ?: that's the last of the content
+[0:09] ?: few bits of admin before you go
+[0:16] ?: the exam room has changed
+[0:21] ?: you're no longer in the sports hall
+[0:26] ?: you're in the Carter building and it starts at nine not ten on {+9}
+[0:35] Speaker 2: nine?
+[0:39] ?: nine. bring your student card
+[0:44] ?: for example last year somebody brought a library card
+[0:52] ?: did not get in
+[0:57] ?: office hours as usual
+[1:01] ?: good luck
+
+# key: sd21 | title: Recording | day: -2 | time: 17:35 | dated: yes | kind: note
+[0:05] You: ugh missed them
+[0:09] You: sorry we missed you. great
+[0:13] You: I was literally here
+[0:17] You: okay it says they took it to the depot
+[0:22] You: hold it for five days
+[0:26] You: I need to pick up that parcel from the depot before {+5} and take ID
+[0:33] You: where even is the depot
+[0:37] You: industrial estate. Of course
+[0:42] You: kettle
+
+# key: sd22 | title: Recording | day: 0 | time: 09:05 | dated: yes | kind: call
+[0:06] ?: your call is important to us
+[0:11] ?: you are number seventeen in the queue
+[0:17] You: seventeen. brilliant
+[0:23] ?: did you know you can manage your account online
+[0:29] ?: you should update your password regularly
+[0:35] ?: our offices will be closed on the {+3}
+[0:42] You: come on
+[0:45] ?: you are number sixteen
+[0:50] You: I'm putting you on speaker
+[0:56] ?: for billing press one
+[1:00] ?: this month only upgrade and save
+[1:06] You: no
+
+# key: sd23 | title: Recording | day: -5 | time: 10:25 | dated: yes | kind: call
+[0:07] You: hi yes about the student loan thing
+[0:12] You: no I sent that
+[0:18] You: in September
+[0:22] You: right
+[0:25] You: so you haven't got it
+[0:31] You: okay what do you need
+[0:36] You: a copy of the tenancy agreement
+[0:41] You: uploaded to the portal
+[0:47] You: yeah I can get that to you by {+4}
+[0:53] You: and if I don't
+[0:57] You: delayed. got it
+[1:03] You: thanks bye
+
+# key: sd24 | title: Recording | day: -1 | time: 18:00 | dated: yes | kind: work
+[0:08] ?: he's had his tea. Don't let him tell you otherwise
+[0:14] You: okay
+[0:17] ?: bed by half seven
+[0:21] ?: one story he'll ask for four
+[0:26] You: I'm weak
+[0:29] ?: numbers on the fridge
+[0:33] ?: we'll be back by eleven
+[0:37] ?: oh while I remember could you do us the {+7} as well
+[0:43] ?: it's our anniversary
+[0:47] You: the {+7} yeah I think so
+[0:51] You: yes actually I'm free. Put me down
+[0:56] ?: you star
+[0:59] ?: bye monster
+
+# key: sd25 | title: Recording | day: -3 | time: 15:20 | dated: yes | kind: work
+[0:04] ?: snack is in the blue box
+[0:08] You: the blue one
+[0:12] ?: no nuts.
+[0:17] ?: can you grab his other shoe
+[0:21] You: got it
+[0:25] ?: thanks
+[0:30] ?: if he gets a temperature ring me
+[0:35] You: will do
+[0:39] ?: the childminder's doing {+1} so you're off
+[0:47] ?: I've got to pay her cash
+[0:51] You: nice
+[0:55] ?: hold this a sec
+
+# key: sd26 | title: Recording | day: -4 | time: 07:30 | dated: yes | kind: group
+[0:05] ?: you should be eating more protein
+[0:10] You: I eat eggs
+[0:15] ?: how many
+[0:19] You: some
+[0:22] ?: you want to do legs on {+2}
+[0:28] You: I want to do nothing on {+2}
+[0:34] ?: can you spot me
+[0:38] You: yeah
+[0:43] ?: up. up. good
+[0:47] ?: pass me that collar
+[0:51] ?: I signed up for the half marathon in April
+[0:59] You: why
+[1:03] ?: no idea
+
+# key: sd27 | title: Recording | day: -2 | time: 08:00 | dated: yes | kind: one-on-one
+[0:06] ?: we do a beginners lifting class Saturdays
+[0:11] You: how early
+[0:14] ?: ten
+[0:17] You: that's not bad
+[0:21] ?: first one's free
+[0:25] ?: you'd like it honestly
+[0:29] You: I might give it a go on {+4}
+[0:34] ?: just turn up
+[0:37] ?: wear flat shoes
+[0:41] You: these
+[0:44] ?: those are fine
+
+# key: sd28 | title: Recording | day: -1 | time: 08:10 | dated: yes | kind: group
+[0:07] ?: mind the crisps
+[0:11] Speaker 2: whose are these
+[0:16] ?: history
+[0:21] ?: so next week I've got the dentist on {+6}
+[0:26] Speaker 2: I can't drive. No insurance on mine
+[0:32] ?: which leaves a certain person with a licence
+[0:40] ?: Jordan you couldn't do the run that day could you
+[0:46] You: what time
+[0:50] ?: same as this. Quarter to eight
+[0:57] You: yeah I can do {+6}
+[1:01] ?: legend
+[1:05] Speaker 2: can we have better music
+[1:11] You: no
+
+# key: sd29 | title: Recording | day: -6 | time: 17:45 | dated: yes | kind: group
+[0:08] Marco: I'm driving Thursday, Lena's got {+4}
+[0:13] Lena: yep
+[0:18] Marco: and petrol is on Ollie this week
+[0:24] Ollie: again
+[0:27] Marco: you had two weeks off
+[0:33] You: I'm on the bus next week anyway
+[0:39] Marco: right you're out of it then
+[0:43] Lena: can you turn the heater down
+[0:50] You: this one
+[0:54] Lena: the other one
+[0:57] Ollie: you should get this car washed
+[1:04] Marco: you're welcome to
+
+# key: sd30 | title: Call | day: -4 | time: 19:10 | dated: yes | kind: call
+[0:04] ?: are you coming up for grandad's do
+[0:09] You: when is it again
+[0:13] ?: I told you.
+[0:16] You: tell me again
+[0:19] ?: the {+10}. It's his eightieth
+[0:24] ?: lunch at the Crown one o'clock
+[0:29] You: the {+10}. Okay I'll be there
+[0:34] ?: with a card
+[0:37] You: with a card
+[0:40] ?: and not one from the garage
+[0:44] ?: your sister's bringing the cake
+[0:49] You: course she is
+
+# key: sd31 | title: Call | day: -2 | time: 20:00 | dated: yes | kind: call
+[0:05] ?: your cousin's got her driving test {+3}
+[0:10] You: good luck to her
+[0:15] ?: third go
+[0:20] ?: your dad's taking the dog to the vet
+[0:25] You: is the dog okay
+[0:30] ?: she ate a sock
+[0:36] You: again
+[0:39] ?: you should ring your nan more
+[0:45] You: I do ring her
+[0:50] ?: we had the roof done, last month it was
+[0:55] You: nice
+[0:59] ?: if you ever win the lottery the gutters are next
+
+# key: sd32 | title: Call | day: -3 | time: 13:00 | dated: yes | kind: call
+[0:06] ?: your auntie Jo was asking after you
+[0:11] You: oh how is she
+[0:16] ?: bored since the operation
+[0:21] ?: she'd love a call if you ever get five minutes
+[0:27] You: yeah I should
+[0:32] ?: no pressure
+[0:36] ?: the weather's been foul
+[0:40] You: same here
+[0:45] ?: have you got a proper coat
+[0:50] You: yes
+
+# key: sd33 | title: Recording | day: -1 | time: 21:40 | dated: no | kind: media
+[0:07] ?: you have until midnight on the {+1} to bring me the money
+[0:14] ?: I don't have it
+[0:18] ?: then find it
+[0:21] ?: Jordan. Listen to me
+[0:25] ?: I promise I'll get you out of here
+[0:30] ?: don't make promises you can't keep
+[0:35] ?: call the lawyer first thing
+[0:39] ?: I already did
+[0:42] You: oh no
+[0:45] ?: next time on the harbour
+[0:49] ?: he is so dead
+
+# key: sd34 | title: Recording | day: -2 | time: 19:20 | dated: yes | kind: media
+[0:08] ?: are you paying too much for your phone
+[0:13] ?: switch before the thirty first
+[0:19] ?: you could save up to ninety pounds
+[0:26] ?: terms apply
+[0:29] ?: don't miss our winter sale ends {+2}
+[0:35] ?: book your boiler service today
+[0:42] ?: Speaker on. This programme is sponsored by
+[0:48] ?: remember to check your smoke alarm
+[0:54] You: skip it
+[0:59] ?: I can't skip it it's live
+[1:03] You: mute it then
+
+# key: sd35 | title: Call | day: 0 | time: 11:30 | dated: yes | kind: call
+[0:04] ?: are you in town
+[0:08] You: just about
+[0:13] ?: I'm dying. Full flu
+[0:18] You: aw
+[0:21] ?: the pharmacy's texted that my inhaler's ready
+[0:29] ?: they shut at six
+[0:34] ?: any chance
+[0:37] You: yeah consider it done
+[0:43] ?: under my name they might ask the address
+[0:49] You: I know the address I live there
+[0:54] ?: don't make me laugh it hurts
+
+# key: sd36 | title: Recording | day: -5 | time: 19:50 | dated: no | kind: group
+[0:05] ?: pass the salt
+[0:08] You: there
+[0:11] ?: did you text Dani about the tickets
+[0:16] You: done it this morning
+[0:20] ?: oh good
+[0:23] ?: can you hold the door
+[0:27] ?: I was gonna ask you to get milk but I got it
+[0:33] You: hero
+[0:36] ?: what did we say for film night
+[0:41] Speaker 2: cancelled.
+[0:44] ?: fine by me
+[0:47] ?: more rice anyone
+
+# key: sd37 | title: Recording | day: -2 | time: 14:20 | dated: yes | kind: group
+[0:06] ?: for the society dinner I'm doing a list
+[0:11] Speaker 2: I'll do a curry
+[0:16] ?: curry. Speaker two
+[0:22] Speaker 3: drinks
+[0:25] ?: drinks good. What about you
+[0:30] You: um salads. Put me down for salads
+[0:37] ?: salads for how many
+[0:41] ?: we've got twenty coming
+[0:46] ?: okay salads for twenty, that's the {+5}
+[0:53] You: twenty. Wow okay
+[0:57] Speaker 2: just buy bags
+[1:01] ?: nobody's judging
+[1:07] Speaker 3: I'm judging
+
+# key: sd38 | title: Recording | day: -1 | time: 23:10 | dated: no | kind: note
+[0:07] You: cold cold cold
+[0:11] You: where's the moon gone
+[0:17] You: right before I forget
+[0:22] You: the railcard runs out
+[0:26] You: renew the railcard before I book anything for Easter
+[0:34] You: and I'm not paying full price again
+[0:40] You: hello cat
+[0:43] You: you're not my cat
+
+# key: sd39 | title: Recording | day: -3 | time: 02:15 | dated: no | kind: note
+[0:08] You: I should really learn to cook
+[0:13] You: like properly
+[0:16] You: imagine if I woke up at six
+[0:20] You: went for a run
+[0:24] You: who am I kidding
+[0:28] You: I was going to email someone
+[0:33] You: no I did that
+[0:36] You: did it at lunch
+[0:40] You: okay sleep
+
+# key: sd40 | title: Shift | day: -2 | time: 16:00 | dated: yes | kind: work
+[0:04] ?: table four wants the bill
+[0:08] You: on it
+[0:12] ?: Kas is doing the fridge temps tonight
+[0:19] ?: quick one before you go
+[0:23] ?: food hygiene certificate. yours has run out
+[0:30] You: has it
+[0:35] ?: you'll need to redo the online one before your shift on {+5} or I can't have you in the kitchen
+[0:44] You: okay I'll do it
+[0:49] ?: and black shoes not them
+[0:55] ?: and are you still alright to swap with Mo on {+9}
+[1:01] You: yes I said I would, I'll take the late one
+[1:08] ?: cheers
+[1:13] ?: table six now
+
+# key: sd41 | title: Recording | day: -6 | time: 15:15 | dated: yes | kind: one-on-one
+[0:05] Ana: so are we still doing the museum
+[0:10] You: course
+[0:15] Ana: I can't remember what we decided
+[0:21] You: we said the third, right?
+[0:25] Ana: the third. Two o'clock outside the main doors
+[0:33] You: two. yeah
+[0:37] Ana: don't be late it's timed entry
+[0:42] You: when am I late
+[0:48] Ana: shall I list them
+[0:53] You: no
+
+# key: sd42 | title: Recording | day: -4 | time: 18:00 | dated: yes | kind: group
+[0:06] ?: the set for the play is still in Ben's garage
+[0:12] Speaker 2: how big
+[0:15] ?: big. there's a tree
+[0:19] Speaker 2: a whole tree
+[0:22] ?: it'd really help if somebody with a car could move it before {+6}
+[0:29] Speaker 3: Jordan's got a car
+[0:33] You: I've got a small car
+[0:37] You: I could maybe. Let me see how big the tree is
+[0:43] ?: I'll send a photo
+[0:47] Speaker 2: the tree is enormous
+[0:51] ?: the tree is medium
+
+# key: sd43 | title: Recording | day: -1 | time: 13:20 | dated: yes | kind: one-on-one
+[0:07] ?: you're interested in soil work aren't you
+[0:12] You: yeah kind of
+[0:16] ?: there's a visiting talk on {+3}
+[0:23] ?: Doctor Amadi. very good
+[0:27] ?: I'd go if I were you
+[0:32] You: oh cool where
+[0:37] ?: seminar room two at five
+[0:41] You: I'll try and make it
+[0:46] ?: there are usually sandwiches
+[0:53] You: sold
+
+# key: sd44 | title: Recording | day: -5 | time: 17:10 | dated: yes | kind: errand
+[0:08] ?: all done. Happy
+[0:12] You: yeah looks good
+[0:18] ?: fifteen please
+[0:23] You: card okay
+[0:26] ?: card's fine
+[0:31] ?: you want to book the next one now
+[0:37] You: um
+[0:40] ?: I'm filling up before Christmas
+[0:47] You: I'll message you
+[0:52] ?: don't leave it
+[0:56] You: I won't
+
+# key: sd45 | title: Recording | day: -2 | time: 12:40 | dated: yes | kind: group
+[0:04] Priya: Theo and me are doing the cinema {+2}
+[0:09] Theo: seven o'clock
+[0:12] Priya: booked it
+[0:15] You: enjoy
+[0:18] Speaker 3: my mum's visiting on the weekend
+[0:23] You: nice
+[0:26] Priya: Sam has to give the keys back by {+4}
+[0:31] Sam: don't remind me
+[0:35] Theo: I've got you down for nothing, relax
+[0:40] You: good
+[0:43] Priya: anyone want this crust
+
+# key: sd46 | title: Recording | day: -3 | time: 20:30 | dated: yes | kind: group
+[0:05] ?: remember the deadline on the first
+[0:10] You: I cried in the toilets
+[0:15] Speaker 2: you handed it in two minutes late
+[0:22] You: one minute
+[0:25] ?: I had my interview last {-3} and I called the man dad
+[0:32] You: no you didn't
+[0:37] ?: consider it done I'm moving to another country
+[0:43] Speaker 2: put me down for one ticket
+[0:48] You: I'll buy you an island
+[0:54] ?: by Friday please
+[0:58] You: obviously
+
+# key: sd47 | title: Recording | day: -1 | time: 11:50 | dated: yes | kind: errand
+[0:06] ?: screen's eighty, battery's another forty
+[0:11] You: hm
+[0:16] ?: I can have it done {+2}
+[0:21] You: I'll drop it in then
+[0:25] ?: sure
+[0:30] You: actually no
+[0:34] You: my contract's up, I'll just get a new one
+[0:39] ?: fair enough
+[0:44] ?: you should back up your photos first
+[0:50] You: yeah
+[0:53] ?: cheers
+
+# key: sd48 | title: Recording | day: -4 | time: 09:40 | dated: yes | kind: errand
+[0:07] ?: next please
+[0:10] You: I've come about registering
+[0:14] ?: fill that in. black pen
+[0:18] ?: have you got proof of address
+[0:23] You: no I didn't know
+[0:27] ?: we can't finish it without
+[0:31] ?: a bank letter or the tenancy will do
+[0:36] ?: drop it at this desk within fourteen days or the form gets binned
+[0:43] You: okay I'll bring it in
+[0:47] ?: photo ID you've done
+[0:51] ?: next
