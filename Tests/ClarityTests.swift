@@ -88,6 +88,21 @@ import Foundation
       let first = Evidence.gather(both, directory: root, query: "kayak rental", budget: 4000, question: nil, vectors: [:]).contexts.first
       check(both.entry(first?.id ?? "")?.source == new, "a tie goes to the newer recording")
     }
+    // "What's coming up" says where a day came from, and names both days a weekday could mean.
+    let wednesday = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 23))!
+    var said = Find(kind: .asked, recording: "a", line: "l", offset: 1, text: "Can you make us one", day: wednesday, when: "Wednesday")
+    check(said.dayText?.hasSuffix("from “Wednesday” said nearby") == true, "a day that isn't in the words shown says so")
+    said.text = "Can you make us one by Wednesday"
+    check(said.dayText?.contains("nearby") == false, "a day in the words shown needs no more")
+    said.dayClear = false
+    check(said.dayText?.contains(" or ") == true, "an unclear weekday names both days")
+    said.day = nil
+    check(said.dayText == "“Wednesday”, exact day unclear", "no recording date, no day")
+    check(Evidence.shown(shelf.recordings[0], at: 5, saying: "by Tuesday").contains("any week") == false, "a dated recording needs no warning")
+    var undated = rec
+    undated.captured = nil
+    check(Evidence.shown(undated, at: 5, saying: "by Tuesday").contains("“Tuesday” could be any week"), "an undated Tuesday says it could be any week")
+    check(!Evidence.asksAboutCommitments("why was that supposed to be hard") && Evidence.asksAboutCommitments("what am i supposed to bring"), "supposed to be is not a promise")
     print("Clarity passed, \(checks) checks")
   }
 }

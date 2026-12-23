@@ -57,6 +57,9 @@ struct AnswerView: View {
     .canvas()
     .navigationTitle("")
     .navigationBarTitleDisplayMode(.inline)
+    // A solid bar, so earlier questions don't show through behind Back and More.
+    .toolbarBackground(.visible, for: .navigationBar)
+    .toolbarBackground(Palette.canvas, for: .navigationBar)
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
         Menu {

@@ -25,7 +25,7 @@ extension Store {
     if let a = attention.first(where: { $0.state == .blocked || $0.state == .checking && $0.result != nil }) {
       return (a.state == .blocked ? "Couldn’t add “\(a.text)”" : "Not sure “\(a.text)” was added", .action(a.id))
     }
-    if plaudID != nil, let c = plaudLink, health(c).needsOwner { return ("Plaud: " + health(c).text.prefix(1).lowercased() + health(c).text.dropFirst(), .recorder) }
+    if plaudID != nil, let c = plaudLink, health(c).needsOwner { return (health(c) == .signIn ? "Sign in to Plaud to get new recordings" : "Plaud: " + health(c).text.prefix(1).lowercased() + health(c).text.dropFirst(), .recorder) }
     if folderProblem { return ("Can’t open your recordings folder", .recorder) }
     return nil
   }

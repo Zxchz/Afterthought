@@ -166,7 +166,7 @@ nonisolated enum Evidence {
   /// Questions about what was asked of the owner or what they said they'd do.
   static func asksAboutCommitments(_ question: String) -> Bool {
     Finds.matches(question.lowercased().replacingOccurrences(of: "’", with: "'"),
-      #"\b(?:ask|asks|asked|asking|need|needs|needed|want|wants|wanted) (?:\w+ ){0,3}(?:me|from me|of me)\b|\bi (?:still )?owe\b|\bdid i (?:say|promise|agree|tell|offer|commit|volunteer)\b|\bi (?:said|promised|agreed|told|offered) (?:\w+ ){0,3}(?:i'd|i would|i'll|to)\b|\bi say i'd\b|\bi agree to\b|\bsupposed to\b|\bfollow up\b|\bfollow-ups?\b|\bto-?dos?\b|\bdo i (?:have|need) to (?:do|bring|send|get|finish)\b|\bon my plate\b|\bam i forgetting\b|\b(?:did|do|have) i forg[eo]t\b|\bi forg[eo]t\b"#)
+      #"\b(?:ask|asks|asked|asking|need|needs|needed|want|wants|wanted) (?:\w+ ){0,3}(?:me|from me|of me)\b|\bi (?:still )?owe\b|\bdid i (?:say|promise|agree|tell|offer|commit|volunteer)\b|\bi (?:said|promised|agreed|told|offered) (?:\w+ ){0,3}(?:i'd|i would|i'll|to)\b|\bi say i'd\b|\bi agree to\b|\b(?:i|i'm|am i|was i) supposed to\b|\bfollow up\b|\bfollow-ups?\b|\bto-?dos?\b|\bdo i (?:have|need) to (?:do|bring|send|get|finish)\b|\bon my plate\b|\bam i forgetting\b|\b(?:did|do|have) i forg[eo]t\b|\bi forg[eo]t\b"#)
   }
 
   /// Questions that want the gist of a whole recording rather than one fact in it.
@@ -191,6 +191,8 @@ nonisolated enum Evidence {
     var silent = false
     /// Nothing said was more than loosely related, so there is nothing worth showing.
     var far = false
+    /// A list of what was noticed, which can never promise to be all of it.
+    var list = false
   }
 
   static func when(_ rec: Entry, now: Date) -> String {
@@ -200,8 +202,11 @@ nonisolated enum Evidence {
     return "recorded " + date.formatted(.dateTime.weekday(.wide).month(.wide).day().hour().minute()) + " (" + ago + ")"
   }
 
-  static func shown(_ rec: Entry, at offset: Double) -> String {
-    (rec.captured.map { $0.formatted(date: .abbreviated, time: .shortened) } ?? "Date unknown") + " · " + Recall.stamp(offset)
+  /// With no recording date, a spoken "Tuesday" could be any Tuesday, and the answer says so.
+  static func shown(_ rec: Entry, at offset: Double, saying text: String = "") -> String {
+    if let date = rec.captured { return date.formatted(date: .abbreviated, time: .shortened) + " · " + Recall.stamp(offset) }
+    let spoken = Finds.time(in: text.lowercased(), captured: nil, calendar: .current)?.phrase
+    return "Date unknown" + (spoken.map { ", so “\($0.capitalizedFirst)” could be any week" } ?? "") + " · " + Recall.stamp(offset)
   }
 
   /// What "tomorrow" or "Friday" meant on the day it was said, so an old deadline isn't read as a
@@ -324,13 +329,30 @@ nonisolated enum Evidence {
           if matched > 0 { onTopic.insert(f.id) }
         }
       }
+      // Asked what's coming up, a day and a time said in their own conversation counts, even when it
+      // is too thin to bring up unasked: "and the signing", "Saturday at five thirty at the office".
+      if open {
+        for rec in recent where rec.captured != nil && library.kind(of: rec) != .lecture {
+          let all = lines(rec)
+          guard all.contains(where: { library.isOwner($0.speaker) }) else { continue }
+          for (i, l) in all.enumerated() {
+            let lower = l.text.lowercased()
+            guard Finds.matches(lower, Finds.clock), !Finds.question(lower), !Finds.aboutOthers(lower),
+                  let time = Finds.time(in: lower, captured: rec.captured, calendar: .current), time.clear, let day = time.day, day >= today,
+                  !ranked.contains(where: { $0.rec.id == rec.id && $0.find.day == day && abs($0.find.offset - l.offset) < 600 }) else { continue }
+            let find = Find(kind: .date, recording: rec.id, line: l.id, offset: l.offset, text: Finds.plain(l.text), context: i > 0 ? all[i - 1].text : nil,
+                            day: day, when: time.phrase, speaker: l.speaker, heard: rec.captured)
+            ranked.append((find, rec, -day.timeIntervalSince(today) / 86_400))
+          }
+        }
+      }
       // "What did I agree to for robotics": once some are about it, the rest are not the answer.
       if !onTopic.isEmpty { ranked.removeAll { !onTopic.contains($0.find.id) } }
       let limit = commitments || open ? budget * 6 / 10 : budget / 3
-      for (f, rec, _) in ranked.sorted(by: { $0.score == $1.score ? ($0.rec.captured ?? $0.rec.created) > ($1.rec.captured ?? $1.rec.created) : $0.score > $1.score }).prefix(small ? 4 : 10) {
+      for (f, rec, _) in ranked.sorted(by: { $0.score == $1.score ? ($0.rec.captured ?? $0.rec.created) > ($1.rec.captured ?? $1.rec.created) : $0.score > $1.score }).prefix(small ? (open ? 8 : 4) : 10) {
         let all = lines(rec)
         guard let i = all.firstIndex(where: { $0.id == f.line }), !covered.contains(f.line) else { continue }
-        let near = Array(all[max(0, i - 3)...min(all.count - 1, i + 3)])
+        let near = Array(all[max(0, i - (open ? 1 : 3))...min(all.count - 1, i + (open ? 1 : 3))])
         let who = f.speaker == nil ? "someone" : library.isOwner(f.speaker) ? "you" : f.speaker!
         let what = switch f.kind {
         case .asked: "Asked of you by " + who
@@ -338,15 +360,24 @@ nonisolated enum Evidence {
         case .reminder: "A reminder you spoke to yourself"
         case .date: "A date mentioned by " + who
         }
-        let day = f.day.flatMap { d in f.dayClear ? " · for " + d.formatted(.dateTime.weekday(.wide).month(.wide).day()) + (d < today ? " (past)" : "") : nil } ?? f.when.map { " · “\($0)”, exact day unclear" } ?? ""
+        let day = f.dayText.map { " · " + (f.dayClear && f.day != nil ? "for " : "") + $0 + (f.dayClear && f.day.map { $0 < today } ?? false ? " (past)" : "") } ?? ""
         let text = near.map(Recall.render).joined(separator: "\n")
         guard used + text.utf8.count <= limit else { continue }
         out.append(Context(id: f.line, kind: "span", text: text, label: rec.text, detail: what + day + " · " + when(rec, now: now),
-                           shown: shown(rec, at: f.offset), focus: [f.context, f.text].compactMap { $0 }.joined(separator: " … ") + " (" + what.lowercasedFirst + day + ")"))
+                           shown: shown(rec, at: f.offset), focus: [f.context ?? (open && f.text.split(separator: " ").count < 9 && i > 0 ? all[i - 1].text : nil), f.text].compactMap { $0 }.joined(separator: " … ") + " (" + what.lowercasedFirst + day + ")"))
         covered.formUnion(near.map(\.id))
         noticedIDs.insert(f.line)
         used += text.utf8.count
       }
+    }
+
+    // "The food handler card", two lines before "uploaded by Tuesday": the line that names what was
+    // asked about stays with the answer.
+    let asking = Set(search.terms.filter(\.typed).map { Search.stem($0.word) })
+    func named(_ all: [Recall.Line], _ i: Int, _ r: ClosedRange<Int>) -> Int? {
+      func count(_ n: Int) -> Int { asking.intersection(Finds.words(all[n].text.lowercased()).map(Search.stem)).count }
+      guard let best = (max(r.lowerBound, i - 3)..<max(i, max(r.lowerBound, i - 3))).max(by: { count($0) <= count($1) }), count(best) > count(i) else { return nil }
+      return best
     }
 
     // Transcript passages from the recordings the question is about.
@@ -400,7 +431,7 @@ nonisolated enum Evidence {
         if !days.isEmpty { detail += " · " + days }
         let title = library.topics(in: rec.id).first { $0.contains(all[key].offset) }?.title
         out.append(Context(id: all[key].id, kind: "span", text: text, label: title.map { rec.text + " · " + $0 } ?? rec.text, detail: detail,
-                           shown: shown(rec, at: all[key].offset), focus: focus(all, at: key, in: r)))
+                           shown: shown(rec, at: all[key].offset), focus: focus(all, at: key, in: r, from: named(all, key, r))))
         used += text.utf8.count
         remaining -= text.utf8.count
       }
@@ -413,6 +444,8 @@ nonisolated enum Evidence {
       let weight = 0.6 + 0.4 * (search.recordings[id] ?? 0) / max(top, 0.001)
       for (i, l) in (cachedLines[id] ?? []).enumerated() { if let s = search.lines[l.id] { candidates.append((id, i, s * weight)) } }
     }
+    // When a word was never heard, only moments as close as the best one: the rest share a passing word.
+    if !search.missing.isEmpty, let best = candidates.map(\.score).max() { candidates.removeAll { $0.score < best * 0.5 } }
     let order = Dictionary(uniqueKeysWithValues: ids.enumerated().map { ($1, $0) })
     var taken = [String: [Int]]()
     for m in moments {
@@ -428,8 +461,8 @@ nonisolated enum Evidence {
       if moments.contains(where: { $0.id == all[c.line].id }) { continue }
       let days = dayNotes([all[c.line]], rec: rec, now: now)
       moments.append(Context(id: all[c.line].id, kind: "span", text: all[r].map(Recall.render).joined(separator: "\n"), label: rec.text,
-                             detail: when(rec, now: now) + (days.isEmpty ? "" : " · " + days), shown: shown(rec, at: all[c.line].offset),
-                             focus: focus(all, at: c.line, in: r)))
+                             detail: when(rec, now: now) + (days.isEmpty ? "" : " · " + days), shown: shown(rec, at: all[c.line].offset, saying: all[c.line].text),
+                             focus: focus(all, at: c.line, in: r, from: named(all, c.line, r))))
     }
 
     // Memories, notes, recordings and conversation summaries.
@@ -455,15 +488,16 @@ nonisolated enum Evidence {
     let solid = !out.isEmpty && (search.coverage >= 0.5 || !extra.isEmpty && search.reach >= 0.5 || named || ((commitments || open) && out.contains { $0.focus != nil }) || (window != nil && !ids.isEmpty && search.missing.isEmpty))
     return Found(contexts: out, computed: ranked.computed, notes: notes, solid: solid, moments: moments, unheard: search.missing,
                  silent: window != nil && !library.recordings.contains(where: inPeriod),
-                 far: !solid && !search.missing.isEmpty && search.related < 0.2)
+                 far: !solid && !search.missing.isEmpty && search.related < 0.2,
+                 list: (commitments || open) && !noticedIDs.isEmpty)
   }
 
   /// The best line with just enough around it to make sense on its own.
-  static func focus(_ lines: [Recall.Line], at i: Int, in r: ClosedRange<Int>) -> String {
-    var low = i, high = i
+  static func focus(_ lines: [Recall.Line], at i: Int, in r: ClosedRange<Int>, from start: Int? = nil) -> String {
+    var low = min(start ?? i, i), high = i
     func text() -> String { lines[low...high].map { ($0.speaker.map { $0 + ": " } ?? "") + $0.text }.joined(separator: "\n") }
     // What follows usually answers what was asked, so look ahead further than back.
-    while text().count < 340, high - low < 9 {
+    while text().count < 240, high - low < 6 {
       if high < r.upperBound, high - i <= 2 * (i - low) + 2 || low == r.lowerBound { high += 1 } else if low > r.lowerBound { low -= 1 } else { break }
     }
     return text()

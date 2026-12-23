@@ -264,9 +264,7 @@ struct FindCard: View {
   }
 
   private var day: String? {
-    guard let when = find.when else { return nil }
-    guard find.dayClear, let date = find.day else { return "“\(when.capitalizedFirst)”, exact day unclear" }
-    let full = date.formatted(.dateTime.weekday(.wide).month(.wide).day())
+    guard let full = find.dayText, find.dayClear, let date = find.day else { return find.dayText }
     if Calendar.current.isDateInToday(date) { return "Today, " + full }
     if Calendar.current.isDateInTomorrow(date) { return "Tomorrow, " + full }
     return full

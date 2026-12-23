@@ -138,7 +138,7 @@ struct ActionView: View {
           } header: {
             Text(e.origin == Entry.asked && e.state == .review ? "Remind me to" : e.destination(store))
           } footer: {
-            if e.origin == Entry.asked && e.state == .review { Text("Nothing is added until you tap Add.") } else { Status(text: e.badge.text, symbol: e.badge.symbol, tone: e.badge.tone) }
+            if e.origin == Entry.asked && e.state == .review { Text((due == nil || isEvent(e) ? "" : "The time is a guess. ") + "Nothing is added until you tap Add.") } else { Status(text: e.badge.text, symbol: e.badge.symbol, tone: e.badge.tone) }
           }
           if let quote = e.evidence, !quote.isEmpty {
             Section("What was said") {

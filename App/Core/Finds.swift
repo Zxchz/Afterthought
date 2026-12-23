@@ -46,6 +46,23 @@ nonisolated extension Find {
     return String(words.prefix(160))
   }
 
+  /// The day in words, never surer than what was said: both days a weekday could mean, and where the
+  /// day came from when the words shown don't include it.
+  var dayText: String? {
+    guard let when else { return nil }
+    let said = "“" + when.split(separator: " ").map { Brief.weekdays.contains($0.lowercased()) ? $0.capitalized : String($0) }.joined(separator: " ").capitalizedFirst + "”"
+    guard let day else { return said + ", exact day unclear" }
+    let style = Date.FormatStyle.dateTime.month(.wide).day()
+    if !dayClear {
+      guard let later = Calendar.current.date(byAdding: .day, value: 7, to: day) else { return said + ", exact day unclear" }
+      return said + ", so " + day.formatted(style) + " or " + later.formatted(style)
+    }
+    let last = when.lowercased().split(separator: " ").last.map(String.init) ?? ""
+    let shown = Finds.words((text + " " + (context ?? "")).lowercased()).contains(last)
+    let simple = Brief.weekdays.contains(when.lowercased()) || when.lowercased() == "tomorrow"
+    return day.formatted(style.weekday(.wide)) + (shown ? "" : simple ? ", from \(said) said nearby" : ", from what was said nearby")
+  }
+
   /// Nine in the morning of the day it is about, or an hour from now when that is today.
   func due(now: Date = .now, calendar: Calendar = .current) -> Date? {
     guard dayClear, let day, let nine = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day) else { return nil }
