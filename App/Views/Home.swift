@@ -7,11 +7,10 @@ struct HomeView: View {
   @Environment(\.scenePhase) private var phase
   let open: (Route) -> Void
   @State private var text = ""
-  @State private var results: [LibraryDay]?
+  @State private var results = [LibraryHit]()
   @State private var searched = ""
   @State private var importing = false
   @State private var writing = false
-  @State private var example = false
   @State private var pendingDelete: Entry?
   /// The find dismissed on this visit. Another one waits for the next visit, so dismissing never
   /// feels like working through a pile.
@@ -19,39 +18,27 @@ struct HomeView: View {
   @FocusState private var focused: Bool
 
   private var query: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
-  /// While a newer search runs, the previous results stay up instead of flashing empty.
-  private var days: [LibraryDay] { query.isEmpty ? store.libraryDays : results ?? [] }
   private var empty: Bool { store.launched && store.libraryDays.isEmpty && store.batch == nil }
 
   var body: some View {
     List {
       if query.isEmpty { quietTop } else if !Finds.words(query).isEmpty { askRow }
-      ForEach(days) { day in
-        Section {
-          ForEach(query.isEmpty ? day.lines.filter { $0.topic == nil } : day.lines) { line in
-            NavigationLink(value: route(line)) {
-              if let t = line.topic {
-                TopicRow(topic: t, query: query).padding(.leading, Space.m)
-              } else {
-                LibraryRow(e: line.entry, match: line.match.map { ($0, query) })
-              }
-            }
-            .listRowBackground(Color.clear)
-            .listRowSeparatorTint(Palette.hairline)
-            .swipeActions(allowsFullSwipe: false) {
-              if line.topic == nil {
-                Button("Delete", systemImage: "trash", role: .destructive) { pendingDelete = line.entry }
-              }
-            }
+      if query.isEmpty {
+        ForEach(store.libraryDays) { day in
+          Section {
+            ForEach(day.entries) { e in row(e) { LibraryRow(e: e) } }
+          } header: {
+            Text(heading(day)).font(Typeface.label).foregroundStyle(Palette.secondary).pinnedHeader()
           }
-        } header: {
-          Text(day.dated ? day.day.dayHeading : "Added \(day.day.dayHeading.replacingOccurrences(of: "Today", with: "today").replacingOccurrences(of: "Yesterday", with: "yesterday")) · recording date unknown").font(Typeface.label).foregroundStyle(Palette.secondary).pinnedHeader()
         }
-      }
-      if !query.isEmpty, days.isEmpty, searched == query {
-        Text("Nobody said exactly “\(query)”. Asking also finds other ways of saying it.")
-          .font(Typeface.callout).foregroundStyle(Palette.secondary)
-          .listRowBackground(Color.clear).listRowSeparator(.hidden)
+      } else {
+        // While a newer search runs, the previous results stay up instead of flashing empty.
+        ForEach(results) { hit in row(hit.entry, at: hit.line) { LibraryRow(e: hit.entry, hit: hit, query: searched) } }
+        if results.isEmpty, searched == query {
+          Text("Nobody said “\(query)” in so many words. Asking also finds other ways of saying it.")
+            .font(Typeface.callout).foregroundStyle(Palette.secondary)
+            .listRowBackground(Color.clear).listRowSeparator(.hidden)
+        }
       }
     }
     .plainRows()
@@ -85,7 +72,6 @@ struct HomeView: View {
     }
     .audioImporter($importing)
     .sheet(isPresented: $writing) { NoteSheet() }
-    .sheet(isPresented: $example) { ExampleView() }
     .confirmationDialog(
       "Delete this \(pendingDelete?.kind == .note ? "note" : "recording")?",
       isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }), titleVisibility: .visible
@@ -94,6 +80,21 @@ struct HomeView: View {
     } message: {
       Text("Removes it with its transcript, conversations and memories that came only from it. Anything already sent to other apps stays there.")
     }
+  }
+
+  private func row(_ e: Entry, at line: Entry? = nil, @ViewBuilder _ content: () -> some View) -> some View {
+    NavigationLink(value: line.map { Route.passage(e.id, $0.offset) } ?? (e.kind == .recording ? .recording(e.id) : .note(e.id)), label: content)
+      .listRowBackground(Color.clear)
+      .listRowSeparatorTint(Palette.hairline)
+      .swipeActions(allowsFullSwipe: false) {
+        Button("Delete", systemImage: "trash", role: .destructive) { pendingDelete = e }
+      }
+  }
+
+  private func heading(_ day: LibraryDay) -> String {
+    guard !day.dated else { return day.day.dayHeading }
+    let added = Calendar.current.isDateInToday(day.day) ? "today" : Calendar.current.isDateInYesterday(day.day) ? "yesterday" : day.day.dayHeading
+    return "Added \(added) · recording date unknown"
   }
 
   // MARK: Above the recordings
@@ -164,19 +165,11 @@ struct HomeView: View {
           .font(Typeface.body).foregroundStyle(Palette.secondary).fixedSize(horizontal: false, vertical: true)
       }
       Button("Bring in recordings") { open(.recorder) }.buttonStyle(.primary)
-      Button("See an example") { example = true }.buttonStyle(.press).font(Typeface.callout).foregroundStyle(Palette.ember)
-        .frame(maxWidth: .infinity, minHeight: 44)
     }
     .padding(.horizontal, Space.page)
   }
 
   // MARK: Actions
-
-  private func route(_ line: LibraryLine) -> Route {
-    if let m = line.match { return .passage(line.entry.id, m.offset) }
-    if let t = line.topic { return .topic(t.id) }
-    return line.entry.kind == .recording ? .recording(line.entry.id) : .note(line.entry.id)
-  }
 
   private func ask() {
     guard !query.isEmpty, store.thinking == nil else { return }
@@ -187,7 +180,7 @@ struct HomeView: View {
   }
 
   private func search() async {
-    guard !query.isEmpty else { results = nil; searched = ""; return }
+    guard !query.isEmpty else { results = []; searched = ""; return }
     // Typing replaces this task; the pause skips searches for letters typed in quick succession.
     if searched != query { try? await Task.sleep(for: .milliseconds(120)) }
     guard !Task.isCancelled else { return }

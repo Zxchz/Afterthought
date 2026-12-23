@@ -372,6 +372,14 @@ extension Date {
     if abs(timeIntervalSinceNow) < 6 * 86400 { return formatted(.dateTime.weekday(.wide)) }
     return formatted(.dateTime.month(.abbreviated).day())
   }
+  /// The day in a few characters, for a row that isn't under a heading.
+  var dayLabel: String {
+    let cal = Calendar.current
+    if cal.isDateInToday(self) { return "Today" }
+    if cal.isDateInYesterday(self) { return "Yesterday" }
+    return cal.isDate(self, equalTo: .now, toGranularity: .year)
+      ? formatted(.dateTime.month(.abbreviated).day()) : formatted(.dateTime.month(.abbreviated).day().year())
+  }
   var dayHeading: String {
     let cal = Calendar.current
     if cal.isDateInToday(self) { return "Today" }

@@ -72,26 +72,22 @@ import Foundation
     for k in spans.keys { spans[k]?.sort { $0.offset < $1.offset } }
     let topics = Dictionary(grouping: snapshot.topics, by: \.recording).mapValues { $0.sorted { $0.start < $1.start } }
 
-    let all = LibrarySearch.days(items: items, spans: spans, topics: topics, query: "")
-    check(all.count == 1 && all[0].lines.count == 3, "unfiltered list shows the recording and both conversations")
-    check(Set(all.flatMap(\.lines).map(\.id)).count == 3, "every row has a distinct identifier")
+    let all = LibrarySearch.days(items)
+    check(all.count == 1 && all[0].entries.map(\.id) == [recording.id], "browsing lists each recording once")
+    var undated = recording
+    undated.id = "undated"; undated.captured = nil; undated.created = recording.captured ?? recording.created
+    let split = LibrarySearch.days([undated, recording])
+    check(split.count == 2 && split[0].dated && !split[1].dated, "a recording with no date is kept apart from that day's")
 
-    let charger = LibrarySearch.days(items: items, spans: spans, topics: topics, query: "  CHARGER ")
-    let rows = charger.flatMap(\.lines)
-    check(rows.count == 2, "a single matching conversation stays visible under its recording")
-    check(rows[1].topic?.title == "Charger", "the matching conversation is the one shown")
-    check(rows[0].match?.text == "We talked about the charger", "the recording opens at the matching line")
-    check(rows[1].match?.offset == 30, "the conversation opens at its own matching line")
-
-    let hiking = LibrarySearch.days(items: items, spans: spans, topics: topics, query: "hiking").flatMap(\.lines)
-    check(hiking.count == 2 && hiking[1].topic?.title == "Weekend", "match inside the second conversation")
-    check(LibrarySearch.days(items: items, spans: spans, topics: topics, query: "zebra").isEmpty, "no match, no rows")
-    let byIndex = LibrarySearch.days(items: items, spans: spans, topics: topics, query: "zebra", indexed: [recording.id])
-    check(byIndex.count == 1, "full-text index hits are included")
+    func find(_ q: String) -> [LibraryHit] { LibrarySearch.hits(q, items: items, spans: spans, topics: topics) }
+    let charger = find("  CHARGER ")
+    check(charger.count == 1 && charger[0].line?.offset == 30, "one row per recording, opening at the line that matched")
+    check(find("charger about").first?.line?.offset == 30, "words match in any order within a line")
+    check(find("charger zebra").isEmpty && find("zebra").isEmpty && find("  ").isEmpty, "every word has to be there")
 
     let cancelled = Task {
       withUnsafeCurrentTask { $0?.cancel() }
-      return LibrarySearch.days(items: items, spans: spans, topics: topics, query: "charger")
+      return find("charger")
     }
     check(await cancelled.value.isEmpty, "cancelled search stops")
 

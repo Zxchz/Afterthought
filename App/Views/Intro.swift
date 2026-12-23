@@ -11,12 +11,12 @@ import UniformTypeIdentifiers
 // assuming it.
 //
 // Motion is louder here than anywhere else in the app because it is seen once. The blue dot is
-// the character throughout: it lands as the period of the wordmark, listens in the demo, carries
+// the character throughout: it lands as the period of the wordmark, carries
 // a file to your folder, reacts to your voice and finally opens onto the home screen. Reduce
 // Motion replaces all of it with plain fades.
 
 enum IntroStep: Int, CaseIterable {
-  case welcome, demo, name, notepin, voice, ready
+  case welcome, name, notepin, voice, ready
 }
 
 struct Intro: View {
@@ -102,8 +102,7 @@ struct Intro: View {
 
   @ViewBuilder private var page: some View {
     switch step {
-    case .welcome: WelcomePage(start: { go(to: .demo) }, restore: { restoring = true })
-    case .demo: DemoPage(next: { go(to: .name) })
+    case .welcome: WelcomePage(start: { go(to: .name) }, restore: { restoring = true })
     case .name: NamePage(next: { go(to: .notepin) })
     case .notepin: NotePinPage(next: { go(to: .voice) })
     case .voice: VoicePage(next: { go(to: .ready) })
@@ -279,7 +278,7 @@ private struct WelcomePage: View {
       .accessibilityLabel("Afterthought")
       .accessibilityAddTraits(.isHeader)
 
-      Text("Wear your NotePin and talk normally. Afterthought turns it into notes and reminders.")
+      Text("Look up what you half-remember hearing. Your NotePin’s recordings stay on this iPhone.")
         .font(Typeface.callout)
         .foregroundStyle(Palette.secondary)
         .multilineTextAlignment(.center)
@@ -358,179 +357,7 @@ private struct WelcomePage: View {
   }
 }
 
-// MARK: 2 · See it work
-
-private struct DemoPage: View {
-  let next: () -> Void
-  @Environment(Store.self) private var store
-  @Environment(\.accessibilityReduceMotion) private var reduce
-  @State private var shown = 0
-  @State private var phase = Phase.listening
-  @State private var celebrate = 0
-  @State private var run = 0
-
-  enum Phase: Int, Comparable {
-    case listening, found, proposed, approved, declined
-    static func < (a: Phase, b: Phase) -> Bool { a.rawValue < b.rawValue }
-  }
-
-  private var words: [String] {
-    ("Okay, the numbers look right. I’ll send Morgan the revised budget tomorrow.")
-      .split(separator: " ").map(String.init)
-  }
-  private let request = 5
-
-  var body: some View {
-    Page(
-      title: "Ask about anything you heard.",
-      message: "Afterthought notices what you promise and what others ask of you, then waits for your OK."
-    ) {
-      VStack(spacing: Space.m) {
-        ZStack {
-          Waveform(active: phase == .listening && !reduce)
-            .scaleEffect(x: phase == .listening ? 1 : 0.02, y: phase == .listening ? 1 : 0.2)
-            .opacity(phase == .listening ? 1 : 0)
-          MemoMark(size: 14, active: phase == .found)
-            .scaleEffect(phase == .listening ? 0.2 : 1)
-            .opacity(phase == .listening ? 0 : 1)
-        }
-        .animation(reduce ? .easeOut(duration: 0.2) : .spring(duration: 0.6, bounce: 0), value: phase == .listening)
-        Text(phase == .listening ? "Transcribing on this iPhone" : "Promise noticed")
-          .font(Typeface.label)
-          .foregroundStyle(phase == .listening ? Palette.secondary : Palette.ember)
-          .id(phase == .listening)
-          .transition(.blurReplace)
-      }
-    } detail: {
-      VStack(alignment: .leading, spacing: Space.l) {
-        transcript
-        if phase >= .proposed { card.transition(cardEntrance) }
-        if phase >= .approved {
-          Text(phase == .approved
-            ? "Afterthought marks it done only after reading it back. Nothing here was sent."
-            : "Declined requests are never sent. Nothing in this example was sent.")
-            .font(Typeface.meta)
-            .foregroundStyle(Palette.secondary)
-            .fixedSize(horizontal: false, vertical: true)
-            .transition(.opacity)
-        }
-      }
-    } actions: {
-      Button("Continue", action: next).buttonStyle(.primary)
-      if phase >= .approved {
-        Later("Play again") { Task { await play(again: true) } }
-          .transition(.opacity)
-      }
-    }
-    .task(id: run) { await play(again: false) }
-  }
-
-  private var cardEntrance: AnyTransition {
-    reduce ? .opacity
-      : .asymmetric(
-        insertion: .scale(scale: 0.86, anchor: .top).combined(with: .opacity).combined(with: .offset(y: -18)),
-        removal: .opacity)
-  }
-
-  private var transcript: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      HStack(spacing: Space.xs) {
-        Text("You").font(Typeface.label).foregroundStyle(Palette.ember)
-        Text("0:12").font(Typeface.mono).foregroundStyle(Palette.tertiary)
-      }
-      Flow(spacing: 5, lineSpacing: 3) {
-        ForEach(Array(words.enumerated()), id: \.offset) { i, w in
-          let lit = phase >= .found && i >= request
-          Text(w)
-            .font(Typeface.body.weight(lit ? .medium : .regular))
-            .foregroundStyle(lit ? Palette.ember : Palette.ink)
-            .arriving(i < shown, reduce: reduce)
-            .animation(.easeOut(duration: 0.25), value: shown)
-            .animation(.easeOut(duration: 0.3).delay(Double(max(0, i - request)) * 0.035), value: phase)
-        }
-      }
-    }
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel("Transcript, you said: " + words.joined(separator: " "))
-  }
-
-  private var card: some View {
-    VStack(alignment: .leading, spacing: Space.s) {
-      HStack {
-        Text("Reminders").font(Typeface.label).foregroundStyle(Palette.secondary)
-        Spacer()
-        Group {
-          switch phase {
-          case .approved: Status(text: "Saved and checked", symbol: "checkmark.seal.fill", tone: .positive)
-          case .declined: Status(text: "Declined", symbol: "xmark.circle", tone: .neutral)
-          default: Status(text: "Needs your OK", symbol: "hand.raised", tone: .caution)
-          }
-        }
-        .transition(.blurReplace)
-      }
-      Text("Send Morgan the revised budget tomorrow")
-        .font(Typeface.body)
-        .foregroundStyle(phase == .declined ? Palette.tertiary : Palette.ink)
-        .strikethrough(phase == .declined, color: Palette.tertiary)
-      Status(text: "From 0:12 in this recording", symbol: "waveform", tone: .live)
-      if phase == .proposed {
-        HStack(spacing: Space.m) {
-          Button("Approve") { decide(.approved) }.buttonStyle(.chip)
-          Button("Decline") { decide(.declined) }
-            .font(Typeface.callout.weight(.medium))
-            .foregroundStyle(Palette.secondary)
-            .frame(minHeight: 44)
-            .buttonStyle(.press)
-          Spacer()
-        }
-        .transition(.opacity)
-      }
-    }
-    .block()
-    .overlay { if !reduce { Burst(trigger: celebrate, reach: 1.4) } }
-    .keyframeAnimator(initialValue: CGFloat(1), trigger: celebrate) { content, s in
-      content.scaleEffect(s)
-    } keyframes: { _ in
-      CubicKeyframe(1.035, duration: 0.12)
-      SpringKeyframe(1, duration: 0.5, spring: .init(duration: 0.4, bounce: 0))
-    }
-    .sensoryFeedback(.success, trigger: celebrate)
-  }
-
-  private func decide(_ outcome: Phase) {
-    withAnimation(.spring(duration: 0.4, bounce: 0)) { phase = outcome }
-    if outcome == .approved { celebrate += 1 }
-  }
-
-  private func play(again: Bool) async {
-    if again {
-      withAnimation(.easeOut(duration: 0.2)) {
-        phase = .listening
-        shown = 0
-      }
-      try? await Task.sleep(for: .seconds(0.3))
-    }
-    if reduce {
-      withAnimation(.easeOut(duration: 0.3)) {
-        shown = words.count
-        phase = .proposed
-      }
-      return
-    }
-    try? await Task.sleep(for: .seconds(0.7))
-    for (i, w) in words.enumerated() {
-      shown = i + 1
-      let pause = w.hasSuffix(".") || w.hasSuffix(",") ? 0.32 : 0.15
-      do { try await Task.sleep(for: .seconds(pause)) } catch { return }
-    }
-    try? await Task.sleep(for: .seconds(0.25))
-    withAnimation(.easeOut(duration: 0.3)) { phase = .found }
-    try? await Task.sleep(for: .seconds(0.7))
-    withAnimation(.spring(duration: 0.6, bounce: 0)) { phase = .proposed }
-  }
-}
-
-// MARK: 3 · Name
+// MARK: 2 · Name
 
 private struct NamePage: View {
   let next: () -> Void
@@ -546,8 +373,8 @@ private struct NamePage: View {
 
   var body: some View {
     Page(
-      title: "What should Afterthought call you?",
-      message: "Used in greetings and when Afterthought writes about you. It stays on this iPhone."
+      title: "What do people call you?",
+      message: "So Afterthought can tell when someone in a recording is talking to you. It stays on this iPhone."
     ) {
       HStack(spacing: Space.s) {
         MemoMark(size: 12, active: focused)
@@ -586,7 +413,7 @@ private struct NamePage: View {
   }
 }
 
-// MARK: 4 · NotePin
+// MARK: 3 · NotePin
 
 private struct NotePinPage: View {
   let next: () -> Void
@@ -598,7 +425,7 @@ private struct NotePinPage: View {
     let folder = store.folderName
     Page(
       title: "Bring in your NotePin recordings",
-      message: "The folder is optional. Plaud Cloud imports are set up later in Settings."
+      message: "Save them to a folder that Afterthought watches. Or connect Plaud later, in Settings › Plaud and imports."
     ) {
       Journey(connected: folder != nil, celebrate: connected)
     } detail: {
@@ -723,7 +550,7 @@ private struct Journey: View {
   }
 }
 
-// MARK: 5 · Your voice
+// MARK: 4 · Your voice
 
 private struct VoicePage: View {
   let next: () -> Void
@@ -830,7 +657,7 @@ private struct VoicePage: View {
         .accessibilityLabel(script)
       }
     case .learned:
-      Status(text: "Change it any time in People › Speaker recognition", symbol: "person.wave.2", tone: .neutral)
+      Status(text: "Change it any time in Settings › People and voices", symbol: "person.wave.2", tone: .neutral)
     }
   }
 
@@ -896,7 +723,7 @@ private struct VoicePage: View {
   }
 }
 
-// MARK: 6 · Ready
+// MARK: 5 · Ready
 
 private struct ReadyPage: View {
   @Environment(Store.self) private var store
@@ -909,7 +736,7 @@ private struct ReadyPage: View {
   var body: some View {
     Page(
       title: store.name.isEmpty ? "You’re set" : "You’re set, \(store.name)",
-      message: "Your library stays on this iPhone. Change anything in Settings."
+      message: "There’s nothing to keep up with. Come back when you want to look something up."
     ) {
       ZStack {
         if !reduce {
@@ -963,19 +790,19 @@ private struct ReadyPage: View {
       list.append(Item(title: "Transcription", detail: "Preparing the speech model", symbol: "waveform", tone: .neutral, pending: true))
     }
     if let problem = AppleModel.onDeviceProblem {
-      list.append(Item(title: "Answers", detail: problem + " Transcripts, search and requests still work.", symbol: "exclamationmark", tone: .caution))
+      list.append(Item(title: "Answers", detail: problem + " Search and answers in the recording’s own words still work.", symbol: "exclamationmark", tone: .caution))
     } else {
       list.append(Item(title: "Answers", detail: "Apple Intelligence, on this iPhone", symbol: "checkmark", tone: .positive))
     }
     if let folder = store.folderName {
       list.append(Item(title: "Recordings", detail: "Watching “\(folder)”", symbol: "checkmark", tone: .positive))
     } else {
-      list.append(Item(title: "Recordings", detail: "Import audio any time from the Library", symbol: "tray.and.arrow.down", tone: .neutral))
+      list.append(Item(title: "Recordings", detail: "Bring them in any time with +", symbol: "tray.and.arrow.down", tone: .neutral))
     }
     if store.voices.contains(where: \.isOwner) {
       list.append(Item(title: "Your voice", detail: "Your lines will say “You”", symbol: "checkmark", tone: .positive))
     } else {
-      list.append(Item(title: "Your voice", detail: "Optional, in People › Speaker recognition", symbol: "person.wave.2", tone: .neutral))
+      list.append(Item(title: "Your voice", detail: "Optional, in Settings › People and voices", symbol: "person.wave.2", tone: .neutral))
     }
     list.append(Item(title: "Backups", detail: "Turn on once you have recordings, in Settings › Backups", symbol: "externaldrive", tone: .neutral))
     return list

@@ -209,8 +209,10 @@ struct LibraryRow: View {
   @Environment(Store.self) private var store
   @Environment(\.dynamicTypeSize) private var size
   let e: Entry
-  /// The transcript line that matched a search, shown in place of the summary.
-  var match: (line: Entry, query: String)? = nil
+  /// Set while searching: the line that matched replaces the description, and the day is shown
+  /// because results aren't under a day.
+  var hit: LibraryHit? = nil
+  var query = ""
   static func excerpt(_ line: Entry, _ query: String) -> AttributedString {
     var stamp = AttributedString(line.stamp + "  ")
     stamp.font = Typeface.mono
@@ -236,9 +238,8 @@ struct LibraryRow: View {
           .font(Typeface.body.weight(e.kind == .recording ? .medium : .regular))
           .foregroundStyle(Palette.ink).lineLimit(size.isAccessibilitySize ? 4 : 2)
         if !size.isAccessibilitySize { Spacer(minLength: Space.s) }
-        // The day is the section's; a recording without a date says so below.
         if let time = e.kind == .note ? e.created : e.captured {
-          Text(time.formatted(date: .omitted, time: .shortened)).font(Typeface.mono).foregroundStyle(Palette.tertiary)
+          Text(hit == nil ? time.formatted(date: .omitted, time: .shortened) : time.dayLabel).font(Typeface.mono).foregroundStyle(Palette.tertiary)
         }
       }
       if e.kind == .recording {
@@ -248,13 +249,13 @@ struct LibraryRow: View {
           Status(text: "Saved · waiting to transcribe", symbol: "clock", tone: .neutral)
         } else if e.state == .failed || e.state == .processing {
           Status(text: "Paused at " + e.stamp + " · tap to resume", symbol: "pause.circle", tone: .caution)
-        } else if let match {
-          Text(LibraryRow.excerpt(match.line, match.query))
-            .font(Typeface.callout).foregroundStyle(Palette.secondary).lineLimit(2)
+        } else if let line = hit?.line {
+          Text(LibraryRow.excerpt(line, query))
+            .font(Typeface.callout).foregroundStyle(Palette.secondary).lineLimit(3)
         } else if let s = Store.isGeneric(e.text) ? e.summary ?? store.hint(for: e) : e.summary {
           Text(s).font(Typeface.callout).foregroundStyle(Palette.secondary).lineLimit(2)
         }
-        Text(meta).font(Typeface.meta).foregroundStyle(Palette.tertiary)
+        if !meta.isEmpty { Text(meta).font(Typeface.meta).foregroundStyle(Palette.tertiary) }
       } else {
         Text("Note").font(Typeface.meta).foregroundStyle(Palette.tertiary)
       }
@@ -264,7 +265,10 @@ struct LibraryRow: View {
   }
   var meta: String {
     var parts = [String]()
-    if let d = e.duration { parts.append(Entry.length(d)) }
+    if let hit {
+      if hit.more > 0 { parts.append("\(hit.more) more like it") }
+      if e.captured == nil { parts.append("date unknown") }
+    } else if let d = e.duration { parts.append(Entry.length(d)) }
     return parts.joined(separator: " · ")
   }
 }

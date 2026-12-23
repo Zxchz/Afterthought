@@ -22,7 +22,7 @@ struct AnswerView: View {
   private func sentTo(_ rows: [Message], at i: Int) -> String? {
     guard rows[i].role == .user, rows.indices.contains(i + 1), rows[i + 1].role == .assistant else { return nil }
     let label = rows[i + 1].provider?.replacingOccurrences(of: "Using ", with: "") ?? rows[i].provider
-    return label == ProviderConfig().label ? nil : label
+    return [ProviderConfig().label, ProviderKind.onDevice.name].contains(label) ? nil : label
   }
 
   var body: some View {
@@ -174,7 +174,7 @@ private struct Sources: View {
   private func quote(_ c: Citation, number: Int?) -> some View {
     VStack(alignment: .leading, spacing: 6) {
       if let words = c.quote, !words.isEmpty {
-        Text(Self.turns(words)).font(Typeface.callout).foregroundStyle(Palette.ink)
+        Text(Self.turns(words, best: store.entry(c.id)?.text)).font(Typeface.callout)
           .fixedSize(horizontal: false, vertical: true)
       }
       HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
@@ -193,18 +193,17 @@ private struct Sources: View {
     .accessibilityHint("Opens the moment it was said")
   }
 
-  /// Puts each speaker's turn on its own line with the name in bold.
-  private static func turns(_ text: String) -> AttributedString {
+  /// One turn to a line, with the line that matched standing out from what was said around it.
+  private static func turns(_ text: String, best: String?) -> AttributedString {
     var out = AttributedString()
-    for (i, line) in text.split(separator: "\n").enumerated() {
+    let lines = text.split(separator: "\n")
+    let marked = lines.firstIndex { line in best.map { line.hasSuffix($0) } ?? false }
+    for (i, line) in lines.enumerated() {
       if i > 0 { out += AttributedString("\n") }
-      if let colon = line.firstIndex(of: ":"), line.distance(from: line.startIndex, to: colon) < 24 {
-        var name = AttributedString(line[...colon])
-        name.inlinePresentationIntent = .stronglyEmphasized
-        out += name + AttributedString(line[line.index(after: colon)...])
-      } else {
-        out += AttributedString(line)
-      }
+      var turn = AttributedString(line)
+      turn.foregroundColor = marked == nil || marked == i ? Palette.ink : Palette.secondary
+      if marked == i { turn.inlinePresentationIntent = .stronglyEmphasized }
+      out += turn
     }
     return out
   }

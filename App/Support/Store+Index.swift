@@ -103,24 +103,16 @@ extension Store {
   /// The unfiltered Library, grouped by day.
   var libraryDays: [LibraryDay] {
     _ = rows
-    _ = topics
     if let cached = derived.libraryDays { return cached }
-    let days = LibrarySearch.days(items: libraryItems, spans: [:], topics: topicsByRecording, query: "")
+    let days = LibrarySearch.days(libraryItems)
     derived.libraryDays = days
     return days
   }
 
   /// One search per query, off the main actor. Cancelling the caller cancels the work.
-  func librarySearch(_ raw: String) async -> [LibraryDay] {
-    let query = raw.trimmingCharacters(in: .whitespaces)
-    guard !query.isEmpty else { return libraryDays }
-    let indexed = Set((vault?.lexical(query, limit: 60) ?? []).compactMap { hit in
-      entry(hit.id).map { $0.kind == .span ? $0.source ?? "" : $0.id }
-    })
+  func librarySearch(_ query: String) async -> [LibraryHit] {
     let items = libraryItems, spans = spansByRecording, topics = topicsByRecording
-    let work = Task.detached(priority: .userInitiated) {
-      LibrarySearch.days(items: items, spans: spans, topics: topics, query: query, indexed: indexed)
-    }
+    let work = Task.detached(priority: .userInitiated) { LibrarySearch.hits(query, items: items, spans: spans, topics: topics) }
     return await withTaskCancellationHandler { await work.value } onCancel: { work.cancel() }
   }
 

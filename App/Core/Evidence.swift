@@ -292,22 +292,50 @@ nonisolated enum Evidence {
         rec.state == .ready && (window != nil ? inPeriod(rec) || (ahead && !commitments) : now.timeIntervalSince(rec.captured ?? rec.created) < 30 * 86_400)
       }
       let today = Calendar.current.startOfDay(for: now)
-      let topic = search.terms.filter { t in t.typed && !["ask", "asked", "need", "want", "owe", "week", "say", "agree", "promise", "do", "lately", "anyone", "still"].contains(t.word) && !search.people.contains { $0.lowercased().contains(t.word) } }
+      let topic = search.terms.filter { t in t.typed && !["ask", "asked", "need", "want", "owe", "week", "say", "agree", "promise", "do", "make", "give", "send", "bring", "get", "lately", "anyone", "still", "guy", "person", "people", "lady", "man", "woman", "stuff", "thing"].contains(t.word) && !search.people.contains { $0.lowercased().contains(t.word) } }
       var ranked = [(find: Find, rec: Entry, score: Double)]()
       var onTopic = Set<String>()
+      let mine = Finds.matches(asked.lowercased(), #"\b(?:owe|i (?:say|said|promised?|agreed?|told|offer(?:ed)?|commit(?:ted)?))\b"#)
+      var words = [String: Set<String>]()
+      func stems(_ text: String) -> Set<String> { Set(Finds.words(text.lowercased()).map(Search.stem)) }
+      func heard(_ rec: Entry) -> Set<String> {
+        if let w = words[rec.id] { return w }
+        let w = stems(library.spans(of: rec.id).map(\.text).joined(separator: " "))
+        words[rec.id] = w
+        return w
+      }
+      // "Robotics" is about the recording called "Robot stuff".
+      func about(_ word: String, in set: Set<String>) -> Bool {
+        let stem = Search.stem(word)
+        return set.contains(stem) || stem.count > 5 && set.contains { $0.count >= 5 && $0.prefix(5) == stem.prefix(5) }
+      }
       for rec in recent {
         let speakers = Set(library.spans(of: rec.id).compactMap(\.speaker))
         for f in noticed(rec) {
           if !commitments, let day = f.day, day < today { continue }
           if !commitments, f.day == nil, !topic.isEmpty { continue }
-          var score = f.kind == .date && commitments ? 0.6 : 1.0
+          var score = 1.0
+          if commitments {
+            // "What do I owe" is first what they said they'd do; "what did she need" is what was asked.
+            score = switch f.kind {
+            case .date: 0
+            case .asked: mine ? 1 : 1.5
+            case .promised, .reminder: mine ? 1.5 : 1
+            }
+            if let day = f.day, day < today { score -= 0.75 }
+          }
           if !search.people.isEmpty {
             guard !speakers.isDisjoint(with: search.people) else { continue }
             score += f.speaker.map(search.people.contains) ?? false ? 1 : 0
           }
-          let words = Set(Finds.words((f.text + " " + (f.context ?? "") + " " + rec.text).lowercased()).map(Search.stem))
-          let matched = topic.filter { words.contains(Search.stem($0.word)) }.count
-          score += Double(matched) + (search.recordings[rec.id] ?? 0) / max(1, search.recordings.values.max() ?? 1)
+          // Whom or what the question is about counts most in the words themselves, then close by,
+          // then anywhere in that recording: "I'll email those over" never names the person.
+          let itself = stems(f.text + " " + (f.context ?? "") + " " + rec.text)
+          let near = topic.isEmpty ? [] : stems(library.spans(of: rec.id).filter { abs($0.offset - f.offset) < 90 }.map(\.text).joined(separator: " "))
+          let all = topic.isEmpty ? [] : heard(rec)
+          var matched = 0.0
+          for t in topic { matched += about(t.word, in: itself) ? 3 : about(t.word, in: near) ? 2 : about(t.word, in: all) ? 1 : 0 }
+          score += matched + (search.recordings[rec.id] ?? 0) / max(1, search.recordings.values.max() ?? 1)
           if !commitments, !topic.isEmpty, matched == 0 { continue }
           ranked.append((f, rec, score))
           if matched > 0 { onTopic.insert(f.id) }
@@ -403,7 +431,13 @@ nonisolated enum Evidence {
       for (i, l) in (cachedLines[id] ?? []).enumerated() { if let s = search.lines[l.id] { candidates.append((id, i, s * weight)) } }
     }
     var taken = [String: [Int]]()
+    for m in moments {
+      guard let id = library.entry(m.id)?.source, let i = cachedLines[id]?.firstIndex(where: { $0.id == m.id }) else { continue }
+      taken[id, default: []].append(i)
+    }
     for c in candidates.sorted(by: { $0.score == $1.score ? ($0.id, $0.line) < ($1.id, $1.line) : $0.score > $1.score }) where moments.count < 12 {
+      // What was noticed answers these; one more passage is a safety net, and the rest is padding.
+      if commitments, !noticedIDs.isEmpty, moments.count > noticedIDs.count { break }
       guard let rec = library.entry(c.id), let all = cachedLines[c.id], taken[c.id]?.contains(where: { abs($0 - c.line) < 8 }) != true else { continue }
       taken[c.id, default: []].append(c.line)
       let r = max(0, c.line - 3)...min(all.count - 1, c.line + 8)

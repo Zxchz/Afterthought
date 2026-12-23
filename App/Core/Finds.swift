@@ -433,6 +433,8 @@ nonisolated enum Finds {
   /// A day ahead said in a line. Without a recording date the spoken day is kept and not resolved:
   /// guessing from the day a file was imported puts things on the wrong day.
   static func time(in lower: String, captured: Date?, calendar: Calendar) -> Time? {
+    // Nearly every line says nothing about a day, so most stop here.
+    guard ["day", "tomorrow", "tonight", "week", "afternoon"].contains(where: lower.contains) || lower.contains(where: \.isNumber) else { return nil }
     var text = lower.replacingOccurrences(of: #"\bnot tomorrow,? (?:but )?the day after\b"#, with: "the day after tomorrow", options: .regularExpression)
     text = text.replacingOccurrences(of: #"\bnot (?:until )?(?:next week|this week|today|tomorrow|(?:this |next )?\w+day)\b"#, with: " ", options: .regularExpression)
     text = text.replacingOccurrences(of: #"\b(?:last|since|every|on|each) (?:\w+days\b|(?<=last |since |every |each )\w+day\b)"#, with: " ", options: .regularExpression)
