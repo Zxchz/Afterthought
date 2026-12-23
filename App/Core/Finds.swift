@@ -580,8 +580,9 @@ nonisolated enum Finds {
     var clear = true
     if Brief.weekdays.contains(name) {
       if text.range(of: "\\b\(name) (?:after (?:that|next|this)|week)\\b", options: .regularExpression) != nil {
+        // "Not next week, the Saturday after that one": people disagree on which Saturday that is.
+        if text.range(of: "\\b\(name) after that\\b", options: .regularExpression) != nil { clear = false } else { phrase = "the week after, on " + name.capitalized }
         day = add(7, to: day)
-        phrase = "the week after, on " + name.capitalized
       } else if calendar.dateComponents([.day], from: base, to: day).day == 1 {
         clear = false
       }

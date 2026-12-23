@@ -364,7 +364,7 @@ nonisolated enum Evidence {
         let text = near.map(Recall.render).joined(separator: "\n")
         guard used + text.utf8.count <= limit else { continue }
         out.append(Context(id: f.line, kind: "span", text: text, label: rec.text, detail: what + day + " · " + when(rec, now: now),
-                           shown: shown(rec, at: f.offset), focus: [f.context ?? (open && f.text.split(separator: " ").count < 9 && i > 0 ? all[i - 1].text : nil), f.text].compactMap { $0 }.joined(separator: " … ") + " (" + what.lowercasedFirst + day + ")"))
+                           shown: shown(rec, at: f.offset), focus: "“" + [f.context ?? (open && f.text.split(separator: " ").count < 9 && i > 0 ? all[i - 1].text : nil), f.text].compactMap { $0 }.joined(separator: " … ") + "”\n" + what + day))
         covered.formUnion(near.map(\.id))
         noticedIDs.insert(f.line)
         used += text.utf8.count
@@ -462,7 +462,7 @@ nonisolated enum Evidence {
       let days = dayNotes([all[c.line]], rec: rec, now: now)
       moments.append(Context(id: all[c.line].id, kind: "span", text: all[r].map(Recall.render).joined(separator: "\n"), label: rec.text,
                              detail: when(rec, now: now) + (days.isEmpty ? "" : " · " + days), shown: shown(rec, at: all[c.line].offset, saying: all[c.line].text),
-                             focus: focus(all, at: c.line, in: r, from: named(all, c.line, r))))
+                             focus: focus(all, at: c.line, in: r, from: named(all, c.line, r), short: !moments.isEmpty)))
     }
 
     // Memories, notes, recordings and conversation summaries.
@@ -492,12 +492,12 @@ nonisolated enum Evidence {
                  list: (commitments || open) && !noticedIDs.isEmpty)
   }
 
-  /// The best line with just enough around it to make sense on its own.
-  static func focus(_ lines: [Recall.Line], at i: Int, in r: ClosedRange<Int>, from start: Int? = nil) -> String {
+  /// The best line with just enough around it to make sense on its own. Moments after the first are shorter.
+  static func focus(_ lines: [Recall.Line], at i: Int, in r: ClosedRange<Int>, from start: Int? = nil, short: Bool = false) -> String {
     var low = min(start ?? i, i), high = i
     func text() -> String { lines[low...high].map { ($0.speaker.map { $0 + ": " } ?? "") + $0.text }.joined(separator: "\n") }
     // What follows usually answers what was asked, so look ahead further than back.
-    while text().count < 240, high - low < 6 {
+    while text().count < (short ? 240 : 340), high - low < (short ? 6 : 9) {
       if high < r.upperBound, high - i <= 2 * (i - low) + 2 || low == r.lowerBound { high += 1 } else if low > r.lowerBound { low -= 1 } else { break }
     }
     return text()
@@ -508,8 +508,4 @@ nonisolated extension Shelf {
   func kind(of rec: Entry) -> Brief.Kind {
     Brief.classify(spans(of: rec.id).map { Brief.Line(id: $0.id, offset: $0.offset, speaker: $0.speaker, owner: isOwner($0.speaker), text: $0.text, clear: Clarity.isClear($0)) }).kind
   }
-}
-
-private nonisolated extension String {
-  var lowercasedFirst: String { prefix(1).lowercased() + dropFirst() }
 }

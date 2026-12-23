@@ -102,6 +102,8 @@ import Foundation
     var undated = rec
     undated.captured = nil
     check(Evidence.shown(undated, at: 5, saying: "by Tuesday").contains("“Tuesday” could be any week"), "an undated Tuesday says it could be any week")
+    let after = Finds.time(in: "it's the saturday after that one", captured: wednesday, calendar: .current)
+    check(after?.day != nil && after?.clear == false, "the Saturday after that one is never a single day")
     check(!Evidence.asksAboutCommitments("why was that supposed to be hard") && Evidence.asksAboutCommitments("what am i supposed to bring"), "supposed to be is not a promise")
     print("Clarity passed, \(checks) checks")
   }

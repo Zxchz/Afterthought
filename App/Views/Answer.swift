@@ -204,7 +204,9 @@ private struct Sources: View {
     for (i, line) in lines.enumerated() {
       if i > 0 { out += AttributedString("\n") }
       var turn = AttributedString(line)
-      turn.foregroundColor = marked == nil || marked == i ? Palette.ink : Palette.secondary
+      // What was noticed about a quote sits under it, in the app's voice.
+      let note = marked == nil && i > 0 && lines[i - 1].hasSuffix("”")
+      turn.foregroundColor = (marked == nil && !note) || marked == i ? Palette.ink : Palette.secondary
       if marked == i { turn.inlinePresentationIntent = .stronglyEmphasized }
       out += turn
     }

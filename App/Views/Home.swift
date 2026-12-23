@@ -240,7 +240,11 @@ struct FindCard: View {
               .fixedSize(horizontal: false, vertical: true)
           }
           if let day { Text(day).font(Typeface.callout.weight(.medium)).foregroundStyle(Palette.ink) }
-          Text(source).font(Typeface.meta).foregroundStyle(Palette.secondary)
+          HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
+            Text(source).font(Typeface.meta).foregroundStyle(Palette.secondary)
+            Spacer(minLength: Space.xs)
+            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Palette.tertiary).accessibilityHidden(true)
+          }
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
