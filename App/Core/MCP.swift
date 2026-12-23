@@ -5,6 +5,8 @@ nonisolated enum MCPError: LocalizedError {
   case address
   case unauthorized(metadata: URL?, scope: String?)
   case http(Int)
+  /// Told to slow down (HTTP 429), with the wait the service asked for, in seconds.
+  case busy(Double?)
   case format(String)
   case tooLarge
   case server(String)
@@ -13,6 +15,7 @@ nonisolated enum MCPError: LocalizedError {
     case .address: "Enter an HTTPS address without credentials in it."
     case .unauthorized: "This service needs you to sign in."
     case .http(let c): c == 404 ? "Nothing answered at that address." : "The service returned an error (\(c))."
+    case .busy: "The service is busy. Try again in a minute."
     case .format(let s): "The service replied in an unexpected format. \(s)"
     case .tooLarge: "The reply was larger than 2 MB and was discarded."
     case .server(let s): s
@@ -36,17 +39,29 @@ nonisolated struct RemoteTool: Sendable {
 
 /// Model Context Protocol client over Streamable HTTP (JSON or SSE replies).
 /// It never advertises sampling, roots or elicitation, so servers cannot ask Memo to act.
+///
+/// It recovers by itself where nothing can happen twice: a rejected token is refreshed once, a
+/// forgotten session is reopened once, and reads are repeated after a short wait when the service is
+/// busy or failing. A call that may have changed something is never repeated.
 actor MCPClient {
   static let versions = ["2025-11-25", "2025-06-18", "2025-03-26"]
   let endpoint: URL
-  private let bearer: @Sendable () async throws -> String?
+  /// Returns the token to send. True asks for a fresh one because the last was rejected.
+  private let bearer: @Sendable (Bool) async throws -> String?
+  private let network: URLSession
+  private let pause: @Sendable (Double) async throws -> Void
   private var session: String?
   private var version: String?
+  private var starting: Task<Void, Error>?
   private var nextID = 1
   private(set) var serverName: String?
 
-  init(endpoint: URL, bearer: @escaping @Sendable () async throws -> String?) {
+  init(endpoint: URL, network: URLSession = Net.session,
+       pause: @escaping @Sendable (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0)) },
+       bearer: @escaping @Sendable (Bool) async throws -> String?) {
     self.endpoint = endpoint
+    self.network = network
+    self.pause = pause
     self.bearer = bearer
   }
 
@@ -59,18 +74,49 @@ actor MCPClient {
     return url
   }
 
-  private func rpc(_ method: String, _ params: [String: Any], notify: Bool = false) async throws
-    -> [String: Any]
-  {
+  /// - Parameter safe: true when repeating the call can't change anything.
+  func rpc(_ method: String, _ params: [String: Any], notify: Bool = false, safe: Bool = true) async throws -> [String: Any] {
+    var renewed = false, reopened = false, tries = 0
+    var token = try await bearer(false)
+    while true {
+      do {
+        return try await send(method, params, notify: notify, token: token)
+      } catch let error as MCPError {
+        switch error {
+        case .unauthorized where !renewed:
+          // The request was turned away before it ran, so sending it again is safe.
+          renewed = true
+          let fresh = try await bearer(true)
+          guard fresh != token else { throw error }
+          token = fresh
+        case .http(404) where session != nil && !reopened && method != "initialize":
+          reopened = true
+          session = nil
+          version = nil
+          try await ensure()
+        case .busy(let wait) where safe && tries < 2 && (wait ?? 0) <= 20:
+          tries += 1
+          try await pause(max(wait ?? 0, Double(tries) * 2))
+        case .http(let code) where safe && tries < 2 && (500...599).contains(code):
+          tries += 1
+          try await pause(Double(tries) * 2)
+        default: throw error
+        }
+      } catch let error as URLError where safe && tries < 1 && [.timedOut, .networkConnectionLost].contains(error.code) {
+        tries += 1
+        try await pause(1)
+      }
+    }
+  }
+
+  private func send(_ method: String, _ params: [String: Any], notify: Bool, token: String?) async throws -> [String: Any] {
     var request = URLRequest(url: endpoint, timeoutInterval: 45)
     request.httpMethod = "POST"
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
     request.setValue("application/json, text/event-stream", forHTTPHeaderField: "Accept")
     if let version { request.setValue(version, forHTTPHeaderField: "MCP-Protocol-Version") }
     if let session { request.setValue(session, forHTTPHeaderField: "Mcp-Session-Id") }
-    if let token = try await bearer(), !token.isEmpty {
-      request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
-    }
+    if let token, !token.isEmpty { request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization") }
     var payload: [String: Any] = ["jsonrpc": "2.0", "method": method, "params": params]
     let id = nextID
     if !notify {
@@ -78,7 +124,7 @@ actor MCPClient {
       nextID += 1
     }
     request.httpBody = try JSONSerialization.data(withJSONObject: payload)
-    let (bytes, res) = try await Net.session.bytes(for: request)
+    let (bytes, res) = try await network.bytes(for: request)
     guard let http = res as? HTTPURLResponse else { throw MCPError.format("No HTTP response.") }
     if http.statusCode == 401 || http.statusCode == 403 {
       let header = http.value(forHTTPHeaderField: "WWW-Authenticate") ?? ""
@@ -86,11 +132,8 @@ actor MCPClient {
         metadata: OAuth.param("resource_metadata", in: header).flatMap(URL.init(string:)),
         scope: OAuth.param("scope", in: header))
     }
-    if http.statusCode == 404, session != nil {
-      // The server forgot our session. Start over once.
-      session = nil
-      version = nil
-      throw MCPError.server("Session expired. Try again.")
+    if http.statusCode == 429 {
+      throw MCPError.busy(http.value(forHTTPHeaderField: "Retry-After").flatMap(Double.init))
     }
     guard (200...299).contains(http.statusCode) else { throw MCPError.http(http.statusCode) }
     if let s = http.value(forHTTPHeaderField: "Mcp-Session-Id") { session = s }
@@ -123,8 +166,17 @@ actor MCPClient {
     return r
   }
 
-  private func ensure() async throws {
-    guard session == nil && version == nil else { return }
+  /// Opens the session once, however many calls arrive together.
+  func ensure() async throws {
+    guard version == nil else { return }
+    if let starting { return try await starting.value }
+    let task = Task { try await open() }
+    starting = task
+    defer { starting = nil }
+    try await task.value
+  }
+
+  private func open() async throws {
     let info = try await rpc(
       "initialize",
       [
@@ -164,10 +216,10 @@ actor MCPClient {
   }
 
   /// Returns the text content of a tool result. Non-text parts are summarized, never executed.
-  func call(_ name: String, arguments: String) async throws -> (text: String, isError: Bool) {
+  func call(_ name: String, arguments: String, safe: Bool = false) async throws -> (text: String, isError: Bool) {
     try await ensure()
     guard let args = try JSONSerialization.jsonObject(with: Data(arguments.utf8)) as? [String: Any] else { throw MCPError.format("Invalid arguments.") }
-    let r = try await rpc("tools/call", ["name": name, "arguments": args])
+    let r = try await rpc("tools/call", ["name": name, "arguments": args], safe: safe)
     var parts = [String]()
     for c in r["content"] as? [[String: Any]] ?? [] {
       switch c["type"] as? String {
@@ -243,7 +295,9 @@ nonisolated enum OAuth {
 
   /// Discovers the authorization server, registers Afterthought dynamically and builds the
   /// browser URL with PKCE. No client secret is ever embedded or stored.
-  static func prepare(endpoint: URL, metadata: URL?, scope: String?, connection: String) async throws
+  /// - Parameter fresh: registers the app again instead of reusing the saved registration, in case
+  ///   the service dropped it. Used when signing in again.
+  static func prepare(endpoint: URL, metadata: URL?, scope: String?, connection: String, fresh: Bool = false) async throws
     -> PendingAuth
   {
     var prm: [String: Any]?
@@ -274,7 +328,7 @@ nonisolated enum OAuth {
     let isTickTick = endpoint.host == "mcp.ticktick.com"
     let grants = isTickTick ? ["authorization_code"] : ["authorization_code", "refresh_token"]
     let issuerKey = "oauth.client." + (authorize.host ?? "")
-    var clientID = Secrets.get(issuerKey)
+    var clientID = fresh ? nil : Secrets.get(issuerKey)
     if clientID == nil {
       guard let reg = (meta["registration_endpoint"] as? String).flatMap(URL.init(string:)), reg.scheme == "https", reg.host != nil else {
         throw MCPError.server(
@@ -335,18 +389,18 @@ nonisolated enum OAuth {
       ], clientID: p.clientID, resource: p.resource, previous: nil)
   }
 
-  static func refresh(_ t: OAuthTokens) async throws -> OAuthTokens {
+  static func refresh(_ t: OAuthTokens, network: URLSession = Net.session) async throws -> OAuthTokens {
     guard let refresh = t.refresh, let url = URL(string: t.tokenEndpoint) else {
       throw MCPError.unauthorized(metadata: nil, scope: nil)
     }
     var form = ["grant_type": "refresh_token", "refresh_token": refresh, "client_id": t.clientID]
     // Google's token endpoint has no resource parameter; those grants store it empty.
     if !t.resource.isEmpty { form["resource"] = t.resource }
-    return try await exchange(url, form, clientID: t.clientID, resource: t.resource, previous: refresh)
+    return try await exchange(url, form, clientID: t.clientID, resource: t.resource, previous: refresh, network: network)
   }
 
   static func exchange(
-    _ url: URL, _ form: [String: String], clientID: String, resource: String, previous: String?
+    _ url: URL, _ form: [String: String], clientID: String, resource: String, previous: String?, network: URLSession = Net.session
   ) async throws -> OAuthTokens {
     var r = URLRequest(url: url, timeoutInterval: 20)
     r.httpMethod = "POST"
@@ -357,12 +411,17 @@ nonisolated enum OAuth {
     r.httpBody = Data(
       form.map { "\($0.key)=\($0.value.addingPercentEncoding(withAllowedCharacters: allowed) ?? "")" }
         .joined(separator: "&").utf8)
-    let (d, res) = try await Net.session.data(for: r)
+    let (d, res) = try await network.data(for: r)
     let code = (res as? HTTPURLResponse)?.statusCode ?? 0
     guard code == 200, let o = try JSONSerialization.jsonObject(with: d) as? [String: Any],
       let access = o["access_token"] as? String
     else {
-      if code == 400 || code == 401 { throw MCPError.unauthorized(metadata: nil, scope: nil) }
+      // Only a refused grant needs the owner. Anything else may pass, so the sign-in is kept.
+      let reason = (try? JSONSerialization.jsonObject(with: d) as? [String: Any])?["error"] as? String
+      if code == 401 || code == 400 && [nil, "invalid_grant", "invalid_client", "unauthorized_client"].contains(reason) {
+        throw MCPError.unauthorized(metadata: nil, scope: nil)
+      }
+      if code == 429 { throw MCPError.busy((res as? HTTPURLResponse)?.value(forHTTPHeaderField: "Retry-After").flatMap(Double.init)) }
       throw MCPError.http(code)
     }
     let expiry = (o["expires_in"] as? Double).map { Date().addingTimeInterval($0) }
@@ -394,115 +453,4 @@ nonisolated extension Data {
     base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
       .replacingOccurrences(of: "=", with: "")
   }
-}
-
-// MARK: Directory
-
-/// Searches the official MCP Registry for services with a hosted endpoint. Discovery only:
-/// nothing is installed or run, and every connection still goes through review.
-nonisolated enum Registry {
-  struct Server: Identifiable, Hashable, Sendable {
-    var id: String { url }
-    var name: String
-    var title: String
-    var summary: String
-    var url: String
-    var website: String?
-  }
-  static func search(_ q: String) async throws -> [Server] {
-    var out = [Server]()
-    var seen = Set<String>()
-    for v in Guards.variants(q) {
-      for s in try await page(v) where seen.insert(s.url).inserted && !out.contains(where: { $0.name == s.name }) {
-        out.append(s)
-      }
-      if out.count >= 8 { break }
-    }
-    return out
-  }
-
-  private static func page(_ q: String) async throws -> [Server] {
-    var c = URLComponents(string: "https://registry.modelcontextprotocol.io/v0/servers")!
-    c.queryItems = [.init(name: "search", value: q), .init(name: "limit", value: "40"), .init(name: "version", value: "latest")]
-    var r = URLRequest(url: c.url!, timeoutInterval: 15)
-    r.setValue("application/json", forHTTPHeaderField: "Accept")
-    let (d, res) = try await Net.session.data(for: r)
-    guard (res as? HTTPURLResponse)?.statusCode == 200 else { throw MCPError.http((res as? HTTPURLResponse)?.statusCode ?? 0) }
-    let o = try JSONSerialization.jsonObject(with: d) as? [String: Any]
-    var out = [Server]()
-    var seen = Set<String>()
-    for item in o?["servers"] as? [[String: Any]] ?? [] {
-      let s = (item["server"] as? [String: Any]) ?? item
-      guard let name = s["name"] as? String else { continue }
-      for remote in s["remotes"] as? [[String: Any]] ?? [] {
-        guard (remote["type"] as? String) == "streamable-http", let url = remote["url"] as? String,
-          url.hasPrefix("https://"), !url.contains("{"), seen.insert(url).inserted
-        else { continue }
-        let title = (s["title"] as? String) ?? name.split(separator: "/").last.map(String.init) ?? name
-        out.append(
-          Server(
-            name: name, title: title, summary: (s["description"] as? String) ?? "", url: url,
-            website: s["websiteUrl"] as? String))
-        break
-      }
-    }
-    return out
-  }
-}
-
-// Keep recording inventories and signed URLs out of Memo, history and tool receipts.
-extension MCPClient {
-  private func plaudResult<T: Decodable & Sendable>(_ name: String, _ args: [String: Any], as: T.Type) async throws -> T {
-    guard endpoint.absoluteString == "https://mcp.plaud.ai/mcp" else { throw MCPError.address }
-    try await ensure()
-    let result = try await rpc("tools/call", ["name": name, "arguments": args])
-    guard result["isError"] as? Bool != true, let object = result["structuredContent"] as? [String: Any]
-    else { throw Issue.audio }
-    return try JSONDecoder().decode(T.self, from: JSONSerialization.data(withJSONObject: object))
-  }
-
-  func plaudList() async throws -> [PlaudItem] {
-    var items = [PlaudItem]()
-    var seen = Set<String>()
-    for index in 1...100 {
-      let page = try await plaudResult("list_files", ["page": index, "page_size": 100], as: PlaudPage.self)
-      guard page.page == index, page.page_size > 0 else { throw Issue.audio }
-      for item in page.data where item.is_team_file != true {
-        guard !item.id.isEmpty, seen.insert(item.id).inserted else { throw Issue.audio }
-        items.append(item)
-      }
-      if page.data.count < page.page_size { return items }
-    }
-    throw MCPError.tooLarge
-  }
-
-  func plaudDownload(_ id: String) async throws -> URL {
-    let info = try await plaudResult("get_file", ["file_id": id], as: PlaudInventory.self)
-    guard let url = URL(string: info.presigned_url), url.scheme == "https",
-          url.host?.hasSuffix(".amazonaws.com") == true, url.user == nil,
-          url.password == nil, url.port == nil, url.fragment == nil else { throw Issue.audio }
-    let (tmp, response) = try await Net.session.download(from: url)
-    defer { try? FileManager.default.removeItem(at: tmp) }
-    guard (response as? HTTPURLResponse)?.statusCode == 200,
-          response.expectedContentLength > 0, response.expectedContentLength <= 536870912,
-          Int64(try tmp.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) == response.expectedContentLength
-    else { throw Issue.audio }
-    let target = FileManager.default.temporaryDirectory.appending(path: "NotePin-" + UUID().uuidString + ".caf")
-    try PlaudAudio.wrap(tmp, at: target)
-    return target
-  }
-}
-
-nonisolated struct PlaudItem: Decodable, Sendable {
-  let id: String
-  let created_at: String?
-  let is_team_file: Bool?
-}
-nonisolated struct PlaudPage: Decodable, Sendable {
-  let data: [PlaudItem]
-  let page: Int
-  let page_size: Int
-}
-nonisolated struct PlaudInventory: Decodable, Sendable {
-  let presigned_url: String
 }

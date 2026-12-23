@@ -214,6 +214,12 @@ nonisolated enum Evidence {
     /// Whether the closest stretch covers what was asked. When it doesn't, results are offered as
     /// the closest moments, not as an answer.
     var solid = true
+    /// The single best stretches, a few lines each, strongest first. What the app shows when it
+    /// answers with the words themselves.
+    var moments: [Context] = []
+    /// Words from the question that were never heard, and whether the period it names is empty.
+    var unheard = [String]()
+    var silent = false
   }
 
   static func when(_ rec: Entry, now: Date) -> String {
@@ -257,6 +263,8 @@ nonisolated enum Evidence {
     var out = [Context]()
     var used = 0
     var covered = Set<String>()
+    var noticedIDs = Set<String>()
+    var cachedLines = [String: [Recall.Line]]()
     let noticed = finds ?? { library.finds(in: $0) }
     func lines(_ rec: Entry) -> [Recall.Line] {
       library.spans(of: rec.id).filter(Clarity.isClear).map { Recall.Line(id: $0.id, offset: $0.offset, speaker: $0.speaker, text: $0.text) }
@@ -325,6 +333,7 @@ nonisolated enum Evidence {
         out.append(Context(id: f.line, kind: "span", text: text, label: rec.text, detail: what + day + " · " + when(rec, now: now),
                            shown: shown(rec, at: f.offset), focus: [f.context, f.text].compactMap { $0 }.joined(separator: " … ") + " (" + what.lowercasedFirst + day + ")"))
         covered.formUnion(near.map(\.id))
+        noticedIDs.insert(f.line)
         used += text.utf8.count
       }
     }
@@ -352,6 +361,7 @@ nonisolated enum Evidence {
       guard let rec = library.entry(id) else { continue }
       let all = lines(rec)
       guard !all.isEmpty else { continue }
+      cachedLines[id] = all
       let score = search.recordings[id] ?? 0
       let share = n == ids.count - 1 ? remaining : min(remaining, max(remaining / 5, Int(Double(remaining) * (score > 0 ? 0.55 * score / top : 0.4))))
       var hits = [Int: Double]()
@@ -385,6 +395,25 @@ nonisolated enum Evidence {
       }
     }
 
+    // The strongest few lines anywhere in those recordings, each with just enough around it.
+    var moments = out.filter { $0.focus != nil && $0.detail.contains(" · recorded ") && noticedIDs.contains($0.id) }
+    var candidates = [(id: String, line: Int, score: Double)]()
+    for id in ids {
+      let weight = 0.6 + 0.4 * (search.recordings[id] ?? 0) / max(top, 0.001)
+      for (i, l) in (cachedLines[id] ?? []).enumerated() { if let s = search.lines[l.id] { candidates.append((id, i, s * weight)) } }
+    }
+    var taken = [String: [Int]]()
+    for c in candidates.sorted(by: { $0.score == $1.score ? ($0.id, $0.line) < ($1.id, $1.line) : $0.score > $1.score }) where moments.count < 12 {
+      guard let rec = library.entry(c.id), let all = cachedLines[c.id], taken[c.id]?.contains(where: { abs($0 - c.line) < 8 }) != true else { continue }
+      taken[c.id, default: []].append(c.line)
+      let r = max(0, c.line - 3)...min(all.count - 1, c.line + 8)
+      if moments.contains(where: { $0.id == all[c.line].id }) { continue }
+      let days = dayNotes([all[c.line]], rec: rec, now: now)
+      moments.append(Context(id: all[c.line].id, kind: "span", text: all[r].map(Recall.render).joined(separator: "\n"), label: rec.text,
+                             detail: when(rec, now: now) + (days.isEmpty ? "" : " · " + days), shown: shown(rec, at: all[c.line].offset),
+                             focus: focus(all, at: c.line, in: r)))
+    }
+
     // Memories, notes, recordings and conversation summaries.
     let pool: [(id: String, text: String)] =
       MemoRecall.distributed(library.memories.filter { $0.status == .confirmed }, limit: 400).map { ($0.id, $0.searchable ?? $0.text) }
@@ -406,17 +435,17 @@ nonisolated enum Evidence {
     }
     let named = !search.people.isEmpty && search.terms.filter(\.typed).count <= search.people.count
     let solid = !out.isEmpty && (search.coverage >= 0.5 || !extra.isEmpty && search.reach >= 0.5 || named || (commitments && out.contains { $0.focus != nil }) || (window != nil && !ids.isEmpty && search.missing.isEmpty))
-    return Found(contexts: out, computed: ranked.computed, notes: notes, solid: solid)
+    return Found(contexts: out, computed: ranked.computed, notes: notes, solid: solid, moments: moments, unheard: search.missing,
+                 silent: window != nil && !library.recordings.contains(where: inPeriod))
   }
 
   /// The best line with just enough around it to make sense on its own.
   static func focus(_ lines: [Recall.Line], at i: Int, in r: ClosedRange<Int>) -> String {
     var low = i, high = i
     func text() -> String { lines[low...high].map { ($0.speaker.map { $0 + ": " } ?? "") + $0.text }.joined(separator: "\n") }
-    while text().count < 160 {
-      if high < r.upperBound { high += 1 } else if low > r.lowerBound { low -= 1 } else { break }
-      if low > r.lowerBound, i - low < 1 { low -= 1 }
-      if high - low > 5 { break }
+    // What follows usually answers what was asked, so look ahead further than back.
+    while text().count < 340, high - low < 9 {
+      if high < r.upperBound, high - i <= 2 * (i - low) + 2 || low == r.lowerBound { high += 1 } else if low > r.lowerBound { low -= 1 } else { break }
     }
     return text()
   }

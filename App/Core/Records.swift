@@ -105,6 +105,10 @@ nonisolated struct Topic: Record, Hashable {
   var generated = false
   var created = Date()
   var updated = Date()
+  /// The title when a person or a model wrote it. One guessed from single words says where the part
+  /// starts instead, because a wrong label is worse than none.
+  var name: String? { edited || generated ? title : nil }
+  var heading: String { name ?? (start < 1 ? "From the start" : "From \(Entry.stamp(start))") }
   var searchable: String? { title + (summary.map { "\n" + $0 } ?? "") }
   func contains(_ offset: Double) -> Bool { offset >= start && offset < end }
 }
@@ -128,6 +132,8 @@ nonisolated struct Citation: Codable, Hashable, Sendable, Identifiable {
   var label: String
   var detail: String
   var kind: String
+  /// The words it points at, shown with the answer. Missing on answers saved before this.
+  var quote: String? = nil
 }
 
 nonisolated struct Message: Record, Hashable {
@@ -234,6 +240,7 @@ nonisolated struct Connection: Record, Hashable {
   var server: String?
   /// Only data Memo explicitly sends goes to the service. Kept for the review screen.
   var useInChat = true
+  var isPlaud: Bool { kind == .mcp && endpoint == PlaudImport.endpoint }
 }
 
 // MARK: Automations

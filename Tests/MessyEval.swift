@@ -223,9 +223,10 @@ import FoundationModels
           cited: top.map { names[$0.id] ?? $0.label }))
         #else
         let plain = PlainAnswer.make(q.q, found: got)
-        replies.append(Reply(id: q.id, question: q.q, answer: plain.text, cited: plain.used.map { names[$0.id] ?? $0.label }))
+        replies.append(Reply(id: q.id, question: q.q, answer: ([plain.text] + plain.used.map { $0.focus ?? $0.text }).joined(separator: "\n\n"), cited: plain.used.map { names[$0.id] ?? $0.label }))
         #endif
       case "answer":
+        #if BASELINE
         var text: String
         do {
           let session = LanguageModelSession(instructions: system)
@@ -233,6 +234,14 @@ import FoundationModels
         } catch { text = "ERROR: \(error)" }
         let (kept, cited) = Guards.keepCited(text.trimmingCharacters(in: .whitespacesAndNewlines),
                                              items.map { Citation(id: $0.id, label: $0.label, detail: $0.detail, kind: $0.kind) })
+        #else
+        // As the app does: a small model retells only gists, days and advice.
+        var (kept, cited) = PlainAnswer.settle(
+          got.solid && PlainAnswer.retells(q.q)
+            ? try? await LanguageModelSession(instructions: system).respond(to: request, options: GenerationOptions(sampling: .greedy)).content : nil,
+          question: q.q, found: got)
+        if kept == PlainAnswer.heard || kept.hasSuffix("closest moments.") { kept += "\n\n" + cited.compactMap(\.quote).joined(separator: "\n\n") }
+        #endif
         replies.append(Reply(id: q.id, question: q.q, answer: kept, cited: cited.map { names[$0.id] ?? $0.label }))
       default: break
       }

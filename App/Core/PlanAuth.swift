@@ -181,8 +181,8 @@ nonisolated enum PlanAuthError: LocalizedError, Equatable {
     case .badResponse: "ChatGPT returned an unexpected sign-in response."
     case .noRefresh: "ChatGPT didn’t allow staying signed in. Try again and allow offline access."
     case .idToken(let why): "ChatGPT’s identity token was rejected: \(why)."
-    case .signedOut: "Continue with ChatGPT in Settings → Intelligence."
-    case .expired: "Your ChatGPT sign-in expired. Continue with ChatGPT in Settings → Intelligence."
+    case .signedOut: "Continue with ChatGPT in Settings → AI model."
+    case .expired: "Your ChatGPT sign-in expired. Continue with ChatGPT in Settings → AI model."
     }
   }
 }
@@ -244,7 +244,7 @@ nonisolated enum RSAKeyDER {
 /// Plan usage errors from OpenAI's errors-and-recovery table. Usage errors stop inference; OpenAI
 /// never switches billing, and neither does Afterthought.
 nonisolated enum PlanIssue: Equatable, Sendable {
-  case limit, notEligible, unavailable, unsupported(param: String?), signInAgain, other(String)
+  case limit, busy, notEligible, unavailable, unsupported(param: String?), signInAgain, other(String)
 
   static func from(code: String?, param: String? = nil, status: Int) -> PlanIssue {
     switch code ?? "" {
@@ -257,8 +257,9 @@ nonisolated enum PlanIssue: Equatable, Sendable {
       return .signInAgain
     default:
       if status == 401 { return .signInAgain }
-      if status == 429 { return .limit }
-      if status == 503 { return .unavailable }
+      // Only the code above means the plan's limit. A bare 429 is a short pause.
+      if status == 429 { return .busy }
+      if status >= 500 { return .unavailable }
       return .other(code ?? "HTTP \(status)")
     }
   }
@@ -273,10 +274,11 @@ nonisolated enum PlanIssue: Equatable, Sendable {
   var message: String {
     switch self {
     case .limit: "Usage limit reached. Your ChatGPT plan’s limit for this app is used up for now. Manage usage in your ChatGPT settings."
+    case .busy: "ChatGPT is busy right now. Try again in a minute."
     case .notEligible: "This ChatGPT account can’t share its plan with other apps. Go, Plus, Pro and Business plans can."
     case .unavailable: "ChatGPT plan usage is temporarily unavailable. Try again shortly."
     case .unsupported: "ChatGPT plan usage doesn’t support part of this request."
-    case .signInAgain: "Continue with ChatGPT again in Settings → Intelligence."
+    case .signInAgain: "Continue with ChatGPT again in Settings → AI model."
     case .other(let code): "ChatGPT returned an error (\(code))."
     }
   }

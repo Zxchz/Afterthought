@@ -12,9 +12,12 @@ nonisolated struct LibraryLine: Identifiable, Hashable, Sendable {
   var id: String { topic.map { "topic." + $0.id } ?? entry.id }
 }
 
-/// The rows captured on one calendar day, newest first.
+/// The rows captured on one calendar day, newest first. Recordings whose recorder gave no date are
+/// kept apart under the day they were added, so an old one is never passed off as today's.
 nonisolated struct LibraryDay: Identifiable, Hashable, Sendable {
-  var id: Date
+  var day: Date
+  var dated = true
+  var id: String { (dated ? "" : "added.") + String(Int(day.timeIntervalSince1970)) }
   var lines: [LibraryLine]
 }
 
@@ -61,8 +64,13 @@ nonisolated enum LibrarySearch {
       }
       let day = calendar.startOfDay(for: e.captured ?? e.created)
       let row = [LibraryLine(entry: e, match: match)] + shown
-      if days.last?.id == day { days[days.count - 1].lines += row } else { days.append(LibraryDay(id: day, lines: row)) }
+      let dated = e.kind == .note || e.captured != nil
+      if let i = days.lastIndex(where: { $0.day == day && $0.dated == dated }) { days[i].lines += row }
+      else { days.append(LibraryDay(day: day, dated: dated, lines: row)) }
     }
-    return days
+    // On the same day, what is known to be from that day comes first.
+    return days.enumerated().sorted { a, b in
+      a.element.day == b.element.day ? a.element.dated && !b.element.dated : a.offset < b.offset
+    }.map(\.element)
   }
 }

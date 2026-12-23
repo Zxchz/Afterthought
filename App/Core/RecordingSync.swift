@@ -39,9 +39,22 @@ nonisolated struct PlaudHistory {
     return saved ?? "automatic"
   }
 
-  /// Plaud’s list order is not guaranteed. ISO-8601 timestamps sort chronologically.
-  static func newest(_ items: [(id: String, created: String?)]) -> String? {
-    items.max { ($0.created ?? "") < ($1.created ?? "") }?.id
+  /// Plaud’s list order is not guaranteed, so the newest is found by date, or first in the list.
+  static func newest(_ items: [PlaudItem]) -> String? {
+    (items.filter { $0.recorded != nil }.max { $0.recorded! < $1.recorded! } ?? items.first)?.id
+  }
+
+  /// Dates and names Plaud knows for recordings imported before the app could read them. Only fills
+  /// gaps: a date or title already there, or edited by the owner, is never replaced.
+  static func fill(_ recordings: [Entry], from items: [PlaudItem], generic: (String) -> Bool) -> [Entry] {
+    let known = Dictionary(items.map { (InboxFile.fingerprint($0.id), $0) }, uniquingKeysWith: { a, _ in a })
+    return recordings.compactMap { e in
+      guard e.kind == .recording, let item = e.importKey.flatMap({ known[$0] }) else { return nil }
+      var c = e
+      if c.captured == nil, let date = item.recorded { c.captured = date }
+      if generic(c.text), let title = item.title { c.text = title }
+      return c == e ? nil : c
+    }
   }
 }
 

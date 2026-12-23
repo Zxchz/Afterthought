@@ -23,9 +23,9 @@ import Foundation
     precondition(PlaudHistory.mode(start: false, latest: true, history: false, saved: "history") == "latest")
     precondition(PlaudHistory.mode(start: false, latest: false, history: false, saved: "history") == "history")
     precondition(PlaudHistory.newest([
-      ("older", "2026-01-01T00:00:00Z"),
-      ("newer", "2026-12-01T00:00:00Z"),
-      ("blank", nil)
+      PlaudItem(id: "older", recorded: Date(timeIntervalSince1970: 1_767_225_600)),
+      PlaudItem(id: "newer", recorded: Date(timeIntervalSince1970: 1_780_000_000)),
+      PlaudItem(id: "blank")
     ]) == "newer")
     precondition(SpeakerOverlap.dominant(["You": 2.1, "Speaker 2": 1.9], duration: 4) == nil)
     precondition(SpeakerOverlap.dominant(["You": 1, "Speaker 2": 1], duration: 2) == nil)
