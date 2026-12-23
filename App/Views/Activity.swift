@@ -133,11 +133,12 @@ struct ActionView: View {
               }
             } else {
               Text(e.text)
+              if let d = e.due { LabeledContent("Due", value: d.formatted(date: .abbreviated, time: .shortened)) }
             }
           } header: {
-            Text(e.destination(store))
+            Text(e.origin == Entry.asked && e.state == .review ? "Remind me to" : e.destination(store))
           } footer: {
-            Status(text: e.badge.text, symbol: e.badge.symbol, tone: e.badge.tone)
+            if e.origin == Entry.asked && e.state == .review { Text("Nothing is added until you tap Add.") } else { Status(text: e.badge.text, symbol: e.badge.symbol, tone: e.badge.tone) }
           }
           if let quote = e.evidence, !quote.isEmpty {
             Section("What was said") {
@@ -202,13 +203,13 @@ struct ActionView: View {
           if e.state == .review {
             Section {
               VStack(spacing: Space.xs) {
-                Button(e.isAppleRead ? "Read now" : e.isServerAction ? "Send this request" : "Approve") {
+                Button(e.isAppleRead ? "Read now" : e.isServerAction ? "Send this request" : e.tool == "create_reminder" ? "Add to Reminders" : isEvent(e) ? "Add to Calendar" : "Approve") {
                   store.approve(updated(e))
                   dismiss()
                 }
                 .buttonStyle(.primary)
                 .disabled(text.filter(\.isLetter).count < 2 || (isEvent(e) && end <= start) || (e.kind == .task && Access.read() == nil))
-                Button("Decline") {
+                Button(e.origin == Entry.asked ? "Don’t add" : "Decline") {
                   store.decline(e)
                   dismiss()
                 }
@@ -237,7 +238,7 @@ struct ActionView: View {
       }
     }
     .canvas()
-    .navigationTitle("Request")
+    .navigationTitle(store.entry(id)?.origin == Entry.asked ? "Reminder" : "Request")
     .navigationBarTitleDisplayMode(.inline)
   }
 

@@ -59,11 +59,11 @@
 		<true/>
 	</dict>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Memo reads your schedule when you ask and adds events you approve.</string>
+	<string>Reads your schedule when you ask, and adds events you approve.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Connect to a model running on your own computer.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>Memo adds reminders you approve and checks they were saved.</string>
+	<string>Adds reminders you approve and checks that they were saved.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

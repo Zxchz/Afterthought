@@ -22,7 +22,7 @@ The week: about ten recordings. Three are noise, most speakers are unlabelled, s
 
 ## What it shows
 
-- **One screen.** A place to ask, your recordings by day with titles that say what they were about, and at most one find.
+- **One screen.** A place to ask, your recordings by day with a few words to recognise each one by, and at most one find.
 - **Answers that show their source.** Every answer opens the moment it came from. If it can't find something, it says so. Without a model, it shows the closest moments instead of writing an answer.
 - **A find** is one of four things: a date that's still ahead, something a person clearly asked of you, something specific you said you'd do, or a reminder you spoke aloud. It must still matter after the conversation ended. If it isn't clear who spoke or which day was meant, it says so or stays quiet. One tap dismisses it for good, and finds you ignore retire by themselves.
 

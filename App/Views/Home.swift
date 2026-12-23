@@ -15,6 +15,8 @@ struct HomeView: View {
   /// The find dismissed on this visit. Another one waits for the next visit, so dismissing never
   /// feels like working through a pile.
   @State private var dismissed: Find?
+  /// The reminder made on this visit. It confirms in the find’s place.
+  @State private var reminder: String?
   @FocusState private var focused: Bool
 
   private var query: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -59,9 +61,8 @@ struct HomeView: View {
     .task(id: SearchKey(query: query, revision: store.revision)) { await search() }
     .task(id: store.revision) { await store.refreshFinds() }
     .onChange(of: phase) { _, now in
-      guard now == .active else { return }
-      dismissed = nil
-      store.settleFinds()
+      if now == .background { dismissed = nil; reminder = nil }
+      if now == .active { store.settleFinds() }
     }
     .navigationTitle("Afterthought")
     .navigationBarTitleDisplayMode(.inline)
@@ -70,6 +71,7 @@ struct HomeView: View {
         NavigationLink(value: Route.settings) { Image(systemName: "gearshape") }.accessibilityLabel("Settings")
       }
     }
+    .onAppear { store.dropDrafts() }
     .audioImporter($importing)
     .sheet(isPresented: $writing) { NoteSheet() }
     .confirmationDialog(
@@ -128,9 +130,16 @@ struct HomeView: View {
         Button("Undo") { withAnimation(Motion.panel) { store.restore(f); dismissed = nil } }.buttonStyle(.chip)
       }
       .listRowBackground(Color.clear).listRowSeparator(.hidden)
+    } else if let made = store.entry(reminder), made.state != .review, made.state != .declined {
+      if made.state != .blocked {
+        NavigationLink(value: Route.action(made.id)) {
+          Status(text: made.state == .verified ? "Added to Reminders" : "Adding to Reminders", symbol: made.state == .verified ? "checkmark.circle" : "clock", tone: .neutral)
+        }
+        .listRowBackground(Color.clear).listRowSeparator(.hidden)
+      }
     } else if let f = store.find {
       FindCard(find: f, open: { open(.passage(f.recording, f.offset)) }, remind: {
-        if let draft = store.reminder(from: f) { open(.action(draft.id)) }
+        if let draft = store.reminder(from: f) { reminder = draft.id; open(.action(draft.id)) }
       }, dismiss: {
         withAnimation(Motion.panel) { store.dismiss(f); dismissed = f }
         AccessibilityNotification.Announcement("Dismissed").post()
@@ -216,6 +225,7 @@ struct FindCard: View {
         Spacer(minLength: Space.s)
         Button(action: dismiss) {
           Image(systemName: "xmark").font(.footnote.weight(.semibold)).foregroundStyle(Palette.secondary)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .frame(width: 44, height: 44).contentShape(Rectangle())
         }
         .buttonStyle(.press)
@@ -301,10 +311,10 @@ struct Composer<Add: View>: View {
       if store.recording {
         RecordingBar().transition(.opacity)
       } else {
-        HStack(alignment: .bottom, spacing: 0) {
+        HStack(alignment: text.contains("\n") ? .bottom : .center, spacing: 0) {
           if Add.self != EmptyView.self {
             Menu { add } label: {
-              Image(systemName: "plus").font(.system(size: 17, weight: .medium)).frame(width: 44, height: 44).contentShape(Circle())
+              Image(systemName: "plus").font(.body.weight(.medium)).dynamicTypeSize(...DynamicTypeSize.accessibility1).frame(minWidth: 44, minHeight: 44).frame(maxHeight: 60).contentShape(Circle())
             }
             .accessibilityLabel("Add")
           }

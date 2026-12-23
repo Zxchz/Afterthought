@@ -45,6 +45,8 @@ extension Store {
     let today = Store.dayStamp(now)
     let next = Finds.current(recordings.filter { found[$0.id] != nil }.map { ($0, found[$0.id]?.finds ?? []) }, now: now)
       .filter { f in
+        // Once it is a reminder, showing it again would be asking twice.
+        if rows.contains(where: { $0.origin == Entry.asked && $0.source == f.recording && $0.offset == f.offset && ![.review, .declined].contains($0.state) }) { return false }
         let days = shown[f.id] ?? []
         return days.count < Store.shownDays || days.contains(today)
       }
@@ -80,11 +82,14 @@ extension Store {
 
   /// A reminder for the owner to check and approve. Nothing leaves the app here.
   func reminder(from f: Find) -> Entry? {
-    var words = f.text
-    for prefix in ["Remind me to ", "I'll ", "I’ll ", "I will ", "I need to ", "I have to ", "I gotta ", "I've got to ", "I’ve got to "]
-      where words.lowercased().hasPrefix(prefix.lowercased()) { words = String(words.dropFirst(prefix.count)).capitalizedFirst; break }
-    return reminder(words, line: f.line, recording: f.recording, offset: f.offset, speaker: f.speaker, quote: f.text,
-                    due: f.dayClear ? f.day.flatMap { Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: $0) } : nil)
+    let name = f.speaker.flatMap { Segmenter.isAnonymous($0) || isOwner($0) ? nil : $0 }
+    return reminder(f.reminder(from: name), line: f.line, recording: f.recording, offset: f.offset, speaker: f.speaker, quote: f.text, due: f.due())
+  }
+
+  /// A draft the owner opened and left is not something to come back to.
+  func dropDrafts() {
+    let drafts = rows.filter { $0.origin == Entry.asked && $0.state == .review && $0.kind == .action }
+    for d in drafts { delete(d) }
   }
 
   func reminder(_ title: String, line: String, recording: String, offset: Double, speaker: String?, quote: String, due: Date? = nil) -> Entry? {

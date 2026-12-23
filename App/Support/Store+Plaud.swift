@@ -22,7 +22,7 @@ extension Store {
 
   /// The one thing on the first screen that may ask for the owner: something they rely on stopped.
   var homeNotice: (text: String, route: Route)? {
-    if let a = attention.first(where: { $0.state == .blocked || $0.state == .checking }) {
+    if let a = attention.first(where: { $0.state == .blocked || $0.state == .checking && $0.result != nil }) {
       return (a.state == .blocked ? "Couldn’t add “\(a.text)”" : "Not sure “\(a.text)” was added", .action(a.id))
     }
     if plaudID != nil, let c = plaudLink, health(c).needsOwner { return ("Plaud: " + health(c).text.prefix(1).lowercased() + health(c).text.dropFirst(), .recorder) }

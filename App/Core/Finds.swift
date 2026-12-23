@@ -30,6 +30,30 @@ nonisolated struct Find: Identifiable, Hashable, Sendable {
   var id: String { recording + "@" + String(Int(offset)) }
 }
 
+nonisolated extension Find {
+  /// The words as a reminder: "I can email those over by Wednesday no problem" after "recent pay
+  /// stubs" becomes "Email those over by Wednesday (recent pay stubs)". The owner can edit it.
+  func reminder(from name: String? = nil) -> String {
+    var words = text.replacingOccurrences(of: "’", with: "'")
+    if kind != .date {
+      let lead = #"^(?:um|uh|okay|ok|yeah|yes|yep|sure|so|and|oh|fine|well|actually|please|remind me to|note to self|i'll|i will|i can|i'm gonna|i'm going to|i am going to|i need to|i have to|i gotta|i've got to|i should|let me|can you|could you|would you|will you|i need you to|you need to|do me a favou?r and)\b[ ,]*"#
+      while let r = words.range(of: lead, options: [.regularExpression, .caseInsensitive]), r.upperBound < words.endIndex { words.removeSubrange(r) }
+      if let r = words.range(of: #"[ ,]+(?:no problem|okay|ok|for sure|please|thanks|no matter what|i promise)[.!]?$"#, options: [.regularExpression, .caseInsensitive]) { words.removeSubrange(r) }
+    }
+    words = words.trimmingCharacters(in: CharacterSet(charactersIn: " .,?"))
+    if kind == .asked, let name { words = name + " asked: " + words } else { words = words.capitalizedFirst }
+    if let context, Finds.vague(text.lowercased()) { words += " (" + context.trimmingCharacters(in: CharacterSet(charactersIn: " .,?")) + ")" }
+    return String(words.prefix(160))
+  }
+
+  /// Nine in the morning of the day it is about, or an hour from now when that is today.
+  func due(now: Date = .now, calendar: Calendar = .current) -> Date? {
+    guard dayClear, let day, let nine = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day) else { return nil }
+    if nine > now { return nine }
+    return calendar.isDate(day, inSameDayAs: now) ? now.addingTimeInterval(3_600) : nil
+  }
+}
+
 /// Decides what in a recording is worth showing unprompted, without a language model. A phrase is
 /// never enough. Each candidate needs evidence that it concerned the owner, that it still matters
 /// once the conversation is over, and that it wasn't taken back. When that is missing, nothing is
@@ -95,7 +119,7 @@ nonisolated enum Finds {
       self.lines = lines
       self.captured = captured
       self.calendar = calendar
-      let lower = lines.map { $0.text.lowercased().replacingOccurrences(of: "’", with: "'") }
+      let lower = lines.map { Finds.plain($0.text) }
       self.lower = lower
       times = lower.map { Finds.time(in: $0, captured: captured, calendar: calendar) }
       let first = ownerName?.split(separator: " ").first.map { $0.lowercased() }
@@ -402,8 +426,17 @@ nonisolated enum Finds {
   static let clock = #"\b(?:at|around|from|by|till|until) (?:about |like )?(?:\d{1,2}(?::\d\d)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|noon|midnight)\b|\b\d{1,2}(?::\d\d)? ?(?:am|pm|a\.m\.|p\.m\.)|\b(?:o'clock|noon)\b"#
   static let occasions = #"\b(?:appointment|interview|signing|meeting|flight|train|game|show|gig|concert|party|dinner|lunch|brunch|shift|practice|rehearsal|viewing|wedding|birthday|trip|dentist|doctor|check-?up|ceremony|graduation|recital|move in|moving|leaving|leave|pick(?:ing)? (?:me|you|him|her|us|them) up)\b"#
 
+  /// Transcribers differ in how much they punctuate, so the rules read words without commas and full
+  /// stops. A question mark at the end stays: it says something the words may not.
+  static func plain(_ text: String) -> String {
+    text.lowercased().replacingOccurrences(of: "’", with: "'")
+      .replacingOccurrences(of: #"[“”"…;]|[,.:!](?=\s|$)|\?(?=\s)|\s[—–-](?=\s)"#, with: "", options: .regularExpression)
+      .replacingOccurrences(of: "  ", with: " ").trimmingCharacters(in: .whitespaces)
+  }
+
   static func question(_ lower: String) -> Bool {
-    lower.hasSuffix("?") || matches(lower, #"^(?:so |and |but |oh |wait |hey )?(?:what (?!i'd)|when (?!i)|where|who|why|how|which|is|are|do you|does|did|was|were|isn't|aren't|don't you|should|have you)\b"#)
+    // "Can you send me the budget?" is a request, however it is punctuated.
+    lower.hasSuffix("?") && !matches(lower, #"\b(?:can|could|would|will) you\b|\bdo me\b|\bwould you mind\b"#) || matches(lower, #"^(?:so |and |but |oh |wait |hey )?(?:what (?!i'd)|when (?!i)|where|who|why|how|which|is|are|do you|does|did|was|were|isn't|aren't|don't you|should|have you)\b"#)
   }
 
   /// "My brother's dog", "she has", "their": someone else's plans.

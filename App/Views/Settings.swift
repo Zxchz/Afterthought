@@ -699,7 +699,7 @@ struct RecorderView: View {
       Section {
         Button("Connect Plaud") { connecting = true }.foregroundStyle(Palette.ember)
       } header: { Text("Plaud") } footer: {
-        Text("New NotePin recordings then arrive by themselves. Needs Plaud’s Cloud Sync.")
+        Text("New NotePin recordings then come in when you open the app. Needs Plaud’s Cloud Sync.")
       }
     }
   }

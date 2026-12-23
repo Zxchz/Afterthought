@@ -25,7 +25,8 @@ nonisolated struct Search: Sendable {
 
   static func kind(_ question: String) -> Ask {
     let q = question.lowercased()
-    if Finds.matches(q, #"\bhow much\b|\b(?:price|cost|costs|rent|pay|owe|charge|quote)\b"#) { return .money }
+    // "What's the rent" wants a figure; "price ceiling" on its own is a topic.
+    if Finds.matches(q, #"\bhow much\b|\b(?:what|whats|what's|how)\b.*\b(?:price|cost|costs|rent|pay|owe|charge|quote)\b"#) { return .money }
     if Finds.matches(q, #"\b(?:code|passcode|password|pin|combo|combination|number|how many)\b"#) { return .code }
     if Finds.matches(q, #"\bwhen\b|\bwhat (?:time|day)\b|\bhow long\b|\bdue\b|\bdeadline\b"#) { return .time }
     if Finds.matches(q, #"\bwhere\b"#) { return .place }

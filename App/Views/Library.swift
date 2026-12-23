@@ -270,10 +270,10 @@ struct RecordingView: View {
   }
 
   @ViewBuilder private func conversationsSection(current: Topic?, parts: [Topic]) -> some View {
-          if current == nil && parts.count > 1 {
+          if current == nil && parts.filter({ $0.name != nil }).count > 1 {
             VStack(alignment: .leading, spacing: 0) {
               SectionLabel("\(parts.count) conversations").padding(.bottom, Space.xxs)
-              ForEach(parts) { t in
+              ForEach(parts.filter { $0.name != nil }) { t in
                 NavigationLink(value: Route.topic(t.id)) { TopicRow(topic: t) }
                   .buttonStyle(.press)
                 if t.id != parts.last?.id { Hairline() }
@@ -329,7 +329,8 @@ struct RecordingView: View {
 
   @ViewBuilder private func transcriptLine(_ index: Int, _ s: Entry, spans: [Entry], parts: [Topic], starts: [Double: Topic], bookmarks: Set<Double>, in e: Entry) -> some View {
               let end = index + 1 < spans.count ? spans[index + 1].offset : player.duration
-              if let t = starts.first(where: { $0.key <= s.offset && (index == 0 || $0.key > spans[index - 1].offset) })?.value, index > 0 || t.start > 0 || parts.count > 1 {
+              // Only parts with a real name get a heading; the rest is one continuous transcript.
+              if let t = starts.first(where: { $0.key <= s.offset && (index == 0 || $0.key > spans[index - 1].offset) })?.value, t.name != nil, index > 0 || t.start > 0 || parts.count > 1 {
                 NavigationLink(value: Route.topic(t.id)) {
                   HStack(spacing: Space.xs) {
                     Text(t.heading).font(Typeface.label).foregroundStyle(Palette.ink).lineLimit(1)
