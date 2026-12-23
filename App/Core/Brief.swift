@@ -281,6 +281,19 @@ nonisolated enum Brief {
       let match = candidates.first { calendar.component(.weekday, from: $0) - 1 == weekday }
       if let date = match ?? candidates.first { return (date, String(lower[m]).capitalizedFirst) }
     }
+    // "The ninth of January", "January ninth".
+    if let m = lower.range(of: spokenMonth, options: .regularExpression) {
+      let part = lower[m].split(separator: " ").map(String.init)
+      if let month = part.lazy.compactMap({ w in months.first { $0.0 == w }?.1 }).first,
+         let n = ordinal(part.filter { w in !["the", "of"].contains(w) && !months.contains { $0.0 == w } }.joined(separator: " ")) {
+        var parts = calendar.dateComponents([.year], from: day)
+        parts.month = month; parts.day = n
+        if var date = calendar.date(from: parts) {
+          if date < day, day.timeIntervalSince(date) > 30 * 86_400, let next = calendar.date(byAdding: .year, value: 1, to: date) { date = next }
+          return (date, String(lower[m]).capitalizedFirst)
+        }
+      }
+    }
     // Weekdays: "next Thursday" is in the following week, "Thursday" or "this Thursday" the next one ahead.
     for (index, name) in weekdays.enumerated() where contains(lower, word: name) {
       if contains(lower, word: "last " + name) { return nil }
@@ -295,6 +308,20 @@ nonisolated enum Brief {
       let phrase = next ? "next " + name : contains(lower, word: "this " + name) ? "this " + name : name
       return (add(ahead), phrase.capitalizedFirst)
     }
+    // "By the third": the next one that comes round.
+    if let m = lower.range(of: spokenDate, options: .regularExpression) {
+      let part = lower[m].split(separator: " ").map(String.init)
+      if let n = ordinal(part.dropFirst(2).joined(separator: " ").trimmingCharacters(in: .punctuationCharacters)), part[0] != "for" || n > 3 {
+        for ahead in 0..<3 {
+          guard let month = calendar.date(byAdding: .month, value: ahead, to: day) else { continue }
+          var parts = calendar.dateComponents([.year, .month], from: month)
+          parts.day = n
+          if let date = calendar.date(from: parts), date >= day, calendar.component(.day, from: date) == n {
+            return (date, part.dropFirst().joined(separator: " ").trimmingCharacters(in: .punctuationCharacters).capitalizedFirst)
+          }
+        }
+      }
+    }
     return nil
   }
 
@@ -304,9 +331,19 @@ nonisolated enum Brief {
     "seventeenth": 17, "eighteenth": 18, "nineteenth": 19, "twentieth": 20, "thirtieth": 30,
   ]
 
+  /// A day of the month in words or figures: "ninth", "9th", "twenty first".
+  private static let nth = "(?:(?:twenty|thirty)[ -](?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|thirtieth|\\d{1,2}(?:st|nd|rd|th))"
+  private static let monthNames = "(?:january|february|march|april|may|june|july|august|september|october|november|december)"
+  static let spokenMonth = "\\b(?:the )?\(nth) of \(monthNames)\\b|\\b\(monthNames) (?:the )?\(nth)\\b"
+  /// "By the third", "we said the ninth": only where nothing but a date fits, never "the second one".
+  static let spokenDate = "\\b(?:by|before|until|till|on|said|for) the \(nth)(?=$|[.,?!]| (?:at|so|then|and|please|right|if|or|okay)\\b)"
+  static let spokenDay = spokenMonth + "|" + spokenDate
+
   static func ordinal(_ word: String) -> Int? {
     let w = word.lowercased()
     if let n = ordinals[w] { return n }
+    let pair = w.split(whereSeparator: { $0 == " " || $0 == "-" }).map(String.init)
+    if pair.count == 2, let tens = ["twenty": 20, "thirty": 30][pair[0]], let n = ordinals[pair[1]], n < 10, tens + n < 32 { return tens + n }
     let digits = w.prefix { $0.isNumber }
     if let n = Int(digits), (1...31).contains(n) { return n }
     return nil
