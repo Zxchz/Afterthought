@@ -287,7 +287,7 @@ nonisolated enum Evidence {
         let speakers = Set(library.spans(of: rec.id).compactMap(\.speaker))
         for f in noticed(rec) {
           if !commitments, let day = f.day, day < today { continue }
-          if !commitments, f.day == nil, !topic.isEmpty { continue }
+          if !commitments, f.day == nil, open || !topic.isEmpty { continue }
           var score = 1.0
           if commitments {
             // "What do I owe" is first what they said they'd do; "what did she need" is what was asked.
@@ -407,7 +407,7 @@ nonisolated enum Evidence {
     }
 
     // The strongest few lines anywhere in those recordings, each with just enough around it.
-    var moments = out.filter { $0.focus != nil && $0.detail.contains(" · recorded ") && noticedIDs.contains($0.id) }
+    var moments = out.filter { $0.focus != nil && noticedIDs.contains($0.id) }
     var candidates = [(id: String, line: Int, score: Double)]()
     for id in ids {
       let weight = 0.6 + 0.4 * (search.recordings[id] ?? 0) / max(top, 0.001)
