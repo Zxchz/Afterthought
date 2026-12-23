@@ -92,6 +92,9 @@ nonisolated struct Entry: Identifiable, Codable, Hashable, Sendable {
   /// Fingerprint of the import source (never its name), saved in the same transaction as the
   /// recording so an interrupted import is reconciled instead of repeated.
   var importKey: String?
+  /// Moments in this recording the owner dismissed from the first screen, in seconds. Missing on
+  /// recordings saved before finds.
+  var dismissedFinds: [Double]?
 
   var isAppleRead: Bool { connector == "apple" && (tool == "calendar_events" || tool == "open_reminders") }
   var isServerAction: Bool {

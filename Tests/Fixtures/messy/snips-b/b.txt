@@ -1,0 +1,668 @@
+# key: sb01 | title: Recording | day: -33 | time: 14:10 | dated: yes | kind: media
+[0:11] ?: hey guys so today we're doing a no knead bread
+[0:16] ?: you're gonna want to mix this the night before
+[0:27] ?: so tonight flour water salt tiny bit of yeast
+[0:36] ?: then tomorrow you fold it
+[0:39] ?: do not forget to flour your counter seriously
+[1:03] ?: and you need to preheat that pot for thirty minutes
+[1:07] ?: smash that subscribe button new video every {+5}
+
+# key: sb02 | title: Recording | day: -36 | time: 17:50 | dated: yes | kind: work
+[0:11] Speaker 2: also the fridge
+[0:19] Speaker 2: we're labeling stuff now name and date or it gets tossed on fridays
+[0:50] ?: my yogurt
+[0:58] Speaker 2: label your yogurt
+[1:16] ?: with what
+[1:27] Speaker 2: there's a marker on a string
+[1:45] You: fancy
+
+# key: sb03 | title: Recording | day: -30 | time: 09:53 | dated: yes | kind: lecture
+[0:03] ?: and so the half life on that one is why we don't double up
+[0:10] ?: any questions on the loop diuretics no okay
+[0:21] Speaker 1: one housekeeping thing the dosage calc quiz
+[0:52] Speaker 1: um we're not doing it at the next class i've got a conference
+[1:16] Speaker 1: it's gonna be a week from {+2} same room bring a calculator not your phone
+[1:20] ?: is it still the twenty questions
+[1:23] Speaker 1: still twenty yeah you need ninety to pass it
+[1:54~] ?: and the the of the sheet
+
+# key: sb04 | title: Recording | day: -20 | time: 18:36 | dated: yes | kind: lecture
+[0:15] Speaker 1: the treaty gets signed in sixteen forty eight
+[0:22] Speaker 1: remember that date it matters
+[0:53] Speaker 1: but the war you need to see it as several wars
+[1:02] ?: so was it religious
+[1:26] Speaker 1: at first and then by the thirties not so much
+[1:34] Speaker 1: the swedes show up in sixteen thirty
+[1:37] Speaker 2: and france joins when
+[1:48] Speaker 1: thirty five you should have that from the reading
+
+# key: sb05 | title: Recording | day: -11 | time: 17:07 | dated: no | kind: note
+[0:16] ?: um voice memo
+[0:19] ?: so the donor letter thing for the scholarship
+[0:25] ?: financial aid said it has to be in or they pull the spring money
+[1:03] ?: which is {+2} so write it tonight or tomorrow do not forget
+[1:10] ?: dear whoever you are thank you for
+[1:15] ?: no that's terrible
+[1:46~] ?: okay later
+
+# key: sb06 | title: Recording | day: -26 | time: 14:58 | dated: yes | kind: media
+[0:16] ?: previously on harbor general
+[0:20] Speaker 2: the board meets {+3} and if you're not there you're finished
+[0:25] ?: i have surgery
+[0:36] Speaker 2: then reschedule it
+[0:45] ?: you need to tell her the truth
+[0:59] Speaker 2: i'll tell her after the wedding
+[1:06] ?: there isn't going to be a wedding
+
+# key: sb07 | title: Recording | day: -53 | time: 14:55 | dated: yes | kind: lecture
+[0:18] Speaker 1: so the patient is due for the next dose at fourteen hundred
+[0:25] Speaker 1: you're the nurse what do you do first
+[0:56] ?: check the wristband
+[1:05] Speaker 1: always remember check two identifiers
+[1:13] ?: and if they're asleep
+[1:37] Speaker 1: you wake them sorry
+[1:46] Speaker 1: now say the order was written yesterday and expires tonight
+[1:52] Speaker 1: you need to call the provider not guess
+
+# key: sb08 | title: Recording | day: -6 | time: 10:09 | dated: no | kind: media
+[0:08] ?: in this tutorial we're going to set up a pivot table
+[0:32] ?: first you want to select all your data
+[0:38] ?: remember that the headers have to be in row one
+[0:41] ?: let's say your invoice is due on the fifteenth and today is the first
+[0:52] ?: you can have it calculate the days left
+[1:10] ?: make sure you save before you do this
+[1:15] ?: and i'll see you in the next one
+
+# key: sb09 | title: Recording | day: -19 | time: 08:09 | dated: yes | kind: group
+[0:14] ?: the table's confirmed by the fountain
+[0:28] ?: good who has the banner
+[0:36] ?: it's not printed
+[0:54] ?: it is printed it's sitting at the print shop
+[1:12] Lena: jordan you drive right can you grab it
+[1:20] ?: when do they close
+[1:25] Lena: five i think we table at nine the day after tomorrow so just get it tomorrow
+[1:56] You: okay tomorrow
+[2:10] ?: do we have tape
+
+# key: sb10 | title: Recording | day: -42 | time: 18:47 | dated: yes | kind: group
+[0:02] ?: we could do a bake sale
+[0:13] ?: or a car wash
+[0:51] You: in this weather
+[1:15] ?: okay not a car wash
+[1:53] ?: maybe in april maybe
+[2:07] ?: we'll see nothing's decided
+[2:16] ?: someone should look into it sometime
+[2:25] Theo: someone yeah
+
+# key: sb11 | title: Recording | day: -26 | time: 09:30 | dated: no | kind: one-on-one
+[0:13] ?: so the fellowship i mentioned
+[0:16] You: the summer one
+[0:22] Dr. Huang: it closes a week from {+3} no sorry two weeks from {+3} i was looking at last year
+[0:26] ?: okay two weeks
+[0:32] Dr. Huang: portal shuts at noon not midnight
+[0:43] Dr. Huang: and if you want a letter from me send me your resume and the prompt
+[0:48] Dr. Huang: by {+6} i don't write them overnight
+[0:52] ?: i'll send it
+
+# key: sb12 | title: Recording | day: -39 | time: 08:06 | dated: yes | kind: note
+[0:01] ?: okay walking to the car
+[0:19] ?: um what was it
+[0:24] You: boots i need the boots for shop tomorrow
+[0:38] You: he literally turned two people away today for sneakers so put them by the door tonight
+[0:42] ?: and i'm so hungry
+[0:50] ?: is that my bus no
+
+# key: sb13 | title: Recording | day: -2 | time: 09:55 | dated: yes | kind: group
+[0:07] ?: so my interview was rough
+[0:25] ?: what happened
+[0:34] ?: they said send a portfolio by {+2} and i don't have a portfolio
+[0:39] Mina: oh no
+[1:03] ?: i'm gonna be up all night
+[1:10] You: good luck honestly
+[1:18] ?: you got this
+[1:36] Speaker 3: use the poster from studio
+
+# key: sb14 | title: Recording | day: -31 | time: 09:07 | dated: yes | kind: lecture
+[0:16] Speaker 1: in your career you will have clients who say the deadline is tomorrow
+[0:27] Speaker 1: you need to learn to push back
+[0:38] Speaker 1: suppose the client emails on a friday and wants it monday
+[0:49] Speaker 1: what do you tell them
+[0:56] ?: that it costs more
+[1:00] Speaker 1: ha yes
+[1:05] Speaker 1: remember that scope is the thing you negotiate not sleep
+[1:09] Speaker 2: what if it's your boss
+[1:40] Speaker 1: then you negotiate quietly
+
+# key: sb15 | title: Recording | day: -48 | time: 12:30 | dated: yes | kind: media
+[0:06] Speaker 1: third and four and he's flushed out of the pocket
+[0:20] ?: oh he's gotta get rid of it
+[0:23] Speaker 1: and he does incomplete
+[0:29] Speaker 2: you have to make that throw jim you just have to
+[0:43] Speaker 1: they'll punt
+[0:51] ?: don't forget next week they're in denver on {+4} night
+[0:56] Speaker 2: i'll be there i promised my wife i'd bring her
+[1:27] Speaker 1: we'll be right back after this
+
+# key: sb16 | title: Recording | day: -59 | time: 08:48 | dated: yes | kind: work
+[0:17] ?: hey before you clock out
+[0:24] You: yeah what's up
+[0:48] Dana: payroll is bugging me you still haven't got your direct deposit thing in
+[0:52] ?: the form the one with the voided check
+[1:23] ?: oh shoot right
+[1:30] Dana: i need it in my hands by {+4} or you're getting a paper check again
+[1:44] ?: okay yeah i'll bring it in
+[1:52] ?: can somebody grab the register
+
+# key: sb17 | title: Recording | day: -23 | time: 20:14 | dated: yes | kind: lecture
+[0:18] ?: imagine i told you the final is tomorrow
+[0:32] ?: what
+[1:10] ?: it's not relax
+[1:24] ?: but notice your heart rate that's the sympathetic system
+[1:32] ?: you need to be able to name every step of that
+[1:56] ?: is that on the exam
+[2:02] Professor Grant: everything is on the exam in some sense
+
+# key: sb18 | title: Recording | day: -52 | time: 20:48 | dated: yes | kind: note
+[0:07] ?: okay so i ordered the anatomy lab manual twice
+[0:45] ?: amazing
+[0:51] You: i need to cancel one of those before it ships
+[1:00] You: like actually do it it was sixty something dollars
+[1:31] ?: the bookstore one is the one to keep
+[2:09] ?: what else um no that's it
+
+# key: sb19 | title: Recording | day: -13 | time: 16:31 | dated: yes | kind: call
+[0:12] You: hello
+[0:43] You: this is jordan yes
+[0:46] You: oh wow hi
+[0:49] You: sure an interview yeah i'm free
+[1:27] You: sorry you said the afternoon
+[1:34] You: {+5} at two fifteen okay i'm writing that on my hand
+[1:45] You: and that's on video not in person
+[1:52] You: great great thank you
+
+# key: sb20 | title: Recording | day: -45 | time: 17:22 | dated: yes | kind: work
+[0:15] Speaker 2: back when i started we had to fax the timesheets
+[0:53] ?: what's a fax
+[1:24] Speaker 2: don't
+[1:32] Speaker 2: every friday by five or you didn't get paid
+[1:40] You: brutal
+[1:44] Speaker 2: one time i missed it and ate rice for two weeks
+[1:50] ?: we've all been there
+
+# key: sb21 | title: Recording | day: -15 | time: 15:12 | dated: yes | kind: note
+[0:11] ?: okay talking to my phone like a weirdo
+[0:17] You: coach wants the physical form and i keep leaving it on the printer
+[0:28] You: practice {+3} it goes in my bag tonight or i'm benched
+[0:46] ?: also buy tape
+[1:04] ?: the ankle tape not the other one
+[1:07] ?: yeah that's all
+
+# key: sb22 | title: Recording | day: -59 | time: 18:22 | dated: yes | kind: one-on-one
+[0:03] ?: the chopin is coming along left hand's still heavy
+[0:27] ?: yeah i can hear it
+[0:31] Professor Lindqvist: have you thought about the program
+[0:40] You: sort of i keep changing my mind
+[1:18] ?: it needs to go to the printer eventually
+[1:49] You: let me send you a list
+[2:27] You: i'll email you three options before our lesson {+5}
+[2:33] ?: lovely
+
+# key: sb23 | title: Recording | day: -57 | time: 10:27 | dated: yes | kind: note
+[0:11] ?: hang on recording this
+[0:15] ?: those three interlibrary books are due {+3}
+[0:53] ?: and you can't renew interlibrary ones so scan the chapter first then drop them off
+[1:24] ?: the fines are insane
+[1:33] ?: okay
+[1:44~] ?: the door the
+[1:53] ?: yeah
+
+# key: sb24 | title: Recording | day: -6 | time: 19:10 | dated: yes | kind: group
+[0:06] ?: so that's hand hygiene and you all passed which is shocking
+[0:11] ?: hey
+[0:14] ?: kidding
+[0:19] Nurse Patel: your first clinical is {+4}
+[0:37] ?: we meet at the east entrance not the emergency one
+[0:48] Nurse Patel: six forty five in navy scrubs badge on if you're late you make up the whole day
+[1:26] ?: where do we park
+[1:50] ?: far
+
+# key: sb25 | title: Recording | day: -40 | time: 17:30 | dated: yes | kind: media
+[0:12] ?: tired of paying too much for your phone
+[0:17] ?: switch today and get two lines for the price of one
+[0:31] ?: but hurry this deal is gone after {+2}
+[0:45] ?: call now operators are standing by
+[0:50] ?: you must be eighteen or older terms apply
+[0:53] ?: remember to mention this ad
+
+# key: sb26 | title: Recording | day: -52 | time: 19:41 | dated: yes | kind: lecture
+[0:04] ?: so the truss fails at the joint first usually
+[0:18] Speaker 1: usually yeah
+[0:49] Speaker 1: alright before you pack up i need partner requests for the bridge project
+[0:54] Speaker 1: just an email one line
+[1:03] Speaker 1: send it by {+2} or i assign randomly and i've been told my random is cruel
+[1:09] ?: can it be three people
+[1:15] Speaker 1: it cannot
+
+# key: sb27 | title: Recording | day: -17 | time: 11:18 | dated: yes | kind: one-on-one
+[0:17] ?: huh it crashed again
+[0:23] ?: it does that if you upload twice
+[1:01] ?: wait really that's not in the tracker
+[1:19] Raj: can you write that up as a ticket with the steps
+[1:27] ?: don't let it live in your head
+[1:34] You: yeah i'll file it
+[1:48] ?: screenshots if you can
+[1:57] ?: lunch is here
+
+# key: sb28 | title: Recording | day: -4 | time: 19:22 | dated: yes | kind: lecture
+[0:15] Speaker 1: goggles stay on even when you think it's off
+[0:39] ?: is it off
+[0:57] Speaker 1: you see that's the question
+[1:11] Speaker 1: none of you touch the bench next time without the online laser safety certificate
+[1:20] Speaker 1: the university one not the department one
+[1:34] Speaker 1: upload it before lab on {+3} or you sit in the hall and watch through the window
+[1:39] ?: how long is it
+[1:53] Speaker 1: forty minutes ish
+
+# key: sb29 | title: Recording | day: -34 | time: 16:01 | dated: yes | kind: group
+[0:15] ?: so the black box theater still hasn't answered
+[0:53] You: i can email them again
+[0:58] You: i'll send it {+2} when i'm on the desk and bored
+[1:16] ?: thank you
+[1:19] Lena: and auditions put this down three weeks from {+2}
+[1:57] Lena: everybody on the board has to be there to judge no excuses
+[2:35] ?: even treasurer
+[2:40] Lena: especially treasurer
+
+# key: sb30 | title: Recording | day: -10 | time: 15:39 | dated: yes | kind: lecture
+[0:04] Speaker 1: and that's perspective with two vanishing points
+[0:18] Speaker 1: oh if anyone's curious there's a printmaker giving a talk {+5} evening
+[0:21] Speaker 1: totally optional no credit i just like her work
+[0:29] ?: is there food
+[0:53] Speaker 1: there's usually sad cheese
+[1:07] ?: okay
+
+# key: sb31 | title: Recording | day: -36 | time: 15:50 | dated: yes | kind: note
+[0:04] ?: note um walking out of work
+[0:18] ?: there was a sign on the lot
+[0:21] ?: they're repaving so i gotta move the car
+[0:27] ?: before seven tomorrow or it gets towed
+[0:33] ?: set an alarm
+[0:40] ?: man my feet hurt
+[0:43~] ?: and the the of it
+
+# key: sb32 | title: Recording | day: -7 | time: 16:28 | dated: no | kind: lecture
+[0:18] Speaker 1: someone asked about the essay last time the one that was due
+[0:21] Speaker 1: those are graded they're in a box up front
+[0:59] ?: did you do comments
+[1:03] Speaker 1: i did comments you should read them
+[1:14] Speaker 2: can we revise
+[1:22] Speaker 1: not this one the window closed two weeks ago
+[1:40] Speaker 1: so moving on chapter seven mitosis
+
+# key: sb33 | title: Recording | day: -39 | time: 16:12 | dated: yes | kind: group
+[0:09] Coach: the form was due last friday the waiver one
+[0:20] Coach: if you didn't turn it in you already heard from me
+[0:34] ?: i did mine
+[0:48] You: yeah i turned mine in a while ago
+[1:26] ?: good so we're fine
+[1:37] ?: last season we had three guys sit out over that
+[1:51] ?: wild
+
+# key: sb34 | title: Recording | day: -45 | time: 16:56 | dated: yes | kind: one-on-one
+[0:09] ?: you're all set on orientation
+[0:23] ?: the one thing missing in your file is the t b test
+[0:29] ?: i thought the school sent that
+[0:40] Ms. Alvarez: they didn't can you get a copy from student health and drop it to me
+[0:45] ?: yeah i can go over there
+[0:54] Ms. Alvarez: without it i can't put you on the pediatric floor
+[0:58] You: okay no i'll get it
+
+# key: sb35 | title: Recording | day: -29 | time: 13:04 | dated: yes | kind: work
+[0:08] ?: dude are you doing anything {+2}
+[0:17] ?: not really why
+[0:21] ?: my sister's thing got moved and i'm closing
+[0:27] Marco: can you take it five to close
+[0:51] ?: um yeah okay i can take it
+[0:58] Marco: so you got {+2} you're a lifesaver
+[1:36] You: put it in the app so deb approves it
+[1:40] ?: we're out of the small lids again
+
+# key: sb36 | title: Recording | day: -10 | time: 19:41 | dated: yes | kind: group
+[0:12] Speaker 3: so study session {+2} at six
+[0:17] ?: sounds good
+[0:24] ?: i'm in
+[0:29] Speaker 3: wait actually the t a moved the quiz off the syllabus entirely
+[0:40] ?: so no quiz
+[0:46] Speaker 3: no quiz so forget {+2} we're not meeting
+[1:17] You: oh nice
+[1:21] ?: best news all week
+
+# key: sb37 | title: Recording | day: -57 | time: 15:10 | dated: no | kind: group
+[0:08] Speaker 3: who's got the marker
+[0:13] ?: here
+[0:44] You: can you pass me that
+[0:53] Speaker 3: one sec hold this
+[1:07] ?: tilt the screen a bit
+[1:16] ?: yeah like that
+[1:24] Speaker 3: okay scroll up no down
+[1:33] ?: there
+[1:39] ?: cool thanks
+
+# key: sb38 | title: Recording | day: -21 | time: 09:46 | dated: yes | kind: media
+[0:12] ?: and that's the final whistle what a match
+[0:15] Speaker 2: you've got to feel for the keeper
+[0:23] ?: the second leg is {+6} and they need two goals
+[0:37] Speaker 2: the manager said be ready be rested
+[0:48] ?: don't go anywhere post game is next
+[0:59] ?: tickets on sale now while they last
+[1:30] Speaker 2: i wouldn't miss it
+
+# key: sb39 | title: Recording | day: -25 | time: 13:33 | dated: no | kind: lecture
+[0:20] ?: so p less than point oh five we reject
+[0:27] Speaker 1: we reject yes now calendar
+[0:41] Speaker 1: midterm two is not next week it's the week after
+[0:45] Speaker 1: so that's twelve days from today in the big lecture hall not here
+[0:49] ?: cumulative
+[1:27] Speaker 1: chapters five through nine
+[1:33] Speaker 1: one page of notes front only
+[1:37~] ?: and then the the z
+
+# key: sb40 | title: Recording | day: -17 | time: 12:02 | dated: yes | kind: lecture
+[0:06] Speaker 1: so you need to understand compound interest before any of this
+[0:13] Speaker 1: let's say you borrow five thousand dollars at six percent
+[0:51] Speaker 1: and it's due in t days where t is ninety
+[0:56] ?: is that simple or compound
+[1:05] Speaker 1: good question you should always ask that
+[1:29] Speaker 1: if the payment's due march first and you pay march tenth
+[1:36] Speaker 1: you owe the penalty remember that
+[1:45~] ?: the the principal of
+[1:50] Speaker 1: write down the formula you'll thank me
+
+# key: sb41 | title: Recording | day: -59 | time: 16:36 | dated: yes | kind: one-on-one
+[0:16] ?: how was your brother's interview
+[0:47] ?: he said weird they asked him to sort imaginary mail
+[0:55] ?: what
+[0:59] ?: and then they told him to come back {+3} for a second round
+[1:06] ?: is he gonna
+[1:09] You: i think so he has to wear a tie
+[1:47] ?: tragic
+[2:18~] ?: the tie of
+
+# key: sb42 | title: Recording | day: -28 | time: 09:17 | dated: yes | kind: media
+[0:01] ?: welcome back to the long commute podcast i'm your host
+[0:25] ?: this episode is brought to you by a mattress you don't have to think about
+[0:29] ?: use code commute for thirty percent off offer ends {+2} so don't wait
+[1:07] Speaker 2: you should honestly try it i've been sleeping like a log
+[1:14] ?: anyway today we're talking about burnout
+[1:18] Speaker 2: you need to schedule your rest put it on the calendar
+[1:36] ?: remember that rest is not a reward
+[1:42] Speaker 2: call your doctor if you're not sleeping
+
+# key: sb43 | title: Recording | day: -17 | time: 09:29 | dated: yes | kind: call
+[0:01] You: yeah hi i'm calling about the appointment
+[0:09] You: i have to cancel it
+[0:23] You: no i don't want to reschedule right now
+[0:32] You: yeah i'll just call if i need one
+[0:39] You: no fee okay great
+[0:57] You: bye
+
+# key: sb44 | title: Recording | day: -3 | time: 16:45 | dated: no | kind: lecture
+[0:08] Speaker 1: jordan's not here okay marcus can you read the first stanza
+[0:12] ?: um the sea is calm tonight
+[0:17] Speaker 1: slower
+[0:24] ?: the tide is full the moon lies fair
+[0:27] Speaker 1: stop there what do you notice
+[0:32] ?: it sounds nice until it doesn't
+[0:38] Speaker 1: remember that feeling keep reading marcus
+
+# key: sb45 | title: Recording | day: -41 | time: 12:33 | dated: yes | kind: one-on-one
+[0:07] ?: the muscle names are killing me
+[0:14] ?: i made cards last term
+[0:25] ?: no way
+[0:39] You: yeah i can dig them up for you sometime if i still have them
+[1:03] ?: that'd be cool no rush
+[1:08] ?: is this seat taken
+[1:15] ?: go ahead
+
+# key: sb46 | title: Recording | day: -52 | time: 08:16 | dated: yes | kind: one-on-one
+[0:02] ?: our second trial is just gone like the file's empty
+[0:05] ?: did you save it
+[0:08] ?: i thought you saved it
+[0:39~] ?: the burette one over
+[0:53] ?: are we just gonna get a zero
+[1:07] You: no i'll go to his office hours and ask if we can rerun it
+[1:13] You: i'll deal with it you did the whole cleanup
+[1:27] ?: okay thank you seriously
+
+# key: sb47 | title: Recording | day: -16 | time: 15:06 | dated: yes | kind: group
+[0:14] ?: okay next item money
+[0:38] ?: student government opened the spring budget thing
+[0:49] ?: how much can we even ask for
+[1:03] Priya: doesn't matter if we miss it which is in two weeks
+[1:12] Priya: so everybody who's running an event jordan that's you with the film night
+[1:26] ?: send me your costs before that
+[1:33] You: yep got it
+[2:04] ?: can we get pizza in there
+[2:10] Speaker 2: you can put anything in there they'll just say no
+
+# key: sb48 | title: Recording | day: -22 | time: 11:53 | dated: yes | kind: lecture
+[0:05] ?: so the fugue subject comes back in the bass here
+[0:14] Speaker 1: hear it good
+[0:22] Speaker 1: by the way office hours i've moved to the little room next to the organ
+[0:25] Speaker 1: same times
+[0:30] ?: the one with no window
+[0:33] Speaker 1: that's the one
+[0:37~] ?: and the coda of it
+
+# key: sb49 | title: Recording | day: -48 | time: 12:27 | dated: yes | kind: lecture
+[0:06] Speaker 1: okay worked example a project has five tasks
+[0:09] Speaker 1: task a takes four days task b can't start until a is done
+[0:13] Speaker 2: so what's the earliest finish
+[0:37] Speaker 1: if we start on the third we finish on the nineteenth
+[0:46] ?: with weekends
+[1:00] Speaker 1: ignore weekends for now
+[1:24] Speaker 1: you should draw the network every time don't do it in your head
+[1:31~] ?: the critical the path of
+
+# key: sb50 | title: Recording | day: -16 | time: 19:18 | dated: yes | kind: call
+[0:02] You: hey grandma
+[0:13] You: yeah school's good
+[0:18] You: no i'm not too cold
+[0:23] You: if i ever got the study abroad thing i'd have to sell the car probably
+[0:30] You: i don't know hypothetically
+[0:41] You: would you visit
+[0:44] You: you'd hate the stairs
+[0:51] You: love you too
+
+# key: sb51 | title: Recording | day: -22 | time: 16:20 | dated: yes | kind: work
+[0:08] ?: jordan two things
+[0:11] ?: uh oh
+[0:18] Deb: your {+2} shift i need you at noon instead of two the delivery got moved
+[0:24] You: noon on {+2} okay
+[0:32] Deb: and the old key card the white one i need it back
+[0:37] Deb: drop it in my mailbox whenever you're in security keeps emailing me
+[0:40] ?: sure
+[0:48] ?: who took the good scissors
+
+# key: sb52 | title: Recording | day: -6 | time: 15:17 | dated: yes | kind: one-on-one
+[0:17] Lena: wanna do the charity run {+4}
+[0:41] ?: i would but i can't i've got a thing
+[0:47] Lena: you sure you could walk it
+[0:53] You: nah count me out this time
+[1:07] ?: okay fine no worries
+[1:45] ?: did you see the line for coffee
+[1:48] ?: unreal
+
+# key: sb53 | title: Recording | day: -17 | time: 09:09 | dated: yes | kind: lecture
+[0:13] ?: répétez s'il vous plaît
+[0:31] ?: uh je voudrais
+[0:34] ?: très bien okay english for a second
+[0:43] Madame Roy: the oral exams start one week from today
+[0:46] ?: ten minutes each in my office
+[0:53] Madame Roy: the sign up sheet is on my door and if you don't pick a slot i pick it for you and you will not like it
+[1:00] ?: can we bring notes
+[1:24] ?: non
+
+# key: sb54 | title: Recording | day: -6 | time: 17:33 | dated: yes | kind: group
+[0:05] Speaker 2: so who's doing the regression part
+[0:29] ?: i can do the write up but not the numbers
+[1:00] Speaker 3: the spreadsheet is a mess there's like blanks everywhere
+[1:38] You: i'll clean it up i don't mind
+[1:56] Speaker 2: when though cause i can't run anything till it's clean
+[2:05] You: um {+3} i'll have it in the folder {+3}
+[2:43] Speaker 2: perfect
+[2:51] ?: are we meeting in the library again or
+[3:22] Speaker 3: i don't care wherever has outlets
+
+# key: sb55 | title: Recording | day: -10 | time: 12:46 | dated: yes | kind: work
+[0:20] Speaker 2: how's the scanning going
+[0:44] You: almost through the blue boxes
+[0:49] Speaker 2: cool hey i'm building next month's schedule and i've got nothing from you
+[0:52] Speaker 2: the availability sheet
+[1:23] Speaker 2: stick yours in there by {+5} otherwise i'm guessing and i'll guess mornings
+[1:37] ?: please don't guess mornings
+[2:01] Speaker 2: then fill it out
+
+# key: sb56 | title: Recording | day: -47 | time: 19:51 | dated: yes | kind: call
+[0:17] You: hey what's up
+[0:22] You: no the second floor is all taken i looked
+[0:36] You: um the science library has those rooms
+[1:14] You: yeah i'll book one
+[1:28] You: for {+2} or
+[1:46] You: {+2} at seven okay i'll reserve it tonight and text you the number
+[2:24] You: bring the flash cards
+[2:27] You: bye
+
+# key: sb57 | title: Recording | day: -38 | time: 20:57 | dated: yes | kind: lecture
+[0:08] ?: leave the armatures on the back shelf
+[0:12] Speaker 1: oh and listen up because people never hear this part
+[0:15] Speaker 1: the studio's getting the floors redone so anything of yours that's still in here
+[0:18] Speaker 1: has to be gone by end of day {+5} or it goes in the dumpster
+[0:23] ?: even the plaster ones
+[0:47] Speaker 1: especially the plaster ones
+[0:55] ?: where are we supposed to put them
+[0:59] Speaker 1: not my problem i love you but not my problem
+
+# key: sb58 | title: Recording | day: -54 | time: 15:35 | dated: no | kind: call
+[0:02] You: hi yes this is jordan i'm calling about the lab assistant position
+[0:26] You: uh huh yeah i'm a sophomore
+[0:29] You: oh the transcript no i didn't attach it sorry
+[0:53] You: i can email that over um i'll do it tomorrow morning
+[1:07] You: unofficial is fine okay good
+[1:31] You: yep transcript tomorrow got it
+[1:37] You: alright thank you so much bye
+
+# key: sb59 | title: Recording | day: -17 | time: 08:29 | dated: yes | kind: group
+[0:03] Speaker 3: i think the intro's good now
+[0:34] ?: it's long
+[0:48] Speaker 3: it's fine jordan your part the methods slides
+[1:02] You: mm hm
+[1:06] Speaker 3: can you get those into the shared deck
+[1:30] Speaker 3: like by end of day {+2} so i can make the fonts match
+[1:44] ?: yeah sure
+[1:48] ?: you and your fonts
+
+# key: sb60 | title: Recording | day: -48 | time: 15:16 | dated: yes | kind: work
+[0:03] ?: did you find that w four
+[0:10] ?: i filled it out it's on my desk at home
+[0:16] ?: jordan
+[0:47] ?: i know
+[1:25] You: i'll bring it tomorrow swear
+[1:31] Deb: tomorrow okay i'm writing your name on a sticky note
+[1:37] ?: table six wants the check
+[2:08] ?: got it
+
+# key: sb61 | title: Recording | day: -30 | time: 15:54 | dated: yes | kind: work
+[0:13] Speaker 2: can you hand me the stapler
+[0:17] ?: here
+[0:28] Speaker 2: thanks
+[0:52] Speaker 2: and hit the lights on your way past
+[0:59] You: yep
+[1:37] ?: phone
+[1:40] Speaker 2: i got it
+[1:58] ?: you want the door shut
+[2:22] Speaker 2: halfway
+
+# key: sb62 | title: Recording | day: -13 | time: 09:38 | dated: yes | kind: note
+[0:05] ?: okay note to self
+[0:13] ?: i still have the music stand from the practice wing in my trunk
+[0:20] ?: gotta take that back before they charge me for it
+[0:44] ?: also the reed was fine today weirdly
+[1:15] ?: the c sharp is still flat though whatever
+[1:46~] ?: mm yeah
+
+# key: sb63 | title: Recording | day: -40 | time: 17:08 | dated: yes | kind: group
+[0:01] ?: my legs are gone
+[0:12] ?: same
+[0:15] Sam: we should all get noodles after practice one of these days
+[0:26] You: yeah i'm down
+[0:33] ?: you say that every week
+[0:57] ?: and one week it'll happen
+[1:01] ?: sure
+
+# key: sb64 | title: Recording | day: -14 | time: 18:31 | dated: no | kind: group
+[0:10] ?: theo can you send the minutes to the advisor
+[0:41] ?: yeah
+[0:55] ?: like by {+2}
+[1:02] ?: i'll do it tonight
+[1:13] ?: and theo still owes us the room key
+[1:24] ?: i know i know i'll bring it
+[1:35] You: poor theo
+[2:13] ?: theo volunteered he ran for secretary
+
+# key: sb65 | title: Recording | day: -58 | time: 16:12 | dated: yes | kind: work
+[0:10] Speaker 2: huddle real quick it'll be two minutes
+[0:14] Speaker 2: health inspector stuff
+[0:25] ?: again
+[0:28] Speaker 2: everybody on this shift jordan you too your food handler module is showing expired
+[0:35] Speaker 2: do it on your own time you'll get paid for the hour just have it done by {+3}
+[0:46] ?: is it the video one
+[0:50] Speaker 2: it's the video one with the guy
+[1:04] You: oh the guy
+
+# key: sb66 | title: Recording | day: -18 | time: 14:13 | dated: yes | kind: lecture
+[0:07] Speaker 1: reports for the distillation
+[0:11] Speaker 1: i know the syllabus says they're due
+[0:29] Speaker 1: {+2} but the t a's asked for more time to get you feedback on the last one so
+[0:33] Speaker 1: sorry not {+2} make that {+4} by midnight on the portal
+[0:38] ?: oh thank god
+[1:09] Speaker 1: that does not mean start it {+3} night
+[1:23~] ?: is the the yield part
+
+# key: sb67 | title: Recording | day: -24 | time: 10:38 | dated: yes | kind: one-on-one
+[0:17] ?: so the minor is doable if you take the methods course in spring
+[0:24] ?: okay that's less bad than i thought
+[0:28] Professor Okafor: what i'd like from you is a term by term plan just rough
+[0:59] You: like on the department sheet
+[1:07] ?: the sheet's fine
+[1:13] Professor Okafor: get it to me by {+6} so i can look before registration opens
+[1:24] ?: yeah i can do that
+[1:35] ?: and don't stress about summer yet
+
+# key: sb68 | title: Recording | day: -2 | time: 10:00 | dated: no | kind: media
+[0:16] ?: you think you can just walk out of here
+[0:40] Speaker 2: i have a flight tomorrow
+[0:51] ?: you'll cancel it
+[1:00] Speaker 2: or what
+[1:07] ?: or your father hears about the account you have until {+3}
+[1:38] Speaker 2: don't threaten me
+[1:43] ?: meet me at the boathouse midnight come alone
+[1:52] ?: i'll i'll be the there
+
+# key: sb69 | title: Recording | day: -25 | time: 13:07 | dated: yes | kind: call
+[0:11] You: yeah i got the email about verification
+[0:14] You: it's flagged because of what sorry
+[0:22] You: my mom's tax thing okay
+[1:00] You: no i don't have it here
+[1:08] You: i can get it from her this weekend and upload it
+[1:17] You: by {+4} yeah i'll have it uploaded by {+4}
+[1:21] You: and then the hold comes off
+[1:27] You: okay thanks
+
+# key: sb70 | title: Recording | day: -1 | time: 19:18 | dated: yes | kind: call
+[0:09] You: hi i was just checking you got my i nine
+[0:17] You: oh you did okay
+[0:21] You: and nothing else from me
+[0:30] You: cool
+[0:39] You: no that was it
+[0:57] You: you too have a good one

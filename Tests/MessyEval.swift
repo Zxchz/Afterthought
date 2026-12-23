@@ -26,7 +26,7 @@ import FoundationModels
     part = args[1]
     let folder = root.appending(path: "Tests/Fixtures/messy")
     // Questions search the whole library, as they would on the phone. Labels come from one set.
-    var library = try MessyLibrary(["dev", "held"].map { folder.appending(path: $0) })
+    var library = try MessyLibrary((["dev", "held"].contains(part) ? ["dev", "held"] : [part]).map { folder.appending(path: $0) })
     let mine = try MessyLibrary([folder.appending(path: part)])
     let keys = Set(mine.ids.keys)
     library.labels.moments = library.labels.moments.filter { keys.contains($0.at) || keys.contains(String($0.at.split(separator: "@")[0])) }
@@ -71,7 +71,7 @@ import FoundationModels
     }
     #else
     return shelf.finds(now: now).map {
-      Shown(key: $0.id, line: $0.line, recording: $0.recording, day: day($0.day), text: $0.kind.rawValue + ": " + $0.text)
+      Shown(key: $0.id, line: $0.line, recording: $0.recording, day: $0.dayClear ? day($0.day) : nil, text: $0.kind.rawValue + ": " + $0.text)
     }
     #endif
   }
@@ -108,7 +108,10 @@ import FoundationModels
     var hits = [Int: Int]()
     var verdicts = [(Shown, String)]()
     for s in shown {
-      guard let i = moments.firstIndex(where: { m in ([m.at] + (m.also ?? [])).contains { near(s.line, $0) } }) else { verdicts.append((s, "noise")); continue }
+      // Two moments can sit on neighbouring lines: the same line wins, then the same day.
+      let close = moments.indices.filter { i in ([moments[i].at] + (moments[i].also ?? [])).contains { near(s.line, $0) } }
+      func fits(_ i: Int) -> Int { (([moments[i].at] + (moments[i].also ?? [])).contains { library.ids[$0] == s.line } ? 2 : 0) + (s.day == moments[i].day ? 1 : 0) }
+      guard let i = close.max(by: { fits($0) < fits($1) }) else { verdicts.append((s, "noise")); continue }
       let m = moments[i]
       if let d = s.day, d != m.day { verdicts.append((s, "wrong day")); continue }
       hits[i, default: 0] += 1

@@ -1,0 +1,488 @@
+{
+ "moments": [
+  {
+   "at": "sb02@0:19",
+   "also": [],
+   "value": "ok",
+   "kind": "other",
+   "day": null,
+   "who": "Speaker 2",
+   "what": "A new break room fridge rule."
+  },
+  {
+   "at": "sb03@0:21",
+   "also": [
+    "sb03@1:16"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": -21,
+   "who": "Speaker 1",
+   "what": "The pharmacology dosage calculation quiz was moved; you need to be ready for it."
+  },
+  {
+   "at": "sb05@0:25",
+   "also": [
+    "sb05@1:03"
+   ],
+   "value": "clear",
+   "kind": "reminder",
+   "day": -9,
+   "who": null,
+   "what": "Reminder to yourself to submit the scholarship thank-you letter."
+  },
+  {
+   "at": "sb09@1:12",
+   "also": [
+    "sb09@1:25"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -18,
+   "who": "Lena",
+   "what": "The club president asked you to pick up the banner from the print shop."
+  },
+  {
+   "at": "sb11@0:43",
+   "also": [
+    "sb11@0:48"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -20,
+   "who": "Dr. Huang",
+   "what": "Your advisor asked you to get the recommendation request form signed and sent."
+  },
+  {
+   "at": "sb11@0:22",
+   "also": [
+    "sb11@0:32"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": -9,
+   "who": "Dr. Huang",
+   "what": "The fellowship application closes."
+  },
+  {
+   "at": "sb12@0:24",
+   "also": [
+    "sb12@0:38"
+   ],
+   "value": "clear",
+   "kind": "reminder",
+   "day": -38,
+   "who": "You",
+   "what": "Reminder to yourself to bring steel toe boots to the machine shop."
+  },
+  {
+   "at": "sb16@0:48",
+   "also": [
+    "sb16@1:30"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -55,
+   "who": "Dana",
+   "what": "Your manager asked you to send in your direct deposit form."
+  },
+  {
+   "at": "sb18@0:51",
+   "also": [
+    "sb18@1:00"
+   ],
+   "value": "clear",
+   "kind": "reminder",
+   "day": null,
+   "who": "You",
+   "what": "Reminder to yourself to cancel the duplicate lab manual order."
+  },
+  {
+   "at": "sb19@0:49",
+   "also": [
+    "sb19@1:34"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": -8,
+   "who": "You",
+   "what": "You have an internship interview scheduled."
+  },
+  {
+   "at": "sb21@0:17",
+   "also": [
+    "sb21@0:28"
+   ],
+   "value": "clear",
+   "kind": "reminder",
+   "day": -12,
+   "who": "You",
+   "what": "Reminder to yourself to bring your team physical form to practice."
+  },
+  {
+   "at": "sb22@1:49",
+   "also": [
+    "sb22@2:27"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -54,
+   "who": "You",
+   "what": "You said you'd send Professor Lindqvist a list of recital pieces."
+  },
+  {
+   "at": "sb23@0:15",
+   "also": [
+    "sb23@0:53"
+   ],
+   "value": "clear",
+   "kind": "reminder",
+   "day": -54,
+   "who": null,
+   "what": "Reminder to yourself that the library books are due."
+  },
+  {
+   "at": "sb24@0:19",
+   "also": [
+    "sb24@0:48"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": -2,
+   "who": "Nurse Patel",
+   "what": "The nursing clinical orientation requires scrubs and arrives at the hospital entrance."
+  },
+  {
+   "at": "sb26@0:49",
+   "also": [
+    "sb26@1:03"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -50,
+   "who": "Speaker 1",
+   "what": "The instructor asked everyone to submit a partner preference for the bridge design project."
+  },
+  {
+   "at": "sb27@1:19",
+   "also": [
+    "sb27@1:34"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": null,
+   "who": "Raj",
+   "what": "Your internship mentor asked you to write up the bug steps in a ticket, and you agreed."
+  },
+  {
+   "at": "sb28@1:11",
+   "also": [
+    "sb28@1:34"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -1,
+   "who": "Speaker 1",
+   "what": "The lab instructor required everyone to finish the laser safety training before the next lab."
+  },
+  {
+   "at": "sb29@0:53",
+   "also": [
+    "sb29@0:58"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -32,
+   "who": "You",
+   "what": "You said you'd email the venue about the spring showcase."
+  },
+  {
+   "at": "sb29@1:19",
+   "also": [
+    "sb29@1:57"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": -11,
+   "who": "Lena",
+   "what": "The spring showcase auditions were set."
+  },
+  {
+   "at": "sb30@0:18",
+   "also": [],
+   "value": "ok",
+   "kind": "date",
+   "day": -5,
+   "who": "Speaker 1",
+   "what": "An optional guest lecture that extra students may attend."
+  },
+  {
+   "at": "sb31@0:21",
+   "also": [
+    "sb31@0:27"
+   ],
+   "value": "clear",
+   "kind": "reminder",
+   "day": -35,
+   "who": null,
+   "what": "Reminder to yourself to move your car before the lot is cleared."
+  },
+  {
+   "at": "sb34@0:40",
+   "also": [
+    "sb34@0:54"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": null,
+   "who": "Ms. Alvarez",
+   "what": "The volunteer coordinator asked you to get a TB test result to her, and you agreed."
+  },
+  {
+   "at": "sb35@0:27",
+   "also": [
+    "sb35@0:58"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -27,
+   "who": "Marco",
+   "what": "You agreed to take Marco's closing shift."
+  },
+  {
+   "at": "sb39@0:41",
+   "also": [
+    "sb39@0:45"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": -13,
+   "who": "Speaker 1",
+   "what": "The statistics midterm has a make-up sitting you must register for if absent; the midterm date was announced."
+  },
+  {
+   "at": "sb45@0:39",
+   "also": [],
+   "value": "ok",
+   "kind": "promised",
+   "day": null,
+   "who": "You",
+   "what": "You vaguely offered to lend Sam your flash cards sometime."
+  },
+  {
+   "at": "sb46@1:07",
+   "also": [
+    "sb46@1:13"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": null,
+   "who": "You",
+   "what": "You told your lab partner you'd ask the instructor about the missing titration data."
+  },
+  {
+   "at": "sb47@1:03",
+   "also": [
+    "sb47@1:12"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": -2,
+   "who": "Priya",
+   "what": "Club budget requests are due in two weeks."
+  },
+  {
+   "at": "sb48@0:22",
+   "also": [],
+   "value": "ok",
+   "kind": "other",
+   "day": null,
+   "who": "Speaker 1",
+   "what": "Office hours location changed for the rest of term."
+  },
+  {
+   "at": "sb51@0:18",
+   "also": [
+    "sb51@0:24"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": -20,
+   "who": "Deb",
+   "what": "Your shift start was changed to earlier."
+  },
+  {
+   "at": "sb51@0:32",
+   "also": [
+    "sb51@0:37"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": null,
+   "who": "Deb",
+   "what": "Your manager asked you to return your old key card."
+  },
+  {
+   "at": "sb53@0:43",
+   "also": [
+    "sb53@0:53"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": -10,
+   "who": "Madame Roy",
+   "what": "Your French oral exam sign-up and recordings begin in a week."
+  },
+  {
+   "at": "sb54@1:38",
+   "also": [
+    "sb54@2:05"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -3,
+   "who": "You",
+   "what": "You said you'd have the survey data cleaned for the statistics project."
+  },
+  {
+   "at": "sb55@0:49",
+   "also": [
+    "sb55@1:23"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -5,
+   "who": "Speaker 2",
+   "what": "Your supervisor asked you to fill in your availability for next month."
+  },
+  {
+   "at": "sb56@1:14",
+   "also": [
+    "sb56@1:46"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -45,
+   "who": "You",
+   "what": "You told your group partner you'd book a study room."
+  },
+  {
+   "at": "sb57@0:15",
+   "also": [
+    "sb57@0:18"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": -33,
+   "who": "Speaker 1",
+   "what": "The sculpture studio is closing and projects have to be taken home."
+  },
+  {
+   "at": "sb58@0:53",
+   "also": [
+    "sb58@1:31"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -53,
+   "who": "You",
+   "what": "You told them you'd email your unofficial transcript."
+  },
+  {
+   "at": "sb59@1:06",
+   "also": [
+    "sb59@1:30"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -15,
+   "who": "Speaker 3",
+   "what": "Your project partner asked you to upload your slides."
+  },
+  {
+   "at": "sb60@1:25",
+   "also": [
+    "sb60@1:31"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -47,
+   "who": "You",
+   "what": "You said you'd bring in your signed tax withholding form."
+  },
+  {
+   "at": "sb62@0:13",
+   "also": [
+    "sb62@0:20"
+   ],
+   "value": "clear",
+   "kind": "reminder",
+   "day": null,
+   "who": null,
+   "what": "Reminder to yourself to return the borrowed music stand to the practice wing."
+  },
+  {
+   "at": "sb63@0:15",
+   "also": [],
+   "value": "ok",
+   "kind": "other",
+   "day": null,
+   "who": "Sam",
+   "what": "A casual suggestion to get food after practice sometime."
+  },
+  {
+   "at": "sb65@0:28",
+   "also": [
+    "sb65@0:35"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -55,
+   "who": "Speaker 2",
+   "what": "Your manager asked everyone, you included, to finish the food safety module."
+  },
+  {
+   "at": "sb66@0:29",
+   "also": [
+    "sb66@0:33"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": -14,
+   "who": "Speaker 1",
+   "what": "The organic chemistry lab report deadline was corrected to a later day."
+  },
+  {
+   "at": "sb67@0:28",
+   "also": [
+    "sb67@1:13"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -18,
+   "who": "Professor Okafor",
+   "what": "Your advisor asked you to send a draft of your study plan before the next meeting."
+  },
+  {
+   "at": "sb69@1:08",
+   "also": [
+    "sb69@1:17"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -21,
+   "who": "You",
+   "what": "You promised to call the financial aid office back with your parent's tax form."
+  },
+  {
+   "at": "sb70@0:17",
+   "also": [],
+   "value": "ok",
+   "kind": "other",
+   "day": null,
+   "who": "You",
+   "what": "HR confirmed your paperwork was received, nothing to do."
+  }
+ ],
+ "questions": []
+}
