@@ -23,8 +23,8 @@ The week: about ten recordings. Three are noise, most speakers are unlabelled, s
 ## What it shows
 
 - **One screen.** A place to ask, your recordings by day with a few words to recognise each one by, and at most one find.
-- **Answers that show their source.** Every answer opens the moment it came from. If it can't find something, it says so. Without a model, it shows the closest moments instead of writing an answer.
-- **A find** is one of four things: a date that's still ahead, something a person clearly asked of you, something specific you said you'd do, or a reminder you spoke aloud. It must still matter after the conversation ended. If it isn't clear who spoke or which day was meant, it says so or stays quiet. One tap dismisses it for good, and finds you ignore retire by themselves.
+- **Answers that show their source.** Every answer opens the moment it came from. If it can't find something, it says so. On the iPhone alone, it shows the closest moments instead of writing an answer, because the small on-device model mixed up who said what. A cloud model you choose writes the answer from those moments.
+- **A find** is one of four things: a date that's still ahead, something a person clearly asked of you, something specific you said you'd do, or a reminder you spoke aloud. It must still matter after the conversation ended. If it isn't clear who spoke or which day was meant, it says so or stays quiet. One tap dismisses it for good, and finds you ignore retire by themselves. There is never more than one a day, so dealing with one doesn't bring up another. Rules on the phone choose it. If you let a cloud model read new recordings, it may only pick among what the rules found.
 
 ## What it stops doing
 

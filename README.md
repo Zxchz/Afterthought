@@ -4,18 +4,18 @@
 
 # Afterthought
 
-**A quiet observer for the conversations you record.**
+**Where you look when you half-remember something someone said.**
 
-Afterthought turns what your Plaud NotePin hears into something you can ask about. It notices what you promised and what others asked of you, and it never acts until you say so.
+Afterthought searches everything your Plaud NotePin heard and takes you to the moment. When you happen to open it, it may show one thing worth a few seconds. Usually it shows nothing, and it never acts until you say so.
 
 ![iOS 26+](https://img.shields.io/badge/iOS-26%2B-0b0d12?style=flat-square&logo=apple)
 ![Swift](https://img.shields.io/badge/Swift-6-f05138?style=flat-square&logo=swift&logoColor=white)
 ![Local first](https://img.shields.io/badge/local-first-8c9cff?style=flat-square)
 ![License: MIT](https://img.shields.io/badge/license-MIT-4c5566?style=flat-square)
 
-<img src="assets/home.png" width="250" alt="Home: coming up dates and follow-ups heard in recordings">&nbsp;&nbsp;
+<img src="assets/home.png" width="250" alt="The first screen: one find, and recordings by day">&nbsp;&nbsp;
 <img src="assets/recording.png" width="250" alt="A transcript with speakers and timestamps">&nbsp;&nbsp;
-<img src="assets/chat.png" width="250" alt="A cited answer in chat">
+<img src="assets/chat.png" width="250" alt="An answer with the moment it came from">
 
 </div>
 
@@ -23,12 +23,11 @@ Afterthought turns what your Plaud NotePin hears into something you can ask abou
 
 ## What it does
 
-- 🎙️ **Hears.** Recordings come in from your NotePin through Plaud, from Files, or from the built-in recorder. They're transcribed on your iPhone with Apple Speech or Parakeet.
-- 🗂️ **Organizes.** Each recording is split into conversations, with speakers, timestamps and a title. Your own voice is marked as **You**.
-- 👀 **Notices.** Home lists the dates that came up, what people asked of you and what you promised. Each one opens the moment it was said.
-- 💬 **Answers.** Ask anything you heard: "What's on the midterm?", "What did Sam ask me to do?", "How do I come across when I argue?" Answers cite the exact passage.
-- 🧠 **Remembers.** It suggests facts about you and the people in your life. Only the ones you confirm are kept.
-- ✅ **Suggests, never acts.** A request heard in a recording becomes a suggestion. Nothing reaches Reminders, Calendar or TickTick until you approve it, and every change is read back before it counts as done.
+- 🔎 **Finds what was said.** Type a few words to search, or ask a question: "What does the exam cover?" Every answer opens the moment it came from. If it can't find something, it says so.
+- 🎙️ **Keeps your recordings.** They come from your NotePin through Plaud, from Files, or from the built-in recorder, and are transcribed on your iPhone. The first screen lists them by day, with a few words to recognise each one.
+- 👀 **Shows one find, now and then.** A date still ahead, something clearly asked of you, something you said you'd do, or a reminder you spoke. Never more than one a day. One tap dismisses it for good.
+- ✅ **Never acts by itself.** Tap Remind me and you check the reminder before it's added. It counts as done only after it has been read back.
+- 💤 **Leaves nothing to catch up on.** No briefing, badges, follow-up list or review queue.
 
 ## Private by design
 
@@ -42,18 +41,17 @@ Afterthought turns what your Plaud NotePin hears into something you can ask abou
 
 ## Get started
 
-1. Open `Afterthought.xcodeproj` in **Xcode 27.1** and follow the [setup guide](SETUP.md) to sign it for your iPhone.
-2. In **Apps**, connect **Plaud**. Then choose **Settings › NotePin and imports › Start automatic imports**.
-3. Choose a model in **Settings › AI model**. On this iPhone is the default. **ChatGPT plan** uses your Go, Plus, Pro or Business subscription.
-4. Open a recording, tap your own speaker label and choose **Me**, so Afterthought knows which lines are yours.
-5. Ask something on Home.
+1. Open `Afterthought.xcodeproj` in **Xcode 27** and follow the [setup guide](SETUP.md) to sign it for your iPhone.
+2. On the first screen, tap **Bring in recordings** and choose Plaud, a file or a folder. Later it’s under **Settings › Plaud and imports**. Plaud then keeps importing whenever you open the app.
+3. Ask something you half-remember. On the iPhone alone you get the moments it heard. A cloud model, if you allow one, writes the answer from them.
+4. Optional: in a recording, tap your own speaker label and choose **Me**, so it knows which lines are yours. Choose a stronger model in **Settings › AI model**.
 
 > [!NOTE]
-> This is a personal evaluation build (0.4). Read [what's been checked](STATUS.md) before relying on it for deadlines or sensitive recordings. Get consent before recording people.
+> This is a personal evaluation build. Finds are right about three times in four with no cloud model, on synthetic recordings. Read [what's been checked](STATUS.md) before relying on it for deadlines or sensitive recordings. Get consent before recording people.
 
 ## Build and test
 
-You need an Apple silicon Mac with Xcode 27.1. The tests are standalone Swift executables that use synthetic data. They need no account or network.
+You need an Apple silicon Mac with Xcode 27.1 or later (last checked with 27.3). The tests are standalone Swift executables that use synthetic data. They need no account or network.
 
 ```sh
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
@@ -66,7 +64,7 @@ xcodebuild -project Afterthought.xcodeproj -scheme Afterthought -configuration D
 # Core tests
 for test in ClarityTests SpeakerCarryTests TopicReorganizeTests MemoryImportTests RecallTests ProximityTests \
             BriefTests Recovery Deterministic Everyday DriveRecovery Conversations RecordingSyncTests \
-            PeopleLookup MemoryScanTests LibraryPerformance SubscriptionAuth CalendarSplit
+            PeopleLookup LibraryPerformance SubscriptionAuth CalendarSplit FindsTests ConnectionTests
 do
   xcrun swiftc -parse-as-library App/Core/*.swift "Tests/$test.swift" -o "$work/$test" && "$work/$test"
 done
@@ -106,7 +104,7 @@ Debug builds offer test switches, all compiled out of Release:
 
 | Folder | What's inside |
 |---|---|
-| `App/Core` | Pure logic: retrieval, briefs, policy, the outbox, storage. Tested on the Mac. |
+| `App/Core` | Pure logic: finds, search, answers, policy, the outbox, storage. Tested on the Mac. |
 | `App/Support` | The app's store: import, transcription, chat, memory, backups. |
 | `App/Views` | SwiftUI screens. |
 | `App/Intelligence` | Model providers: Apple, ChatGPT plan, your computer, API keys. |

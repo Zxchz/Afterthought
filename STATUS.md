@@ -1,3 +1,30 @@
+# Afterthought · Look it up, plus one rare find · 23 December 2026
+
+Brief: `prompts/usefulness-pass.md`. Role: `prompts/direction.md`. Scores: `evals/messy/README.md`. Branch `usefulness-pass`, not pushed. No table or export format change; new fields are optional, so older rows and backups decode.
+
+- **Role.** One screen: search or ask, recordings by day, and at most one find a day. The drawer, briefing, follow-ups, suggested questions, suggested memories, people quizzes, review queue and app directory are gone. Stored suggestions and memories are kept.
+- **Finds.** `App/Core/Finds.swift` replaces the old briefs. It asks who was addressed, whether it still matters after the conversation, whether it was taken back, and which day was meant. It stays quiet when unsure, and shows no date when the recording's own date is unknown. Dismissal is stored on the recording. An untouched find leaves after three days on screen.
+- **A model may pick, never add.** When a cloud model is allowed to read new recordings (`Let this service read new recordings`, off by default), it chooses among numbered candidates from short excerpts. An unreadable or failed reply leaves the rules' choice.
+- **One a day.** Dealing with a find doesn’t bring up another until tomorrow.
+- **Answers.** Search uses the question's meaningful words, titles, speakers, dates and other ways of saying them. On the iPhone alone the app shows the moments themselves, because the on-device model mixed up who said what; it still writes advice. The same question now finds the same moments after a relaunch. If only loosely related words matched, it says it couldn't find it.
+- **Dates.** Plaud's own time format is read. A recording with no known date says so and never makes "tomorrow" look resolved.
+- **Connections.** Plaud, Apple Reminders and Calendar, and the chosen model. Each shows its real state and one action. Simultaneous calls share one token refresh, and a renewed token that can’t be saved is kept and saved again on the next call. An approval given offline stands for 24 hours. Busy, plan limit, offline and server errors read differently.
+
+| Check | Observed |
+| --- | --- |
+| README suites | All 21 passed on the final code (Mac, synthetic data), including `FindsTests` and `ConnectionTests`. Speech tests (`Benchmark`, `Ingestion`, `Long`) ran on this Mac and passed. |
+| Builds | Debug and Release for the iOS Simulator succeeded with Xcode 27.3. |
+| Finds, held-out set | Rules only: 6 of 8 worth it (75%), 6 of 14 clear moments (43%). **Misses both targets.** With an allowed model (Claude Sonnet stand-in): 12 of 13 (92%), 12 of 14 (86%). Before: 2 of 14, 2 of 14. |
+| Answers, held-out set | With an allowed cloud model (stand-in): 20 of 20. On the iPhone alone: 11 of 20 (55%), about the same as before this pass (10 of 20), but with nothing retold wrongly. **Misses the 85% target.** Nothing invented in either. |
+| Older eval (`MemoEval`, on-device model) | 33 of 36, down from 35. Two questions with no answer were answered anyway and one answer was wrong. The app no longer lets this model write such answers. |
+| Existing library | A library written by the previous version's code opened in the new code and in the app. Every recording, line, topic, memory, chat, rule and pending suggestion was still there afterwards. |
+| Fresh reviewers (Sonnet; brief, role page and screenshots only) | The first found three serious problems and the second found one. All four were fixed. No third review was run after the last fix. |
+| iOS 27.3 Simulator, 44 invented recordings | One question, nothing in mind, two weeks away, first run, dismissal and Undo, a reminder added to the Simulator's Reminders, Plaud needing sign-in, light, dark and the largest text. The first screen is complete about 1.6 seconds after opening. |
+
+**Not verified.** Nothing ran on the iPhone, on real recordings, or against Plaud, ChatGPT or any other account. Model results come from a stand-in, not from the model you'd use. No release gate advanced.
+
+---
+
 # Afterthought 0.5 · Production pass: clarity, grounded Memo, memory import · 18 December 2026
 
 Brief: `prompts/production-pass.md`. Branch `production-pass`. Audit, verdicts and ranked backlog: `prompts/backlog.json`. Schema 4: no table change. Older apps refuse the store, because memories may now carry the new `imported` basis. Export format is unchanged. `SourceRef.batch` is optional, so older rows decode.
