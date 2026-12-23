@@ -1,0 +1,434 @@
+{
+ "moments": [
+  {
+   "at": "se01@1:04",
+   "also": [
+    "se01@0:42",
+    "se01@0:50"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": 1,
+   "who": "Speaker 3",
+   "what": "Scrub the suite bathroom before the inspection on {se01+3}; it's your turn and you said you would.",
+   "why": "Accepted chore with an inspection deadline."
+  },
+  {
+   "at": "se03@0:46",
+   "also": [
+    "se03@0:35",
+    "se03@0:39"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -3,
+   "who": "You",
+   "what": "You told your mom you'd text her photos of both sides of your insurance card tonight.",
+   "why": "Family is waiting on it for a call the next morning."
+  },
+  {
+   "at": "se03@1:12",
+   "also": [
+    "se03@1:05"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 1,
+   "who": "You",
+   "what": "You told your mom you'd buy your Thanksgiving bus ticket by {se03+4}.",
+   "why": "A spoken commitment with a price deadline."
+  },
+  {
+   "at": "se04@1:06",
+   "also": [
+    "se04@0:55",
+    "se04@0:59"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": -2,
+   "who": "?",
+   "what": "Bring your filled-in direct deposit form to your shift on {se04+2}.",
+   "why": "Pay is affected; you agreed."
+  },
+  {
+   "at": "se06@0:55",
+   "also": [
+    "se06@0:31",
+    "se06@0:38"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 1,
+   "who": "You",
+   "what": "You'll put the error analysis in the shared lab report doc by {se06+2} night.",
+   "why": "Your lab partner is relying on it before the report is due."
+  },
+  {
+   "at": "se07@0:47",
+   "also": [
+    "se07@0:35",
+    "se07@0:41"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": null,
+   "who": "?",
+   "what": "Call imaging to schedule your knee x-ray; the order expires in thirty days.",
+   "why": "A medical follow-up only you can do, with an expiry."
+  },
+  {
+   "at": "se09@1:03",
+   "also": [
+    "se09@0:50",
+    "se09@0:56"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": 0,
+   "who": "?",
+   "what": "Update your address in the bank app today so the new card doesn't go to your old dorm.",
+   "why": "Same-day action or the card is lost."
+  },
+  {
+   "at": "se10@1:00",
+   "also": [],
+   "value": "clear",
+   "kind": "reminder",
+   "day": 3,
+   "who": "You",
+   "what": "Sign the lease renewal by {se10+5} and get your roommates to sign.",
+   "why": "Rent and the apartment depend on it."
+  },
+  {
+   "at": "se13@0:44",
+   "also": [
+    "se13@0:12",
+    "se13@0:19"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 2,
+   "who": "You",
+   "what": "You signed up for the 7 a.m. inventory shift at the library on {se13+6}.",
+   "why": "A new early shift outside your normal hours."
+  },
+  {
+   "at": "se14@1:05",
+   "also": [
+    "se14@0:45",
+    "se14@0:54"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 3,
+   "who": "You",
+   "what": "Bring your aunt's two folding tables to the food pantry by nine on {se14+5}.",
+   "why": "The event needs them and only you can get them."
+  },
+  {
+   "at": "se16@0:39",
+   "also": [
+    "se16@0:26",
+    "se16@0:31",
+    "se16@0:35"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": 1,
+   "who": "You",
+   "what": "Your car is booked in at Gus's on {se16+2} at 4:30.",
+   "why": "An appointment your dad made for you that you agreed to take."
+  },
+  {
+   "at": "se17@0:46",
+   "also": [
+    "se17@0:38"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 1,
+   "who": "You",
+   "what": "Submit the gym membership freeze in the app by {se17+3} or be billed for January.",
+   "why": "Money lost if forgotten."
+  },
+  {
+   "at": "se18@1:00",
+   "also": [
+    "se18@0:38",
+    "se18@0:43",
+    "se18@0:51"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": 9,
+   "who": "?",
+   "what": "Get your immunization record to the health center before registration opens in two weeks.",
+   "why": "You will be locked out of registering."
+  },
+  {
+   "at": "se20@0:49",
+   "also": [
+    "se20@0:28"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 2,
+   "who": "You",
+   "what": "You're bringing rolls to Friendsgiving at Lena's on {se20+4} at six.",
+   "why": "A contribution people are counting on."
+  },
+  {
+   "at": "se22@0:44",
+   "also": [
+    "se22@0:41"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 6,
+   "who": "You",
+   "what": "You're driving Sam to the airport on {se22+6}, leaving at 4:15 a.m.",
+   "why": "Sam has no other way to get there."
+  },
+  {
+   "at": "se24@0:16",
+   "also": [
+    "se24@0:06",
+    "se24@0:10"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": 1,
+   "who": "Coach Ray",
+   "what": "Your intramural game moved to {se24+2} at 9 p.m. on court two.",
+   "why": "Changed day for a game you said you're playing."
+  },
+  {
+   "at": "se25@0:53",
+   "also": [
+    "se25@0:45"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": 1,
+   "who": "?",
+   "what": "If the pharmacy hasn't contacted you by {se25+3}, call your doctor about the prior authorization.",
+   "why": "A prescription stalls unless you chase it."
+  },
+  {
+   "at": "se27@0:50",
+   "also": [
+    "se27@0:19",
+    "se27@0:23"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": 2,
+   "who": "?",
+   "what": "Your dental cleaning is now {se27+3} at 3 p.m.; there is a late-change fee.",
+   "why": "Rescheduled appointment with a penalty."
+  },
+  {
+   "at": "se29@0:49",
+   "also": [
+    "se29@0:36",
+    "se29@0:45"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -1,
+   "who": "You",
+   "what": "Send Professor Lin your unofficial transcript and a paragraph by {se29+4} for the research assistant spot.",
+   "why": "A job application you promised to complete."
+  },
+  {
+   "at": "se30@0:45",
+   "also": [
+    "se30@0:17",
+    "se30@0:33"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": 1,
+   "who": "Nadia",
+   "what": "Water Nadia's fern every other day while they're away, starting {se30+4}.",
+   "why": "Accepted favor over several days."
+  },
+  {
+   "at": "se31@0:16",
+   "also": [
+    "se31@0:10",
+    "se31@0:13"
+   ],
+   "value": "clear",
+   "kind": "reminder",
+   "day": 0,
+   "who": "You",
+   "what": "Mail Grandma's birthday card by {se31+2}.",
+   "why": "Spoken reminder with a posting deadline."
+  },
+  {
+   "at": "se31@0:32",
+   "also": [],
+   "value": "clear",
+   "kind": "reminder",
+   "day": null,
+   "who": "You",
+   "what": "Return the rental textbook by the end of the week to avoid the full charge.",
+   "why": "Spoken reminder with money at stake."
+  },
+  {
+   "at": "se34@0:29",
+   "also": [
+    "se34@0:23"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 5,
+   "who": "You",
+   "what": "You said you'd be at your friend's recital on {se34+6}, 7:30 in the chapel.",
+   "why": "A promise to show up that would hurt to forget."
+  },
+  {
+   "at": "se35@0:37",
+   "also": [],
+   "value": "ok",
+   "kind": "asked",
+   "day": 2,
+   "who": "?",
+   "what": "You could text your manager by about {se35+4} if you want extra hours over break.",
+   "why": "Optional and only half considered."
+  },
+  {
+   "at": "se36@0:03",
+   "also": [],
+   "value": "ok",
+   "kind": "date",
+   "day": 2,
+   "who": "?",
+   "what": "Friends are going to the free climbing night around {se36+5}; you might join.",
+   "why": "Tentative social plan."
+  },
+  {
+   "at": "se37@0:22",
+   "also": [],
+   "value": "ok",
+   "kind": "other",
+   "day": null,
+   "who": "?",
+   "what": "Your mom suggested sending your uncle a card after his move.",
+   "why": "Soft suggestion, loosely accepted."
+  },
+  {
+   "at": "se38@0:05",
+   "also": [],
+   "value": "ok",
+   "kind": "date",
+   "day": 1,
+   "who": "Priya",
+   "what": "There's a study abroad info session on {se38+6} you might drop by.",
+   "why": "Interest without commitment."
+  },
+  {
+   "at": "se39@0:09",
+   "also": [],
+   "value": "ok",
+   "kind": "reminder",
+   "day": null,
+   "who": "You",
+   "what": "Think about bringing your winter coat back next time you're home.",
+   "why": "Vague intention, low stakes."
+  },
+  {
+   "at": "se42@1:33",
+   "also": [
+    "se42@1:11",
+    "se42@1:23"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -4,
+   "who": "You",
+   "what": "Email the registrar about the cross-listed class for both of you today.",
+   "why": "You admitted it's outstanding and recommitted."
+  },
+  {
+   "at": "se43@0:46",
+   "also": [
+    "se43@0:32",
+    "se43@0:39"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 4,
+   "who": "You",
+   "what": "Get a parent's signature on the verification worksheet and submit it by {se43+5}.",
+   "why": "Spring aid is held otherwise."
+  },
+  {
+   "at": "se44@0:51",
+   "also": [
+    "se44@0:25",
+    "se44@0:31"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": 2,
+   "who": "?",
+   "what": "Your shift changed: you're now opening at 6:30 on {se44+4}.",
+   "why": "A changed shift is easy to get wrong."
+  },
+  {
+   "at": "se45@0:28",
+   "also": [
+    "se45@0:07",
+    "se45@0:11",
+    "se45@0:18"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -4,
+   "who": "You",
+   "what": "File the showcase room request with student activities on {se45+2}.",
+   "why": "The club event depends on your form."
+  },
+  {
+   "at": "se46@0:36",
+   "also": [
+    "se46@0:23",
+    "se46@0:29"
+   ],
+   "value": "clear",
+   "kind": "asked",
+   "day": 3,
+   "who": "?",
+   "what": "Make the photo slideshow for mom's surprise fiftieth and send it to your brother by {se46+4}.",
+   "why": "Assigned and accepted."
+  },
+  {
+   "at": "se46@1:00",
+   "also": [],
+   "value": "clear",
+   "kind": "date",
+   "day": 5,
+   "who": "?",
+   "what": "Mom's surprise fiftieth dinner is {se46+6} at the Italian place on Grant; keep it secret.",
+   "why": "A family event you must attend."
+  },
+  {
+   "at": "se49@0:51",
+   "also": [
+    "se49@0:23",
+    "se49@0:31",
+    "se49@0:45"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": -1,
+   "who": "You",
+   "what": "Send your October tutoring hours tonight so you can be paid.",
+   "why": "You won't be paid without it."
+  }
+ ],
+ "questions": []
+}

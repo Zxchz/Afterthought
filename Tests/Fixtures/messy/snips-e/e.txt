@@ -1,0 +1,788 @@
+# key: se01 | title: Recording | day: -2 | time: 22:40 | dated: yes | kind: group
+[0:03] ?: okay the RA is coming round so if you have a candle hide it
+[0:10] Speaker 2: I don't have a candle I have a a wax situation
+[0:16] ?: that's a candle
+[0:20] You: did anybody see my other slide
+[0:25] ?: under the futon probably with the pizza
+[0:30] Speaker 3: so wait are we doing the suite deep clean or not
+[0:36] ?: we have to Devon says inspection got moved up
+[0:42] Speaker 3: it's {+3}. Like the morning of {+3}
+[0:47] You: seriously
+[0:50] Speaker 3: yeah and somebody has to do the bathroom before then, Jordan it's honestly your turn
+[0:59] ?: it is your turn I checked the chart
+[1:04] You: ugh fine. I'll scrub it the night before
+[1:09] Speaker 2: you're a hero of the republic
+[1:14] ?: don't use my sponge
+[1:18] You: I would never touch your sponge
+
+# key: se02 | title: Recording | day: -1 | time: 12:15 | dated: yes | kind: group
+[0:04] Marcus: they're doing the stir fry thing again
+[0:09] You: the line is like to the door
+[0:15] Marcus: so get cereal
+[0:20] ?: did you guys hear about the guy in Hollis who got locked on the roof
+[0:27~] Marcus: that was a whole week ago
+[0:32] ?: I'm just saying if I was him I would've called somebody
+[0:40] You: with what phone
+[0:44] ?: oh yeah
+[0:48] Marcus: you should really try the soft serve machine it's fixed
+[0:56] You: I've been hurt before
+[1:00] ?: can you grab me a fork while you're up
+[1:06] You: yep
+[1:11] ?: a real one not the the plastic
+[1:16] Marcus: my sister has to turn her whole thesis in {+2} and she's eating dry ramen
+[1:25] You: tell her good luck
+
+# key: se03 | title: Recording | day: -3 | time: 18:05 | dated: yes | kind: call
+[0:05] You: hey mom
+[0:08] You: no I'm walking. I'm walking to the lot
+[0:15] You: yeah I ate
+[0:19] You: wait what happened to the dryer
+[0:24] You: okay that's a lot of smoke for a dryer
+[0:31] You: uh huh
+[0:35] You: oh the insurance card thing
+[0:39] You: you need a picture of it front and back
+[0:46] You: yeah I'll text it to you tonight I promise, before dad calls them in the morning
+[0:55] You: no I won't forget
+[0:59] You: I said I won't
+[1:05] You: and Thanksgiving, no I haven't looked at buses
+[1:12] You: okay okay I'll buy the ticket by {+4} before they go up
+[1:18] You: love you too
+[1:23] You: tell the dog he's not allowed on my bed
+
+# key: se04 | title: Recording | day: -4 | time: 16:30 | dated: yes | kind: work
+[0:06] ?: so the espresso machine you back flush it at close
+[0:12] You: with the little disc
+[0:16] ?: with the blind basket yeah. Little disc
+[0:21] ?: don't lose it Kevin lost it we were using a bottle cap
+[0:27] You: got it
+[0:30] ?: and if somebody asks for a refund over twenty bucks you get me
+[0:37] ?: under twenty just do it and smile
+[0:42] ?: if the milk guy comes you sign for it
+[0:47] You: what if you're not here
+[0:51] ?: then you're me. God help us
+[0:55] ?: oh hey one more thing
+[0:59] ?: corporate wants everybody's direct deposit form and yours is blank
+[1:06] ?: bring it filled out on your shift {+2} or your first check comes on paper to an address in Ohio
+[1:15] You: yeah I'll bring it
+[1:19] ?: cool. Wipe the wand
+
+# key: se05 | title: Recording | day: -2 | time: 14:00 | dated: yes | kind: group
+[0:07] ?: all right welcome to robotics club snack first business second
+[0:14] Speaker 2: there is no snack
+[0:19] ?: then business
+[0:24] ?: the regional is in March we have so much time
+[0:30] Speaker 3: famous last words
+[0:35] ?: hypothetically if the motor controller dies the week before what do we do
+[0:45] Speaker 3: cry
+[0:48] Speaker 2: order two now
+[0:52] ?: that's actually smart. Somebody should do that
+[1:00] You: somebody should
+[1:04] ?: somebody with the club card
+[1:09] Speaker 2: the treasurer graduated
+[1:15] ?: cool cool cool
+[1:19] ?: anyway if anyone wants to learn to solder I'm around
+[1:26] ?: no pressure it's not a thing
+
+# key: se06 | title: Recording | day: -1 | time: 09:30 | dated: yes | kind: one-on-one
+[0:03] Priya: did you run the titration again
+[0:08] You: I ran it. The endpoint's weird
+[0:15] Priya: weird how
+[0:19] You: like pink then not pink then pink
+[0:24] Priya: you're swirling too aggressive
+[0:31] Priya: okay so the report. I'll do the data tables
+[0:38] Priya: can you do the error analysis
+[0:43] You: the whole thing
+[0:49] Priya: the whole error analysis yes
+[0:55] You: fine I'll have it in the shared doc by {+2} night
+[1:01] Priya: you're sure because it's due {+4} and I want to read it
+[1:09] You: yes {+2} night
+[1:14] Priya: also tie your hair back
+[1:18] Priya: also also is that my goggles
+[1:25] You: these are lab goggles they belong to society
+
+# key: se07 | title: Recording | day: -5 | time: 11:20 | dated: yes | kind: errand
+[0:04] ?: Jordan? Come on back
+[0:08] ?: so what's been going on
+[0:12] You: it's the knee. It clicks going up stairs
+[0:17] ?: any swelling
+[0:20] You: not really
+[0:23] ?: okay. Lie back for me
+[0:27] ?: bend. and straight. Does that hurt
+[0:32] You: little bit
+[0:35] ?: I'm not worried but I want an x-ray to rule things out
+[0:41] ?: imaging is on the second floor they don't take walk ins
+[0:47] ?: you'll need to call them and schedule it, the order's only good for thirty days
+[0:55] You: okay I'll call
+[0:59] ?: ice it after you run
+[1:03] ?: and if you were eighty I'd say use the rail. use the rail anyway
+[1:10] You: ha
+
+# key: se08 | title: Recording | day: -3 | time: 19:45 | dated: yes | kind: group
+[0:05] ?: whose turn
+[0:08] Speaker 2: yours you landed on my hotel
+[0:14] ?: I'm not paying that
+[0:20~] Speaker 2: you will pay by midnight or I take the railroad
+[0:26] ?: I promise on my life I'll pay you next turn
+[0:33] Speaker 2: your life is worth like two hundred
+[0:40] You: I'll lend you money at a terrible rate
+[0:45] ?: how terrible
+[0:49] You: you have to wash my car in real life
+[0:56] ?: deal
+[0:59] Speaker 3: don't deal that's binding
+[1:04] ?: it's not binding it's Monopoly
+[1:11] Speaker 2: Jordan you owe me Park Place
+[1:16] You: put it on my tab
+[1:21] Speaker 3: roll the dice
+
+# key: se09 | title: Recording | day: 0 | time: 08:10 | dated: yes | kind: errand
+[0:06] ?: morning what can I do for you
+[0:11] You: my card got eaten by the machine by the union
+[0:19] ?: oh that one. It does that
+[0:24] ?: we can't get it back we'll cancel it and mail a new one
+[0:30] You: how long
+[0:35] ?: seven to ten business days
+[0:40] ?: I can print you a temporary one right now
+[0:45] You: yes please
+[0:50] ?: the temporary stops working {+3} though
+[0:56] ?: and your new one won't be there yet if your address is the old dorm
+[1:03] ?: so go into the app today and update your address or it goes to Whitfield Hall
+[1:13] You: oh yeah I moved. I'll do that today
+[1:19] ?: great. Sign here
+[1:23] You: this line
+[1:28] ?: that line
+
+# key: se10 | title: Recording | day: -2 | time: 17:25 | dated: yes | kind: call
+[0:07] ?: hi this message is for Jordan
+[0:12] ?: this is Denise at Maple Court property management
+[0:18] ?: I'm calling about the lease renewal for unit four
+[0:24] ?: the owner is holding your rate but only through {+5}
+[0:30] ?: so if you and your roommates want to stay we need all three signatures by then
+[0:38] ?: after that it goes up a hundred and fifty and gets listed
+[0:45] ?: the link should be in your email check spam
+[0:51] ?: call me if you have questions
+[0:56] ?: thanks bye bye
+[1:00] You: shoot. okay. sign the lease thing by {+5} and yell at Theo to sign it too
+
+# key: se11 | title: Recording | day: -6 | time: 20:00 | dated: yes | kind: group
+[0:03] ?: bro the playoffs
+[0:07] Speaker 2: they're not making the playoffs
+[0:13] ?: they could. mathematically
+[0:19] You: mathematically I could be an astronaut
+[0:24] ?: the ref is blind
+[0:29] TV: and you don't want to miss it this {+1} night at eight
+[0:37] ?: I do want to miss it
+[0:41] Speaker 2: pass the wings
+[0:46] ?: you said you'd get wings next time
+[0:53] You: I said I might
+[0:57] Speaker 2: next time is a very flexible time
+[1:03] ?: OH come on
+[1:08] Speaker 3: that's holding
+[1:12] TV: call now and get the second one free
+[1:18] ?: I'm calling the ref
+
+# key: se12 | title: Recording | day: -1 | time: 21:10 | dated: yes | kind: one-on-one
+[0:04] ?: you look dead
+[0:07] You: I have org chem I have work I have a cold
+[0:14] ?: have you tried not
+[0:19] ?: no seriously you should drop to twelve credits
+[0:25] You: and lose my scholarship
+[0:31] ?: oh then don't do that
+[0:36] ?: you should talk to your advisor though
+[0:41] You: maybe
+[0:46] ?: and drink water. And sleep before two
+[0:52] You: wow are you a doctor
+[0:56] ?: I watched a video
+[1:02] ?: if I were you I'd email the professor and just ask for an extension
+[1:10] You: she doesn't do extensions
+[1:14] ?: then I got nothing
+[1:20] You: thanks for trying
+
+# key: se13 | title: Recording | day: -4 | time: 13:05 | dated: yes | kind: work
+[0:05] ?: Jordan you're on returns
+[0:09] You: cool
+[0:12] ?: and hey listen the library's doing inventory over the weekend
+[0:19] ?: I need two people {+6} at seven a m
+[0:24] ?: seven. in the morning I know
+[0:29] ?: it's double pay and there's donuts
+[0:34] ?: Alicia already said no
+[0:38] You: double
+[0:41] ?: double
+[0:44] You: yeah okay sign me up
+[0:48] ?: you're my favorite don't tell Alicia
+[0:53] ?: the cart with the blue tag goes upstairs
+[0:58] You: which upstairs
+[1:02] ?: third floor periodicals
+[1:06] ?: and somebody keeps eating in the stacks if you see crumbs tell me
+
+# key: se14 | title: Recording | day: -2 | time: 15:50 | dated: yes | kind: group
+[0:06] ?: okay youth group volunteers huddle
+[0:11] ?: thank you all for coming out after service
+[0:18~] ?: the food pantry is this month
+[0:25] ?: Mrs. Alvarez needs drivers
+[0:29] ?: if you can drive see her
+[0:34] Speaker 2: I can't my brakes are doing a thing
+[0:41] ?: please fix your brakes
+[0:45] ?: and Jordan you told me you'd bring the folding tables from your aunt's
+[0:54] You: oh yeah she has two
+[1:00] ?: we need them there {+5} by nine
+[1:05] You: I'll pick them up from her the day before and bring them
+[1:13] ?: bless you
+[1:18] ?: let's close in prayer
+
+# key: se15 | title: Recording | day: -3 | time: 10:40 | dated: yes | kind: lecture
+[0:07] ?: so today we're talking about prospective memory
+[0:13] ?: that's remembering to do something later
+[0:20] ?: classic example you tell yourself I'll buy stamps on the way home
+[0:28] ?: and you don't
+[0:31] ?: or your friend says bring my charger {+2} and you nod
+[0:39] ?: the nod is not encoding people
+[0:45] ?: now imagine you have a dentist appointment on the fifteenth
+[0:52] ?: what cue would you set
+[0:58] Speaker 2: an alarm
+[1:02] ?: an alarm. Boring but correct
+[1:07] ?: Einstein and McDaniel call this time based versus event based
+[1:16] ?: you will need both terms for the midterm
+[1:22] ?: which is a ways off so relax
+[1:27] ?: next slide
+
+# key: se16 | title: Recording | day: -1 | time: 18:20 | dated: yes | kind: call
+[0:03] You: hi dad
+[0:06] You: yeah the car's making the noise still
+[0:11] You: like a chirp
+[0:14] You: no not a grind a chirp
+[0:18] You: I know
+[0:21] You: you already said that about the belt
+[0:26] You: wait you made me an appointment
+[0:31] You: where, at Gus's
+[0:35] You: {+2} at four thirty
+[0:39] You: okay yeah I can take it in, I'll leave class early
+[0:45] You: do I pay or
+[0:48] You: okay good
+[0:51] You: no I'm not driving it to Chicago
+[0:56] You: I was never driving it to Chicago
+
+# key: se17 | title: Recording | day: -2 | time: 07:40 | dated: yes | kind: errand
+[0:04] ?: hey welcome in scan your thing
+[0:09] You: I had a question actually
+[0:14] You: I'm going home for all of winter break can I pause the membership
+[0:23] ?: you can freeze it yeah
+[0:27] ?: it's not automatic though
+[0:32] ?: a lot of people think it is
+[0:38] ?: you have to put the request in on the app by {+3} or you get billed for January
+[0:46] You: okay I'll do that, I'm not paying to not be here
+[0:53] ?: fair
+[0:58] ?: also towels are a dollar now
+[1:03] You: since when
+[1:07] ?: since people took them home
+
+# key: se18 | title: Recording | day: -5 | time: 16:00 | dated: yes | kind: one-on-one
+[0:05] ?: come in. Jordan right
+[0:09] You: yeah I'm here about my schedule for spring
+[0:17] ?: let's look
+[0:21] ?: you've got a gap. you still need the writing intensive
+[0:27] You: can I take it in summer
+[0:33] ?: you can but it's expensive
+[0:38] ?: there's a hold on your account by the way
+[0:43] ?: you can't register until the immunization record is in
+[0:51] You: I thought my doctor sent it
+[0:56] ?: we don't have it
+[1:00] ?: you need to get it to the health center before your registration window, which opens in two weeks
+[1:11] You: okay. I'll get it from my doctor
+[1:17] ?: and think about a minor
+[1:21] You: I think about it and then I stop
+
+# key: se19 | title: Recording | day: -1 | time: 23:30 | dated: no | kind: media
+[0:06] ?: previously on the heights
+[0:10] ?: you said you'd be at the hearing on {+2}
+[0:15] ?: I said a lot of things
+[0:19] ?: Jordan please she needs you
+[0:23] ?: then she should have thought of that
+[0:28] You: no way
+[0:31] ?: meet me at the pier at midnight come alone
+[0:37] Speaker 2: never go alone
+[0:41~] You: she's going alone
+[0:45] ?: bring the money
+[0:49] Speaker 2: bring a friend
+[0:53] ?: I'll have the documents on your desk by morning
+[0:59] You: that lawyer is so shady
+[1:03] ?: to be continued
+
+# key: se20 | title: Recording | day: -2 | time: 19:00 | dated: yes | kind: group
+[0:07] ?: potluck planning for friendsgiving go
+[0:12~] Speaker 2: I'm doing mac and cheese it's not up for debate
+[0:19] ?: fine
+[0:24] ?: Lena said dessert
+[0:28] ?: Jordan what are you bringing
+[0:34] You: I could do rolls
+[0:40] ?: store rolls or real rolls
+[0:44] You: store rolls. I'm realistic
+[0:49] ?: rolls for Jordan. It's at Lena's, {+4} at six
+[0:57] You: got it rolls
+[1:00] Speaker 2: somebody needs chairs
+[1:05] ?: somebody does
+[1:10] Speaker 2: not me
+[1:13] ?: we'll sit on the floor like pioneers
+
+# key: se21 | title: Recording | day: -3 | time: 12:30 | dated: yes | kind: group
+[0:03] ?: did you ever send that thing to your landlord
+[0:09] You: yeah days ago
+[0:14] ?: oh nice and
+[0:18] You: he fixed it. heater works
+[0:22] ?: wow a miracle
+[0:27] ?: what about the parking ticket
+[0:33] You: paid it. this morning actually
+[0:38] ?: look at you
+[0:43] ?: were you going to that career fair
+[0:49] You: it was yesterday
+[0:53] ?: oh. was it good
+[0:59] You: free pens
+[1:03] ?: and didn't you have to call your grandma back
+[1:09] You: did it in the car
+[1:15] ?: who even are you
+
+# key: se22 | title: Recording | day: 0 | time: 13:45 | dated: yes | kind: one-on-one
+[0:04] Sam: hey can I ask a huge favor
+[0:08] You: how huge
+[0:11] Sam: medium
+[0:14] Sam: my flight home is {+6} and it leaves at like stupid o'clock
+[0:21] You: how stupid
+[0:24] Sam: I need to be at the airport by five
+[0:29] You: a m
+[0:32] Sam: a m. The shuttle doesn't run that early
+[0:37] You: you owe me breakfast
+[0:41] Sam: is that a yes
+[0:44] You: yeah I'll drive you
+[0:48] Sam: you're the best I'm picking you up never because I don't have a car
+[0:55] You: set two alarms
+[0:59] Sam: we leave at four fifteen
+[1:03] You: four fifteen. I hate it
+
+# key: se23 | title: Recording | day: -4 | time: 17:15 | dated: yes | kind: group
+[0:05] ?: spot me on this
+[0:09] You: yeah
+[0:13] ?: how many did I do
+[0:19] You: seven
+[0:22] ?: felt like twelve
+[0:27] Speaker 2: you should do the challenge in January
+[0:34] ?: which
+[0:37] Speaker 2: hundred pushups a day
+[0:42] You: absolutely not
+[0:48] Speaker 2: you'd love it
+[0:51] You: I would hate it and you
+[0:56] ?: can you hand me the chalk
+[1:02] You: here
+[1:05] ?: my coach in high school said if you ever skip leg day you skip life
+[1:13] You: deep
+[1:18] ?: he sold insurance now
+
+# key: se24 | title: Recording | day: -1 | time: 16:45 | dated: yes | kind: group
+[0:06] Coach Ray: listen up intramurals
+[0:10] Coach Ray: our game got moved
+[0:16] Coach Ray: we're playing {+2} at nine p m now, court two, not {+4}
+[0:23] Speaker 2: nine at night
+[0:26] Coach Ray: yes at night
+[0:31] Coach Ray: and we need five or we forfeit
+[0:37] You: we have six
+[0:40] Coach Ray: you have six if Jordan shows up
+[0:47] You: I'm coming
+[0:51] Speaker 2: are we getting shirts
+[0:55] Coach Ray: you're wearing something blue
+[1:02] Speaker 3: I own nothing blue
+[1:07] Coach Ray: borrow
+
+# key: se25 | title: Recording | day: -2 | time: 11:10 | dated: yes | kind: errand
+[0:07] ?: are you here for pickup
+[0:11] You: yeah last name's Ellis
+[0:15] ?: Ellis. okay it's not ready
+[0:19] You: the doctor said they sent it
+[0:24] ?: they did it needs a prior authorization
+[0:29] You: what's that
+[0:32] ?: your insurance has to say yes first
+[0:37~] ?: we faxed the office
+[0:41] ?: it can take a couple days
+[0:45] ?: if you haven't heard from us by {+3} call your doctor's office and push them
+[0:53] You: okay so call them {+3} if nothing. Got it
+[0:58] ?: we have a discount card too if you want
+[1:03] You: I'm okay
+[1:06] ?: have a good one
+
+# key: se26 | title: Recording | day: -3 | time: 20:15 | dated: yes | kind: group
+[0:03~] ?: I have to tell you about my landlord freshman year
+[0:09] Speaker 2: the ferret guy
+[0:14] ?: the ferret guy
+[0:20] ?: so he says I need the rent in cash by {+1} or I'm keeping your bike
+[0:27] You: you didn't have a bike
+[0:32] ?: I did not have a bike
+[0:38] ?: so I said consider it done
+[0:42] Speaker 2: amazing
+[0:46] ?: and then I never saw him again
+[0:53] You: did he keep the ferret
+[0:57] ?: the ferret lived with us
+[1:02] Speaker 2: you promised you'd send me a picture
+[1:09] ?: that was two years ago and I did
+[1:14] Speaker 2: you sent a picture of a sock
+[1:20] ?: it was in the sock
+
+# key: se27 | title: Recording | day: -1 | time: 09:00 | dated: yes | kind: call
+[0:04] ?: hi is this Jordan
+[0:08] You: yes
+[0:13] ?: this is Bright Smile Dental confirming
+[0:19] ?: we have you for a cleaning
+[0:23] ?: the {+3} at eight fifteen
+[0:29] You: oh. I have class
+[0:34] ?: we can move you
+[0:38] You: what do you have
+[0:44] ?: I have the same day at three
+[0:50] You: three works
+[0:53] ?: three o'clock {+3}. please give us twenty four hours if you need to change
+[1:03] You: okay
+[1:07] ?: there's a fee otherwise
+[1:11] You: noted thank you
+
+# key: se28 | title: Recording | day: -2 | time: 22:00 | dated: yes | kind: group
+[0:05] ?: somebody has to tell the neighbors about the noise
+[0:11] Speaker 2: not it
+[0:14] ?: Theo you're the diplomat
+[0:18] Theo: I'm not knocking on a door at ten
+[0:23] ?: then tomorrow
+[0:26] Theo: maybe
+[0:29] ?: and Lena has to get the deposit back from the old place
+[0:35] Lena: I'm on it I'm on it
+[0:39] ?: by the thirtieth
+[0:43] Lena: I know
+[0:46] ?: Theo also the recycling
+[0:50] Theo: why is it all me
+[0:54] You: because you're tall
+[0:58] Theo: that's not a reason
+[1:02] ?: it's the only reason
+
+# key: se29 | title: Recording | day: -5 | time: 14:25 | dated: yes | kind: one-on-one
+[0:06] ?: so Professor Lin here's the thing about the research assistant spot
+[0:13] You: yeah I'm really interested
+[0:18] ?: good. I can't promise anything
+[0:25] ?: it'd be about eight hours a week coding interview transcripts
+[0:32] You: I can do that
+[0:36] ?: send me your unofficial transcript and a paragraph about why
+[0:45] ?: I'm deciding {+6}
+[0:49] You: I'll send both by {+4}
+[0:54] ?: wonderful
+[0:59] ?: don't write me a novel
+[1:03] You: one paragraph
+[1:07] ?: a short one
+
+# key: se30 | title: Recording | day: -3 | time: 18:50 | dated: yes | kind: one-on-one
+[0:07] Nadia: you're around next week right
+[0:12] You: sadly yes
+[0:17] Nadia: so I'm at the conference and Fernando will die
+[0:24] You: your fern
+[0:27] Nadia: my fern. Fernando
+[0:33] Nadia: can you water him while I'm gone
+[0:39] Nadia: starting {+4}, every other day, not too much
+[0:45] You: sure I can do that
+[0:51] Nadia: key's gonna be under the mat which don't tell anyone
+[0:58] You: everyone's key is under the mat
+[1:03] Nadia: if he goes brown it's on you
+[1:10] You: he's already a little brown
+[1:15] Nadia: that's his personality
+
+# key: se31 | title: Recording | day: -2 | time: 08:35 | dated: yes | kind: note
+[0:03] You: okay okay walking
+[0:07] You: it's freezing
+[0:10] You: what was it
+[0:13] You: right right
+[0:16] You: note to self Grandma's birthday is {+5} mail the card by {+2} or it's not getting there
+[0:25] You: and stamps
+[0:28~] You: I don't own stamps
+[0:32] You: also return the rental textbook before they charge me the full price, it's due the end of the week
+[0:42] You: end of the week. okay
+[0:46] You: why is that goose looking at me
+
+# key: se32 | title: Recording | day: -1 | time: 15:05 | dated: yes | kind: group
+[0:04] ?: are you going to the hackathon
+[0:09] You: probably not
+[0:13] ?: you said you would
+[0:19] You: I said I'd think about it. I thought about it
+[0:25] ?: and
+[0:29] You: no
+[0:34] ?: okay what about covering my desk shift {+3}
+[0:40] You: I can't I've got lab
+[0:45] ?: you sure
+[0:50] You: yeah sorry
+[0:53] ?: it's fine I'll ask Kevin
+[0:58] You: ask Kevin he loves it
+[1:04] ?: nobody loves it
+[1:08] ?: never mind the hackathon thing anyway they filled up
+
+# key: se33 | title: Recording | day: -4 | time: 12:00 | dated: yes | kind: media
+[0:05] ?: hey besties welcome back to the channel
+[0:10] ?: today I'm showing you my five a m routine
+[0:17] ?: step one you're going to want to write down three things you'll do today
+[0:26] ?: I will call my mom. I will drink a gallon of water
+[0:32] ?: don't forget to like and subscribe
+[0:39] ?: and use my code before the end of the month
+[0:46] ?: your future self is counting on you
+[0:51] You: my future self can relax
+[0:57] ?: step two cold shower
+[1:02] You: no
+[1:05] ?: if you have an exam coming up try this
+[1:12] ?: step three
+
+# key: se34 | title: Recording | day: -1 | time: 17:40 | dated: yes | kind: one-on-one
+[0:06] ?: you're still coming to my recital right
+[0:11] You: when is it again
+[0:15] ?: I put it in the group
+[0:19] You: I mute the group
+[0:23] ?: wow. It's {+6} at seven thirty in the chapel
+[0:29] You: I'll be there. front row
+[0:33] ?: you don't have to be front row
+[0:38] You: I'm bringing a sign
+[0:42] ?: do not bring a sign
+[0:46] You: small sign
+[0:49] ?: I'm so nervous I keep missing the middle part
+[0:55] You: you'll crush it
+
+# key: se35 | title: Recording | day: -2 | time: 13:30 | dated: yes | kind: work
+[0:07] ?: hot behind
+[0:10] You: yep
+[0:14] ?: can you grab more lids
+[0:20] You: these
+[0:23] ?: the big ones
+[0:27] ?: ta. can you watch register two a second
+[0:34] You: sure
+[0:37] ?: the manager said anybody who wants extra hours over break should text her
+[0:46] ?: I'm not doing it
+[0:52] You: maybe
+[0:55] ?: you hate money
+[1:00] You: I hate mornings
+[1:06] ?: she wants to know by like {+4} I think
+[1:11] You: I'll think about it
+[1:16] ?: order up
+
+# key: se36 | title: Recording | day: -3 | time: 19:20 | dated: yes | kind: group
+[0:03] ?: the climbing gym does a free night
+[0:08] You: when
+[0:13] ?: {+5} I think. students only
+[0:18] You: that could be fun
+[0:22] ?: we're going if you want
+[0:28] You: maybe yeah I'll see how my paper's going
+[0:34] ?: no pressure
+[0:37] ?: you just need socks
+[0:43] You: I have at least one
+[0:48] ?: bring two
+[0:51] Speaker 2: I fell last time
+[0:57] ?: you fell two feet
+
+# key: se37 | title: Recording | day: -1 | time: 20:05 | dated: yes | kind: call
+[0:04] ?: did you watch the thing I sent
+[0:09] You: not yet
+[0:12] ?: it's so good
+[0:15] ?: anyway your uncle's moving
+[0:19] You: again
+[0:22~] ?: again. You know it'd be nice if you sent him a card or something
+[0:29] You: yeah I could
+[0:32] ?: he likes getting mail
+[0:36] You: I don't know his new address
+[0:41] ?: I'll send it to you
+[0:45] You: okay
+[0:48] ?: are you wearing a hat it's cold there
+[0:53] You: yes mom
+
+# key: se38 | title: Recording | day: -5 | time: 11:45 | dated: yes | kind: group
+[0:05] Priya: the study abroad info session is coming up
+[0:11] You: are you going
+[0:15] Priya: obviously
+[0:20] Priya: it's {+6} in the global center
+[0:25] You: I always wanted to do the Spain one
+[0:31] Priya: so come
+[0:36] You: I might drop by after class
+[0:40] Priya: they have the scholarship packets
+[0:46] You: ooh
+[0:51] Priya: the actual applications aren't due til February
+[0:57] You: then I have time
+[1:02] Priya: famous last words
+
+# key: se39 | title: Recording | day: -2 | time: 21:30 | dated: yes | kind: note
+[0:06] You: hmm
+[0:09] You: I should probably get my winter coat from home at some point
+[0:18] You: like next time I'm there
+[0:23] You: it's gonna get properly cold
+[0:28] You: or buy one
+[0:33] You: no that's money
+[0:38] You: okay where's my other sock
+[0:42] You: there you are
+[0:47] You: you absolute traitor
+
+# key: se40 | title: Recording | day: -1 | time: 10:50 | dated: yes | kind: lecture
+[0:07] ?: before we start the sign up sheet for office hours is going around
+[0:14] ?: don't sign for your friend
+[0:18] ?: the reading for today I hope you did
+[0:23] ?: in the case study Maria promises to deliver the report by {+3}
+[0:30] ?: her manager then changes the scope
+[0:35] ?: question is who's accountable
+[0:40] Speaker 2: the manager
+[0:43] ?: why
+[0:46] Speaker 2: vibes
+[0:49] ?: not vibes
+[0:52] ?: suppose you're Maria. You have to email stakeholders today
+[0:59] ?: what do you say
+[1:03] ?: take five minutes with your neighbor
+[1:08] ?: and no phones
+
+# key: se41 | title: Recording | day: -3 | time: 16:10 | dated: yes | kind: group
+[0:03] ?: you should totally ask them out
+[0:08] You: I should totally not
+[0:13] ?: just say hey are you free {+2}
+[0:20] You: and then what
+[0:23] ?: and then coffee
+[0:28] Speaker 2: or they say no and you transfer schools
+[0:35] You: great plan
+[0:38] ?: I'm texting them for you
+[0:43] You: you are not
+[0:48] ?: hypothetically if I did
+[0:52] You: hypothetically you'd be dead
+[0:58] ?: fine
+[1:03] Speaker 2: she's not gonna
+[1:07] ?: he's chicken
+[1:11] You: I'm a very brave chicken
+
+# key: se42 | title: Recording | day: -4 | time: 07:55 | dated: yes | kind: group
+[0:04] ?: seat belt
+[0:07] You: it's on
+[0:12] ?: can you find the aux
+[0:17] You: it's broken on your side
+[0:21] ?: did you finish the reading
+[0:27] You: define finish
+[0:31] ?: so no
+[0:34] ?: oh remind me did I lock the door
+[0:41] You: you locked it
+[0:45] ?: are you sure
+[0:48] You: I watched you
+[0:53~] ?: okay
+[0:57] ?: hand me my coffee
+[1:01] You: it's cold
+[1:06] ?: that's fine hand it over
+[1:11] ?: hey since you're in the passenger seat, the registrar thing, you told me you'd email them for both of us about the cross listed class
+[1:23] You: I did say that
+[1:29] ?: did you
+[1:33] You: not yet. I'll send it today
+[1:37] ?: thank you
+
+# key: se43 | title: Recording | day: -1 | time: 19:15 | dated: yes | kind: call
+[0:05] ?: financial aid office this is Carol
+[0:10] You: hi I got an email that says my aid is pending
+[0:16] ?: let me pull you up
+[0:20] ?: okay you were selected for verification
+[0:25~] You: is that bad
+[0:28] ?: it's random don't panic
+[0:32] ?: we need the verification worksheet and a signature from a parent
+[0:39] ?: if it's not in by {+5} the spring disbursement gets held
+[0:46] You: okay I'll get my dad to sign it and turn it in
+[0:52] ?: you can upload it you don't have to walk over
+[0:58] You: great
+[1:01] ?: anything else
+[1:04] You: no that's it thank you
+
+# key: se44 | title: Recording | day: -2 | time: 14:40 | dated: yes | kind: work
+[0:06] ?: how's it going back there
+[0:10] You: slow. I folded all the shirts twice
+[0:16] ?: amazing
+[0:21] ?: listen I redid the schedule
+[0:25] ?: I had you closing Friday but that's gone
+[0:31] ?: you're opening {+4} now, six thirty
+[0:38] You: six thirty
+[0:41] ?: I know
+[0:45] You: is that instead or on top
+[0:51] ?: instead. You're on the opening {+4} don't sleep through it
+[0:58] You: okay
+[1:02] ?: the key code is the same
+[1:08] ?: and if the alarm yells at you call me not the police
+
+# key: se45 | title: Recording | day: -6 | time: 15:30 | dated: yes | kind: group
+[0:07] ?: club officers quick thing
+[0:11] ?: the room request for the showcase
+[0:18] ?: somebody has to file it with student activities and it has to be in three weeks before
+[0:28] You: I can do the form
+[0:32] ?: great. showcase is the twentieth so don't sit on it
+[0:40] You: I'll file it {+2}
+[0:45] ?: you're a legend
+[0:49] Speaker 2: can we get the big room
+[0:55] You: I'll ask for the big room
+[1:00] Speaker 3: and a projector
+[1:04] You: don't push it
+
+# key: se46 | title: Recording | day: -1 | time: 18:00 | dated: yes | kind: call
+[0:03] ?: Jordan it's your brother
+[0:07] You: I can see that
+[0:11] ?: so mom's fiftieth
+[0:15] You: yeah
+[0:18] ?: we're doing a surprise dinner
+[0:23] ?: it's on the {+6} at the Italian place on Grant
+[0:29] ?: do not post anything
+[0:33] You: I don't post
+[0:36] ?: and you're in charge of the photo slideshow, I need it from you by {+4}
+[0:44] You: why me
+[0:47] ?: you have the old pictures
+[0:51] You: fine yeah I'll make it
+[0:55] ?: and act normal when she calls
+[1:00] You: okay {+6}. Grant street. I'll be there
+
+# key: se47 | title: Recording | day: -3 | time: 22:20 | dated: yes | kind: group
+[0:04] ?: oh sure I'll totally do your laundry
+[0:09] You: thank you so much
+[0:14] ?: I'll do it {+1}. I'll fold it into swans
+[0:21] You: I want swans
+[0:24] Speaker 2: put me down for swans too
+[0:29] ?: absolutely. I'll also pay your tuition
+[0:36] You: venmo me
+[0:39] ?: consider it sent
+[0:44] Speaker 2: while you're at it take my midterm
+[0:51] ?: I'll take it in a wig
+[0:55] You: you'd fail it in a wig
+[1:00] ?: I'd fail it gorgeously
+[1:06] Speaker 2: goodnight idiots
+
+# key: se48 | title: Recording | day: -2 | time: 12:50 | dated: yes | kind: group
+[0:05] ?: so the jury duty letter came for Theo
+[0:10] Theo: I'm a student
+[0:15] ?: you still have to answer it
+[0:20] Theo: I'll answer it
+[0:24] ?: you have to do it within ten days
+[0:31] Theo: yes mother
+[0:35] ?: and Lena your package is on the stairs
+[0:40] Lena: got it
+[0:45] ?: Kevin says he's gonna fix the sink {+2}
+[0:51] You: Kevin has said that since August
+[0:56~] ?: he has a wrench now
+[1:02] Lena: he has a picture of a wrench
+[1:08] You: who wants the last yogurt
+[1:12] Theo: me
+
+# key: se49 | title: Recording | day: -1 | time: 09:25 | dated: yes | kind: one-on-one
+[0:06] ?: so before you go about the tutoring
+[0:11] You: yeah
+[0:14] ?: Aiden's doing better. That fraction stuff clicked
+[0:20~] You: he's great
+[0:23] ?: his dad asked can we move him to Wednesdays but I told him that's your call
+[0:31] ?: no wait he withdrew that he has soccer
+[0:36] You: okay so same time
+[0:40] ?: same time. Oh and the invoice
+[0:45] ?: I can't pay you for October until you send the hours
+[0:51] You: I'll send the hours tonight
+[0:55] ?: perfect
+[0:58] ?: you want some banana bread
+[1:02] You: obviously
+
+# key: se50 | title: Recording | day: -2 | time: 19:35 | dated: yes | kind: group
+[0:07] ?: okay dorm council last item
+[0:11] ?: the hall trip to the pumpkin farm is cancelled
+[0:18] Speaker 2: no
+[0:23] ?: yes. bus company
+[0:27] ?: so if you paid the five dollars you get it back automatically
+[0:35] You: nice
+[0:40] ?: quiet hours start at ten. that's not new
+[0:45] ?: if your smoke detector chirps submit a work order
+[0:52] ?: don't take the battery out
+[0:58] Speaker 3: somebody did
+[1:01] ?: I know who
+[1:05] ?: and next meeting we'll figure out winter stuff
+[1:13] ?: that's it go do homework
