@@ -75,6 +75,19 @@ import Foundation
     check(ignored.recordings.isEmpty && ignored.spans(of: rec.id).isEmpty, "ignored recording and its lines leave the shelf")
     let none = Evidence.gather(ignored, directory: root, query: "When is the regional competition?", budget: 4000, question: nil, vectors: [:]).contexts
     check(!none.contains { $0.text.contains("regional competition") }, "ignored recordings are not evidence")
+    // Equal matches: the newer recording comes first, whatever its id and however often it is asked.
+    for (old, new) in [("a", "b"), ("d", "c")] {
+      for (id, days) in [(old, 9.0), (new, 2.0)] {
+        var r = rec
+        r.id = id
+        r.captured = Date().addingTimeInterval(-86_400 * days)
+        try vault.save(r)
+        try vault.save(Entry(kind: .span, text: "The kayak rental is behind the marina.", source: id, offset: 5, state: .ready))
+      }
+      let both = Shelf(rows: try vault.load(), memories: [], topics: [], ownerName: nil, ignoring: Set(["a", "b", "c", "d"]).subtracting([old, new]))
+      let first = Evidence.gather(both, directory: root, query: "kayak rental", budget: 4000, question: nil, vectors: [:]).contexts.first
+      check(both.entry(first?.id ?? "")?.source == new, "a tie goes to the newer recording")
+    }
     print("Clarity passed, \(checks) checks")
   }
 }

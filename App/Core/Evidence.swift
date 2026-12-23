@@ -351,7 +351,7 @@ nonisolated enum Evidence {
 
     // Transcript passages from the recordings the question is about.
     let broad = window == nil && reflective(asked)
-    var ids = search.best(small ? 3 : 6)
+    var ids = search.best(small ? 3 : 6, in: library)
     let gist = wantsGist(asked)
     if window != nil {
       ids += library.recordings.filter { inPeriod($0) && !ids.contains($0.id) && !Clarity.mostlyUnclear(library.spans(of: $0.id)) }
@@ -413,12 +413,13 @@ nonisolated enum Evidence {
       let weight = 0.6 + 0.4 * (search.recordings[id] ?? 0) / max(top, 0.001)
       for (i, l) in (cachedLines[id] ?? []).enumerated() { if let s = search.lines[l.id] { candidates.append((id, i, s * weight)) } }
     }
+    let order = Dictionary(uniqueKeysWithValues: ids.enumerated().map { ($1, $0) })
     var taken = [String: [Int]]()
     for m in moments {
       guard let id = library.entry(m.id)?.source, let i = cachedLines[id]?.firstIndex(where: { $0.id == m.id }) else { continue }
       taken[id, default: []].append(i)
     }
-    for c in candidates.sorted(by: { $0.score == $1.score ? ($0.id, $0.line) < ($1.id, $1.line) : $0.score > $1.score }) where moments.count < 12 {
+    for c in candidates.sorted(by: { $0.score == $1.score ? (order[$0.id] ?? 0, $0.line) < (order[$1.id] ?? 0, $1.line) : $0.score > $1.score }) where moments.count < 12 {
       // What was noticed answers these; one more passage is a safety net, and the rest is padding.
       if !noticedIDs.isEmpty, open || moments.count > noticedIDs.count { break }
       guard let rec = library.entry(c.id), let all = cachedLines[c.id], taken[c.id]?.contains(where: { abs($0 - c.line) < 8 }) != true else { continue }

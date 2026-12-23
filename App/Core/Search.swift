@@ -126,9 +126,12 @@ nonisolated struct Search: Sendable {
     for (r, at) in said {
       let spans = library.spans(of: r)
       var best = 0.0
-      for (i, here) in at {
-        var near = Set<Int>()
-        for j in max(0, i - 5)...min(spans.count - 1, i + 5) { near.formUnion(at[j] ?? []) }
+      var close = [Int: Double]()  // lines that look like the answer, near the words asked about
+      // In order, and `close` applied last, so the same question always finds the same moments.
+      for (i, here) in at.sorted(by: { $0.key < $1.key }) {
+        var found = Set<Int>()
+        for j in max(0, i - 5)...min(spans.count - 1, i + 5) { found.formUnion(at[j] ?? []) }
+        let near = found.sorted()
         let own = Set(here)
         let covered = near.filter { hits[$0].term.typed }.reduce(0) { $0 + hits[$1].term.weight }
         best = max(best, covered)
@@ -137,14 +140,15 @@ nonisolated struct Search: Sendable {
           reach = max(reach, near.reduce(0) { $0 + hits[$1].term.weight } / asked)
           related = max(related, near.filter { !hits[$0].term.guess }.reduce(0) { $0 + hits[$1].term.weight } / asked)
         }
-        var score = own.reduce(0) { $0 + hits[$1].term.weight } + near.subtracting(own).reduce(0) { $0 + hits[$1].term.weight * 0.6 }
+        var score = own.sorted().reduce(0) { $0 + hits[$1].term.weight } + near.filter { !own.contains($0) }.reduce(0) { $0 + hits[$1].term.weight * 0.6 }
         if spans[i].text.split(separator: " ").count < 3 { score *= 0.4 }
         lines[spans[i].id, default: 0] += score
         guard kind != .open else { continue }
         for j in max(0, i - 8)...min(spans.count - 1, i + 8) where Search.answers(spans[j].text.lowercased(), kind) && Clarity.isClear(spans[j]) {
-          lines[spans[j].id] = max(lines[spans[j].id] ?? 0, score * 1.4 - Double(abs(j - i)) * 0.05 * score)
+          close[j] = max(close[j] ?? 0, score * 1.4 - Double(abs(j - i)) * 0.05 * score)
         }
       }
+      for (j, score) in close { lines[spans[j].id] = max(lines[spans[j].id] ?? 0, score) }
       recordings[r, default: 0] += best * 1.2
     }
     // Lines a named person said, near the topic when there is one.
@@ -162,10 +166,11 @@ nonisolated struct Search: Sendable {
     }
   }
 
-  /// Recordings worth reading, best first: those close to the best score, at most `limit`.
-  func best(_ limit: Int) -> [String] {
+  /// Recordings worth reading, best first: those close to the best score, at most `limit`. Newer wins a tie.
+  func best(_ limit: Int, in library: Shelf) -> [String] {
+    func age(_ id: String) -> Date { library.entry(id).map { $0.captured ?? $0.created } ?? .distantPast }
     let top = recordings.values.max() ?? 0
-    return Array(recordings.filter { $0.value >= top * 0.35 }.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }.prefix(limit).map(\.key))
+    return Array(recordings.filter { $0.value >= top * 0.35 }.sorted { $0.value == $1.value ? (age($0.key), $0.key) > (age($1.key), $1.key) : $0.value > $1.value }.prefix(limit).map(\.key))
   }
 
   static func stem(_ word: String) -> String {
