@@ -15,7 +15,7 @@ struct AudioStorageRow: View {
   }
 
   var body: some View {
-    DisclosureGroup(missing ? (entry.audioReleased != nil ? "Audio removed · in Plaud" : "Audio offline · restore playback") : "Audio on this iPhone") {
+    DisclosureGroup(missing ? (entry.audioReleased != nil ? entry.origin == "Plaud" ? "Audio removed · in Plaud" : "Audio removed after transcription" : "Audio offline · restore playback") : "Audio on this iPhone") {
       VStack(alignment: .leading, spacing: Space.s) {
         if let name = entry.sourceFilename { Text(name).textSelection(.enabled) }
         if let ref = entry.plaudReference { Text("Plaud · " + ref) }

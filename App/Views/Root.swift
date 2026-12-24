@@ -211,7 +211,7 @@ import UniformTypeIdentifiers
 }
 
 enum Route: Hashable {
-  case memory, apps, activity, settings, voices, recorder, intelligence, people, chats
+  case memory, apps, activity, settings, voices, recorder, intelligence, people, chats, you
   case chat(String)
   case passage(String, Double)
   /// The same place as `passage`, opened from a card that quotes it: the card grows into the page.
@@ -242,9 +242,9 @@ extension View {
   func zoomSource(_ route: Route) -> some View { modifier(ZoomSource(route: route)) }
 }
 
-/// The four places in the app. Each keeps its own path, so switching away and back loses nothing.
+/// The three places in the app. Each keeps its own path, so switching away and back loses nothing.
 enum Place: String, CaseIterable {
-  case home, people, suggestions, saved
+  case home, people, insights
 }
 
 struct Root: View {
@@ -260,11 +260,8 @@ struct Root: View {
       Tab("People", systemImage: "person.2", value: Place.people) {
         Stack(path: path(.people)) { PeopleView(open: $0) }
       }
-      Tab("Suggestions", systemImage: "lightbulb", value: Place.suggestions) {
-        Stack(path: path(.suggestions), live: true) { SuggestionsView(open: $0) }
-      }
-      Tab("Saved", systemImage: "bookmark", value: Place.saved) {
-        Stack(path: path(.saved), live: true) { SavedView(open: $0) }
+      Tab("Insights", systemImage: "lightbulb", value: Place.insights) {
+        Stack(path: path(.insights), live: true) { InsightsView(open: $0) }
       }
     }
     .tint(Palette.ember)
@@ -308,6 +305,7 @@ private struct Stack<Content: View>: View {
     switch r {
     case .chat(let id): AnswerView(id: id)
     case .chats: ChatsView()
+    case .you: YouView()
     case .recorder: RecorderView()
     case .intelligence: IntelligenceView()
     case .passage(let id, let offset): RecordingView(id: id, focusOffset: offset)

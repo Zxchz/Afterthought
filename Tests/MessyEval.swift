@@ -17,8 +17,6 @@ import FoundationModels
 
   static let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
   nonisolated(unsafe) static var part = "dev"
-  /// Whether an allowed model read the recordings, which decides what may be suggested.
-  nonisolated(unsafe) static var checked = false
   static var held: Bool { part == "held" }
   static func detail(_ s: @autoclosure () -> String) { if !held { print(s()) } }
 
@@ -40,41 +38,58 @@ import FoundationModels
 
     switch args[0] {
     case "finds": finds(library, only: keys, dump: args.count > 2 ? args[2] : nil)
-    // What an allowed model is asked about each recording, and the score with its replies.
-    case "review-prompts", "review":
-      var reviewed = library
+    // What an allowed model is asked, in the app's two steps. Each folder holds a .txt per request and
+    // gets a .reply beside it: read-prompts, answer them, weigh-prompts, answer those, insights.
+    case "read-prompts", "weigh-prompts", "insights":
       let folder = URL(fileURLWithPath: args[2])
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-      let shelf = Shelf(rows: library.entries, memories: [], topics: library.topics, ownerName: library.owner)
       var names = [String: String]()
       for (k, v) in library.ids { names[v] = k }
-      for i in reviewed.entries.indices where reviewed.entries[i].kind == .recording && keys.contains(names[reviewed.entries[i].id] ?? "") {
-        let e = reviewed.entries[i], lines = shelf.findLines(e)
-        let options = Finds.candidates(lines, recording: e.id, captured: e.captured, ownerName: library.owner)
-        guard !options.isEmpty, let key = names[e.id] else { continue }
-        if args[0] == "review-prompts" {
-          try (Finds.reviewSystem + "\n\n" + Finds.reviewPrompt(options, lines: lines, captured: e.captured, ownerName: library.owner))
+      // Only this set's recordings, so each set is one person's fortnight.
+      var rows = library.entries.filter { e in keys.contains((names[e.kind == .recording ? e.id : e.source ?? ""] ?? "")) }
+      // Recordings from Plaud carry their date now. Undated ones are never raised, so all get theirs.
+      for i in rows.indices where rows[i].kind == .recording { rows[i].captured = library.starts[rows[i].id] }
+      func shelf() -> Shelf { Shelf(rows: rows, memories: [], topics: library.topics, ownerName: library.owner) }
+      let first = shelf()
+      for i in rows.indices where rows[i].kind == .recording {
+        let e = rows[i], spans = first.spans(of: e.id)
+        guard let key = names[e.id], !spans.isEmpty else { continue }
+        let evidence = MemoRecall.recordingEvidence(spans.enumerated().map { "\($0 + 1) " + Gist.line($1, first) }, budget: 160_000)
+        if args[0] == "read-prompts" {
+          try ((Gist.recent(e) ? Prompts.readerSystem : Prompts.topicSystem) + "\n\n" + Gist.prompt(evidence.text, notes: Gist.recent(e), recorded: e.captured, ownerName: library.owner))
             .write(to: folder.appending(path: key + ".txt"), atomically: true, encoding: .utf8)
-        } else if let reply = try? String(contentsOf: folder.appending(path: key + ".reply"), encoding: .utf8), let kept = Finds.chosen(reply, from: options) {
-          reviewed.entries[i].findReview = FindReview(kept: kept.map(\.offset), size: FindReview.size(lines), wording: kept.map { $0.suggestion ?? "" })
+        } else if let reply = try? String(contentsOf: folder.appending(path: key + ".reply"), encoding: .utf8) {
+          let out = Gist.read(reply), said = spans.map { ($0.offset, $0.text) }, given = evidence.text + " " + (library.owner ?? "")
+          if let s = out.summary { rows[i].summary = s }
+          if let t = out.title { rows[i].text = t }
+          rows[i].ideas = Gist.notes(out.ideas, lines: said, shown: evidence.indices, given: given)
+          rows[i].background = Gist.notes(out.background, lines: said, shown: evidence.indices, given: given)
         } else { print("no reply for a recording") }
       }
-      // The other request: title, summary and suggestions, as `Store.enrich` sends it.
-      for i in reviewed.entries.indices where reviewed.entries[i].kind == .recording && keys.contains(names[reviewed.entries[i].id] ?? "") {
-        let e = reviewed.entries[i], spans = shelf.spans(of: e.id)
-        guard let key = names[e.id], !spans.isEmpty else { continue }
-        let numbered = spans.enumerated().map { n, s in
-          "\(n + 1) [\(shelf.isOwner(s.speaker) ? "Owner" : s.speaker.flatMap { Segmenter.isAnonymous($0) ? nil : $0 } ?? "Other or unidentified")] \(s.text)"
+      if args[0] != "read-prompts" {
+        // Weighed at the end of each day that brought notes, knowing only what had been recorded by then.
+        let all = shelf(), calendar = Calendar.current
+        let days = Set(rows.filter { !($0.ideas ?? []).isEmpty }.compactMap { $0.captured.map(calendar.startOfDay(for:)) }).sorted()
+        var told = [(Find, Date)]()
+        for (n, day) in days.enumerated() {
+          let now = min(calendar.date(byAdding: .hour, value: 22, to: day)!, Date())
+          let past = Set(all.recordings.filter { ($0.captured ?? .distantFuture) <= now }.map(\.id))
+          var then = Shelf(rows: rows.filter { past.contains($0.kind == .recording ? $0.id : $0.source ?? "") }, memories: [], topics: library.topics, ownerName: library.owner)
+          let fresh = Insight.candidates(then, now: now).filter { calendar.isDate($0.recording.captured ?? .distantPast, inSameDayAs: day) }
+          let earlier = Array(Insight.candidates(then, now: now).filter { c in !calendar.isDate(c.recording.captured ?? .distantPast, inSameDayAs: day) }.prefix(6))
+          guard !fresh.isEmpty else { continue }
+          let prompt = Insight.prompt(fresh, earlier: earlier, library: then, now: now), file = "weigh\(n)"
+          if args[0] == "weigh-prompts" {
+            try (Insight.system + "\n\n" + prompt).write(to: folder.appending(path: file + ".txt"), atomically: true, encoding: .utf8)
+          } else if let reply = try? String(contentsOf: folder.appending(path: file + ".reply"), encoding: .utf8) {
+            guard let verdicts = Insight.read(reply, count: fresh.count + earlier.count, given: prompt) else { print("unreadable reply \(n)"); continue }
+            let changed = Insight.settle(then.recordings, weighed: fresh + earlier, verdicts: verdicts)
+            then = Shelf(rows: then.rows.map { r in changed.first { $0.id == r.id } ?? r }, memories: [], topics: library.topics, ownerName: library.owner)
+            for f in Insight.current(then.recordings, now: now) where !told.contains(where: { $0.0.id == f.id }) { told.append((f, now)) }
+          } else { print("no reply for a day") }
         }
-        let evidence = MemoRecall.recordingEvidence(numbered, budget: 16_000)
-        if args[0] == "review-prompts" {
-          try (Prompts.topicSystem + "\n\n" + Gist.prompt(evidence.text, ideas: Gist.recent(e)))
-            .write(to: folder.appending(path: key + ".gist.txt"), atomically: true, encoding: .utf8)
-        } else if let reply = try? String(contentsOf: folder.appending(path: key + ".gist.reply"), encoding: .utf8) {
-          reviewed.entries[i].ideas = Gist.ideas(Gist.read(reply), lines: spans.map { ($0.offset, $0.text) }, shown: evidence.indices)
-        }
+        if args[0] == "insights" { insights(library, all, told.map(\.0), names, args.count > 3 ? args[3] : nil) }
       }
-      if args[0] == "review" { checked = true; finds(reviewed, only: keys, dump: nil) }
     case "score": try score(library, URL(fileURLWithPath: args[2]))
     // One question of your own: MessyEval ask dev "when is the card due"
     case "ask":
@@ -105,8 +120,7 @@ import FoundationModels
     let today = Calendar.current.startOfDay(for: Date())
     func day(_ d: Date?) -> Int? { d.map { Calendar.current.dateComponents([.day], from: today, to: Calendar.current.startOfDay(for: $0)).day ?? 0 } }
     let ready = shelf.recordings.filter { $0.state == .ready }
-    let finds = Finds.current(ready.map { r in (r, shelf.finds(in: r).filter { Finds.suggestible($0, in: r, checked: checked) }) }, now: now)
-    return (finds + Gist.current(ready, finds: finds, now: now)).map { f in
+    return Finds.current(ready.map { r in (r, shelf.finds(in: r).filter(Finds.suggestible)) }, now: now).map { f in
       let line = f.line.isEmpty ? shelf.spans(of: f.recording).first { $0.offset == f.offset }?.id ?? "" : f.line
       return Shown(key: f.id, line: line, recording: f.recording, day: f.dayClear ? day(f.day) : nil, text: f.kind.rawValue + ": " + (f.suggestion.map { $0 + " · " } ?? "") + f.text)
     }
@@ -175,6 +189,31 @@ import FoundationModels
       }
       try? encoder.encode(rows).write(to: URL(fileURLWithPath: dump))
     }
+  }
+
+  /// Scores what was told. A note rests on one line of a moment that may span many, so anywhere
+  /// within eight lines counts as the same moment; a judge reads the wording separately.
+  static func insights(_ library: MessyLibrary, _ shelf: Shelf, _ told: [Find], _ names: [String: String], _ dump: String?) {
+    func index(_ recording: String, _ line: String) -> Int? { shelf.spans(of: recording).firstIndex { $0.id == line } }
+    var hit = Set<Int>(), counts = [String: Int]()
+    struct Row: Encodable { var at: String; var verdict: String; var told: String; var why: String; var said: String; var label: String? }
+    var rows = [Row]()
+    for f in told {
+      let spans = shelf.spans(of: f.recording), at = spans.firstIndex { $0.offset == f.offset } ?? 0
+      let close = library.labels.moments.indices.compactMap { i -> (Int, Int)? in
+        let m = library.labels.moments[i]
+        let far = ([m.at] + (m.also ?? [])).compactMap { library.ids[$0] }.compactMap { index(f.recording, $0) }.map { abs($0 - at) }.min()
+        return far.flatMap { $0 <= 8 ? (i, $0) : nil }
+      }.min { $0.1 < $1.1 }
+      let v = close.map { hit.insert($0.0).inserted ? library.labels.moments[$0.0].value : "duplicate" } ?? "noise"
+      counts[v, default: 0] += 1
+      rows.append(Row(at: names[spans[at].id] ?? "?", verdict: v, told: f.suggestion ?? "", why: f.why ?? "", said: f.text, label: close.map { library.labels.moments[$0.0].what }))
+      detail("\(v.uppercased())  \(names[spans[at].id] ?? "?")  \(f.suggestion ?? "") — \(f.why ?? "")")
+    }
+    let clear = library.labels.moments.indices.filter { library.labels.moments[$0].value == "clear" }
+    for i in clear where !hit.contains(i) { detail("MISSED  \(library.labels.moments[i].at)  \(library.labels.moments[i].what)") }
+    print("\(part) insights: told \(told.count) from \(shelf.recordings.count) recordings; \(counts.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ")); clear moments told \(clear.filter(hit.contains).count)/\(clear.count)")
+    if let dump { try? encoder.encode(rows).write(to: URL(fileURLWithPath: dump)) }
   }
 
   /// Where a context came from. The other set's recordings stay unnamed.

@@ -16,8 +16,11 @@ Brief: `prompts/usefulness-pass.md`. Role: `prompts/direction.md`. Branch: `usef
 - Motion pass: eight fixes plus a way out of search, checked from recordings (`research/2026-12-23-fluid-motion.md`).
 - Apps can be added again, from Settings and the + menu; Parakeet Multilingual removed (`research/2026-12-23-finding-your-way.md`).
 - Owner's questionnaire answers built: four tabs, titles and summaries, people as projects, a suggestions list, requests that act. See the top of `STATUS.md`.
+- Owner's real examples traced to causes. Insights now come from whole recordings and context; music marked, voices remembered, gentler splitting, Saved removed (`research/2026-12-23-understanding-not-rules.md`).
 
 ## Learned
+- Word rules choosing and a model checking seven lines either side can't tell what matters. Give the model the whole recording and what is known about the owner, and let code check only facts.
+- A better prompt changes nothing for results already saved. Redo them.
 - One screen was too bare. Things the owner visits belong in tabs; Settings is for what rarely changes.
 - Screenshots hide bad motion. Record the screen, read the frames, and interrupt every movement.
 - The same question could give different moments after a relaunch: a dictionary's order decided it. Found only by running the same eval several times.

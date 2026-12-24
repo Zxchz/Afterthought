@@ -10,13 +10,13 @@ Afterthought is where you look on iPhone when you half-remember something someon
 
 ## The first experience
 
-A short, mostly skippable introduction leads to four tabs: Home (recordings), People, Suggestions and Saved. Recordings arrive from Plaud (official MCP), a chosen folder, Files or recording on the iPhone. Confirm participant consent. Do not infer recording time from an export date.
+A short, mostly skippable introduction leads to three tabs: Home (recordings), People and Insights. Recordings arrive from Plaud (official MCP), a chosen folder, Files or recording on the iPhone. Confirm participant consent. Do not infer recording time from an export date.
 
-Connect through a dedicated sheet. Settings › Apps and the + menu list what is connected and what can be added (`App/Connections/Catalog.swift`), including any MCP server by address. AI model, transcription, speaker recognition, History and Backups are in Settings.
+Connect through a dedicated sheet. Settings › Apps and the + menu list what is connected and what can be added (`App/Connections/Catalog.swift`), including any MCP server by address. AI model, transcription, speaker recognition and Backups are in Settings.
 
 ## Examples
 
-**“I have an essay due tonight.”** Recordings only produce suggestions. Without a model, only something clearly asked of you, something you said you'd do or a reminder you spoke may appear. A model the owner has allowed to read recordings may pick among what the rules found, including dates still ahead, word each one, and add up to two ideas from a recording, each tied to a line in it. At most six show, there is no badge, and dismissing one is permanent. Nothing is written until you tap Remind me and approve the reminder. “Tonight” means the local date when spoken. Never claim it is a school deadline. The request then shows its real state; “Verified” appears only after readback. An approval given offline stands for 24 hours. A lost reply stays “needs verification” with no automatic second create.
+**“I have an essay due tonight.”** Recordings only produce suggestions. Without a model, only something clearly asked of you, something you said you'd do or a reminder you spoke may appear. A model the owner has allowed to read recordings reads each one whole, then weighs what it noticed against what it knows about the owner, and usually says nothing. Each insight is tied to a line and gives its reason. At most three show, there is no badge, and dismissing one is permanent. Nothing is written until you tap Remind me and approve the reminder. “Tonight” means the local date when spoken. Never claim it is a school deadline. The request then shows its real state; “Verified” appears only after readback. An approval given offline stands for 24 hours. A lost reply stays “needs verification” with no automatic second create.
 
 **“Hey, add my newest assignments to my TickTick.”** The model finds them in the recordings and prepares one card for each change, showing every field that will be sent. You approve them singly or together. Reading from an app without asking is a switch for each app, off by default; which tools count as reading is judged from the tool's name, never from the service's own hints.
 
@@ -24,7 +24,7 @@ Connect through a dedicated sheet. Settings › Apps and the + menu list what is
 
 **Bookmarks.** Any transcript line can be bookmarked.
 
-**“I switched from running to cycling in May.”** Afterthought remembers what you tell it. It does not suggest new memories or quiz you about people. Saved lists what you told it, and a person's page lists what you told it about them.
+**“I switched from running to cycling in May.”** Afterthought remembers what you tell it. It does not suggest new memories or quiz you about people. People › You lists what you told it and what it noticed, which you can remove, and a person's page lists what you told it about them.
 
 ## Interface
 

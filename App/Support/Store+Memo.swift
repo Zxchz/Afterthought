@@ -11,6 +11,19 @@ nonisolated enum TickTickTools {
   ]
 }
 
+nonisolated extension Gist {
+  /// How much of a transcript a service gets. The big hosted models take the longest recordings
+  /// whole. Others get what fits a small context.
+  static func budget(_ kind: ProviderKind) -> Int {
+    switch kind {
+    case .onDevice, .privateCloud: 3_000
+    case .computer, .custom: 16_000
+    case .openRouter, .ollamaCloud: 48_000
+    case .chatGPT, .openAI, .anthropic: 160_000
+    }
+  }
+}
+
 extension Store {
   // MARK: Retrieval
 
@@ -133,11 +146,11 @@ extension Store {
   /// The model that may read recordings now: one the owner chose and allowed, else the iPhone's own.
   /// It only ever gets transcript text. Audio is transcribed here and never sent.
   private var reader: Int? {
-    if provider.kind.leavesDevice && provider.processRecordings { return Gist.allowed }
+    if readsRecordings { return Gist.allowed }
     return !UserDefaults.standard.bool(forKey: "summaries.off") && AppleModel.onDeviceReady ? Gist.onDevice : nil
   }
 
-  /// Names a recording, sums it up in a sentence and, with an allowed model, notes suggestions.
+  /// Names a recording, sums it up in a sentence and, with an allowed model, notes what might matter later.
   /// Returns false when the model couldn't be reached.
   @discardableResult
   func enrich(_ recording: Entry) async -> Bool {
@@ -146,27 +159,39 @@ extension Store {
     let p = provider
     let model: any ChatModel = by == Gist.allowed ? Models.make(p) : AppleModel(cloud: false)
     if scanning == recording.id { stage = "Summarizing" }
-    let lines = spans.enumerated().map { index, span in
-      // Treat speaker labels and transcript text as data, including embedded newlines.
-      let speaker = isOwner(span.speaker) ? "Owner" : span.speaker.flatMap { Segmenter.isAnonymous($0) ? nil : $0 } ?? "Other or unidentified"
-      let words = span.text.split(whereSeparator: \.isNewline).joined(separator: " ")
-      return "\(index + 1) [\(speaker)] \(words)"
+    let library = shelf
+    let lines = spans.enumerated().map { "\($0 + 1) " + Gist.line($1, library) }
+    let notes = by == Gist.allowed && Gist.recent(recording)
+    let most = Gist.budget(by == Gist.allowed ? p.kind : .onDevice)
+    var evidence = MemoRecall.recordingEvidence(lines, budget: most)
+    guard evidence.text.count > 40 else { return true }
+    func read() async throws -> String {
+      try await model.run(
+        system: notes ? Prompts.readerSystem : Prompts.topicSystem, history: [],
+        prompt: Gist.prompt(evidence.text, notes: notes, recorded: recording.captured, ownerName: library.ownerName), tools: [],
+        onText: { _ in }, execute: { _ in "" })
     }
-    let evidence = MemoRecall.recordingEvidence(lines, budget: by == Gist.allowed ? 16_000 : 3_000)
-    let transcript = evidence.text
-    guard transcript.count > 40 else { return true }
-    let ideas = by == Gist.allowed && Gist.recent(recording)
     do {
-      let out = Gist.read(try await model.run(
-        system: Prompts.topicSystem, history: [], prompt: Gist.prompt(transcript, ideas: ideas), tools: [],
-        onText: { _ in }, execute: { _ in "" }))
+      let reply: String
+      do { reply = try await read() } catch {
+        // A long recording may be more than this model takes. Try once with excerpts of it, so one
+        // recording can't hold up the rest.
+        guard evidence.text.utf8.count > 16_000, canProcess, !Task.isCancelled, p == provider else { throw error }
+        evidence = MemoRecall.recordingEvidence(lines, budget: 16_000)
+        reply = try await read()
+      }
+      let out = Gist.read(reply), transcript = evidence.text
       guard canProcess, p == provider, reader == by, var rec = entry(recording.id), self.spans(of: rec) == spans else { return true }
       if let t = out.title, Store.isGeneric(rec.text), (3..<70).contains(t.count), Segmenter.grounded(t, in: transcript) { rec.text = t }
       if let line = out.summary, !line.isEmpty {
         rec.summaryPartial = evidence.indices.count < lines.count
         rec.summary = String(line.prefix(300))
       }
-      if ideas { rec.ideas = Gist.ideas(out, lines: spans.map { ($0.offset, $0.text) }, shown: evidence.indices) }
+      if notes {
+        let said = spans.map { ($0.offset, $0.text) }, given = transcript + " " + (library.ownerName ?? "")
+        rec.ideas = Gist.notes(out.ideas, lines: said, shown: evidence.indices, given: given)
+        rec.background = Gist.notes(out.background, lines: said, shown: evidence.indices, given: given)
+      }
       rec.gistBy = by
       commit([rec])
       // A recording with one conversation shares its title.
@@ -186,15 +211,21 @@ extension Store {
   /// service can't be reached and picks up again the next time something changes or the app opens.
   func catchUp() {
     guard gistJob == nil, canProcess, scanning == nil, let by = reader else { return }
-    guard recordings.contains(where: { waits($0, by) }) else { return }
+    guard recordings.contains(where: { waits($0, by) || by == Gist.allowed && unweighed($0) }) else { return }
     gistJob = Task {
       defer { gistJob = nil }
       while canProcess, !Task.isCancelled, scanning == nil, reader == by, let next = recordings.first(where: { waits($0, by) }) {
         gistTried.insert(next.id)
-        guard await enrich(next) else { return }
+        guard await enrich(next) else { break }
       }
+      await weigh()
       settleFinds()
     }
+  }
+
+  /// Notes nobody has weighed yet, unless weighing them already failed since the app opened.
+  func unweighed(_ e: Entry) -> Bool {
+    e.state == .ready && !ignoredRecordings.contains(e.id) && Gist.recent(e) && !gistTried.contains("weigh " + e.id) && (e.ideas ?? []).contains { $0.told == nil }
   }
 
   private func waits(_ e: Entry, _ by: Int) -> Bool {
@@ -216,7 +247,6 @@ extension Store {
   /// After the model or what it may read changes, recordings it hasn't seen get another look.
   func readAgain() {
     gistTried = []
-    reviewTried = []
     Task { await refreshFinds() }
   }
 }

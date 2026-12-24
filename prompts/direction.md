@@ -2,16 +2,16 @@
 
 > **Changed 23 December, after the owner used it.** The one-screen version felt bland and hid things in Settings. Their answers to a questionnaire set the shape below. The original page follows, for its reasoning. Where the two differ, this part wins.
 
-**Afterthought keeps your conversations, lets you ask about them or about a person, does things in your apps when you ask, and suggests something only when it's sure.**
+**Afterthought keeps your conversations, lets you ask about them or about a person, does things in your apps when you ask, and speaks up only when it's worth it.**
 
 - **Home** is only your recordings: a real title and one sentence about each. Search, ask or add from the bottom.
 - **People** works like a project. Each page holds what you want it to know, past questions about them and your conversations together. Asking there is about that person.
-- **Suggestions** is a list to look at when you like, not a to-do list. No badge, no due counts, at most six. Dismissing is permanent. No insights about your life: you already know it.
-- **Saved** has your past questions and the things you told it.
+- **Insights** is a list to look at when you like, not a to-do list. No badge, no due counts, at most three, often none. The model judges from what it knows about you, not from word rules. Late is fine. Dismissing is permanent. No observations about your life: you already know it.
+- **You**, at the top of People, has what you told it and what it noticed, which you can remove. There is no Saved tab: the owner saw no point in it.
 - **Requests act.** "Add my newest assignments to TickTick" or "add dinner on Friday to my calendar" prepares each change, and you approve it. Looking something up in an app without asking is a switch for each app, off at first.
 - **Choosing a cloud AI is the consent** for it to read recordings' text, and the screen where you choose it says so. Audio is still transcribed on the iPhone. The default stays on-device.
 
-**The strongest argument against it:** four tabs and a list of suggestions are a step back towards the app that asked for too much. If Suggestions is wrong twice in a week, or feels like homework, it should shrink first.
+**The strongest argument against it:** an Insights tab that is usually empty may feel broken, and a wrong one still costs trust. If Insights is wrong twice in a week, or feels like homework, it should shrink first.
 
 ---
 

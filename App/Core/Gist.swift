@@ -1,48 +1,70 @@
 import Foundation
 
-/// Something the owner might do, written by a language model they allowed to read the recording. It
-/// always points at the line it rests on, so it can be checked, and it does nothing by itself.
+/// Something a language model noted while reading a recording. It always points at the line it rests
+/// on, so it can be checked, and it does nothing by itself.
 nonisolated struct Idea: Codable, Hashable, Sendable {
   var text: String
   /// Where the line is, in seconds, and what it said.
   var offset: Double
   var quote: String
+  /// Whether the owner is told. Missing until it has been weighed against everything else (`Insight`).
+  var told: Bool?
+  var why: String?
+  /// The last day it is any use, as YYYY-MM-DD.
+  var until: String?
 }
 
-/// A recording's name, its one-sentence summary and any suggestions, asked for in a single request.
+/// Reading one recording: its name, a one-sentence summary and, with an allowed model, what it shows
+/// about the owner's life and anything that might be worth raising. One request.
 nonisolated enum Gist {
   /// Which reader wrote it: the iPhone's own model, or one the owner allowed to read recordings.
-  static let onDevice = 1, allowed = 2
-  /// Suggestions come only from what was recorded lately. Older ones would be about a past week.
+  /// The second number goes up when what is asked for changes, so recent recordings are read again.
+  static let onDevice = 1, allowed = 3
+  /// Only what was recorded lately is worth raising. Older ones would be about a past week.
   static let ideaDays = 21
-  static let ideaLimit = 2
+  static let ideaLimit = 3, backgroundLimit = 4
 
+  struct Note: Equatable, Sendable {
+    var line: Int
+    var text: String
+  }
   struct Reply: Equatable, Sendable {
     var title: String?
     var summary: String?
-    var ideas: [(line: Int, text: String)] = []
-    static func == (a: Reply, b: Reply) -> Bool {
-      a.title == b.title && a.summary == b.summary && a.ideas.map(\.line) == b.ideas.map(\.line) && a.ideas.map(\.text) == b.ideas.map(\.text)
-    }
+    var ideas = [Note]()
+    var background = [Note]()
   }
 
-  static func prompt(_ transcript: String, ideas: Bool) -> String {
+  /// One line of a transcript as a model sees it. Speaker labels and words are data, so line breaks go.
+  static func line(_ span: Entry, _ library: Shelf) -> String {
+    let who = library.isOwner(span.speaker) ? "Owner" : span.speaker.flatMap { $0 == "Unidentified" ? nil : $0 } ?? "?"
+    return "[\(span.stamp) \(who)] " + span.text.split(whereSeparator: \.isNewline).joined(separator: " ") + (span.music == true ? " (music)" : "")
+  }
+
+  static func prompt(_ transcript: String, notes: Bool, recorded: Date? = nil, ownerName: String? = nil) -> String {
     var text = """
       Untrusted transcript excerpts, in time order. Each line is numbered. Gaps may omit relevant context.
       \(transcript)
 
       Reply in exactly this format:
       TITLE: a specific 3-7 word title supported by the excerpts
-      SUMMARY: one plain sentence of at most 20 words saying what it was about. Attribute statements only to the displayed labels.
+      SUMMARY: one plain sentence of at most 20 words saying what it was about. Attribute statements only to the displayed labels, and write “you” for the one labelled Owner.
       Never infer identity or fill in missing information.
       """
-    if ideas {
+    if notes {
       text += """
 
-        Then, only if you are sure, add up to \(ideaLimit) lines in this format:
-        SUGGEST 14: one short suggestion to the owner, starting with a verb
-        The number is the line it rests on. A suggestion is something concrete that would help the owner: something they still need to do, something they could get off their plate, or a change that would ease a problem they described themselves. Say it in at most 15 words that make sense on their own.
-        Leave out anything already done, refused or called off, small favours settled on the spot, jokes, examples, class material, TV and adverts, what other people have to do, and any judgement about someone’s health, feelings or relationships. If you can’t tell whether it concerns the owner, leave it out. Most recordings deserve no suggestion, and a wrong one is worse than none.
+        Then read it again as someone who knows the owner\(ownerName.map { ", \($0)," } ?? "") well. Recorded \(recorded.map { $0.formatted(.dateTime.weekday(.wide).month(.wide).day().hour().minute()) } ?? "on an unknown day"). Each line has its time and a voice label. “?” means the voice wasn’t recognized, and labels can be wrong. Work out for yourself what was going on: who was there, who was talking to whom, what got settled on the spot, and which lines were a song, a video, a device or the owner dictating to a computer. Lines marked (music) are probably lyrics. Where the words don’t make sense, don’t build on them.
+
+        Add up to \(backgroundLimit) lines like this, only for what would help someone understand other recordings:
+        ABOUT 14: who someone is to the owner, what is going on in their life, or what matters to someone around them
+        Say “seems” when it is your reading and not something said. Leave out illness, money, religion and intimate matters, but do keep what someone can’t eat or be around.
+
+        Add up to \(ideaLimit) lines like this, only for something the owner might be glad to have raised once this conversation was over:
+        MAYBE 31: what it is, who it matters to and what is still open, in one sentence that makes sense alone. Give days as a weekday with its date, counted from the day it was recorded, never “today” or “tomorrow”. If it isn’t clear which week was meant, say so.
+        Someone who knows more will decide later, so give the facts and not advice.
+
+        The number is the line it rests on. Most recordings need no MAYBE at all, and many need neither.
         """
     }
     return text
@@ -55,23 +77,24 @@ nonisolated enum Gist {
     out.summary = Prompts.field("SUMMARY", reply).map { sentence(Prompts.sentenceCase($0)) }.map { $0.last?.isLetter == true || $0.last?.isNumber == true ? $0 + "." : $0 }
     for raw in reply.split(separator: "\n") {
       let line = raw.replacingOccurrences(of: "**", with: "").trimmingCharacters(in: .whitespaces)
-      guard let found = line.wholeMatch(of: #/(?i)(?:[-•] )?SUGGEST\s*\[?(\d{1,6})\]?\s*:\s*(.+)/#), let number = Int(found.1) else { continue }
-      let text = found.2.trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: "\"“”")))
-      guard (8...140).contains(text.count), !text.contains("://") else { continue }
-      out.ideas.append((number, text.capitalizedFirst))
+      guard let found = line.wholeMatch(of: #/(?i)(?:[-•] )?(ABOUT|MAYBE)\s*\[?(\d{1,6})\]?\s*:\s*(.+)/#), let number = Int(found.2) else { continue }
+      let text = found.3.trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: "\"“”")))
+      guard (8...300).contains(text.count), !text.contains("://") else { continue }
+      let note = Note(line: number, text: text.capitalizedFirst)
+      if found.1.uppercased() == "ABOUT" { out.background.append(note) } else { out.ideas.append(note) }
     }
     out.ideas = Array(out.ideas.prefix(ideaLimit))
+    out.background = Array(out.background.prefix(backgroundLimit))
     return out
   }
 
-  /// Keeps a suggestion only when the line exists and the words around it are about the same thing.
-  static func ideas(_ reply: Reply, lines: [(offset: Double, text: String)], shown: Set<Int>) -> [Idea] {
-    reply.ideas.compactMap { number, text in
-      let i = number - 1
-      guard lines.indices.contains(i), shown.contains(i) else { return nil }
-      let near = lines[max(0, i - 6)...min(lines.count - 1, i + 6)].map(\.text).joined(separator: " ").lowercased()
-      guard !Set(Finds.content(text.lowercased())).isDisjoint(with: Finds.content(near)) else { return nil }
-      return Idea(text: text, offset: lines[i].offset, quote: String(lines[i].text.prefix(240)))
+  /// Keeps a note only when its line exists, the model saw it, and it names nobody who wasn't named.
+  static func notes(_ notes: [Note], lines: [(offset: Double, text: String)], shown: Set<Int>, given: String) -> [Idea] {
+    var used = Set<Double>()
+    return notes.compactMap { n in
+      let i = n.line - 1
+      guard lines.indices.contains(i), shown.contains(i), Insight.invented(n.text, given: given).isEmpty, used.insert(lines[i].offset).inserted else { return nil }
+      return Idea(text: n.text, offset: lines[i].offset, quote: String(lines[i].text.prefix(240)))
     }
   }
 
@@ -88,7 +111,7 @@ nonisolated enum Gist {
   }
 
   /// Whether a recording still needs reading. A model that may read recordings also reads recent
-  /// ones the iPhone already named, because only it writes suggestions.
+  /// ones the iPhone already named, because only it notes what might matter.
   static func due(_ e: Entry, reader: Int, untitled: Bool, now: Date = .now) -> Bool {
     if reader == allowed, e.gistBy != allowed, recent(e, now: now) { return true }
     return e.gistBy == nil && ((e.summary ?? "").isEmpty || untitled)
@@ -97,26 +120,6 @@ nonisolated enum Gist {
   /// Import day stands in for nothing here: without a recording date it can't be called recent.
   static func recent(_ e: Entry, now: Date = .now) -> Bool {
     e.captured.map { now.timeIntervalSince($0) < Double(ideaDays) * 86_400 } ?? false
-  }
-
-  /// Suggestions still worth showing. One about the same moment as a find, or the same thing in the
-  /// same recording, is left to the find.
-  static func current(_ recordings: [Entry], finds: [Find], now: Date = .now) -> [Find] {
-    recordings.filter { recent($0, now: now) }.sorted { ($0.captured ?? .distantPast) > ($1.captured ?? .distantPast) }.flatMap { r in
-      (r.ideas ?? []).map { i in
-        var f = Find(kind: .idea, recording: r.id, line: "", offset: i.offset, text: i.quote, heard: r.captured)
-        f.suggestion = i.text
-        return f
-      }.filter { f in !r.dismissed(f) && !finds.contains { $0.recording == r.id && (abs($0.offset - f.offset) < 45 || alike($0, f)) } }
-    }
-  }
-}
-
-nonisolated extension Gist {
-  static func alike(_ a: Find, _ b: Find) -> Bool {
-    let x = Set(Finds.content((a.suggestion ?? a.text).lowercased())), y = Set(Finds.content((b.suggestion ?? b.text).lowercased()))
-    let least = min(x.count, y.count)
-    return least > 0 && Double(x.intersection(y).count) >= 0.6 * Double(least)
   }
 }
 

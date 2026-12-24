@@ -16,6 +16,8 @@ nonisolated struct Find: Identifiable, Hashable, Sendable {
   var context: String?
   /// What to do about it, when a language model suggested it. The words above are still the recording’s.
   var suggestion: String?
+  /// Why it matters, in the model's words.
+  var why: String?
   /// The day it is about. Nil when none was said, or when the day of the recording isn't known.
   var day: Date?
   /// The spoken day, such as "Friday".
@@ -636,12 +638,9 @@ private nonisolated final class Patterns: @unchecked Sendable {
 }
 
 nonisolated extension Finds {
-  /// What may be suggested. With a model allowed to read recordings, only what it checked. Without
-  /// one, only something plainly asked of the owner or said by them: a date someone mentioned is not
-  /// something to do.
-  static func suggestible(_ f: Find, in recording: Entry, checked: Bool) -> Bool {
-    checked ? recording.findReview != nil : f.sure && f.kind != .date
-  }
+  /// What may be shown without a language model: only something plainly asked of the owner or said by
+  /// them. A date someone mentioned is not something to do.
+  static func suggestible(_ f: Find) -> Bool { f.sure && f.kind != .date }
 }
 
 nonisolated extension Shelf {
@@ -651,17 +650,7 @@ nonisolated extension Shelf {
 
   /// Finds in one recording, before anything is dismissed or out of date.
   func finds(in recording: Entry) -> [Find] {
-    let lines = findLines(recording)
-    if let review = recording.findReview, review.size == FindReview.size(lines) {
-      return Finds.candidates(lines, recording: recording.id, captured: recording.captured, ownerName: ownerName)
-        .compactMap { f in
-          guard let i = review.kept.firstIndex(where: { abs($0 - f.offset) < 0.5 }) else { return nil }
-          var kept = f
-          if let words = review.wording, words.indices.contains(i), !words[i].isEmpty { kept.suggestion = words[i] }
-          return kept
-        }
-    }
-    return Finds.make(lines, recording: recording.id, captured: recording.captured, ownerName: ownerName)
+    Finds.make(findLines(recording), recording: recording.id, captured: recording.captured, ownerName: ownerName)
   }
 
   /// What is still worth showing, best first.
@@ -707,5 +696,6 @@ nonisolated extension Finds {
 
 nonisolated extension Entry {
   /// Dismissals are kept as moments in the recording, so they survive a new transcript.
-  func dismissed(_ f: Find) -> Bool { (dismissedFinds ?? []).contains { abs($0 - f.offset) < 45 } }
+  func dismissed(_ f: Find) -> Bool { dismissed(at: f.offset) }
+  func dismissed(at offset: Double) -> Bool { (dismissedFinds ?? []).contains { abs($0 - offset) < 45 } }
 }

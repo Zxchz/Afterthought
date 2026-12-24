@@ -41,7 +41,6 @@ struct SettingsView: View {
           SettingRow("Apps", symbol: "square.grid.2x2", value: store.linked.isEmpty ? "Add" : "\(store.linked.count) connected",
                      warning: store.linked.contains { store.health($0).needsOwner })
         }
-        NavigationLink(value: Route.activity) { SettingRow("What it added", symbol: "clock", value: "") }
       } header: {
         Text("AI and apps")
       } footer: {
@@ -224,7 +223,7 @@ struct IntelligenceView: View {
   var body: some View {
     Form {
       Section {
-        Text("On this iPhone, answers are the moments it heard, and nothing leaves. A cloud model writes answers, titles and suggestions, and can use your apps.")
+        Text("On this iPhone, answers are the moments it heard, and nothing leaves. A cloud model writes answers, titles and insights, and can use your apps.")
           .font(Typeface.callout)
         ForEach(ProviderKind.allCases.filter { $0 != .privateCloud && ($0 == .onDevice || $0 == config.kind || advanced) }) { k in
           Button {
@@ -311,7 +310,7 @@ struct IntelligenceView: View {
         } footer: {
           Text(config.kind == .privateCloud
             ? "Requests go to Apple Private Cloud Compute."
-            : "\(config.kind.name) gets transcript text, never audio: the parts that fit your question, and new recordings for titles, summaries and suggestions. Turn either off to stop it.")
+            : "\(config.kind.name) gets transcript text, never audio: the parts that fit your question, and new recordings for titles, summaries and insights. Turn either off to stop it.")
         }
       }
     }

@@ -20,12 +20,10 @@ import SwiftUI
   @ObservationIgnored var derived = Derived()
   /// What each recording holds, with the transcript signature it was read from. See Store+Finds.
   @ObservationIgnored var found = [String: (key: Int, finds: [Find])]()
-  @ObservationIgnored var reviewJob: Task<Void, Never>?
-  /// Recordings a model was asked about since the app opened, so a failure isn't repeated at once.
-  @ObservationIgnored var reviewTried = Set<String>()
   @ObservationIgnored var gistJob: Task<Void, Never>?
+  /// Recordings a model was asked about since the app opened, so a failure isn't repeated at once.
   @ObservationIgnored var gistTried = Set<String>()
-  /// Suggestions still worth showing, best first.
+  /// Insights still worth showing, best first.
   var currentFinds = [Find]()
   /// Changes with every committed change to entries or conversations. Keys search work.
   var revision = 0
@@ -249,6 +247,8 @@ import SwiftUI
       await resumeVoiceChecks()
       declineBlankSuggestions()
       releaseTranscribedAudio()
+      pruneVoiceprints()
+      await resplit()
     }
   }
 
@@ -473,6 +473,7 @@ import SwiftUI
         try redactReplies(citing: ids)
         for row in group { try vault.save(row, delete: true) }
       }
+      if voiceprints[e.id] != nil { var all = voiceprints; all[e.id] = nil; voiceprints = all }
       // A failed transaction must never destroy the only playable source.
       if let audio, FileManager.default.fileExists(atPath: audio.path) {
         do { try FileManager.default.removeItem(at: audio) }
@@ -724,9 +725,16 @@ import SwiftUI
 
   /// Speaker labels, conversations and an optional summary.
   func afterTranscript(_ recording: Entry) async {
-    if UserDefaults.standard.bool(forKey: "voices.enabled"), let url = file(recording) {
-      stage = "Identifying speakers"
-      await label(recording, url: url)
+    if let url = file(recording) {
+      await markMusic(in: recording, url: url)
+      if UserDefaults.standard.bool(forKey: "voices.enabled") {
+        stage = "Identifying speakers"
+        await label(recording, url: url)
+        if !voices.contains(where: { !$0.embedding.isEmpty }) {
+          // Nobody to compare with yet, so checkOwner didn't run.
+          keepVoiceprints(Dictionary(uniqueKeysWithValues: await measureVoices(in: recording, url: url).map { ($0.speaker, $0.vector) }), for: recording.id)
+        }
+      }
     }
     guard canProcess else { return }
     // Nothing a recording says acts on its own, and nothing it says waits for an answer.
@@ -806,7 +814,8 @@ import SwiftUI
     wearerHints[recording.id] = nil
     identify(speaker, as: Store.ownerLabel, in: recording.id)
     guard let fresh = entry(recording.id) else { return }
-    _ = await rememberVoice(of: Store.ownerLabel, in: fresh, ranges: ranges)
+    _ = await rememberVoice(of: Store.ownerLabel, in: fresh, ranges: ranges, speaker: speaker)
+    dropVoiceprint(of: speaker, in: recording.id)
     queueVoiceChecks()
   }
 

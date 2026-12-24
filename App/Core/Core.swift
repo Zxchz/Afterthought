@@ -95,10 +95,12 @@ nonisolated struct Entry: Identifiable, Codable, Hashable, Sendable {
   /// Moments in this recording the owner dismissed from the first screen, in seconds. Missing on
   /// recordings saved before finds.
   var dismissedFinds: [Double]?
-  /// What an allowed language model picked from this recording to show.
-  var findReview: FindReview?
-  /// Suggestions an allowed language model wrote from this recording.
+  /// What an allowed language model noted here that might be worth raising. See `Insight`.
   var ideas: [Idea]?
+  /// What it seemed to show about the owner's life, for understanding other recordings.
+  var background: [Idea]?
+  /// A transcript line heard as singing or music, not as someone talking.
+  var music: Bool?
   /// Who named and summarized it last. See `Gist`.
   var gistBy: Int?
 

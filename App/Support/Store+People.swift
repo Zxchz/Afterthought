@@ -189,14 +189,21 @@ extension Store {
 
   /// Learns a consenting person's voice from their lines in one recording, so later recordings can
   /// suggest their name. A match only labels a transcript; it never authorizes anything.
-  func rememberVoice(of name: String, in recording: Entry, ranges: [(Double, Double)]) async -> Bool {
-    guard let url = file(recording) else { error = "This recording’s audio isn’t on this iPhone."; return false }
+  /// Uses the audio while it is here, and otherwise the voice kept for the speaker they were.
+  func rememberVoice(of name: String, in recording: Entry, ranges: [(Double, Double)], speaker: String) async -> Bool {
+    let kept = voiceprints[recording.id]?[speaker]
+    let url = file(recording)
+    guard url != nil || kept != nil else {
+      notice = "\(name == Store.ownerLabel ? "Your" : name + "’s") lines are named, but this recording is too old to learn the voice from. Naming them in a newer one will."
+      return false
+    }
     let before = voices
     let lines = spans(of: recording)
     do {
       stage = "Learning \(name)’s voice"
       defer { stage = "" }
-      let e = try await VoiceEngine.shared.embedding(url, ranges: ranges)
+      let e: [Float]
+      if let kept { e = kept } else if let url { e = try await VoiceEngine.shared.embedding(url, ranges: ranges) } else { return false }
       let owner = name == Store.ownerLabel
       var v = voices.first { owner ? $0.isOwner : (!$0.isOwner && $0.name == name) } ?? Voice(name: name)
       v.learn(e, fromRecording: true)
@@ -252,7 +259,25 @@ extension Store {
       try reload()
       if force { organizeUndo = OrganizeUndo(recording: recording.id, before: existing, preserved: Set(kept.map(\.id))) }
     } catch { self.error = error.localizedDescription; return }
+    // One conversation that a model already named and summed up needs nothing more.
+    if made.count == 1, recording.summary != nil, !Store.isGeneric(recording.text) { return }
     await label(made, lines: lines)
+  }
+
+  /// Earlier versions cut recordings into many small conversations. Does each once with today's rules,
+  /// leaving alone every recording where the owner renamed, merged or split something.
+  func resplit() async {
+    let key = "split.version"
+    guard UserDefaults.standard.integer(forKey: key) < 2 else { return }
+    for r in recordings where r.state == .ready {
+      let parts = topics.filter { $0.recording == r.id }
+      guard parts.count > 1, !parts.contains(where: \.edited) else { continue }
+      guard canProcess, !Task.isCancelled, !restoring else { return }
+      let lines = spans(of: r)
+      let now = await Task.detached(priority: .utility) { Segmenter.split(Segmenter.lines(lines)).count }.value
+      if now < parts.count { await organize(r) }
+    }
+    UserDefaults.standard.set(2, forKey: key)
   }
 
   /// Puts back the conversations a reorganize replaced, in one transaction.
@@ -386,11 +411,12 @@ extension Store {
 }
 
 extension Store {
-  /// Compare anonymous groups using the same clean-speech extractor as enrollment.
+  /// Compares unnamed speakers with every saved voice, using the same clean-speech extractor as
+  /// enrollment, and keeps the voices of those still unnamed.
   /// One speaker may have been split into several groups in a single window.
   func checkOwner(in recording: Entry, automatic: Bool = false, library: Bool = false) async {
     guard canProcess, !restoring, let url = file(recording),
-          voices.contains(where: { $0.isOwner && !$0.embedding.isEmpty }),
+          voices.contains(where: { !$0.embedding.isEmpty }),
           UserDefaults.standard.bool(forKey: "voices.enabled") else { return }
     if !automatic && !library {
       guard !busy, !self.recording else { return }
@@ -402,22 +428,9 @@ extension Store {
     }
     let profiles = voices
     let original = spans(of: recording)
-    let groups = Dictionary(grouping: Segmenter.lines(original).filter {
-      $0.speaker?.hasPrefix("Speaker ") == true && Segmenter.isAnonymous($0.speaker)
-    }, by: { $0.speaker ?? "" })
-    var matches = Set<String>()
-    var compared = 0
-    var measured = [(speaker: String, vector: [Float], cluster: Proximity.Cluster)]()
-    for (speaker, lines) in groups {
-      guard canProcess, !Task.isCancelled, voices == profiles, !restoring,
-            UserDefaults.standard.bool(forKey: "voices.enabled") else { return }
-      let ranges = lines.map { ($0.start, $0.end) }
-      guard let vector = try? await VoiceEngine.shared.embedding(url, ranges: ranges) else { continue }
-      let level = await VoiceEngine.shared.level(url, ranges: ranges)
-      let seconds = ranges.reduce(0) { $0 + max(0, $1.1 - $1.0) }
-      measured.append((speaker, vector, Proximity.Cluster(label: speaker, seconds: seconds, level: level)))
-      compared += 1
-    }
+    var matches = [String: String]()
+    let measured = await measureVoices(in: recording, url: url)
+    let compared = measured.count
     // How close each group sounded supports or vetoes a voice match (see Proximity). Lines
     // already marked as the owner's take part, so a quieter look-alike can't pass as them.
     var clusters = measured.map(\.cluster)
@@ -430,24 +443,24 @@ extension Store {
     let loudest = clusters.filter { $0.seconds >= Proximity.minimumSpeech }.map(\.level).max() ?? clusters.map(\.level).max() ?? -120
     for m in measured {
       var unknown = [[Float]]()
-      if VoiceEngine.identify(m.vector, voices: profiles, unknown: &unknown,
-                              level: m.cluster.level, loudest: loudest, wearer: m.speaker == closest).1 {
-        matches.insert(m.speaker)
-      }
+      let label = VoiceEngine.identify(m.vector, voices: profiles, unknown: &unknown,
+                                       level: m.cluster.level, loudest: loudest, wearer: m.speaker == closest).0
+      if !Segmenter.isAnonymous(label) { matches[m.speaker] = label }
     }
     guard canProcess, !Task.isCancelled, voices == profiles, !restoring,
           UserDefaults.standard.bool(forKey: "voices.enabled"),
           entry(recording.id) != nil, spans(of: recording) == original else { return }
+    keepVoiceprints(Dictionary(uniqueKeysWithValues: measured.filter { matches[$0.speaker] == nil }.map { ($0.speaker, $0.vector) }), for: recording.id)
     if automatic {
       let updates = original.compactMap { line -> Entry? in
-        guard let speaker = line.speaker, matches.contains(speaker) else { return nil }
+        guard let speaker = line.speaker, let name = matches[speaker] else { return nil }
         var changed = line
-        changed.speaker = Store.ownerLabel
+        changed.speaker = name
         return changed
       }
       if !updates.isEmpty { commit(updates) }
     } else {
-      for speaker in matches { identify(speaker, as: Store.ownerLabel, in: recording.id) }
+      for (speaker, name) in matches { identify(speaker, as: name, in: recording.id) }
       if library { return }
       if matches.isEmpty {
         notice = compared == 0 ? "Not enough clear speech to compare. Tap a speaker label to correct it."

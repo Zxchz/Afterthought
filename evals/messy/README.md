@@ -44,6 +44,23 @@ The app now shows a list instead of one a day. Without a model it leaves out dat
 
 The held-out set is small, and the snippets are deliberately hard. Of the nine misses in `snips-d`, four are wrong days. The wording itself, and the titles and summaries, were not scored.
 
+### Insights (evening of 23 December)
+
+The model now reads whole recordings and weighs its notes with context (`read-prompts`, `weigh-prompts`, `insights`). Fixtures use their true days here. Claude Sonnet stood in for the model and, separately, judged. `life` is a new bank about family life.
+
+| Set | Told | Clear moments shown | Judge: accurate | Judge: worth it |
+|---|---|---|---|---|
+| dev | 7 | 7/25 | 7/7 | 7/7 |
+| life | 6 | 6/8 | 6/6 | 6/6 |
+| **held**, first run | 6 | 6/14 | 6/6 | 6/6 |
+| **held**, second run | 5 | 4/14 | 3/5 | 4/5 |
+| **held**, final | 4 | 4/14 | 3/4 | 4/4 |
+| life, rules only | 4 | 3/8 | | 3/4 |
+
+One error in the second run joined two plans on the same weekday in different weeks, so both prompts now ask for actual dates. That came from the judge's category, not from reading the set, but the final run is no longer a first look. The prompts for dev and life changed by the same line after their runs. The last error is an ambiguous day.
+
+What this says: what it tells is mostly right, but these are 17 items, and it shows fewer than half of the clear moments. That is lower than the list it replaces (13/14), on purpose: the owner asked for far fewer.
+
 ## Answers
 
 Correct, or honestly says it couldn't find it when the answer isn't there. Judged for meaning by Claude Sonnet.

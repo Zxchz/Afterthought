@@ -2,7 +2,7 @@ import Foundation
 import NaturalLanguage
 
 /// Splits one long recording into conversations using signals that are cheap and explainable:
-/// long silences, a change in who is speaking and a change in vocabulary. No model is needed and
+/// long silences, backed by a change in who is speaking and what about. No model is needed and
 /// the result is deterministic, so a four-hour NotePin file organizes in milliseconds and the same
 /// transcript always produces the same ranges. A model may later improve titles, never ranges.
 nonisolated enum Segmenter {
@@ -18,10 +18,14 @@ nonisolated enum Segmenter {
     var last: Int
   }
 
-  /// Gaps this long always start a new conversation: people rarely sit silent this long mid-topic.
-  static let hardGap = 120.0
-  /// Shorter recordings without a long pause are one conversation.
-  static let minimumDuration = 90.0
+  /// Nobody spoke for this long: whatever came next was a new conversation.
+  static let hardGap = 600.0
+  /// A shorter silence counts only when the people or the subject changed with it.
+  static let softGap = 60.0
+  /// Either side of a softer cut has to be a conversation in its own right.
+  static let minimumDuration = 300.0
+  /// How different the two sides must be, from 0 for the same people and words to 1.
+  static let change = 0.75
 
   /// Lines from transcript spans. Ends come from the recognizer when it reported them,
   /// otherwise from speaking rate (about 2.6 words a second), capped by the next line.
@@ -35,53 +39,31 @@ nonisolated enum Segmenter {
     }
   }
 
+  /// When in doubt, it stays one conversation: an evening with people coming and going is one evening.
   static func split(_ lines: [Line]) -> [Range] {
     guard lines.count >= 4 else { return lines.isEmpty ? [] : [Range(first: 0, last: lines.count - 1)] }
-    let bags = lines.map { bag($0.text) }
-    let window = 4
-    var scores = [(index: Int, score: Double, gap: Double)]()
-    for i in 1..<lines.count {
-      let gap = max(0, lines[i].start - lines[i - 1].end)
-      let before = merged(bags[max(0, i - window)..<i])
-      let after = merged(bags[i..<min(lines.count, i + window)])
-      let lexical = 1 - cosine(before, after)
-      let left = Set(lines[max(0, i - window)..<i].compactMap(\.speaker))
-      let right = Set(lines[i..<min(lines.count, i + window)].compactMap(\.speaker))
-      let speakers = left.isEmpty || right.isEmpty ? 0 : 1 - Double(left.intersection(right).count) / Double(left.union(right).count)
-      let pause = min(1, max(0, gap - 5) / 55)
-      scores.append((i, 0.5 * pause + 0.3 * lexical + 0.2 * speakers, gap))
+    let gaps = lines.indices.map { $0 == 0 ? 0 : max(0, lines[$0].start - lines[$0 - 1].end) }
+    var cuts = Set(lines.indices.filter { gaps[$0] >= hardGap })
+    let quiet = lines.indices.filter { gaps[$0] >= softGap && !cuts.contains($0) }
+    if !quiet.isEmpty {
+      let bags = lines.map { bag($0.text) }, window = 40
+      let scored = quiet.map { i -> (index: Int, score: Double) in
+        let before = max(0, i - window)..<i, after = i..<min(lines.count, i + window)
+        let words = 1 - cosine(merged(bags[before]), merged(bags[after]))
+        let left = Set(lines[before].compactMap(\.speaker)), right = Set(lines[after].compactMap(\.speaker))
+        let people = left.isEmpty || right.isEmpty ? 0.5 : 1 - Double(left.intersection(right).count) / Double(left.union(right).count)
+        return (i, 0.5 * words + 0.5 * people)
+      }
+      // The clearest change first, so a weaker one can't take its place.
+      for s in scored.sorted(by: { $0.score > $1.score }) where s.score >= change {
+        let sorted = cuts.sorted()
+        let from = sorted.last { $0 < s.index } ?? 0, to = (sorted.first { $0 > s.index } ?? lines.count) - 1
+        guard lines[s.index - 1].end - lines[from].start >= minimumDuration, lines[to].end - lines[s.index].start >= minimumDuration else { continue }
+        cuts.insert(s.index)
+      }
     }
-    var cuts = Set<Int>()
-    for s in scores where s.gap >= hardGap { cuts.insert(s.index) }
-    // Strongest remaining candidates first; each side must stay a real conversation.
-    for s in scores.sorted(by: { $0.score > $1.score }) where s.score >= 0.55 && !cuts.contains(s.index) {
-      let trial = cuts.union([s.index]).sorted()
-      if valid(trial, lines) { cuts.insert(s.index) }
-    }
-    var out = [Range]()
-    var first = 0
-    for c in cuts.sorted() {
-      out.append(Range(first: first, last: c - 1))
-      first = c
-    }
-    out.append(Range(first: first, last: lines.count - 1))
-    return out
-  }
-
-  private static func valid(_ cuts: [Int], _ lines: [Line]) -> Bool {
-    var first = 0
-    for c in cuts + [lines.count] {
-      let count = c - first
-      guard count >= 2 else { return false }
-      let duration = lines[c - 1].end - lines[first].start
-      // Very short pieces survive only when a long pause isolates them, such as a quick
-      // note to self between two conversations.
-      let isolated = (first == 0 || lines[first].start - lines[first - 1].end >= 30)
-        && (c == lines.count || lines[c].start - lines[c - 1].end >= 30)
-      guard duration >= 20 || isolated else { return false }
-      first = c
-    }
-    return true
+    let starts = [0] + cuts.sorted()
+    return starts.indices.map { Range(first: starts[$0], last: ($0 + 1 < starts.count ? starts[$0 + 1] : lines.count) - 1) }
   }
 
   // MARK: Titles without a model

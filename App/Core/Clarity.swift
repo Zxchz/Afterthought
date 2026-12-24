@@ -46,7 +46,7 @@ nonisolated enum Clarity {
     return coherence(text) >= 0.5
   }
 
-  static func isClear(_ line: Entry) -> Bool { isClear(text: line.text, confidence: line.speechConfidence) }
+  static func isClear(_ line: Entry) -> Bool { line.music != true && isClear(text: line.text, confidence: line.speechConfidence) }
 
   /// The share of a recording's lines, by length, that are unclear.
   static func unclearShare(_ lines: [Entry]) -> Double {

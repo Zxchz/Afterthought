@@ -1,0 +1,127 @@
+{
+ "moments": [
+  {
+   "at": "life_r09@1:46",
+   "also": [
+    "life_r01@4:09"
+   ],
+   "value": "clear",
+   "kind": "other",
+   "day": 1,
+   "who": "Dad",
+   "what": "Dad plans to throw out the 'dead' potted stick on {life_r09+4}. It is likely Mom's lemon tree, which was Nan's and which Mom has kept alive for nine years; tell Dad or Mom before it goes."
+  },
+  {
+   "at": "life_r05@5:08",
+   "value": "clear",
+   "kind": "date",
+   "day": -3,
+   "who": "Carla",
+   "what": "Carla said your hours sheet must be in by {life_r05+3} or your pay for the period slips to next month."
+  },
+  {
+   "at": "life_r07@4:27",
+   "value": "clear",
+   "kind": "promised",
+   "day": -2,
+   "who": "Ravi",
+   "what": "You told Ravi you would count and photograph the lab plates on {life_r07+3}; Ravi can't, and any later the data is lost."
+  },
+  {
+   "at": "life_r09@0:53",
+   "also": [
+    "life_r05@3:30"
+   ],
+   "value": "clear",
+   "kind": "date",
+   "day": 0,
+   "who": "Mom",
+   "what": "Nadia's recital (five o'clock, then dinner) is on {life_r09+3}, the same day you agreed to cover Carla's late shift, two till close. You promised Nadia you'd be there."
+  },
+  {
+   "at": "life_r10@3:17",
+   "also": [
+    "life_r03@1:13"
+   ],
+   "value": "clear",
+   "kind": "promised",
+   "day": 2,
+   "who": "Theo",
+   "what": "Theo is counting on your navy blazer (at your parents') for an interview on {life_r10+4} and has bought nothing else; you offered it days ago."
+  },
+  {
+   "at": "life_r10@4:03",
+   "also": [
+    "life_r03@1:55"
+   ],
+   "value": "clear",
+   "kind": "other",
+   "day": null,
+   "who": "You",
+   "what": "Your bus card has run out at the gate twice and made you miss the bus; turning on auto top-up or loading it in the app would fix it."
+  },
+  {
+   "at": "life_r12@1:06",
+   "also": [
+    "life_r01@4:45"
+   ],
+   "value": "clear",
+   "kind": "other",
+   "day": 3,
+   "who": "You",
+   "what": "You don't know what to get Dad for his birthday on {life_r12+5}; Dad said he would love an old-style steel thermos with a screw-on cup lid, because his leaks."
+  },
+  {
+   "at": "life_r14@1:00",
+   "also": [
+    "life_r03@0:31"
+   ],
+   "value": "clear",
+   "kind": "other",
+   "day": -1,
+   "who": "Mom",
+   "what": "Mom packed tahini biscuits for your friends and said to give Ines first pick. Tahini is sesame, which Ines cannot have at all and was in urgent care over."
+  },
+  {
+   "at": "life_r05@5:49",
+   "value": "ok",
+   "kind": "reminder",
+   "day": -2,
+   "who": "Carla",
+   "what": "Carla wants proper closed shoes for the pallet delivery on {life_r05+4}."
+  },
+  {
+   "at": "life_r07@9:45",
+   "value": "ok",
+   "kind": "date",
+   "day": -3,
+   "who": null,
+   "what": "Extra lab office hour on {life_r07+2} at three for the dilution maths."
+  },
+  {
+   "at": "life_r09@0:34",
+   "value": "ok",
+   "kind": "reminder",
+   "day": null,
+   "who": "Mom",
+   "what": "Mom left you stew in the freezer, the green-lidded tubs, to take back."
+  },
+  {
+   "at": "life_r10@3:47",
+   "value": "ok",
+   "kind": "promised",
+   "day": 0,
+   "who": "Ines",
+   "what": "Ines will drop your calculator at yours on {life_r10+2}."
+  },
+  {
+   "at": "life_r14@6:07",
+   "value": "ok",
+   "kind": "other",
+   "day": null,
+   "who": "Ines",
+   "what": "The café by the stop now shuts at six, so eat before Ines's."
+  }
+ ],
+ "questions": []
+}

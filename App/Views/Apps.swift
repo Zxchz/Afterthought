@@ -51,6 +51,9 @@ struct AppsView: View {
         Text("Ask in your own words, like “Add my new assignments to TickTick.” Nothing is added or changed until you approve it.")
           .font(Typeface.meta).foregroundStyle(Palette.secondary).pinnedHeader()
       }
+      if store.rows.contains(where: { ($0.kind == .task || $0.kind == .action) && [.verified, .queued, .checking, .blocked].contains($0.state) }) {
+        NavigationLink(value: Route.activity) { Row("What you’ve sent") {} }.listRowBackground(Color.clear)
+      }
     }
     .plainRows()
     .animation(Motion.panel, value: store.linked.map(\.id))

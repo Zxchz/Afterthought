@@ -24,7 +24,7 @@ import Foundation
 
   static func segmentation() throws {
     let id = "rec"
-    // Three subjects; a long silence before the third.
+    // An evening: three subjects with pauses between them. Only a long silence starts a new conversation.
     var raw: [(Double, String, String?)] = []
     let essay = ["Did you finish the essay draft yet", "The essay intro needs another pass", "I rewrote the essay conclusion twice",
                  "Send me the essay before Friday", "The essay prompt asks about a challenge", "My essay is almost done"]
@@ -36,14 +36,20 @@ import Foundation
     for (i, s) in essay.enumerated() { raw.append((t, s, i.isMultiple(of: 2) ? "Speaker 1" : "Speaker 2")); t += 6 }
     t += 50  // a pause and a new subject
     for (i, s) in code.enumerated() { raw.append((t, s, i.isMultiple(of: 2) ? "Speaker 1" : "Speaker 3")); t += 6 }
-    t += 200  // a hard gap
+    t += 700  // nobody spoke for over ten minutes
     for (i, s) in hike.enumerated() { raw.append((t, s, i.isMultiple(of: 2) ? "Speaker 1" : "Speaker 2")); t += 6 }
     let lines = Segmenter.lines(spans(raw, in: id))
     try check(lines.count == 18 && lines.allSatisfy { $0.end >= $0.start })
     let parts = Segmenter.split(lines)
-    try check(parts.count == 3, "got \(parts)")
-    try check(parts.map(\.first) == [0, 6, 12])
+    try check(parts.map(\.first) == [0, 12], "got \(parts)")
     try check(parts.last?.last == 17)
+
+    // A shorter silence counts when both sides are long and the people and subject changed.
+    func long(_ words: [String], _ who: String, from: Double) -> [(Double, String, String?)] { (0..<70).map { (from + Double($0) * 5, words[$0 % words.count], who) } }
+    let visit = long(essay, "Speaker 1", from: 0) + long(hike, "Speaker 4", from: 440)
+    try check(Segmenter.split(Segmenter.lines(spans(visit, in: id))).map(\.first) == [0, 70])
+    let same = long(essay, "Speaker 1", from: 0) + long(essay, "Speaker 1", from: 440)
+    try check(Segmenter.split(Segmenter.lines(spans(same, in: id))).count == 1)
 
     // One continuous subject stays whole; tiny inputs never split.
     let steady = Segmenter.lines(spans(essay.enumerated().map { (Double($0.offset) * 5, $0.element, "Speaker 1") }, in: id))

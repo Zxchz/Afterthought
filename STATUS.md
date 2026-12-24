@@ -1,3 +1,27 @@
+# Afterthought · Insights from understanding, not word rules · 23 December 2026
+
+The owner used the previous build with a cloud model and got pointless, wrong suggestions. Causes and sources: `research/2026-12-23-understanding-not-rules.md`. Branch `usefulness-pass`, not pushed. New fields are optional, so older rows and backups decode. No table or export format change.
+
+- **Insights** (was Suggestions). With an allowed model, `Gist` reads each recent recording whole and takes notes; `Insight` weighs them against what the owner told the app, other recordings, and what was already shown or dismissed. At most two per round and three on screen. Code checks that the lines exist and no name was invented; it no longer picks candidates by wording. Without a model the old rules still run.
+- **Music.** Apple's on-device sound classifier marks sung lines. They stay readable, labelled Music, and are left out of titles, summaries and insights. Needs the audio, so already-transcribed recordings can't be marked.
+- **Voices.** An unnamed speaker's voice print is kept on the iPhone for 30 days, so naming them works after the audio is removed. Prints are not in backups or exports. A matched voice only labels; it grants nothing.
+- **Splitting.** Only after ten silent minutes, or a clear change of people and subject with five minutes either side. Existing recordings are rejoined once, except where the owner edited the topics.
+- **Tabs.** Home, People, Insights. Saved is gone; what the owner told the app is under People › You, with removable guesses noticed in recordings. "What it added" left Settings; it is a link in Apps once something has been sent.
+
+| Check | Observed |
+| --- | --- |
+| README suites | All 21 passed on the final code (Mac, synthetic data). |
+| Builds | Debug and Release for the iOS Simulator succeeded. |
+| Insights, held-out set | Stand-in model (Claude Sonnet): 4 told from 15 recordings, all 4 worth it, 3 of 4 accurate (4 if one ambiguous day is read kindly). 4 of 14 clear moments shown. **Accuracy is below 90% and recall is below the half that was asked for.** |
+| iOS 27.3 Simulator | Insights, You, transcript with Music lines, Settings, dark and the largest text, with a pretend model. |
+| Music | Computer-made singing: 8 of 8 sung lines marked; talk over music kept. |
+| Voice memory | Computer-made voices: a speaker named after the audio was gone was recognized in the next recording; a stranger was not. |
+| Existing library | One written by commit `3d7e898` kept all 3,735 items; topics went from 445 to 55 across 44 recordings. |
+
+**Not verified.** GPT-6 Luna, real songs, real voices and the iPhone. The last wording change (summaries say "you", not "Owner") came after scoring.
+
+---
+
 # Afterthought · Tabs, people as projects, suggestions, requests that act · 23 December 2026
 
 The owner answered a questionnaire after using the one-screen build. Role: top of `prompts/direction.md`. Branch `usefulness-pass`, not pushed. New fields are optional, so older rows and backups decode. No table or export format change.

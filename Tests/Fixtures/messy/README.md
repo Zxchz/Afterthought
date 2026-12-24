@@ -4,6 +4,7 @@ A synthetic library shaped like a real one: a wearable recorder worn all day, au
 
 - `dev/` is for diagnosis and tuning.
 - `snips-*/` and `long-*/` are extra banks in the same format. Each was scored once before anyone tuned against it; those first scores are in `evals/messy/README.md`.
+- `life/` is a later bank about family life, for insights that need context from more than one recording.
 - `held/` is held out. It was written separately. **Score it, never read it and never tune against it.** Report aggregate numbers only.
 
 Never change labels to reach a score. If a label is wrong, record the correction and the reason in `evals/messy/README.md`.

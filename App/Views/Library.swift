@@ -347,9 +347,9 @@ struct RecordingView: View {
                 .buttonStyle(.press)
                 .accessibilityAddTraits(.isHeader)
               }
-              let turn = index == 0 || spans[index - 1].speaker != s.speaker || starts.keys.contains { $0 > spans[index - 1].offset && $0 <= s.offset }
+              let turn = index == 0 || spans[index - 1].speaker != s.speaker || spans[index - 1].music != s.music || starts.keys.contains { $0 > spans[index - 1].offset && $0 <= s.offset }
                 || s.offset - spans[index - 1].offset > 30
-              Line(span: s, active: player.playing ? player.time >= s.offset && player.time < end : focusedSpan == s.id, marked: bookmarks.contains(s.offset), turn: turn, owner: store.isOwner(s.speaker), clear: Clarity.isClear(s)) {
+              Line(span: s, active: player.playing ? player.time >= s.offset && player.time < end : focusedSpan == s.id, marked: bookmarks.contains(s.offset), turn: turn, owner: store.isOwner(s.speaker), clear: Clarity.isClear(s), music: s.music == true) {
                 guard let file = store.file(e), FileManager.default.fileExists(atPath: file.path) else {
                   store.error = "Import the matching audio file to play this timestamp."
                   return
@@ -465,6 +465,8 @@ private struct Line: View {
   var turn = true
   var owner = false
   var clear = true
+  /// Heard as a song rather than someone talking.
+  var music = false
   let play: () -> Void
   var body: some View {
     Button(action: play) {
@@ -476,6 +478,9 @@ private struct Line: View {
                 .foregroundStyle(Segmenter.isAnonymous(s) ? Palette.tertiary : owner ? Palette.ember : Palette.secondary)
             }
             if turn { Text(span.stamp).font(Typeface.mono).foregroundStyle(active ? Palette.ember : Palette.tertiary) }
+            if music {
+              Label("Music", systemImage: "music.note").labelStyle(.titleAndIcon).font(Typeface.meta).foregroundStyle(Palette.tertiary)
+            }
             if marked {
               Image(systemName: "bookmark.fill").imageScale(.small).foregroundStyle(Palette.secondary)
                 .accessibilityLabel("Bookmarked")
@@ -492,7 +497,7 @@ private struct Line: View {
       .contentShape(Rectangle())
     }
     .buttonStyle(.press)
-    .accessibilityLabel((span.speaker.map { (owner ? "You" : $0) + ", " } ?? "") + (clear ? "" : "Unclear, ") + span.text)
+    .accessibilityLabel((span.speaker.map { (owner ? "You" : $0) + ", " } ?? "") + (music ? "Music, " : clear ? "" : "Unclear, ") + span.text)
     .accessibilityHint("Plays from \(span.stamp). Touch and hold for more.")
   }
 }

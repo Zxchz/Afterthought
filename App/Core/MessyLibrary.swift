@@ -20,6 +20,8 @@ nonisolated struct MessyLibrary {
   var labels = Labels(moments: [], questions: [])
   /// What each recording really is, for reports only.
   var kinds = [String: String]()
+  /// When each recording really started, whether or not the recorder said so.
+  var starts = [String: Date]()
   let owner = "Jordan"
   private var days = [String: Date]()
 
@@ -102,6 +104,7 @@ nonisolated struct MessyLibrary {
         rec.speechEngine = "fixture"
         rec.audioReleased = rec.created
         ids[key] = rec.id
+        starts[rec.id] = start
         days[key] = date
         kinds[rec.id] = fields["kind"] ?? ""
         recording = rec

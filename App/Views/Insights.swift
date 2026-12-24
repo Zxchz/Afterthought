@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Things worth doing that came up in recordings. A short list to glance at, not one to finish:
+/// The few things from recordings worth telling the owner. A short list to glance at, not one to finish:
 /// nothing is counted or ticked off, and what isn't touched leaves by itself.
-struct SuggestionsView: View {
+struct InsightsView: View {
   @Environment(Store.self) private var store
   @Environment(\.scenePhase) private var phase
   let open: (Route) -> Void
@@ -38,7 +38,7 @@ struct SuggestionsView: View {
     .overlay {
       if store.currentFinds.isEmpty && store.launched {
         VStack(alignment: .leading, spacing: Space.xl) {
-          Quiet(title: "Nothing to suggest", message: "When a recording holds something worth doing, it shows up here. It stays empty unless Afterthought is sure.")
+          Quiet(title: "Nothing right now", message: "When something from your recordings is worth bringing back up, it appears here. Most days that’s nothing.")
           offer
         }
         .padding(.horizontal, Space.page)
@@ -49,7 +49,7 @@ struct SuggestionsView: View {
       if now == .background { dismissed = nil; reminder = nil }
       if now == .active { store.settleFinds() }
     }
-    .navigationTitle("Suggestions")
+    .navigationTitle("Insights")
     .navigationBarTitleDisplayMode(.inline)
     .settingsButton()
   }
@@ -91,10 +91,10 @@ struct SuggestionsView: View {
   private var offer: Offer? {
     let p = store.provider
     if !p.kind.leavesDevice {
-      return Offer(text: "On this iPhone alone it only notices plain requests and plans. A cloud AI model can suggest more.", action: "Choose a cloud AI model") { open(.intelligence) }
+      return Offer(text: "On this iPhone alone it only catches plain requests and plans. A cloud AI model can weigh what matters to you.", action: "Choose a cloud AI model") { open(.intelligence) }
     }
     if !p.processRecordings && !Guards.routedOff(p.model) {
-      return Offer(text: "\(p.kind.name) answers your questions but doesn’t read new recordings yet. Letting it adds suggestions and better titles. It gets the transcript, never the audio.", action: "Let it read recordings") { withAnimation(Motion.panel) { store.allowReading() } }
+      return Offer(text: "\(p.kind.name) answers your questions but doesn’t read new recordings yet. Letting it adds insights and better titles. It gets the transcript, never the audio.", action: "Let it read recordings") { withAnimation(Motion.panel) { store.allowReading() } }
     }
     return nil
   }
@@ -114,7 +114,7 @@ struct SuggestionsView: View {
 }
 
 
-/// One suggestion: what to do, or what was said, and where it came from. Quoted words are always the
+/// One insight: what it is, why it matters, and the words it came from. Quoted words are always the
 /// recording's own, so a mishearing shows as one.
 struct FindCard: View {
   @Environment(Store.self) private var store
@@ -151,7 +151,10 @@ struct FindCard: View {
       Button(action: open) {
         VStack(alignment: .leading, spacing: Space.xs) {
           if find.suggestion != nil {
-            Text("“\(find.text)”").font(Typeface.callout).foregroundStyle(Palette.secondary).lineLimit(size.isAccessibilitySize ? nil : 3)
+            if let why = find.why {
+              Text(why).font(Typeface.callout).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+            }
+            Text("“\(find.text)”").font(Typeface.callout).foregroundStyle(Palette.secondary).lineLimit(size.isAccessibilitySize ? nil : 2)
               .fixedSize(horizontal: false, vertical: true)
           } else {
             Text("“\(find.text)”").font(.title3).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)

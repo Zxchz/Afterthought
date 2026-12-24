@@ -23,6 +23,28 @@ struct PeopleView: View {
       if !store.voiceQueue.isEmpty {
         ProgressView("Checking your voice · \(store.voiceQueue.count) recordings left")
       }
+      if query.isEmpty {
+        NavigationLink(value: Route.you) {
+          HStack(spacing: Space.s) {
+            Initial(name: store.ownerName ?? "You")
+            VStack(alignment: .leading, spacing: 3) {
+              Text("You").font(Typeface.body.weight(.medium)).foregroundStyle(Palette.ink)
+              Text("What Afterthought knows about you").font(Typeface.meta).foregroundStyle(Palette.secondary)
+            }
+          }
+          .padding(.vertical, 6)
+          .accessibilityElement(children: .combine)
+        }
+        .listRowBackground(Color.clear).listRowSeparator(.hidden)
+        if all.isEmpty {
+          Quiet(
+            title: "No one else here yet",
+            message: "Add someone, or tap a speaker label such as “Speaker 2” in a recording to say who it is. Their conversations gather here, and you can ask about them.",
+            action: "Add someone", perform: { adding = true }
+          )
+          .padding(.top, Space.l).listRowBackground(Color.clear).listRowSeparator(.hidden)
+        }
+      }
       if searching { ProgressView("Searching people") }
       else if !query.isEmpty && people.isEmpty { Text("No matches in people, memories or conversations.") }
       if !people.isEmpty {
@@ -40,16 +62,6 @@ struct PeopleView: View {
       }
     }
     .plainRows()
-    .overlay {
-      if store.people.isEmpty {
-        Quiet(
-          title: "No one here yet",
-          message: "Add someone, or tap a speaker label such as “Speaker 2” in a recording to say who it is. Their conversations gather here, and you can ask about them.",
-          action: "Add someone", perform: { adding = true }
-        )
-        .padding(.horizontal, Space.page)
-      }
-    }
     .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search people")
     .task(id: SearchInput(names: all.map(\.name), memories: store.memories, topics: store.topics, rows: store.rows)) {
       documents = [:]
@@ -421,7 +433,7 @@ struct SpeakerSheet: View {
   let speaker: String
   let recording: Entry
   @State private var name = ""
-  @State private var rememberVoice = false
+  @State private var rememberVoice = true
   @State private var updateOwner = true
   @State private var working = false
   @FocusState private var typing: Bool
@@ -440,6 +452,13 @@ struct SpeakerSheet: View {
           }
         } header: {
           Text("\(lines.count) line\(lines.count == 1 ? "" : "s") from \(speaker)")
+        }
+        if voices && !store.isOwner(speaker) {
+          Section {
+            Toggle("Recognize this voice next time", isOn: $rememberVoice)
+          } footer: {
+            Text("Later recordings then name them for you. Ask them first. It keeps a numeric summary of the voice on this iPhone, never audio.")
+          }
         }
         Section {
           if !store.isOwner(speaker) {
@@ -465,13 +484,6 @@ struct SpeakerSheet: View {
           Text("Who is this?")
         } footer: {
           Text("Choosing Me also checks other recordings against your saved voice. Named speakers are left alone.")
-        }
-        if voices && !store.isOwner(speaker) {
-          Section {
-            Toggle(store.ownerName == nil ? "Recognize this voice next time" : "Remember another person’s voice", isOn: $rememberVoice)
-          } footer: {
-            Text("Only with their agreement. Saves a numeric voice summary on this iPhone, never audio. Matches only suggest a name and never unlock actions.")
-          }
         }
       }
       .formStyle()
@@ -503,13 +515,15 @@ struct SpeakerSheet: View {
     store.identify(speaker, as: target, in: recording.id)
     guard learn, let r = store.entry(recording.id),
           original.filter({ $0.speaker == speaker }).allSatisfy({ store.entry($0.id)?.speaker == target }) else {
+      store.dropVoiceprint(of: speaker, in: recording.id)
       if store.isOwner(target) { store.queueVoiceChecks() }
       dismiss()
       return
     }
     working = true
     Task {
-      _ = await store.rememberVoice(of: target, in: r, ranges: ranges)
+      _ = await store.rememberVoice(of: target, in: r, ranges: ranges, speaker: speaker)
+      store.dropVoiceprint(of: speaker, in: r.id)
       if store.isOwner(target) { store.queueVoiceChecks() }
       working = false
       dismiss()

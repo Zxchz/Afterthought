@@ -1,8 +1,8 @@
 import Foundation
 
-/// What the Suggestions list shows: moments the rules found (see `Finds`) and suggestions an allowed
-/// model wrote (see `Gist`). Reading recordings happens off the main actor and is cached per
-/// transcript. A suggestion leaves when it is dismissed, when its day passes, or after it was shown
+/// What the Insights list shows. With a language model allowed to read recordings, only what it
+/// weighed and chose to tell (see `Insight`). Without one, the few plain requests and plans the rules
+/// are sure of (see `Finds`). An insight leaves when it is dismissed, when its day passes, or after it was shown
 /// on a few different days without being touched, so ignoring the list never builds a backlog.
 extension Store {
   static let shownKey = "finds.shown"
@@ -10,13 +10,12 @@ extension Store {
   static let shownDays = 3
 
   /// The most the list ever holds.
-  static let suggestionLimit = 6
+  static let insightLimit = 3
 
   private func readingKey(_ recording: Entry) -> Int {
     var hasher = Hasher()
     hasher.combine(ownerName)
     hasher.combine(recording.captured)
-    hasher.combine(recording.findReview)
     for line in spans(of: recording) {
       hasher.combine(line.id)
       hasher.combine(line.revision)
@@ -45,7 +44,6 @@ extension Store {
     let live = Set(ready.map(\.id))
     found = found.filter { live.contains($0.key) }
     settleFinds(now: now)
-    reviewFinds(now: now)
     catchUp()
   }
 
@@ -60,55 +58,76 @@ extension Store {
     }
   }
 
-  /// Asks the model the owner allowed to read recordings which moments are worth showing. It can
-  /// only pick among them. Without it, or when it fails, the rules' own choice stands.
-  func reviewFinds(now: Date = .now) {
+  /// Weighs new notes against what the app knows, in one request. Notes are weighed once, and again
+  /// only alongside new ones. Whatever fails is left for the next time something changes.
+  func weigh(now: Date = .now) async {
+    guard readsRecordings, canProcess, !Task.isCancelled else { return }
     let p = provider
-    guard reviewJob == nil, p.kind.leavesDevice, p.processRecordings, modelReady else { return }
-    let library = shelf
-    let waiting = recordings.filter { r in
-      r.state == .ready && !ignoredRecordings.contains(r.id) && !reviewTried.contains(r.id) && now.timeIntervalSince(r.created) < 14 * 86_400
+    // What the owner told the app goes along only if they let this service see it.
+    let shared = Shelf(rows: rows, memories: p.shareContext ? memories : [], topics: topics, ownerName: ownerName, ignoring: ignoredRecordings)
+    let waiting = Set(recordings.filter(unweighed).map(\.id))
+    let (prompt, weighed) = await Task.detached(priority: .utility) { () -> (String, [Insight.Candidate]) in
+      let all = Insight.candidates(shared, now: now)
+      let fresh = Array(all.filter { $0.idea.told == nil && waiting.contains($0.recording.id) }.prefix(12))
+      guard !fresh.isEmpty else { return ("", []) }
+      let earlier = Array(all.filter { $0.idea.told == false }.prefix(6))
+      return (Insight.prompt(fresh, earlier: earlier, library: shared, now: now), fresh + earlier)
+    }.value
+    guard !weighed.isEmpty, let reply = try? await Models.make(p).run(
+      system: Insight.system, history: [], prompt: prompt, tools: [], onText: { _ in }, execute: { _ in "" }) else { return }
+    guard canProcess, provider == p else { return }
+    guard let verdicts = Insight.read(reply, count: weighed.count, given: prompt) else {
+      // An answer out of format isn't asked for again until the app next opens.
+      gistTried.formUnion(weighed.map { "weigh " + $0.recording.id })
+      return
     }
-    guard !waiting.isEmpty else { return }
-    reviewJob = Task {
-      defer { reviewJob = nil }
-      for recording in waiting {
-        guard canProcess, !Task.isCancelled, provider == p else { return }
-        reviewTried.insert(recording.id)
-        let (options, prompt, size) = await Task.detached(priority: .utility) { () -> ([Find], String, Int) in
-          let lines = library.findLines(recording)
-          let size = FindReview.size(lines)
-          guard recording.findReview?.size != size else { return ([], "", size) }
-          let options = Finds.candidates(lines, recording: recording.id, captured: recording.captured, ownerName: library.ownerName)
-          guard !Finds.current([(recording, options)], now: now).isEmpty else { return ([], "", size) }
-          return (options, Finds.reviewPrompt(options, lines: lines, captured: recording.captured, ownerName: library.ownerName), size)
-        }.value
-        guard !options.isEmpty else { continue }
-        // Busy, offline or signed out: leave the rest for the next time the app opens.
-        guard let reply = try? await Models.make(p).run(system: Finds.reviewSystem, history: [], prompt: prompt, tools: [], onText: { _ in }, execute: { _ in "" }) else { return }
-        guard canProcess, provider == p, var rec = entry(recording.id), FindReview.size(shelf.findLines(rec)) == size,
-              let kept = Finds.chosen(reply, from: options) else { continue }
-        rec.findReview = FindReview(kept: kept.map(\.offset), size: size, wording: kept.map { $0.suggestion ?? "" })
-        commit([rec])
-      }
-    }
+    // Dismissed, deleted or read again meanwhile: only notes that are still the same are settled.
+    let ids = Set(weighed.map(\.recording.id))
+    let changed = Insight.settle(recordings.filter { ids.contains($0.id) }, weighed: weighed, verdicts: verdicts)
+    if !changed.isEmpty { commit(changed) }
   }
 
   func settleFinds(now: Date = .now) {
     let shown = UserDefaults.standard.dictionary(forKey: Store.shownKey) as? [String: [String]] ?? [:]
     let today = Store.dayStamp(now)
     let ready = recordings.filter { found[$0.id] != nil }
-    let checked = provider.kind.leavesDevice && provider.processRecordings
-    let finds = Finds.current(ready.map { r in (r, (found[r.id]?.finds ?? []).filter { Finds.suggestible($0, in: r, checked: checked) }) }, now: now)
-    let next = (finds + Gist.current(ready, finds: finds, now: now)).filter { f in
+    // Rules can't tell a song from a promise, so they have no say once a model reads recordings.
+    let finds = readsRecordings ? Insight.current(ready, now: now)
+      : Finds.current(ready.map { r in (r, (found[r.id]?.finds ?? []).filter(Finds.suggestible)) }, now: now)
+    let next = finds.filter { f in
       // Once it is a reminder, showing it again would be asking twice.
       if rows.contains(where: { $0.origin == Entry.asked && $0.source == f.recording && $0.offset == f.offset && ![.review, .declined].contains($0.state) }) { return false }
       let days = shown[f.id] ?? []
       return days.count < Store.shownDays || days.contains(today)
     }
-    let kept = Array(next.prefix(Store.suggestionLimit))
+    let kept = Array(next.prefix(Store.insightLimit))
     if kept != currentFinds { currentFinds = kept }
   }
+
+  /// Something recordings seemed to show about the owner's life.
+  struct Noticed: Identifiable, Equatable {
+    var recording: String
+    var heard: Date?
+    var idea: Idea
+    var id: String { recording + "@\(idea.offset)" + idea.text }
+  }
+
+  /// Newest first, for as long as they take part in judging insights.
+  var noticed: [Noticed] {
+    recordings.filter { r in !ignoredRecordings.contains(r.id) && r.captured.map { Date.now.timeIntervalSince($0) < Double(Insight.backgroundDays) * 86_400 } ?? false }
+      .sorted { ($0.captured ?? .distantPast) > ($1.captured ?? .distantPast) }
+      .flatMap { r in (r.background ?? []).map { Noticed(recording: r.id, heard: r.captured, idea: $0) } }
+  }
+
+  /// A guess the owner says is wrong. The recording isn't read again, so it stays gone.
+  func forget(_ n: Noticed) {
+    guard var r = entry(n.recording) else { return }
+    r.background?.removeAll { $0 == n.idea }
+    commit([r])
+  }
+
+  /// Whether a language model the owner chose may read recordings.
+  var readsRecordings: Bool { provider.kind.leavesDevice && provider.processRecordings }
 
   /// Called when a find is on screen. Seeing it is all the owner ever has to do.
   func markShown(_ f: Find, now: Date = .now) {

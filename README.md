@@ -26,7 +26,9 @@ Afterthought searches everything your Plaud NotePin heard and takes you to the m
 - 🔎 **Finds what was said.** Type a few words to search, or ask a question: "What does the exam cover?" Every answer opens the moment it came from. If it can't find something, it says so.
 - 🎙️ **Keeps your recordings.** They come from your NotePin through Plaud, from Files, or from the built-in recorder, and are transcribed on your iPhone. Home lists them by day, each with a title and one sentence about it.
 - 👥 **Has a page for each person.** Write down what it should know about them, find your conversations together, and ask about them.
-- 💡 **Suggests only when it's sure.** Something clearly asked of you, or something you said you'd do. It's a list to look at when you like, not a to-do list. One tap dismisses a suggestion for good.
+- 💡 **Speaks up only when it's worth it.** Insights holds at most three things, each with its reason and the moment it came from. Often it's empty. One tap dismisses one for good.
+- 🎵 **Knows music from talk.** Song lyrics are labelled and ignored.
+- 🗣️ **Remembers voices.** Name a speaker once and it can recognize them in later recordings, all on your iPhone.
 - ✅ **Does things when you ask.** "Add my new assignments to TickTick" prepares each one, and nothing is added until you approve it. This needs a cloud model or one on your own computer.
 - 💤 **Leaves nothing to catch up on.** No briefing, badges or review queue.
 
@@ -48,7 +50,7 @@ Afterthought searches everything your Plaud NotePin heard and takes you to the m
 4. Optional: in a recording, tap your own speaker label and choose **Me**, so it knows which lines are yours. Choose a stronger model in **Settings › AI model**.
 
 > [!NOTE]
-> This is a personal evaluation build. With no cloud model, suggestions are few and were right three times out of four on synthetic recordings. Read [what's been checked](STATUS.md) before relying on it for deadlines or sensitive recordings. Get consent before recording people.
+> This is a personal evaluation build. Insights are few and can still be wrong, and all scores so far come from synthetic recordings. Read [what's been checked](STATUS.md) before relying on it for deadlines or sensitive recordings. Get consent before recording people.
 
 ## Build and test
 
