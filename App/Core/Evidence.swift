@@ -297,7 +297,7 @@ nonisolated enum Evidence {
           if commitments {
             // "What do I owe" is first what they said they'd do; "what did she need" is what was asked.
             score = switch f.kind {
-            case .date: 0
+            case .date, .idea: 0
             case .asked: mine ? 1 : 1.5
             case .promised, .reminder: mine ? 1.5 : 1
             }
@@ -358,7 +358,7 @@ nonisolated enum Evidence {
         case .asked: "Asked of you by " + who
         case .promised: "You said you’d do this"
         case .reminder: "A reminder you spoke to yourself"
-        case .date: "A date mentioned by " + who
+        case .date, .idea: "A date mentioned by " + who
         }
         let day = f.dayText.map { " · " + (f.dayClear && f.day != nil ? "for " : "") + $0 + (f.dayClear && f.day.map { $0 < today } ?? false ? " (past)" : "") } ?? ""
         let text = near.map(Recall.render).joined(separator: "\n")

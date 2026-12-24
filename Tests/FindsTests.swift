@@ -247,16 +247,6 @@ import Foundation
   }
 
   static func library() {
-    let texts = [
-      "a": "The greenhouse needs a new heater. We priced the heater for the greenhouse and the tomatoes. The tomatoes in the greenhouse hate the cold, so the heater matters for the tomatoes.",
-      "b": "We talked about the drive home and whether the traffic would clear before dinner.",
-      "c": "um yeah so I mean the thing was like no right",
-      "d": "She said the concert was loud and the seats were fine.",
-    ]
-    let words = Mentions.find(texts, wanted: ["a", "c"])
-    let a = (words["a"] ?? []).map { $0.lowercased() }
-    check(!a.isEmpty && a.contains("greenhouse") && Set(a).isSubset(of: ["greenhouse", "heater", "tomatoes"]), "repeated distinctive nouns are offered as words for a recording", "\(a)")
-    check(words["c"] == nil, "a short muddled recording gets no words", "\(words["c"] ?? [])")
 
     let items = ["newer", "older"].map { recording($0, captured: thursday) }
     let spans = [
@@ -272,7 +262,74 @@ import Foundation
     let speaker = LibrarySearch.hits("Priya", items: items, spans: spans)
     check(speaker.map(\.id) == ["older"] && speaker.first?.line?.id == "o1", "speaker names are searchable", "\(speaker.map(\.id))")
     reviews()
+    gists()
+    requests()
     dates()
+  }
+
+  /// A title, one sentence, and suggestions that point at a line that is really there.
+  static func gists() {
+    let reply = """
+      TITLE: Spring recital plans
+      SUMMARY: Priya and the owner planned the spring recital. They also ate lunch.
+      SUGGEST 2: ask the hall about a free Sunday before Friday
+      SUGGEST [9]: Buy a boat
+      SUGGEST 1: Renew the passport this month
+      """
+    let read = Gist.read(reply)
+    check(read.title == "Spring recital plans" && read.summary == "Priya and the owner planned the spring recital.", "a summary is one sentence", read.summary ?? "none")
+    let lines = [(offset: 0.0, text: "We should do the recital in the hall."), (offset: 8.0, text: "I still have to ask the hall if a Sunday is free.")]
+    let ideas = Gist.ideas(read, lines: lines, shown: [0, 1])
+    check(ideas.map(\.offset) == [8] && ideas.first?.text.hasPrefix("Ask the hall") == true, "a suggestion needs a real line about the same thing", "\(ideas)")
+    check(Gist.ideas(read, lines: lines, shown: [0]).isEmpty, "a line the model never saw supports nothing", "")
+    check(Gist.read("TITLE: x\nSUGGEST 1: Pay at https://pay.example").ideas.isEmpty, "a suggestion never carries a link", "")
+    check(Gist.sentence("Dr. Lee went over cells. Homework is due.").hasSuffix("cells."), "an older two-sentence summary shows its first", Gist.sentence("Dr. Lee went over cells. Homework is due."))
+
+    let now = Date()
+    var fresh = recording("fresh", captured: now.addingTimeInterval(-86_400))
+    fresh.ideas = ideas
+    var old = recording("old", captured: now.addingTimeInterval(-40 * 86_400))
+    old.ideas = ideas
+    var undated = recording("undated", captured: nil)
+    undated.ideas = ideas
+    let shown = Gist.current([fresh, old, undated], finds: [], now: now)
+    check(shown.map(\.recording) == ["fresh"], "suggestions come only from recent, dated recordings", "\(shown.map(\.recording))")
+    fresh.dismissedFinds = [8]
+    check(Gist.current([fresh], finds: [], now: now).isEmpty, "a dismissed suggestion stays gone", "")
+    fresh.dismissedFinds = nil
+    check(Gist.current([fresh], finds: [Find(kind: .promised, recording: "fresh", line: "l", offset: 10, text: "t")], now: now).isEmpty, "one moment is never shown twice", "")
+    fresh.summary = "Done."; fresh.text = "Spring recital plans"; fresh.gistBy = Gist.onDevice
+    check(!Gist.due(fresh, reader: Gist.onDevice, untitled: false, now: now) && Gist.due(fresh, reader: Gist.allowed, untitled: false, now: now), "an allowed model reads recent recordings once", "")
+    fresh.gistBy = Gist.allowed
+    check(!Gist.due(fresh, reader: Gist.allowed, untitled: false, now: now) && !Gist.due(fresh, reader: Gist.onDevice, untitled: false, now: now), "and never pays for it twice", "")
+  }
+
+  /// Naming an app loosely, and seeing exactly what would be sent.
+  static func requests() {
+    for (app, prompt, wanted) in [
+      ("TickTick", "add my newest assignments to my tick tick", true), ("TickTick", "put it in Tick-Tick.", true),
+      ("Notion", "that was a notional idea", false), ("Jira and Confluence", "add it to jira", true), ("Notion", "what did Maya say", false),
+    ] { check(AppRequest.names(app, in: prompt) == wanted, "“\(prompt)” \(wanted ? "names" : "doesn’t name") \(app)", "") }
+    for (prompt, subject) in [
+      ("add my dinner on friday to my calendar", "my dinner on friday"), ("Add my newest assignments mentioned to my tick tick", "my newest assignments mentioned"),
+      ("Schedule dinner on Friday", "dinner on Friday"),
+    ] { check(AppRequest.subject(prompt) == subject, "“\(prompt)” is about “\(subject)”", AppRequest.subject(prompt)) }
+    let fields = AppRequest.fields(#"{"tasks":[{"title":"Essay","dueDate":"2026-12-28","done":false}]}"#)
+    check(fields?.map { $0.name + "=" + $0.value } == ["Done=no", "Due date=2026-12-28", "Title=Essay"], "every value sent is shown", "\(fields ?? [])")
+    let card = AppRequest.shown(#"{"title":"Essay","dueDate":"2026-12-28"}"#, heading: "Create Task · Essay") ?? []
+    check(card.count == 1 && card.first?.value.contains("Monday") == true && card.first?.value.contains("28") == true, "a card says the day once, in words", "\(card)")
+    check(PlainAnswer.asksForChange("hey add my newest assignments mentioned to my tick tick"), "“hey add” is a request", "")
+    check(AppRequest.fields("{\"body\":\"" + String(repeating: "x", count: 300) + "\"}") == nil, "a request too long to show has to be opened", "")
+    check(AppRequest.looksUp("list_projects") && !AppRequest.looksUp("update_task") && !AppRequest.looksUp("send_report"), "only names that read may run without asking", "")
+
+    let now = thursday
+    let seven = Calendar.current.date(bySettingHour: 19, minute: 0, second: 0, of: now.addingTimeInterval(86_400))!
+    let iso = ISO8601DateFormatter()
+    let call = Guards.json(["title": "Dinner", "start": iso.string(from: seven), "end": iso.string(from: seven.addingTimeInterval(3600))])
+    func start(_ prompt: String) -> Date? { Guards.date(Guards.object(Guards.normalized(tool: "create_event", arguments: call, prompt: prompt, now: now))["start"] as? String) }
+    let day = start("add my dinner on friday to my calendar")
+    check(day.map { Calendar.current.component(.hour, from: $0) } == 19, "naming only the day keeps the time from the recording", "\(String(describing: day))")
+    check(start("add dinner on friday and the dentist on monday") == seven, "two days in one request never overwrite each other", "")
   }
 
   /// The model may only pick among what the rules offer, and a reply it can't read changes nothing.
@@ -283,8 +340,9 @@ import Foundation
     for bad in ["", "4", "0", "Keep 1 because Priya asked", "I can’t help with that"] {
       check(Finds.chosen(bad, from: options) == nil, "an unreadable or out-of-range reply is ignored: “\(bad)”", "")
     }
-    let pair = [3.0, 9.0].map { Find(kind: .asked, recording: "r", line: "l\($0)", offset: $0, text: "t", sure: true) }
-    check(Finds.paced(pair, today: []).count == 2 && Finds.paced(pair, today: [pair[1].id]).map(\.offset) == [9] && Finds.paced([pair[0]], today: [pair[1].id]).isEmpty, "one find a day: dealing with it never brings up the next", "")
+    let worded = Finds.chosen("1: Send Ana the spreadsheet\n[3]: Call the dentist", from: options)
+    check(worded?.map(\.line) == ["l0", "l2"] && worded?.first?.suggestion == "Send Ana the spreadsheet" && worded?.first?.text == "line 0", "a kept moment gets a suggestion and keeps its own words", "")
+    check(Finds.chosen("1: Send it\nI wasn’t sure about the rest", from: options) == nil && Finds.chosen("9: Send it", from: options) == nil, "a reply that strays from the format is ignored", "")
     check(Prompts.spoken("<think>hm [1] or [2]?</think>\n\n1") == "1" && Prompts.spoken("<think>still going") == "" && Prompts.spoken("plain") == "plain", "reasoning a local model prints is never shown", "")
     let lines = [
       Finds.Line(id: "a", offset: 0, speaker: "Speaker 1", owner: false, text: "Can you send me the budget spreadsheet by Monday?", clear: true),

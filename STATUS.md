@@ -1,3 +1,26 @@
+# Afterthought · Tabs, people as projects, suggestions, requests that act · 23 December 2026
+
+The owner answered a questionnaire after using the one-screen build. Role: top of `prompts/direction.md`. Branch `usefulness-pass`, not pushed. New fields are optional, so older rows and backups decode. No table or export format change.
+
+- **Tabs.** Home (recordings only), People, Suggestions, Saved. The owner chose three; Suggestions has its own tab because Home shows recordings only.
+- **Titles and summaries.** Every recording gets a title when it has none worth keeping, and one sentence. Existing recordings are filled in over time. The "often said" words are gone.
+- **People.** Facts you add, past questions, each shared recording once, and a field that asks about that person.
+- **Suggestions.** `App/Core/Gist.swift`, `FindReview.swift`. Without a model: only plain requests and promises. With an allowed model: it picks, words and may add up to two ideas from a recording, each tied to a line.
+- **Requests that act.** A change request can reach any connected app, prepare several cards, and approve them together. Every field to be sent is on the card. Lookups without asking are a switch for each app, off by default.
+- **Consent.** Choosing a cloud service turns on sharing and reading recordings, and the screen says so. On-device stays the default. Audio is not sent to the model.
+
+| Check | Observed |
+| --- | --- |
+| README suites | All 21 passed (Mac, synthetic data). |
+| Builds | Debug and Release for the iOS Simulator succeeded. |
+| Suggestions, held-out set | With a stand-in cloud model (Claude Sonnet): 13 of 14 worth it, 13 of 14 clear moments. Rules only: 3 of 4, 3 of 14. **Rules only misses both targets.** On hard snippets with the model: 25 of 34 (74%). |
+| iOS 27.3 Simulator, pretend AI and pretend TickTick | Titles and summaries, suggestions, a person's facts and a question about them, two tasks prepared and approved together (the service received exactly those two), a calendar event added and read back as verified, Saved, the recording bar, dark, and the largest text. |
+| Existing library | One opened by an earlier build opened in the new one with the same record counts. |
+
+**Not verified.** No real model wrote titles, summaries or suggestions in the app, and their wording was not scored. No real app, account, recording or iPhone was used. The held-out answer scores below were measured before this change. The README's picture of Home is out of date.
+
+---
+
 # Afterthought · Look it up, plus one rare find · 23 December 2026
 
 Brief: `prompts/usefulness-pass.md`. Role: `prompts/direction.md`. Scores: `evals/messy/README.md`. Branch `usefulness-pass`, not pushed. No table or export format change; new fields are optional, so older rows and backups decode.

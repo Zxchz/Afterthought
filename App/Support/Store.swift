@@ -19,13 +19,13 @@ import SwiftUI
   var organizeUndo: OrganizeUndo?
   @ObservationIgnored var derived = Derived()
   /// What each recording holds, with the transcript signature it was read from. See Store+Finds.
-  /// Words that tell untitled recordings apart, worked out when the library changes.
-  var mentions = [String: [String]]()
   @ObservationIgnored var found = [String: (key: Int, finds: [Find])]()
   @ObservationIgnored var reviewJob: Task<Void, Never>?
   /// Recordings a model was asked about since the app opened, so a failure isn't repeated at once.
   @ObservationIgnored var reviewTried = Set<String>()
-  /// Finds still worth showing, best first. The first screen shows one.
+  @ObservationIgnored var gistJob: Task<Void, Never>?
+  @ObservationIgnored var gistTried = Set<String>()
+  /// Suggestions still worth showing, best first.
   var currentFinds = [Find]()
   /// Changes with every committed change to entries or conversations. Keys search work.
   var revision = 0
@@ -613,6 +613,8 @@ import SwiftUI
   /// Placeholder titles that a model or the owner may replace.
   static func isGeneric(_ title: String) -> Bool {
     title.hasPrefix("Recording") || title.count < 4
+      // A file name such as "geo_lecture_rec" says how it was saved, not what it was.
+      || title.range(of: #"^\S*_\S*$"#, options: .regularExpression) != nil
       || title.range(of: #"^(Morning|Afternoon|Evening|Night) recording$"#, options: .regularExpression) != nil
   }
 
@@ -1182,7 +1184,6 @@ import SwiftUI
     for k in ProviderKind.allCases { UserDefaults.standard.removeObject(forKey: "profile." + k.rawValue) }
     provider = ProviderConfig()
     found = [:]
-    mentions = [:]
     currentFinds = []
     rows = []
     memories = []

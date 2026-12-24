@@ -15,8 +15,10 @@ Brief: `prompts/usefulness-pass.md`. Role: `prompts/direction.md`. Branch: `usef
 - Library written by the old code opens in the new code and in the app, with every record kept.
 - Motion pass: eight fixes plus a way out of search, checked from recordings (`research/2026-12-23-fluid-motion.md`).
 - Apps can be added again, from Settings and the + menu; Parakeet Multilingual removed (`research/2026-12-23-finding-your-way.md`).
+- Owner's questionnaire answers built: four tabs, titles and summaries, people as projects, a suggestions list, requests that act. See the top of `STATUS.md`.
 
 ## Learned
+- One screen was too bare. Things the owner visits belong in tabs; Settings is for what rarely changes.
 - Screenshots hide bad motion. Record the screen, read the frames, and interrupt every movement.
 - The same question could give different moments after a relaunch: a dictionary's order decided it. Found only by running the same eval several times.
 - Cards of one line either side lose about one answer in seven. Six lines lose almost none and are half as tall.
@@ -27,7 +29,8 @@ Brief: `prompts/usefulness-pass.md`. Role: `prompts/direction.md`. Branch: `usef
 - "One find per visit" still felt like a queue when the app was opened twice, so it is one a day.
 
 ## Next
-- Owner is choosing where people, past questions and saved facts go, and which features return.
+- Watch titles, summaries and suggestions from a real cloud model on the real library.
+- Retake the README's picture of Home.
 - Try it on the real library with the owner's approval: Plaud sign-in and import, then a week of finds.
 - Answers without a cloud model are the weakest part.
 - Models on your own computer through stock Ollama cut long prompts to about 2,000 tokens. Known since 19 Dec, not fixed.

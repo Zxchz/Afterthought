@@ -2,10 +2,12 @@ import SwiftUI
 
 // MARK: People
 
-/// People the owner has named in recordings. A way to navigate existing conversations and
-/// memories, not a contact book: nothing here is inferred about anyone.
+/// People the owner has named or added. Each page gathers what the owner knows about them, their
+/// conversations and questions about them. Nothing here is inferred about anyone.
 struct PeopleView: View {
   @Environment(Store.self) private var store
+  let open: (Route) -> Void
+  @State private var adding = false
   @AppStorage("voices.enabled") private var voices = false
   @State private var query = ""
 
@@ -18,18 +20,6 @@ struct PeopleView: View {
     let all = store.people
     let people = query.isEmpty ? all : results.compactMap { name in all.first { $0.name == name } }
     List {
-      Section {
-        NavigationLink(value: Route.voices) {
-          HStack(spacing: Space.s) {
-            Image(systemName: "waveform.and.person.filled").foregroundStyle(Palette.ember).frame(width: 26)
-              .accessibilityHidden(true)
-            Row("Speaker recognition", detail: speakerDetail)
-          }
-        }
-      }
-      .listRowBackground(Color.clear)
-      .listRowSeparatorTint(Palette.hairline)
-
       if !store.voiceQueue.isEmpty {
         ProgressView("Checking your voice · \(store.voiceQueue.count) recordings left")
       }
@@ -40,24 +30,27 @@ struct PeopleView: View {
           ForEach(people) { p in
             NavigationLink(value: Route.person(p.name)) { PersonRow(person: p) }
           }
-        } header: {
-          Text("People you’ve named").font(Typeface.label).foregroundStyle(Palette.secondary).pinnedHeader()
         }
         .listRowBackground(Color.clear)
         .listRowSeparatorTint(Palette.hairline)
+        if query.isEmpty {
+          NavigationLink(value: Route.voices) { Row("Speaker recognition", detail: speakerDetail) }
+            .listRowBackground(Color.clear).listRowSeparator(.hidden)
+        }
       }
     }
     .plainRows()
     .overlay {
       if store.people.isEmpty {
         Quiet(
-          title: "No one named yet",
-          message: "Open a recording and tap a speaker label such as “Speaker 2” to say who it is. Their conversations and anything you confirm about them will gather here."
+          title: "No one here yet",
+          message: "Add someone, or tap a speaker label such as “Speaker 2” in a recording to say who it is. Their conversations gather here, and you can ask about them.",
+          action: "Add someone", perform: { adding = true }
         )
         .padding(.horizontal, Space.page)
       }
     }
-    .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Name, role, or something you talked about")
+    .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search people")
     .task(id: SearchInput(names: all.map(\.name), memories: store.memories, topics: store.topics, rows: store.rows)) {
       documents = [:]
       results = []
@@ -90,6 +83,13 @@ struct PeopleView: View {
     }
     .navigationTitle("People")
     .navigationBarTitleDisplayMode(.inline)
+    .settingsButton()
+    .toolbar {
+      ToolbarItem(placement: .topBarLeading) {
+        Button("Add someone", systemImage: "plus") { adding = true }
+      }
+    }
+    .sheet(isPresented: $adding) { AddPerson { open(.person($0)) } }
   }
 
   private struct SearchInput: Equatable {
@@ -117,6 +117,7 @@ private struct PersonRow: View {
       Spacer(minLength: 0)
     }
     .padding(.vertical, 6)
+    .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
     .accessibilityElement(children: .combine)
   }
   private var detail: String {
@@ -125,6 +126,48 @@ private struct PersonRow: View {
     if let last = person.lastHeard { parts.append("last heard " + last.relative) }
     if person.voice != nil { parts.append("voice recognized") }
     return parts.isEmpty ? "No conversations yet" : parts.joined(separator: " · ")
+  }
+}
+
+/// Someone the owner wants to keep track of before, or without, naming their voice.
+private struct AddPerson: View {
+  @Environment(Store.self) private var store
+  @Environment(\.dismiss) private var dismiss
+  let added: (String) -> Void
+  @State private var name = ""
+  @State private var note = ""
+  @FocusState private var focused: Bool
+  private var who: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+  private var about: String { note.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+  var body: some View {
+    NavigationStack {
+      Form {
+        Section {
+          TextField("Name", text: $name).textInputAutocapitalization(.words).textContentType(.name).focused($focused)
+          TextField("Who they are to you", text: $note, axis: .vertical).lineLimit(2...5)
+        } footer: {
+          Text("For example, “My chemistry lab partner”. Answers about them take it into account.")
+        }
+      }
+      .formStyle()
+      .navigationTitle("Add someone")
+      .navigationBarTitleDisplayMode(.inline)
+      .toolbar {
+        ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+        ToolbarItem(placement: .confirmationAction) {
+          Button("Add") {
+            let known = store.people.first { PeopleIndex.key($0.name) == PeopleIndex.key(who) }?.name ?? who
+            guard store.remember(about, kind: .person, source: SourceRef(quote: about, label: "You"), confirmed: true, basis: .told, subject: known) != nil else { return }
+            dismiss()
+            added(known)
+          }
+          .disabled(who.count < 2 || about.count < 3 || store.isOwner(who) || Segmenter.isAnonymous(who))
+        }
+      }
+      .onAppear { focused = true }
+    }
+    .presentationDetents([.medium])
   }
 }
 
@@ -145,6 +188,9 @@ struct PersonView: View {
   @Environment(Store.self) private var store
   @Environment(\.dismiss) private var dismiss
   let name: String
+  let open: (Route) -> Void
+  @State private var text = ""
+  @FocusState private var focused: Bool
   @State private var query = ""
   @State private var renaming = false
   @State private var newName = ""
@@ -154,10 +200,13 @@ struct PersonView: View {
   @State private var note = ""
 
   var body: some View {
-    let all = store.conversations(with: name)
-    let shown = query.isEmpty ? all : all.filter { matches($0) }
+    // One row for each recording, however many parts of it they are in.
+    let parts = store.conversations(with: name).filter { query.isEmpty || matches($0) }
+    var seen = Set<String>()
+    let shown = parts.compactMap { seen.insert($0.recording).inserted ? store.entry($0.recording) : nil }
     let facts = store.memories.filter { $0.subject == name && $0.status == .confirmed }.sorted { $0.updated > $1.updated }
     let person = store.people.first { $0.name == name }
+    let asked = store.chats.filter { $0.person == name && (query.isEmpty || $0.title.localizedCaseInsensitiveContains(query)) }
     let mentions = store.mentions(of: name).filter { query.isEmpty || $0.text.localizedCaseInsensitiveContains(query) }
     List {
       Section {
@@ -180,52 +229,75 @@ struct PersonView: View {
           NavigationLink(value: Route.fact(m.id)) {
             VStack(alignment: .leading, spacing: 3) {
               Text(m.text).font(Typeface.body).foregroundStyle(Palette.ink)
-              Text(m.status == .confirmed ? m.effectiveBasis.label : "Suggested · " + m.effectiveBasis.label)
-                .font(Typeface.meta).foregroundStyle(m.status == .confirmed ? Palette.secondary : Palette.caution)
+              if m.effectiveBasis != .told { Text(m.effectiveBasis.label).font(Typeface.meta).foregroundStyle(Palette.secondary) }
             }
             .padding(.vertical, 4)
           }
+          .swipeActions(allowsFullSwipe: false) {
+            Button("Forget", systemImage: "trash", role: .destructive) { withAnimation(Motion.panel) { _ = store.remove(Memory.self, m.id) } }
+          }
         }
-        Button("Add something you know", systemImage: "plus") { adding = true }
-          .foregroundStyle(Palette.ember)
+        Button("Add something to know", systemImage: "plus") { adding = true }
+          .foregroundStyle(Palette.ember).frame(minHeight: 44).listRowSeparator(.hidden)
       } header: {
-        Text("What you’ve confirmed").font(Typeface.label).foregroundStyle(Palette.secondary).pinnedHeader()
+        Text("What to know").font(Typeface.label).foregroundStyle(Palette.secondary).pinnedHeader()
       } footer: {
         if facts.isEmpty {
-          Text("Afterthought keeps only what you confirm about \(name). It never guesses personality or feelings.")
+          Text("Who \(name) is, what matters to them, anything to remember. Every answer here takes it into account.")
             .font(Typeface.meta).foregroundStyle(Palette.tertiary)
         }
       }
       .listRowBackground(Color.clear)
       .listRowSeparatorTint(Palette.hairline)
 
-      if !mentions.isEmpty {
-        Section("Mentioned in recordings") {
-          ForEach(mentions) { line in
-            if let recording = line.source {
-              NavigationLink(value: Route.passage(recording, line.offset)) {
-                Row(line.text, detail: (store.entry(recording)?.text ?? "Recording") + " · " + line.stamp, lines: 2)
-              }
-            }
+      if !asked.isEmpty {
+        Section {
+          ForEach(asked.prefix(5)) { c in
+            NavigationLink(value: Route.chat(c.id)) { Row(c.title, detail: c.updated.relative) }
           }
+        } header: {
+          Text("Asked before").font(Typeface.label).foregroundStyle(Palette.secondary).pinnedHeader()
         }
         .listRowBackground(Color.clear)
+        .listRowSeparatorTint(Palette.hairline)
       }
+
       Section {
         if shown.isEmpty {
           Text(query.isEmpty ? "No conversations with \(name) yet." : "No conversations with \(name) mention “\(query)”.")
             .font(Typeface.callout).foregroundStyle(Palette.secondary)
         }
-        ForEach(shown) { t in
-          NavigationLink(value: Route.topic(t.id)) { TopicRow(topic: t, query: query, showDate: true) }
+        ForEach(shown) { e in
+          NavigationLink(value: Route.recording(e.id)) { LibraryRow(e: e, dated: true) }
         }
       } header: {
         Text("Conversations").font(Typeface.label).foregroundStyle(Palette.secondary).pinnedHeader()
       }
       .listRowBackground(Color.clear)
       .listRowSeparatorTint(Palette.hairline)
+
+      if !mentions.isEmpty {
+        Section {
+          ForEach(mentions.prefix(20)) { line in
+            if let recording = line.source {
+              NavigationLink(value: Route.passage(recording, line.offset)) {
+                Row(line.text, detail: (store.entry(recording).map(store.title(of:)) ?? "Recording") + " · " + line.stamp, lines: 2)
+              }
+            }
+          }
+        } header: {
+          Text("Mentioned in").font(Typeface.label).foregroundStyle(Palette.secondary).pinnedHeader()
+        }
+        .listRowBackground(Color.clear)
+        .listRowSeparatorTint(Palette.hairline)
+      }
     }
     .plainRows()
+    .scrollEdgeEffectStyle(.hard, for: .bottom)
+    .scrollDismissesKeyboard(.interactively)
+    .safeAreaBar(edge: .bottom, spacing: 0) {
+      Composer(text: $text, focused: $focused, prompt: "Ask about \(name)", send: ask) { EmptyView() }
+    }
     .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search conversations with \(name)")
     .navigationTitle(name)
     .navigationBarTitleDisplayMode(.inline)
@@ -276,6 +348,14 @@ struct PersonView: View {
     } message: {
       Text("Deletes their voice profile and \(facts.count) memor\(facts.count == 1 ? "y" : "ies") about them. Their lines stay in transcripts as Unidentified.")
     }
+  }
+
+  private func ask() {
+    let q = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !q.isEmpty, store.thinking == nil else { return }
+    text = ""
+    focused = false
+    open(.chat(store.send(q, in: nil, about: name)))
   }
 
   private func summary(_ p: Person?) -> String {

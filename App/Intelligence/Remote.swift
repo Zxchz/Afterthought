@@ -26,7 +26,7 @@ nonisolated struct CompatibleModel: ChatModel {
     var answer = ""
     var seen = Set<String>()
     var nudged = false
-    let rounds = 4
+    let rounds = Models.rounds
     for round in 0..<rounds {
       try Task.checkCancellation()
       var body: [String: Any] = ["model": model, "messages": messages, "stream": true]
@@ -124,13 +124,13 @@ nonisolated struct AnthropicModel: ChatModel {
       ["name": $0.name, "description": $0.summary, "input_schema": $0.schema]
     }
     var answer = ""
-    for round in 0..<4 {
+    for round in 0..<Models.rounds {
       try Task.checkCancellation()
       var body: [String: Any] = [
         "model": model, "max_tokens": 2048, "system": system, "messages": messages,
         "stream": true,
       ]
-      if round < 3 && !toolDefs.isEmpty { body["tools"] = toolDefs }
+      if round < Models.rounds - 1 && !toolDefs.isEmpty { body["tools"] = toolDefs }
       var r = URLRequest(url: url, timeoutInterval: 120)
       r.httpMethod = "POST"
       r.setValue("application/json", forHTTPHeaderField: "content-type")

@@ -97,6 +97,10 @@ nonisolated struct Entry: Identifiable, Codable, Hashable, Sendable {
   var dismissedFinds: [Double]?
   /// What an allowed language model picked from this recording to show.
   var findReview: FindReview?
+  /// Suggestions an allowed language model wrote from this recording.
+  var ideas: [Idea]?
+  /// Who named and summarized it last. See `Gist`.
+  var gistBy: Int?
 
   var isAppleRead: Bool { connector == "apple" && (tool == "calendar_events" || tool == "open_reminders") }
   var isServerAction: Bool {

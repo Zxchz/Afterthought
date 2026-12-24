@@ -242,20 +242,64 @@ extension View {
   func zoomSource(_ route: Route) -> some View { modifier(ZoomSource(route: route)) }
 }
 
-/// One screen and one stack. Everything else opens from where it is mentioned, or from Settings.
+/// The four places in the app. Each keeps its own path, so switching away and back loses nothing.
+enum Place: String, CaseIterable {
+  case home, people, suggestions, saved
+}
+
 struct Root: View {
   @Environment(Store.self) private var store
-  @State private var path = [Route]()
+  @State private var place = Place.home
+  @State private var paths = [Place: [Route]]()
+
+  var body: some View {
+    TabView(selection: $place) {
+      Tab("Home", systemImage: "waveform", value: Place.home) {
+        Stack(path: path(.home)) { HomeView(open: $0) }
+      }
+      Tab("People", systemImage: "person.2", value: Place.people) {
+        Stack(path: path(.people)) { PeopleView(open: $0) }
+      }
+      Tab("Suggestions", systemImage: "lightbulb", value: Place.suggestions) {
+        Stack(path: path(.suggestions), live: true) { SuggestionsView(open: $0) }
+      }
+      Tab("Saved", systemImage: "bookmark", value: Place.saved) {
+        Stack(path: path(.saved), live: true) { SavedView(open: $0) }
+      }
+    }
+    .tint(Palette.ember)
+    .task(id: store.revision) { await store.refreshFinds() }
+    .onChange(of: paths) { _, now in
+      // A draft the owner opened and left is not something to come back to.
+      let drafting = now.values.joined().contains { if case .action = $0 { true } else { false } }
+      if !drafting { store.dropDrafts() }
+    }
+    .onChange(of: store.launched, initial: true) { _, launched in if launched { store.dropDrafts() } }
+  }
+
+  private func path(_ p: Place) -> Binding<[Route]> {
+    Binding(get: { paths[p] ?? [] }, set: { paths[p] = $0 })
+  }
+}
+
+/// One tab's screens.
+private struct Stack<Content: View>: View {
+  @Environment(Store.self) private var store
+  @Binding var path: [Route]
+  /// Whether the first screen needs the recording banner. Home and People show it with their field.
+  var live = false
+  @ViewBuilder var content: (@escaping (Route) -> Void) -> Content
   @Namespace private var cards
 
   var body: some View {
     NavigationStack(path: $path) {
-      HomeView { path.append($0) }
+      content { path.append($0) }
         .navigationDestination(for: Route.self) { destination($0) }
     }
     .environment(\.cards, cards)
+    .tint(Palette.ink)
     .safeAreaInset(edge: .top, spacing: 0) {
-      if store.recording && !path.isEmpty { LiveBanner() }
+      if store.recording && (live || !path.isEmpty) { LiveBanner() }
     }
     .canvas()
   }
@@ -285,8 +329,8 @@ struct Root: View {
       .navigationTitle("Earlier message")
       .navigationBarTitleDisplayMode(.inline)
     case .topic(let id): RecordingView(id: store.topics.first { $0.id == id }?.recording ?? "", topic: id)
-    case .people: PeopleView()
-    case .person(let name): PersonView(name: name)
+    case .people: PeopleView { path.append($0) }
+    case .person(let name): PersonView(name: name) { path.append($0) }
     case .note(let id): NoteView(id: id)
     case .fact(let id): FactView(id: id)
     case .connection(let id): ConnectionView(id: id)

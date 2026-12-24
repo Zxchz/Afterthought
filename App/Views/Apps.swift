@@ -48,7 +48,7 @@ struct AppsView: View {
         .buttonStyle(.press)
         .listRowBackground(Color.clear)
       } header: { header("Add an app") } footer: {
-        Text("Name an app in your question to use it, like “Check Notion for the trip plan.” You approve each request first.")
+        Text("Ask in your own words, like “Add my new assignments to TickTick.” Nothing is added or changed until you approve it.")
           .font(Typeface.meta).foregroundStyle(Palette.secondary).pinnedHeader()
       }
     }
@@ -118,7 +118,7 @@ struct ConnectSheet: View {
     NavigationStack {
       Group {
         if let id = connected {
-          ToolsReview(id: id, intro: "Connected. Name it in a question to use it. Each request asks you first.")
+          ToolsReview(id: id, intro: "Connected. Ask for it in your own words. Nothing is added or changed until you approve it.")
         } else {
           form
         }
@@ -287,6 +287,18 @@ struct ToolSections: View {
   @Environment(Store.self) private var store
   let connection: Connection
   var body: some View {
+    if connection.kind == .mcp, !connection.isPlaud, connection.tools.contains(where: { $0.risk == .read && AppRequest.looksUp($0.name) }) {
+      Section {
+        Toggle("Look things up without asking", isOn: Binding(get: { connection.lookUp == true }, set: { on in
+          var c = connection
+          c.lookUp = on
+          store.put(c)
+        }))
+        .listRowBackground(Color.clear)
+      } footer: {
+        Text("Lets answers read from \(connection.name), such as finding the right list. What it searches for is sent there. Adding or changing anything always waits for you.").font(Typeface.meta)
+      }
+    }
     ForEach([Risk.read, .write, .sensitive], id: \.self) { risk in
       let tools = connection.tools.filter { $0.risk == risk }.sorted { $0.name < $1.name }
       if !tools.isEmpty {

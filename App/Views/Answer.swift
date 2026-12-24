@@ -82,7 +82,8 @@ struct AnswerView: View {
       Composer(text: $text, focused: $focused, prompt: "Ask something else", send: submit) { EmptyView() }
     }
     .canvas()
-    .navigationTitle("")
+    .navigationTitle(store.conversations.first { $0.id == id }?.person.map { "About " + $0 } ?? "")
+    .toolbarVisibility(.hidden, for: .tabBar)
     .navigationBarTitleDisplayMode(.inline)
     // A solid bar, so earlier questions don't show through behind Back and More.
     .toolbarBackground(.visible, for: .navigationBar)
@@ -173,7 +174,18 @@ private struct Reply: View {
       if message.failed {
         Button("Try again") { store.retry(message) }.buttonStyle(.chip).disabled(store.thinking != nil)
       }
+      if let app = message.lookUpIn.flatMap({ id in store.connections.first { $0.id == id } }), app.lookUp != true {
+        VStack(alignment: .leading, spacing: Space.xs) {
+          Text("It may need to look things up in \(app.name). Adding or changing anything there still waits for you.")
+            .font(Typeface.callout).foregroundStyle(Palette.secondary).fixedSize(horizontal: false, vertical: true)
+          Button("Let it look in \(app.name)") { store.allowLookUp(in: app.id, retrying: message) }.buttonStyle(.chip).disabled(store.thinking != nil)
+        }
+      }
       ForEach(message.actions, id: \.self) { ActionCard(id: $0).transition(arrival) }
+      let waiting = message.actions.compactMap { store.entry($0) }.filter(store.quick)
+      if waiting.count > 1 {
+        Button("Approve all \(waiting.count)") { for e in waiting { store.approve(e) } }.buttonStyle(.primary)
+      }
       if !message.citations.isEmpty { Sources(citations: message.citations, quoted: !body.contains("[1]")).transition(arrival) }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -263,7 +275,8 @@ private struct Sources: View {
     if c.kind == "memory" { return .fact(c.id) }
     if c.kind == "chat" { return .chatSource(c.id) }
     if c.kind == "topic" { return .topic(c.id) }
-    if c.kind == "app" { return .connection("apple") }
+    if c.kind == "app" { return .connection(store.connections.first { $0.kind == .apple }?.id ?? "apple") }
+    if c.kind.hasPrefix("app:") { return .connection(String(c.kind.dropFirst(4))) }
     if let e = store.entry(c.id) {
       if e.kind == .recording { return .recording(e.id) }
       if e.kind == .note { return .note(e.id) }

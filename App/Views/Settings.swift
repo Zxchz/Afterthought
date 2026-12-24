@@ -28,8 +28,8 @@ struct SettingsView: View {
         NavigationLink { TranscriptionView() } label: {
           SettingRow("Transcription", symbol: "text.word.spacing", value: speechEngine.title)
         }
-        NavigationLink(value: Route.people) {
-          SettingRow("People and voices", symbol: "person.wave.2", value: voices ? "On" : "Off")
+        NavigationLink(value: Route.voices) {
+          SettingRow("Speaker recognition", symbol: "person.wave.2", value: voices ? "On" : "Off")
         }
       }
 
@@ -41,16 +41,11 @@ struct SettingsView: View {
           SettingRow("Apps", symbol: "square.grid.2x2", value: store.linked.isEmpty ? "Add" : "\(store.linked.count) connected",
                      warning: store.linked.contains { store.health($0).needsOwner })
         }
+        NavigationLink(value: Route.activity) { SettingRow("What it added", symbol: "clock", value: "") }
       } header: {
         Text("AI and apps")
       } footer: {
         Text("Nothing is added anywhere until you approve it.")
-      }
-
-      Section("Kept on this iPhone") {
-        NavigationLink(value: Route.chats) { SettingRow("Questions", symbol: "text.magnifyingglass", value: store.chats.isEmpty ? "" : "\(store.chats.count)") }
-        NavigationLink(value: Route.memory) { SettingRow("Things you told it", symbol: "bookmark", value: "") }
-        NavigationLink(value: Route.activity) { SettingRow("History", symbol: "clock", value: "") }
       }
 
       Section {
@@ -229,7 +224,7 @@ struct IntelligenceView: View {
   var body: some View {
     Form {
       Section {
-        Text("On this iPhone, answers are the moments it heard, and nothing leaves. A cloud model writes an answer from them.")
+        Text("On this iPhone, answers are the moments it heard, and nothing leaves. A cloud model writes answers, titles and suggestions, and can use your apps.")
           .font(Typeface.callout)
         ForEach(ProviderKind.allCases.filter { $0 != .privateCloud && ($0 == .onDevice || $0 == config.kind || advanced) }) { k in
           Button {
@@ -309,14 +304,14 @@ struct IntelligenceView: View {
       }
       if config.kind.leavesDevice {
         Section {
-          Toggle("Include chat, library and app context", isOn: $config.shareContext)
-          Toggle("Let this service read new recordings", isOn: $config.processRecordings)
+          Toggle("Answer from my recordings", isOn: $config.shareContext)
+          Toggle("Read new recordings", isOn: $config.processRecordings)
         } header: {
           Text("What leaves this iPhone")
         } footer: {
           Text(config.kind == .privateCloud
             ? "Requests go to Apple Private Cloud Compute."
-            : "Sharing adds recent chat, library excerpts and app context; off sends only your message. Reading new recordings sends excerpts to name them, summarize them and check what’s worth showing you.")
+            : "\(config.kind.name) gets transcript text, never audio: the parts that fit your question, and new recordings for titles, summaries and suggestions. Turn either off to stop it.")
         }
       }
     }
@@ -348,8 +343,8 @@ struct IntelligenceView: View {
     .onChange(of: config.base) { old, new in
       if (config.kind == .custom || config.kind == .computer) && new != customEndpoint {
         key = ""
-        config.shareContext = false
-        config.processRecordings = false
+        config.shareContext = !Guards.routedOff(config.model)
+        config.processRecordings = config.shareContext
       }
       customEndpoint = new
       models = []; check = nil
@@ -492,9 +487,10 @@ struct IntelligenceView: View {
     if c.kind != config.kind {
       c.model = ""
       c.base = ""
-      // Personal context goes to a third-party service only after the owner turns it on.
-      c.shareContext = !k.leavesDevice
-      c.processRecordings = false
+      // Choosing a service is the owner's yes to it reading transcripts, and this page says so
+      // before they save. Both can be turned off below.
+      c.shareContext = true
+      c.processRecordings = k.leavesDevice
     }
     if k == store.provider.kind { c = store.provider }
     else if let data = UserDefaults.standard.data(forKey: "profile." + k.rawValue),
@@ -520,11 +516,13 @@ struct IntelligenceView: View {
     for choice in [store.provider, config] {
       UserDefaults.standard.set(try? JSONEncoder().encode(choice), forKey: "profile." + choice.kind.rawValue)
     }
-    if store.provider != config { store.cancelReply() }
+    let changed = store.provider != config
+    if changed { store.cancelReply() }
     UserDefaults.standard.set(summariesOff, forKey: "summaries.off")
     store.scheduleBackup()
     ProviderConfig.current = config
     store.provider = config
+    if changed { store.readAgain() }
     dismiss()
   }
 

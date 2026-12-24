@@ -13,7 +13,7 @@ Afterthought searches everything your Plaud NotePin heard and takes you to the m
 ![Local first](https://img.shields.io/badge/local-first-8c9cff?style=flat-square)
 ![License: MIT](https://img.shields.io/badge/license-MIT-4c5566?style=flat-square)
 
-<img src="assets/home.png" width="250" alt="The first screen: one find, and recordings by day">&nbsp;&nbsp;
+<img src="assets/home.png" width="250" alt="An earlier version of Home, with recordings by day">&nbsp;&nbsp;
 <img src="assets/recording.png" width="250" alt="A transcript with speakers and timestamps">&nbsp;&nbsp;
 <img src="assets/chat.png" width="250" alt="An answer with the moment it came from">
 
@@ -24,10 +24,11 @@ Afterthought searches everything your Plaud NotePin heard and takes you to the m
 ## What it does
 
 - 🔎 **Finds what was said.** Type a few words to search, or ask a question: "What does the exam cover?" Every answer opens the moment it came from. If it can't find something, it says so.
-- 🎙️ **Keeps your recordings.** They come from your NotePin through Plaud, from Files, or from the built-in recorder, and are transcribed on your iPhone. The first screen lists them by day, with a few words to recognise each one.
-- 👀 **Shows one find, now and then.** A date still ahead, something clearly asked of you, something you said you'd do, or a reminder you spoke. Never more than one a day. One tap dismisses it for good.
-- ✅ **Never acts by itself.** Tap Remind me and you check the reminder before it's added. It counts as done only after it has been read back.
-- 💤 **Leaves nothing to catch up on.** No briefing, badges, follow-up list or review queue.
+- 🎙️ **Keeps your recordings.** They come from your NotePin through Plaud, from Files, or from the built-in recorder, and are transcribed on your iPhone. Home lists them by day, each with a title and one sentence about it.
+- 👥 **Has a page for each person.** Write down what it should know about them, find your conversations together, and ask about them.
+- 💡 **Suggests only when it's sure.** Something clearly asked of you, or something you said you'd do. It's a list to look at when you like, not a to-do list. One tap dismisses a suggestion for good.
+- ✅ **Does things when you ask.** "Add my new assignments to TickTick" prepares each one, and nothing is added until you approve it. This needs a cloud model or one on your own computer.
+- 💤 **Leaves nothing to catch up on.** No briefing, badges or review queue.
 
 ## Private by design
 
@@ -35,7 +36,7 @@ Afterthought searches everything your Plaud NotePin heard and takes you to the m
 |---|---|
 | **On your iPhone** | Transcripts, memories and chats stay in a local database protected by iOS file encryption. There's no Afterthought account, no server and no analytics. |
 | **Audio** | Audio from Plaud is removed once it's transcribed, because Plaud keeps the original. Audio you record in Afterthought stays. |
-| **AI** | On-device Apple Intelligence by default. You can switch to your ChatGPT plan, a model on your own computer, or an API key. Sharing excerpts with a cloud model is a separate choice. |
+| **AI** | On-device Apple Intelligence by default. You can switch to your ChatGPT plan, a model on your own computer, or an API key. Choosing a cloud model lets it read your recordings' text, and you can turn that off. Audio is never sent to it. |
 | **Without AI** | Import, transcription, search, review and approvals all work without any model. |
 | **Backups** | Encrypted backups go to a folder you choose, under a recovery key only you hold. See [backup and recovery](BACKUP.md). |
 
@@ -47,7 +48,7 @@ Afterthought searches everything your Plaud NotePin heard and takes you to the m
 4. Optional: in a recording, tap your own speaker label and choose **Me**, so it knows which lines are yours. Choose a stronger model in **Settings › AI model**.
 
 > [!NOTE]
-> This is a personal evaluation build. Finds are right about three times in four with no cloud model, on synthetic recordings. Read [what's been checked](STATUS.md) before relying on it for deadlines or sensitive recordings. Get consent before recording people.
+> This is a personal evaluation build. With no cloud model, suggestions are few and were right three times out of four on synthetic recordings. Read [what's been checked](STATUS.md) before relying on it for deadlines or sensitive recordings. Get consent before recording people.
 
 ## Build and test
 

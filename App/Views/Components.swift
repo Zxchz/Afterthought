@@ -28,7 +28,10 @@ extension Entry {
   var when: String? {
     let o = ToolCall(id: id, name: tool ?? "", arguments: arguments ?? "{}").object
     let style = { (d: Date) in d.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().hour().minute()) }
-    if let start = AppleConnector.date(o["start"] as? String) { return "Starts " + style(start) }
+    if let start = AppleConnector.date(o["start"] as? String) {
+      guard let end = AppleConnector.date(o["end"] as? String), end > start else { return style(start) }
+      return style(start) + " – " + (Calendar.current.isDate(start, inSameDayAs: end) ? end.formatted(date: .omitted, time: .shortened) : style(end))
+    }
     if let d = due ?? AppleConnector.date(o["due"] as? String) { return "Due " + style(d) }
     return nil
   }
@@ -42,6 +45,17 @@ extension Entry {
     case "rules": "Automation"
     case let c?: store.connections.first { $0.id == c }?.name ?? "App"
     case nil: kind == .task ? "TickTick" : "Afterthought"
+    }
+  }
+}
+
+extension View {
+  /// Settings, in the same corner of every tab.
+  func settingsButton() -> some View {
+    toolbar {
+      ToolbarItem(placement: .topBarTrailing) {
+        NavigationLink(value: Route.settings) { Image(systemName: "gearshape") }.accessibilityLabel("Settings")
+      }
     }
   }
 }
@@ -77,7 +91,14 @@ struct ActionCard: View {
             Text("“\(quote)”").font(Typeface.meta).foregroundStyle(Palette.secondary).lineLimit(2)
           }
         }
-        if let when = e.when {
+        if e.isServerAction, e.state == .review, let fields = AppRequest.shown(e.arguments ?? "", heading: e.text) {
+          // Everything that would be sent, so approving here is approving what is on screen.
+          ForEach(Array(fields.enumerated()), id: \.offset) { _, f in
+            Text("\(Text(f.name + "  ").foregroundStyle(Palette.tertiary))\(f.value)")
+              .font(Typeface.callout).foregroundStyle(Palette.secondary).fixedSize(horizontal: false, vertical: true)
+          }
+        }
+        if !e.isServerAction, let when = e.when {
           Text(when).font(Typeface.meta).foregroundStyle(Palette.secondary)
         }
         if compact, let recording = store.entry(e.source), recording.kind == .recording {
@@ -106,7 +127,7 @@ struct ActionCard: View {
   @ViewBuilder private func controls(_ e: Entry) -> some View {
     switch e.state {
     case .review:
-      if e.isServerAction || e.isAppleRead || e.connector == "rules" || e.tool == "create_event" || e.kind == .task || e.reason == "No time set. Edit to choose a deadline." {
+      if !store.quick(e) {
         NavigationLink(value: Route.action(e.id)) {
           Label("Review details", systemImage: "chevron.right").font(Typeface.label).foregroundStyle(Palette.ember)
             .frame(minHeight: 44)
@@ -121,7 +142,7 @@ struct ActionCard: View {
           .padding(.horizontal, Space.xs)
         Spacer()
         NavigationLink(value: Route.action(e.id)) {
-          Text("Edit").font(Typeface.callout).foregroundStyle(Palette.ember).frame(minWidth: 44, minHeight: 44)
+          Text(e.isServerAction ? "Details" : "Edit").font(Typeface.callout).foregroundStyle(Palette.ember).frame(minWidth: 44, minHeight: 44)
         }.buttonStyle(.press)
       }
       NavigationLink("Review details", value: Route.action(e.id)).buttonStyle(.chip)
@@ -213,6 +234,8 @@ struct LibraryRow: View {
   /// because results aren't under a day.
   var hit: LibraryHit? = nil
   var query = ""
+  /// Shows the day as well, in a list that isn’t grouped by day.
+  var dated = false
   static func excerpt(_ line: Entry, _ query: String) -> AttributedString {
     var stamp = AttributedString(line.stamp + "  ")
     stamp.font = Typeface.mono
@@ -243,7 +266,7 @@ struct LibraryRow: View {
           .fixedSize(horizontal: false, vertical: true)
         if !size.isAccessibilitySize { Spacer(minLength: Space.s) }
         if let time = e.kind == .note ? e.created : e.captured {
-          Text(hit == nil ? time.formatted(date: .omitted, time: .shortened) : time.dayLabel).font(Typeface.mono).foregroundStyle(Palette.tertiary)
+          Text(hit == nil && !dated ? time.formatted(date: .omitted, time: .shortened) : time.dayLabel).font(Typeface.mono).foregroundStyle(Palette.tertiary)
         }
       }
       if e.kind == .recording {
@@ -256,8 +279,8 @@ struct LibraryRow: View {
         } else if let line = hit?.line {
           Text(LibraryRow.excerpt(line, query))
             .font(Typeface.callout).foregroundStyle(Palette.secondary).lineLimit(3)
-        } else if let s = Store.isGeneric(e.text) ? e.summary ?? store.hint(for: e) : e.summary {
-          Text(s).font(Typeface.callout).foregroundStyle(Palette.secondary).lineLimit(2)
+        } else if let s = store.gist(of: e) {
+          Text(s).font(Typeface.callout).foregroundStyle(Palette.secondary).lineLimit(size.isAccessibilitySize ? nil : 2)
         }
         if !meta.isEmpty { Text(meta).font(Typeface.meta).foregroundStyle(Palette.tertiary) }
       } else {

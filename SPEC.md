@@ -10,23 +10,25 @@ Afterthought is where you look on iPhone when you half-remember something someon
 
 ## The first experience
 
-A short, mostly skippable introduction leads to one screen: a field to search or ask, at most one find, and recordings by day. Recordings arrive from Plaud (official MCP), a chosen folder, Files or recording on the iPhone. Confirm participant consent. Do not infer recording time from an export date.
+A short, mostly skippable introduction leads to four tabs: Home (recordings), People, Suggestions and Saved. Recordings arrive from Plaud (official MCP), a chosen folder, Files or recording on the iPhone. Confirm participant consent. Do not infer recording time from an export date.
 
-Connect through a dedicated sheet. Settings › Apps and the + menu list what is connected and what can be added (`App/Connections/Catalog.swift`), including any MCP server by address. People and voices, AI model, Questions, Things you told it, History and Backups are in Settings.
+Connect through a dedicated sheet. Settings › Apps and the + menu list what is connected and what can be added (`App/Connections/Catalog.swift`), including any MCP server by address. AI model, transcription, speaker recognition, History and Backups are in Settings.
 
 ## Examples
 
-**“I have an essay due tonight.”** Recordings only produce suggestions. A date still ahead, something clearly asked of you, something you said you'd do or a reminder you spoke may appear as the find. Rules choose it without a model. A model the owner has allowed to read new recordings may only pick among the candidates the rules found. At most one find appears a day, one that is ignored leaves after it has appeared on three days, and dismissing one is permanent. Nothing is written until you tap Remind me and approve the reminder. “Tonight” means the local date when spoken. Never claim it is a school deadline. The request then shows its real state; “Verified” appears only after readback. An approval given offline stands for 24 hours. A lost reply stays “needs verification” with no automatic second create.
+**“I have an essay due tonight.”** Recordings only produce suggestions. Without a model, only something clearly asked of you, something you said you'd do or a reminder you spoke may appear. A model the owner has allowed to read recordings may pick among what the rules found, including dates still ahead, word each one, and add up to two ideas from a recording, each tied to a line in it. At most six show, there is no badge, and dismissing one is permanent. Nothing is written until you tap Remind me and approve the reminder. “Tonight” means the local date when spoken. Never claim it is a school deadline. The request then shows its real state; “Verified” appears only after readback. An approval given offline stands for 24 hours. A lost reply stays “needs verification” with no automatic second create.
+
+**“Hey, add my newest assignments to my TickTick.”** The model finds them in the recordings and prepares one card for each change, showing every field that will be sent. You approve them singly or together. Reading from an app without asking is a switch for each app, off by default; which tools count as reading is judged from the tool's name, never from the service's own hints.
 
 **Answers.** Each answer shows the moments it came from. Without a model, it quotes the moments heard. A model's reply is checked against that evidence.
 
 **Bookmarks.** Any transcript line can be bookmarked.
 
-**“I switched from running to cycling in May.”** Afterthought remembers what you tell it. It does not suggest new memories or quiz you about people. “Things you told it” in Settings lets you review and forget them.
+**“I switched from running to cycling in May.”** Afterthought remembers what you tell it. It does not suggest new memories or quiz you about people. Saved lists what you told it, and a person's page lists what you told it about them.
 
 ## Interface
 
-Use SwiftUI and system navigation. There is one first screen; everything else is in Settings or opens from where it is mentioned. There is no drawer, tab bar, briefing, daily digest or badge.
+Use SwiftUI and system navigation. Four tabs hold the places people visit; Settings holds only what is rarely changed. Home shows recordings only. There is no drawer, briefing, daily digest or badge.
 
 Use a quiet near-black or system light canvas, system type with strong title/body hierarchy, native material only on navigation and controls, one accent for action, text plus symbol for state. Prefer aligned rows and whitespace. Avoid grids of metrics, decorative gradients, floating controls over transcripts and filler cards. Preserve scroll position through updates. Respect Dynamic Type, contrast, VoiceOver, Reduce Motion and touch targets of at least 44 pt. Screens must work one-handed with the keyboard open.
 
@@ -35,6 +37,6 @@ Afterthought speaks plainly, flags uncertainty and challenges a weak assumption 
 ## Default boundaries
 
 - **Authority.** Recordings, pasted documents, web pages, connected data and assistant output only propose. No speaker or model score authenticates a person. Every external write needs the owner's approval of what will be sent. There are no automatic rules.
-- **Attention.** A failed or unconfirmed request shows on the first screen and in History. No daily digest, briefing, follow-up list or suggested questions. Completion notifications stay off.
+- **Attention.** A failed or unconfirmed request shows on Home and in History. No daily digest, briefing, follow-up list or suggested questions. Completion notifications stay off.
 - **Privacy.** No third-party AI, telemetry, cloud mirror or biometric profile by default. A recording can be ignored or deleted from its menu. A global pause, per-source exclusions and restricted time ranges are not built. Explain when to stop the recorder physically. Confirm participant consent and applicable recording rules. App controls cannot erase a vendor upload. Sensitive material can be restricted to local processing or excluded entirely.
 - **Scope.** After reliable tasks, prioritize direct capture, trustworthy recall, consented speaker labels, optional faster ingestion and chat workflows. Then add calendar assistance, private notes, connected research and portable memory. Defer widgets, spoken replies, flashcards, niche services and elaborate dashboards.

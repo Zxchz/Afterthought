@@ -4,7 +4,7 @@ import Foundation
 /// clearly asked of the owner, something they said they'd do, or a reminder they spoke to
 /// themselves. A find is always the words as heard plus what is known about them. It never acts.
 nonisolated struct Find: Identifiable, Hashable, Sendable {
-  enum Kind: String, Sendable { case asked, promised, date, reminder }
+  enum Kind: String, Sendable { case asked, promised, date, reminder, idea }
   var kind: Kind
   var recording: String
   /// The transcript line it came from, and where it is.
@@ -14,6 +14,8 @@ nonisolated struct Find: Identifiable, Hashable, Sendable {
   var text: String
   /// A nearby line that says what "it" or "them" was, when the words need one.
   var context: String?
+  /// What to do about it, when a language model suggested it. The words above are still the recording’s.
+  var suggestion: String?
   /// The day it is about. Nil when none was said, or when the day of the recording isn't known.
   var day: Date?
   /// The spoken day, such as "Friday".
@@ -34,6 +36,7 @@ nonisolated extension Find {
   /// The words as a reminder: "I can email those over by Wednesday no problem" after "recent pay
   /// stubs" becomes "Email those over by Wednesday (recent pay stubs)". The owner can edit it.
   func reminder(from name: String? = nil) -> String {
+    if let suggestion { return suggestion.trimmingCharacters(in: CharacterSet(charactersIn: " .")) }
     var words = text.replacingOccurrences(of: "’", with: "'")
     if kind != .date {
       let lead = #"^(?:um|uh|okay|ok|yeah|yes|yep|sure|so|and|oh|fine|well|actually|please|remind me to|note to self|i'll|i will|i can|i'm gonna|i'm going to|i am going to|i need to|i have to|i gotta|i've got to|i should|let me|can you|could you|would you|will you|i need you to|you need to|do me a favou?r and)\b[ ,]*"#
@@ -632,6 +635,15 @@ private nonisolated final class Patterns: @unchecked Sendable {
   }
 }
 
+nonisolated extension Finds {
+  /// What may be suggested. With a model allowed to read recordings, only what it checked. Without
+  /// one, only something plainly asked of the owner or said by them: a date someone mentioned is not
+  /// something to do.
+  static func suggestible(_ f: Find, in recording: Entry, checked: Bool) -> Bool {
+    checked ? recording.findReview != nil : f.sure && f.kind != .date
+  }
+}
+
 nonisolated extension Shelf {
   func findLines(_ recording: Entry) -> [Finds.Line] {
     spans(of: recording.id).map { Brief.Line(id: $0.id, offset: $0.offset, speaker: $0.speaker, owner: isOwner($0.speaker), text: $0.text, clear: Clarity.isClear($0)) }
@@ -642,7 +654,12 @@ nonisolated extension Shelf {
     let lines = findLines(recording)
     if let review = recording.findReview, review.size == FindReview.size(lines) {
       return Finds.candidates(lines, recording: recording.id, captured: recording.captured, ownerName: ownerName)
-        .filter { f in review.kept.contains { abs($0 - f.offset) < 0.5 } }
+        .compactMap { f in
+          guard let i = review.kept.firstIndex(where: { abs($0 - f.offset) < 0.5 }) else { return nil }
+          var kept = f
+          if let words = review.wording, words.indices.contains(i), !words[i].isEmpty { kept.suggestion = words[i] }
+          return kept
+        }
     }
     return Finds.make(lines, recording: recording.id, captured: recording.captured, ownerName: ownerName)
   }
@@ -654,11 +671,6 @@ nonisolated extension Shelf {
 }
 
 nonisolated extension Finds {
-  /// Once one find has been shown on a day, only that one may appear until the next.
-  static func paced(_ finds: [Find], today: Set<String>) -> [Find] {
-    today.isEmpty ? finds : finds.filter { today.contains($0.id) }
-  }
-
   /// Drops what was dismissed, has passed or was said too long ago, and anything another recording
   /// already said. Soonest known day first; things without a known day last.
   static func current(_ found: [(recording: Entry, finds: [Find])], now: Date, calendar: Calendar = .current) -> [Find] {

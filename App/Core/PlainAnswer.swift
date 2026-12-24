@@ -26,6 +26,6 @@ nonisolated enum PlainAnswer {
 
   /// "Add the dentist to my calendar": a request to change something, not a question.
   static func asksForChange(_ prompt: String) -> Bool {
-    Finds.matches(prompt.lowercased(), #"^(?:please |can you |could you |hey |ok(?:ay)? )*(?:add|create|schedule|put|book|set|make|move|cancel|delete|remove|update|change|forget|send|remind|save)\b"#)
+    Finds.matches(prompt.lowercased(), #"^(?:please |can you |could you |hey |ok(?:ay)? |go ahead and |i want you to |i need you to )*(?:add|create|schedule|put|book|set|make|move|cancel|delete|remove|update|change|forget|send|remind|save)\b"#)
   }
 }

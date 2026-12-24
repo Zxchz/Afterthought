@@ -156,6 +156,8 @@ nonisolated struct Message: Record, Hashable {
   var contextIDs: [String]?
   var failed = false
   var provider: String?
+  /// An app this answer needed to look something up in, but wasn’t allowed to.
+  var lookUpIn: String?
 }
 
 // MARK: Connections
@@ -246,6 +248,9 @@ nonisolated struct Connection: Record, Hashable {
   var server: String?
   /// Only data Memo explicitly sends goes to the service. Kept for the review screen.
   var useInChat = true
+  /// The owner lets answers look things up here without asking each time. Only tools whose own name
+  /// says they read are covered; anything that changes something always waits for approval.
+  var lookUp: Bool?
   var isPlaud: Bool { kind == .mcp && endpoint == PlaudImport.endpoint }
 }
 

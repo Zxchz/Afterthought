@@ -1,15 +1,16 @@
 import Foundation
 
-/// The one thing the app may show unprompted (see `Finds`). Reading recordings happens off the main
-/// actor and is cached per transcript. A find leaves when it is dismissed, when its day passes, or
-/// after it was shown on a few different days without being touched.
+/// What the Suggestions list shows: moments the rules found (see `Finds`) and suggestions an allowed
+/// model wrote (see `Gist`). Reading recordings happens off the main actor and is cached per
+/// transcript. A suggestion leaves when it is dismissed, when its day passes, or after it was shown
+/// on a few different days without being touched, so ignoring the list never builds a backlog.
 extension Store {
   static let shownKey = "finds.shown"
   /// How many different days an untouched find may appear on.
   static let shownDays = 3
 
-  /// The find to show now, or nil. Usually nil.
-  var find: Find? { currentFinds.first }
+  /// The most the list ever holds.
+  static let suggestionLimit = 6
 
   private func readingKey(_ recording: Entry) -> Int {
     var hasher = Hasher()
@@ -44,8 +45,8 @@ extension Store {
     let live = Set(ready.map(\.id))
     found = found.filter { live.contains($0.key) }
     settleFinds(now: now)
-    if !stale.isEmpty { await refreshMentions() }
     reviewFinds(now: now)
+    catchUp()
   }
 
   /// Reads for finds before the first screen shows, so it arrives whole instead of a find pushing
@@ -87,7 +88,7 @@ extension Store {
         guard let reply = try? await Models.make(p).run(system: Finds.reviewSystem, history: [], prompt: prompt, tools: [], onText: { _ in }, execute: { _ in "" }) else { return }
         guard canProcess, provider == p, var rec = entry(recording.id), FindReview.size(shelf.findLines(rec)) == size,
               let kept = Finds.chosen(reply, from: options) else { continue }
-        rec.findReview = FindReview(kept: kept.map(\.offset), size: size)
+        rec.findReview = FindReview(kept: kept.map(\.offset), size: size, wording: kept.map { $0.suggestion ?? "" })
         commit([rec])
       }
     }
@@ -96,16 +97,17 @@ extension Store {
   func settleFinds(now: Date = .now) {
     let shown = UserDefaults.standard.dictionary(forKey: Store.shownKey) as? [String: [String]] ?? [:]
     let today = Store.dayStamp(now)
-    let next = Finds.current(recordings.filter { found[$0.id] != nil }.map { ($0, found[$0.id]?.finds ?? []) }, now: now)
-      .filter { f in
-        // Once it is a reminder, showing it again would be asking twice.
-        if rows.contains(where: { $0.origin == Entry.asked && $0.source == f.recording && $0.offset == f.offset && ![.review, .declined].contains($0.state) }) { return false }
-        let days = shown[f.id] ?? []
-        return days.count < Store.shownDays || days.contains(today)
-      }
-    // One a day. Dealing with it never brings up the next, so there is no queue to work through.
-    let paced = Finds.paced(next, today: Set(shown.filter { $0.value.contains(today) }.keys))
-    if paced != currentFinds { currentFinds = paced }
+    let ready = recordings.filter { found[$0.id] != nil }
+    let checked = provider.kind.leavesDevice && provider.processRecordings
+    let finds = Finds.current(ready.map { r in (r, (found[r.id]?.finds ?? []).filter { Finds.suggestible($0, in: r, checked: checked) }) }, now: now)
+    let next = (finds + Gist.current(ready, finds: finds, now: now)).filter { f in
+      // Once it is a reminder, showing it again would be asking twice.
+      if rows.contains(where: { $0.origin == Entry.asked && $0.source == f.recording && $0.offset == f.offset && ![.review, .declined].contains($0.state) }) { return false }
+      let days = shown[f.id] ?? []
+      return days.count < Store.shownDays || days.contains(today)
+    }
+    let kept = Array(next.prefix(Store.suggestionLimit))
+    if kept != currentFinds { currentFinds = kept }
   }
 
   /// Called when a find is on screen. Seeing it is all the owner ever has to do.
@@ -179,19 +181,16 @@ extension Store {
     return Store.title(for: "", captured: date)
   }
 
-  /// Something to recognise a recording by when it has no real name.
-  func hint(for e: Entry) -> String? {
-    if let words = mentions[e.id] { return "Often said: " + words.joined(separator: ", ") }
-    let opening = spans(of: e.id).prefix(4).map(\.text).joined(separator: " ").split(separator: " ").prefix(12).joined(separator: " ")
-    return opening.isEmpty ? nil : "Starts “\(opening)…”"
+  /// One sentence about a recording, or its first words until there is one.
+  func gist(of e: Entry) -> String? {
+    if let s = e.summary, !s.isEmpty { return Gist.sentence(s) }
+    if let longest = topics(in: e.id).filter({ $0.summary != nil }).max(by: { $0.end - $0.start < $1.end - $1.start }) { return longest.summary.map(Gist.sentence) }
+    return hint(for: e)
   }
 
-  func refreshMentions() async {
-    let untitled = Set(recordings.filter { Store.isGeneric($0.text) }.map(\.id))
-    guard !untitled.isEmpty else { return }
-    let texts = spansByRecording.mapValues { $0.map(\.text).joined(separator: " ") }
-    let fresh = await Task.detached(priority: .utility) { Mentions.find(texts, wanted: untitled) }.value
-    if canProcess, fresh != mentions { mentions = fresh }
+  func hint(for e: Entry) -> String? {
+    let opening = spans(of: e.id).prefix(4).map(\.text).joined(separator: " ").split(separator: " ").prefix(12).joined(separator: " ")
+    return opening.isEmpty ? nil : "Starts “\(opening)…”"
   }
 }
 

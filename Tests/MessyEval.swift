@@ -17,6 +17,8 @@ import FoundationModels
 
   static let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
   nonisolated(unsafe) static var part = "dev"
+  /// Whether an allowed model read the recordings, which decides what may be suggested.
+  nonisolated(unsafe) static var checked = false
   static var held: Bool { part == "held" }
   static func detail(_ s: @autoclosure () -> String) { if !held { print(s()) } }
 
@@ -54,10 +56,25 @@ import FoundationModels
           try (Finds.reviewSystem + "\n\n" + Finds.reviewPrompt(options, lines: lines, captured: e.captured, ownerName: library.owner))
             .write(to: folder.appending(path: key + ".txt"), atomically: true, encoding: .utf8)
         } else if let reply = try? String(contentsOf: folder.appending(path: key + ".reply"), encoding: .utf8), let kept = Finds.chosen(reply, from: options) {
-          reviewed.entries[i].findReview = FindReview(kept: kept.map(\.offset), size: FindReview.size(lines))
+          reviewed.entries[i].findReview = FindReview(kept: kept.map(\.offset), size: FindReview.size(lines), wording: kept.map { $0.suggestion ?? "" })
         } else { print("no reply for a recording") }
       }
-      if args[0] == "review" { finds(reviewed, only: keys, dump: nil) }
+      // The other request: title, summary and suggestions, as `Store.enrich` sends it.
+      for i in reviewed.entries.indices where reviewed.entries[i].kind == .recording && keys.contains(names[reviewed.entries[i].id] ?? "") {
+        let e = reviewed.entries[i], spans = shelf.spans(of: e.id)
+        guard let key = names[e.id], !spans.isEmpty else { continue }
+        let numbered = spans.enumerated().map { n, s in
+          "\(n + 1) [\(shelf.isOwner(s.speaker) ? "Owner" : s.speaker.flatMap { Segmenter.isAnonymous($0) ? nil : $0 } ?? "Other or unidentified")] \(s.text)"
+        }
+        let evidence = MemoRecall.recordingEvidence(numbered, budget: 16_000)
+        if args[0] == "review-prompts" {
+          try (Prompts.topicSystem + "\n\n" + Gist.prompt(evidence.text, ideas: Gist.recent(e)))
+            .write(to: folder.appending(path: key + ".gist.txt"), atomically: true, encoding: .utf8)
+        } else if let reply = try? String(contentsOf: folder.appending(path: key + ".gist.reply"), encoding: .utf8) {
+          reviewed.entries[i].ideas = Gist.ideas(Gist.read(reply), lines: spans.map { ($0.offset, $0.text) }, shown: evidence.indices)
+        }
+      }
+      if args[0] == "review" { checked = true; finds(reviewed, only: keys, dump: nil) }
     case "score": try score(library, URL(fileURLWithPath: args[2]))
     // One question of your own: MessyEval ask dev "when is the card due"
     case "ask":
@@ -87,8 +104,11 @@ import FoundationModels
   static func home(_ shelf: Shelf, now: Date) -> [Shown] {
     let today = Calendar.current.startOfDay(for: Date())
     func day(_ d: Date?) -> Int? { d.map { Calendar.current.dateComponents([.day], from: today, to: Calendar.current.startOfDay(for: $0)).day ?? 0 } }
-    return shelf.finds(now: now).map {
-      Shown(key: $0.id, line: $0.line, recording: $0.recording, day: $0.dayClear ? day($0.day) : nil, text: $0.kind.rawValue + ": " + $0.text)
+    let ready = shelf.recordings.filter { $0.state == .ready }
+    let finds = Finds.current(ready.map { r in (r, shelf.finds(in: r).filter { Finds.suggestible($0, in: r, checked: checked) }) }, now: now)
+    return (finds + Gist.current(ready, finds: finds, now: now)).map { f in
+      let line = f.line.isEmpty ? shelf.spans(of: f.recording).first { $0.offset == f.offset }?.id ?? "" : f.line
+      return Shown(key: f.id, line: line, recording: f.recording, day: f.dayClear ? day(f.day) : nil, text: f.kind.rawValue + ": " + (f.suggestion.map { $0 + " · " } ?? "") + f.text)
     }
   }
 

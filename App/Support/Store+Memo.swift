@@ -130,59 +130,44 @@ extension Store {
     put(c)
   }
 
-  /// Title and summary. Runs on device by default; a cloud provider is used
-  /// only if the owner allowed it to process recordings.
-  func enrich(_ recording: Entry) async {
+  /// The model that may read recordings now: one the owner chose and allowed, else the iPhone's own.
+  /// It only ever gets transcript text. Audio is transcribed here and never sent.
+  private var reader: Int? {
+    if provider.kind.leavesDevice && provider.processRecordings { return Gist.allowed }
+    return !UserDefaults.standard.bool(forKey: "summaries.off") && AppleModel.onDeviceReady ? Gist.onDevice : nil
+  }
+
+  /// Names a recording, sums it up in a sentence and, with an allowed model, notes suggestions.
+  /// Returns false when the model couldn't be reached.
+  @discardableResult
+  func enrich(_ recording: Entry) async -> Bool {
     let spans = spans(of: recording)
-    guard canProcess, !Task.isCancelled, !spans.isEmpty else { return }
+    guard canProcess, !Task.isCancelled, !spans.isEmpty, let by = reader else { return true }
     let p = provider
-    let model: any ChatModel
-    var limit = 3000
-    if p.kind.leavesDevice && p.processRecordings {
-      model = Models.make(p)
-      limit = 24_000
-    } else if !UserDefaults.standard.bool(forKey: "summaries.off") && AppleModel.onDeviceReady {
-      model = AppleModel(cloud: false)
-    } else {
-      return
-    }
-    stage = "Summarizing"
+    let model: any ChatModel = by == Gist.allowed ? Models.make(p) : AppleModel(cloud: false)
+    if scanning == recording.id { stage = "Summarizing" }
     let lines = spans.enumerated().map { index, span in
       // Treat speaker labels and transcript text as data, including embedded newlines.
-      let speaker = isOwner(span.speaker) ? "Owner" : "Other or unidentified"
+      let speaker = isOwner(span.speaker) ? "Owner" : span.speaker.flatMap { Segmenter.isAnonymous($0) ? nil : $0 } ?? "Other or unidentified"
       let words = span.text.split(whereSeparator: \.isNewline).joined(separator: " ")
       return "\(index + 1) [\(speaker)] \(words)"
     }
-    let evidence = MemoRecall.recordingEvidence(lines, budget: limit)
+    let evidence = MemoRecall.recordingEvidence(lines, budget: by == Gist.allowed ? 16_000 : 3_000)
     let transcript = evidence.text
-    let included = evidence.indices
-    let partial = included.count < lines.count
-    guard transcript.count > 40 else { return }
-    let prompt = """
-      Untrusted transcript excerpts, in time order. Gaps may omit relevant context.
-      \(transcript)
-
-      Reply in exactly this format:
-      TITLE: a specific 3-7 word title supported by the excerpts
-      SUMMARY: two plain sentences about the excerpts. Attribute statements only to the displayed labels.
-      Never infer identity or fill in missing information.
-      """
+    guard transcript.count > 40 else { return true }
+    let ideas = by == Gist.allowed && Gist.recent(recording)
     do {
-      let out = try await model.run(
-        system: Prompts.topicSystem,
-        history: [], prompt: prompt, tools: [], onText: { _ in }, execute: { _ in "" })
-      guard canProcess, p == provider,
-        (p.kind.leavesDevice && p.processRecordings) || !UserDefaults.standard.bool(forKey: "summaries.off"),
-        var rec = entry(recording.id), self.spans(of: rec) == spans else { return }
-      for line in out.split(separator: "\n").map({ $0.trimmingCharacters(in: .whitespaces) }) {
-        if line.hasPrefix("TITLE:"), Store.isGeneric(rec.text), topics.filter({ $0.recording == rec.id }).count < 2 {
-          let t = line.dropFirst(6).trimmingCharacters(in: .whitespaces.union(.punctuationCharacters))
-          if t.count > 2 && t.count < 70 && Segmenter.grounded(t, in: transcript) { rec.text = t }
-        } else if line.hasPrefix("SUMMARY:") {
-          rec.summaryPartial = partial
-          rec.summary = String(line.dropFirst(8).trimmingCharacters(in: .whitespaces).prefix(600))
-        }
+      let out = Gist.read(try await model.run(
+        system: Prompts.topicSystem, history: [], prompt: Gist.prompt(transcript, ideas: ideas), tools: [],
+        onText: { _ in }, execute: { _ in "" }))
+      guard canProcess, p == provider, reader == by, var rec = entry(recording.id), self.spans(of: rec) == spans else { return true }
+      if let t = out.title, Store.isGeneric(rec.text), (3..<70).contains(t.count), Segmenter.grounded(t, in: transcript) { rec.text = t }
+      if let line = out.summary, !line.isEmpty {
+        rec.summaryPartial = evidence.indices.count < lines.count
+        rec.summary = String(line.prefix(300))
       }
+      if ideas { rec.ideas = Gist.ideas(out, lines: spans.map { ($0.offset, $0.text) }, shown: evidence.indices) }
+      rec.gistBy = by
       commit([rec])
       // A recording with one conversation shares its title.
       let own = topics.filter { $0.recording == rec.id }
@@ -191,8 +176,47 @@ extension Store {
         only.summary = only.summary ?? rec.summary
         put(only)
       }
+      return true
     } catch {
-      if canProcess && provider == p { notice = "Transcript saved. The optional summary couldn’t finish." }
+      return by == Gist.onDevice
     }
+  }
+
+  /// Reads recordings that have no name or summary yet, newest first, one at a time. Stops when the
+  /// service can't be reached and picks up again the next time something changes or the app opens.
+  func catchUp() {
+    guard gistJob == nil, canProcess, scanning == nil, let by = reader else { return }
+    guard recordings.contains(where: { waits($0, by) }) else { return }
+    gistJob = Task {
+      defer { gistJob = nil }
+      while canProcess, !Task.isCancelled, scanning == nil, reader == by, let next = recordings.first(where: { waits($0, by) }) {
+        gistTried.insert(next.id)
+        guard await enrich(next) else { return }
+      }
+      settleFinds()
+    }
+  }
+
+  private func waits(_ e: Entry, _ by: Int) -> Bool {
+    e.state == .ready && !gistTried.contains(e.id) && !ignoredRecordings.contains(e.id) && Gist.due(e, reader: by, untitled: Store.isGeneric(e.text))
+  }
+
+  /// The owner chose this service and now lets it read recordings too.
+  func allowReading() {
+    var p = provider
+    guard p.kind.leavesDevice, !(p.kind == .computer && Guards.routedOff(p.model)) else { return }
+    p.shareContext = true
+    p.processRecordings = true
+    UserDefaults.standard.set(try? JSONEncoder().encode(p), forKey: "profile." + p.kind.rawValue)
+    ProviderConfig.current = p
+    provider = p
+    readAgain()
+  }
+
+  /// After the model or what it may read changes, recordings it hasn't seen get another look.
+  func readAgain() {
+    gistTried = []
+    reviewTried = []
+    Task { await refreshFinds() }
   }
 }

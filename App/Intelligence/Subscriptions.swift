@@ -311,10 +311,10 @@ nonisolated struct ChatGPTPlanModel: ChatModel {
     var seen = Set<String>()
     var round = 0
     var retriedAuth = false
-    while round < 4 {
+    while round < Models.rounds {
       try Task.checkCancellation()
       var body: [String: Any] = ["model": model, "instructions": system, "input": input, "store": false, "stream": true]
-      if useTools && round < 3 { body["tools"] = toolDefs }
+      if useTools && round < Models.rounds - 1 { body["tools"] = toolDefs }
       var r = URLRequest(url: URL(string: ChatGPTAuth.resource + "/responses")!, timeoutInterval: 180)
       r.httpMethod = "POST"
       r.setValue("application/json", forHTTPHeaderField: "Content-Type")

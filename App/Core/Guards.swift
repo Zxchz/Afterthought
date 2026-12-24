@@ -111,8 +111,13 @@ nonisolated enum Guards {
     let key = tool == "create_event" ? "start" : "due"
     // Small models get weekday arithmetic wrong. When the owner's own words name a time, the
     // system date detector decides it.
-    if let said = spokenDate(prompt, now: now) {
+    if var said = onlyDate(prompt, now: now) {
       let old = Guards.date(o[key] as? String)
+      // "Add dinner on Friday" names a day. The time came from the recording, so it stays.
+      if let old, !namesTime(prompt) {
+        let clock = Calendar.current.dateComponents([.hour, .minute], from: old)
+        said = Calendar.current.date(bySettingHour: clock.hour ?? 0, minute: clock.minute ?? 0, second: 0, of: said) ?? said
+      }
       o[key] = iso.string(from: said)
       if tool == "create_event", let old, let end = Guards.date(o["end"] as? String), end > old {
         o["end"] = iso.string(from: said.addingTimeInterval(end.timeIntervalSince(old)))
@@ -130,6 +135,16 @@ nonisolated enum Guards {
     guard !text.isEmpty, let d = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue) else { return nil }
     let range = NSRange(text.startIndex..., in: text)
     return d.matches(in: text, range: range).compactMap(\.date).first { $0 > now.addingTimeInterval(-60) }
+  }
+
+  /// The time the text names, when it names just one. With several, one can't stand for them all.
+  static func onlyDate(_ text: String, now: Date = Date()) -> Date? {
+    guard !text.isEmpty, let d = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue) else { return nil }
+    return d.numberOfMatches(in: text, range: NSRange(text.startIndex..., in: text)) == 1 ? spokenDate(text, now: now) : nil
+  }
+
+  static func namesTime(_ text: String) -> Bool {
+    text.range(of: #"(?i)\b(?:\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.)|\d{1,2}:\d{2}|at \d{1,2}|noon|midnight|tonight|in \w+ (?:minutes?|hours?)|o[’']clock)\b"#, options: .regularExpression) != nil
   }
 
   /// Parses the ISO 8601 and plain date forms models write for event and reminder times.

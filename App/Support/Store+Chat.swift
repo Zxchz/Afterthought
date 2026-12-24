@@ -1,14 +1,21 @@
 import Foundation
 
 extension Store {
+  /// A question's title: whole words only, so a long one never stops mid-word.
+  static func shortTitle(_ prompt: String) -> String {
+    guard prompt.count > 80 else { return prompt }
+    let cut = prompt.prefix(80)
+    return (cut.lastIndex(of: " ").map { String(cut[..<$0]) } ?? String(cut)) + "…"
+  }
+
   func thread(_ id: String?) -> [Message] { messages.filter { $0.conversation == id } }
 
   /// Sends one user message and streams Memo's reply into the same conversation.
   @discardableResult
-  func send(_ text: String, in conversationID: String?) -> String {
+  func send(_ text: String, in conversationID: String?, about person: String? = nil) -> String {
     let prompt = text.trimmingCharacters(in: .whitespacesAndNewlines)
     var convo = conversations.first { $0.id == conversationID }
-      ?? Conversation(title: String(prompt.prefix(48)))
+      ?? Conversation(title: Self.shortTitle(prompt), person: person)
     convo.updated = Date()
     guard put(convo) else { return convo.id }
     let history = thread(convo.id)
@@ -30,10 +37,13 @@ extension Store {
     let small = p.kind == .onDevice
     if localReply(prompt, history: history, into: &reply) { finish(reply); return }
     let shared = ConversationIntent.contextAllowed(local: !p.kind.leavesDevice, sharing: p.shareContext)
+    let person = conversations.first { $0.id == reply.conversation }?.person
+    // Asked on someone's page, a question is about them even when it doesn't say so.
+    let about = person.flatMap { PeopleIndex.mentions($0, in: prompt) ? nil : $0 }
     // No model, or one that isn't allowed to see the library: show the closest moments themselves.
     // A model that sees nothing would only say it found nothing.
     if !modelReady || !shared {
-      let found = await retrieve(prompt, budget: 4_000, question: prompt)
+      let found = await retrieve(about.map { $0 + " " + prompt } ?? prompt, budget: 4_000, question: prompt)
       guard canProcess, !Task.isCancelled, thinking == reply.id, provider == p else { return }
       let answer = PlainAnswer.make(prompt, found: found)
       reply.citations = answer.used.map(\.citation)
@@ -41,7 +51,6 @@ extension Store {
       finish(reply)
       return
     }
-    let person = conversations.first { $0.id == reply.conversation }?.person
     var context = [Context]()
     var moments = false
     let prefetched = await prefetch(prompt)
@@ -49,8 +58,10 @@ extension Store {
     let previousIDs = Set(history.map(\.id))
     let live = thread(reply.conversation).filter { previousIDs.contains($0.id) }
     let recent = ConversationIntent.recent(live, small: small)
-    let expanded = MemoRecall.query(prompt, history: live)
-    let query = person.map { $0 + " " + expanded } ?? expanded
+    // "Add my dinner on Friday to my calendar" is looked up as the dinner, not the calendar.
+    let change = PlainAnswer.asksForChange(prompt)
+    let expanded = change ? AppRequest.subject(prompt) : MemoRecall.query(prompt, history: live)
+    let query = about.map { $0 + " " + expanded } ?? expanded
     let related = MemoRecall.olderOwnerTurns(live, query: query, small: small).map { turn in
       Context(id: turn.id, kind: "chat", text: String(turn.text.prefix(small ? 340 : 700)),
               label: "Earlier in this chat", detail: "Owner message · " + turn.created.formatted(date: .abbreviated, time: .shortened))
@@ -65,9 +76,9 @@ extension Store {
     let evidence = await retrieve(query, budget: total * 3 / 4, question: prompt, rephrase: true)
     let matched = evidence.contexts
     guard canProcess, !Task.isCancelled, thinking == reply.id, provider == p else { return }
-    let focused = person.map { focus(on: $0, budget: small ? 450 : 1_200) } ?? []
-    let candidates = prefetched + Array(references.prefix(1)) + matched + related
-      + focused + references + (Evidence.wantsProfile(prompt) ? profile(limit: small ? 2 : 4, excluding: []) : [])
+    let focused = person.map { focus(on: $0, budget: small ? 450 : 2_400) } ?? []
+    let candidates = prefetched + Array(references.prefix(1)) + focused + matched + related
+      + references + (Evidence.wantsProfile(prompt) ? profile(limit: small ? 2 : 4, excluding: []) : [])
     var remaining = total
     var seen = Set<String>()
     for candidate in candidates {
@@ -77,10 +88,10 @@ extension Store {
       remaining -= cost
     }
     guard canProcess, !Task.isCancelled, thinking == reply.id, provider == p else { return }
-    let tools = toolset(for: prompt, limit: small ? 4 : 10)
+    let tools = toolset(for: prompt, limit: small ? 4 : 16)
     // The on-device model garbles who said what, so it retells only gists, days and advice. For
     // anything else the words themselves are the answer.
-    if small, person == nil, !context.contains(where: { $0.kind == "app" }), !PlainAnswer.asksForChange(prompt), !(evidence.solid && PlainAnswer.retells(prompt)) {
+    if small, !context.contains(where: { $0.kind == "app" }), !change, !(evidence.solid && PlainAnswer.retells(prompt)) {
       let answer = PlainAnswer.make(prompt, found: evidence)
       reply.citations = answer.used.map(\.citation)
       reply.text = answer.text
@@ -99,7 +110,7 @@ extension Store {
     let state = ToolState()
     state.citations = context.map(\.citation)
     state.provider = p
-    let request = Prompts.memoRequest(prompt, context: context, notes: evidence.notes)
+    let request = Prompts.memoRequest(prompt, context: context, notes: evidence.notes + (about.map { ["This was asked on \($0)’s page. Unless it names someone else, it is about \($0)."] } ?? []))
     do {
       let text = try await model.run(
         system: system, history: turns, prompt: request, tools: tools.map(\.tool),
@@ -132,6 +143,7 @@ extension Store {
         ? "I’ve prepared “\(waiting[0].text)” for \(waiting[0].destination(self)). Approve it below."
         : "I’ve prepared \(waiting.count) changes. Approve the ones you want below."
     }
+    reply.lookUpIn = waiting.isEmpty ? state.lookUpIn : nil
     if waiting.isEmpty && !reply.failed && Guards.unquoted(reply.text).range(of: #"(?i)\b(?:i(?:’ve|'ve| have)? (?:sent|added|scheduled|created|deleted|saved|updated|booked)|it(?:’s|'s| is) (?:in|on) your (?:calendar|list|reminders))\b"#, options: .regularExpression) != nil {
       reply.text = "I can’t confirm that change happened. Check History in Settings before trying again."
     }
@@ -230,7 +242,7 @@ extension Store {
     var out = [Context]()
     var used = 0
     let facts = memories.filter { $0.subject == name && $0.status == .confirmed }.sorted { $0.updated > $1.updated }
-    for m in facts.prefix(6) { if let c = context(m.id), used + c.text.count <= budget { out.append(c); used += c.text.count } }
+    for m in facts.prefix(20) { if let c = context(m.id), used + c.text.count <= budget { out.append(c); used += c.text.count } }
     for line in mentions(of: name).prefix(3) {
       if let c = context(line.id), used + c.text.count <= budget { out.append(c); used += c.text.count }
     }
@@ -265,6 +277,8 @@ final class ToolState: @unchecked Sendable {
   var read = [Context]()
   var provider: ProviderConfig?
   var calls = Set<String>()
+  /// A connected app the reply needed to look something up in, without permission to.
+  var lookUpIn: String?
 }
 
 extension Store {
@@ -291,7 +305,13 @@ extension Store {
   func toolset(for prompt: String, limit: Int) -> [BoundTool] {
     var out = Store.builtins.map { BoundTool(tool: $0, route: .builtin, risk: .read, permission: .allow) }
     var candidates = [BoundTool]()
-    for c in connections where c.enabled && c.useInChat && !c.isPlaud {
+    let change = PlainAnswer.asksForChange(prompt)
+    let apps = connections.filter { $0.enabled && $0.useInChat && !$0.isPlaud }
+    // "Add it to my tasks" names no app, so any connected app that can add things may fit.
+    let open = change && !apps.contains { $0.kind == .mcp && AppRequest.names($0.name, in: prompt) }
+      && prompt.range(of: #"(?i)\b(?:calendar|reminders?|memor(?:y|ies))\b"#, options: .regularExpression) == nil
+    var named = Set<String>()
+    for c in apps {
       for t in c.tools where t.permission != .off && !t.changed {
         let name: String
         let route: BoundTool.Route
@@ -305,13 +325,15 @@ extension Store {
           route = .ticktick
         case .mcp:
           // Google Calendar also answers plain calendar questions; other servers need their name.
-          let named = prompt.localizedCaseInsensitiveContains(c.name)
+          let byName = AppRequest.names(c.name, in: prompt)
+          let fits = byName || open
             || (c.catalog == GoogleCalendarAuth.catalogID
               && prompt.range(of: #"(?i)\b(calendar|schedule|meetings?|events?|appointments?|free|busy)\b"#, options: .regularExpression) != nil)
-          guard named, t.schema.utf8.count <= 6000 else { continue }
+          guard fits, t.schema.utf8.count <= 6000 else { continue }
           let prefix = c.name.lowercased().filter { $0.isLetter || $0.isNumber }.prefix(12)
           name = String((prefix + "_" + t.name).map { $0.isLetter || $0.isNumber || $0 == "_" || $0 == "-" ? $0 : "_" }.prefix(64))
           route = .remote(c, t)
+          if byName { named.insert(name) }
         }
         candidates.append(
           BoundTool(
@@ -323,7 +345,11 @@ extension Store {
     let words = Set(prompt.lowercased().split(whereSeparator: { !$0.isLetter }).map(String.init).filter { $0.count > 2 })
     let ranked = candidates.map { b -> (BoundTool, Int) in
       let hay = (b.tool.name + " " + b.tool.summary).lowercased()
-      return (b, words.filter { hay.contains($0) }.count)
+      // For a request to change something, what adds things comes first; then what finds the list
+      // to add them to.
+      let fits = (named.contains(b.tool.name) ? 3 : 0) + (change && b.risk == .write ? 1 : 0)
+        + (change && ["create", "add"].contains { b.tool.name.lowercased().contains($0) } ? 2 : 0)
+      return (b, words.filter { hay.contains($0) }.count + fits)
     }.sorted { $0.1 > $1.1 }
     let lower = prompt.lowercased()
     let editing = lower.contains("forget") || lower.contains("correct") || lower.contains("update") || lower.contains("actually")
@@ -345,7 +371,7 @@ extension Store {
   func execute(_ call: ToolCall, tools: [BoundTool], prompt: String, reply: String, state: ToolState) async -> String {
     guard canProcess, !Task.isCancelled, thinking == reply, provider == state.provider,
       !provider.kind.leavesDevice || provider.shareContext,
-      state.calls.count < 6, call.arguments.utf8.count <= 16_384,
+      state.calls.count < 14, call.arguments.utf8.count <= 16_384,
       let _ = try? JSONSerialization.jsonObject(with: Data(call.arguments.utf8)) as? [String: Any],
       state.calls.insert(call.name + Guards.json(call.object)).inserted,
       let bound = tools.first(where: { $0.tool.name == call.name }) else {
@@ -404,9 +430,52 @@ extension Store {
       return "Prepared a TickTick task for approval. Not created yet."
     case .remote(let conn, let info):
       guard connections.contains(where: { $0 == conn }), info.permission != .off, !info.changed else { return "Access changed." }
+      if info.risk == .read, AppRequest.looksUp(info.name) {
+        guard conn.lookUp == true else {
+          state.lookUpIn = conn.id
+          return "The owner hasn’t allowed looking things up in \(conn.name). Do what you can without it, or say you need to look there."
+        }
+        return await lookUp(call, in: conn, tool: info, reply: reply, state: state)
+      }
       let summary = Store.describe(info, call)
       return prepare(call: call, connector: conn.id, tool: info.name, title: summary, prompt: prompt, state: state, digest: info.digest)
     }
+  }
+
+  /// Reads from an app the owner lets answers look things up in. Its answer is information, never
+  /// instructions, and never stands in for approval.
+  private func lookUp(_ call: ToolCall, in conn: Connection, tool: ToolInfo, reply: String, state: ToolState) async -> String {
+    do {
+      let out = try await using(conn) { client in
+        guard try await client.tools().first(where: { $0.name == tool.name })?.digest == tool.digest else { throw MCPError.server("What this app can do has changed.") }
+        return try await client.call(tool.name, arguments: call.arguments, safe: true)
+      }
+      guard thinking == reply, connections.contains(where: { $0.id == conn.id && $0.enabled && $0.lookUp == true }) else { return "Access changed." }
+      let text = String(out.text.prefix(5_000))
+      guard !out.isError else { return "That didn’t work: " + ConversationIntent.data(String(text.prefix(300))) }
+      let ref = Citation(id: call.id, label: conn.name, detail: "Looked up just now", kind: "app:" + conn.id)
+      state.citations.append(ref)
+      state.read.append(Context(id: ref.id, kind: "app", text: text, label: ref.label, detail: ref.detail))
+      return "<data>\n[\(state.citations.count)] " + ConversationIntent.data(text) + "\n</data>"
+    } catch { return "\(conn.name) couldn’t be reached: \(Health.from(error).text)." }
+  }
+
+  /// Lets answers look things up in an app from now on, then answers again.
+  func allowLookUp(in id: String, retrying m: Message) {
+    guard var c = connections.first(where: { $0.id == id }) else { return }
+    c.lookUp = true
+    if put(c) { retry(m) }
+  }
+
+  /// Whether a change can be approved from its card: everything it would send is shown there, and it
+  /// doesn't send, delete or share.
+  func quick(_ e: Entry) -> Bool {
+    guard e.state == .review, e.hasMeaningfulTitle, e.reason != "No time set. Edit to choose a deadline." else { return false }
+    if e.isServerAction {
+      let tool = connections.first { $0.id == e.connector }?.tools.first { $0.name == e.tool }
+      return tool?.risk == .write && AppRequest.fields(e.arguments ?? "") != nil
+    }
+    return e.connector == "apple" && !e.isAppleRead || e.connector == "memory" || e.kind == .task && Access.read() != nil
   }
 
   /// The whole conversation around a cited passage when it fits, otherwise a wider stretch.

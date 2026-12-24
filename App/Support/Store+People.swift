@@ -53,7 +53,7 @@ extension Store {
     return names.map { name in
       Person(
         name: name, voice: voices.first { !$0.isOwner && $0.name == name }, lastHeard: heard[name],
-        conversations: conversations(with: name).count,
+        conversations: Set(conversations(with: name).map(\.recording)).count,
         memories: memories.filter { $0.status == .confirmed && $0.subject == name }.count)
     }.sorted { ($0.lastHeard ?? .distantPast, $0.name) > ($1.lastHeard ?? .distantPast, $1.name) }
   }
@@ -91,6 +91,10 @@ extension Store {
           try vault.remove(Memory.self, id: m.id)
         }
         if recording == nil {
+          for var c in conversations where c.person == speaker {
+            c.person = target == Store.ownerLabel ? nil : target
+            try vault.put(c)
+          }
           for var m in memories where m.subject == speaker {
             m.subject = target == Store.ownerLabel ? nil : target
             m.updated = Date()
@@ -171,6 +175,10 @@ extension Store {
           t.people.removeAll { $0 == name }
           t.unidentified += 1
           try vault.put(t)
+        }
+        for var c in conversations where c.person == name {
+          c.person = nil
+          try vault.put(c)
         }
         // Replies that quoted the forgotten memories go with them.
         try redactReplies(citing: removed)

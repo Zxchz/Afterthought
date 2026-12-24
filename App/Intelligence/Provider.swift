@@ -208,6 +208,9 @@ nonisolated protocol ChatModel: Sendable {
 }
 
 nonisolated enum Models {
+  /// Turns with tools before a model must answer: enough to find what was said, look up a list and
+  /// prepare the change.
+  static let rounds = 6
 
   static func make(_ c: ProviderConfig) -> any ChatModel {
     switch c.kind {

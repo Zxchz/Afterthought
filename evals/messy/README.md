@@ -30,6 +30,20 @@ xcrun swiftc -parse-as-library -D FIXTURES App/Core/*.swift Tests/MessyEval.swif
 
 What this says: with rules alone the target (90% worth it, half of the clear moments) is **not met**. With an allowed model it is met on the held-out set, which holds only 14 clear moments, and not on the two snippet banks. The 95–100% scores on tuning sets say little about new recordings; the 62% first runs say more.
 
+### The suggestions list (later on 23 December)
+
+The app now shows a list instead of one a day. Without a model it leaves out dates someone only mentioned. An allowed model also words each suggestion and may add up to two ideas from a recording. Claude Sonnet stood in for it.
+
+| Run | Set | Worth it | Clear moments shown |
+|---|---|---|---|
+| Rules only | dev | 11/11 | 11/25 (44%) |
+| Rules only | **held** | 3/4 (75%) | 3/14 (21%) |
+| Rules only | snips-d, snips-e | 20/24 (83%), 15/17 (88%) | 20/28, 15/30 |
+| An allowed model picks, words and adds | **held** | 13/14 (93%) | 13/14 (93%) |
+| An allowed model picks, words and adds | snips-d | 25/34 (74%) | 25/28 (89%) |
+
+The held-out set is small, and the snippets are deliberately hard. Of the nine misses in `snips-d`, four are wrong days. The wording itself, and the titles and summaries, were not scored.
+
 ## Answers
 
 Correct, or honestly says it couldn't find it when the answer isn't there. Judged for meaning by Claude Sonnet.

@@ -6,7 +6,7 @@ Design targets only. See [implementation status and verification](STATUS.md) for
 
 Read [handoff decisions](HANDOFF.md) first for scope and connector priorities. Its hands-free policy is superseded: there is no wake phrase, hands-free mode or automatic rule.
 
-**Superseded 19 December.** The assistant name, wake phrase, automatic rules, drawer and tabs, briefing and digest, memory quizzes and app directory were removed. Dated evidence below describes the builds of its day.
+**Superseded 19 December.** The assistant name, wake phrase, automatic rules, drawer, briefing and digest, memory quizzes and app directory were removed. Dated evidence below describes the builds of its day.
 
 **Evidence, 13 December 2026 (0.4).** [Verification](STATUS.md) and [format, decisions and recovery](BACKUP.md). The Gate 5 portability subset now has encrypted snapshots, historical v2 import, replay quarantine, a simulator reinstall drill and independent desktop decoding. Gate 1 remains open. Verify fresh signed installs and upgrades, native backup under real storage pressure, restore from outside the app, Drive OAuth and remote checksum, Windows sign-in and sleep recovery, and original NotePin export fidelity. Test real multi-year sizes before relying on foreground launch time or memory usage. No release gate advanced.
 

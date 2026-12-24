@@ -1,10 +1,9 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The one screen: a place to look something up, your recordings by day, and at most one find.
+/// Your recordings by day, and one field to look something up, ask, or have something done.
 struct HomeView: View {
   @Environment(Store.self) private var store
-  @Environment(\.scenePhase) private var phase
   let open: (Route) -> Void
   @State private var text = ""
   @State private var results = [LibraryHit]()
@@ -12,12 +11,7 @@ struct HomeView: View {
   @State private var importing = false
   @State private var writing = false
   @State private var pendingDelete: Entry?
-  /// The find dismissed on this visit, so it can be brought back.
-  @State private var dismissed: Find?
-  /// The reminder made on this visit. It confirms in the find’s place.
-  @State private var reminder: String?
   @FocusState private var focused: Bool
-  @State private var slotHeight: CGFloat?
   @State private var searching = false
   @State private var looking = false
   /// Set while an answer slides over a search, so the page beneath doesn't change on its way out.
@@ -52,19 +46,9 @@ struct HomeView: View {
       }
     }
     .onChange(of: SearchKey(query: query, revision: store.revision), initial: true) { if !searching { Task { await search() } } }
-    .task(id: store.revision) { await store.refreshFinds() }
-    .onChange(of: phase) { _, now in
-      if now == .background { dismissed = nil; reminder = nil }
-      if now == .active { store.settleFinds() }
-    }
     .navigationTitle("Afterthought")
     .navigationBarTitleDisplayMode(.inline)
-    .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
-        NavigationLink(value: Route.settings) { Image(systemName: "gearshape") }.accessibilityLabel("Settings")
-      }
-    }
-    .onAppear { store.dropDrafts() }
+    .settingsButton()
     .onDisappear { leaving = false }
     .audioImporter($importing)
     .sheet(isPresented: $writing) { NoteSheet() }
@@ -78,7 +62,7 @@ struct HomeView: View {
     }
   }
 
-  /// Recordings by day, with at most one find above them.
+  /// Recordings by day.
   private var library: some View {
     List {
       quietTop
@@ -90,8 +74,6 @@ struct HomeView: View {
         }
       }
     }
-    // A find that turns up during a visit opens its own space instead of knocking the rows down.
-    .animation(Motion.panel, value: store.find?.id)
     .plainRows()
     .scrollEdgeEffectStyle(.hard, for: .bottom)
     .scrollDismissesKeyboard(.interactively)
@@ -144,53 +126,7 @@ struct HomeView: View {
       NavigationLink(value: problem.route) { Status(text: problem.text, symbol: "exclamationmark.circle", tone: .caution).padding(.vertical, Space.xs) }
         .listRowBackground(Color.clear).listRowSeparator(.hidden)
     }
-    if hasSlot { slot.listRowInsets(EdgeInsets(top: Space.xs, leading: Space.m, bottom: Space.xs, trailing: Space.m)).listRowBackground(Color.clear).listRowSeparator(.hidden) }
   }
-
-  private var made: Entry? {
-    store.entry(reminder).flatMap { [.review, .declined, .blocked].contains($0.state) ? nil : $0 }
-  }
-  private var hasSlot: Bool { dismissed != nil || made != nil || store.find != nil }
-
-  /// The find and whatever became of it share one row, so dealing with it reads as one thing
-  /// changing: the card leaves, the space closes, and what happened takes its place.
-  private var slot: some View {
-    ZStack(alignment: .topLeading) {
-      if let f = dismissed {
-        HStack {
-          Text("You won’t see that again.").font(Typeface.callout).foregroundStyle(Palette.secondary)
-          Spacer(minLength: Space.s)
-          Button("Undo") { withAnimation(Motion.panel) { store.restore(f); dismissed = nil } }.buttonStyle(.chip)
-        }
-        .transition(Self.handover)
-      } else if let made {
-        Button { open(.action(made.id)) } label: {
-          Status(text: made.state == .verified ? "Added to Reminders" : "Adding to Reminders", symbol: made.state == .verified ? "checkmark.circle" : "clock", tone: .neutral)
-            .contentTransition(.opacity)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
-        }
-        .buttonStyle(.press)
-        .transition(Self.handover)
-      } else if let f = store.find {
-        FindCard(find: f, open: { open(.moment(f.recording, f.offset)) }, remind: {
-          if let draft = store.reminder(from: f) { reminder = draft.id; open(.action(draft.id)) }
-        }, dismiss: {
-          withAnimation(Motion.panel) { store.dismiss(f); dismissed = f }
-          AccessibilityNotification.Announcement("Dismissed").post()
-        })
-        .zoomSource(.moment(f.recording, f.offset))
-        .onAppear { store.markShown(f) }
-        .transition(Self.handover)
-      }
-    }
-    .frame(maxWidth: .infinity, alignment: .topLeading)
-    .modifier(RowHeight(height: $slotHeight))
-  }
-
-  /// The old content is gone before the new shows, so two sets of words never overlap.
-  private static let handover = AnyTransition.asymmetric(
-    insertion: .opacity.animation(.easeOut(duration: 0.2).delay(0.12)),
-    removal: .opacity.animation(.easeOut(duration: 0.12)))
 
   private var recents: some View {
       Section {
@@ -273,117 +209,9 @@ struct HomeView: View {
   }
 }
 
-/// A list gives a row its new height at once. Stepping through the heights lets the rows below
-/// follow, so the space closes instead of vanishing.
-private struct RowHeight: ViewModifier {
-  @Environment(\.accessibilityReduceMotion) private var reduce
-  /// Kept while a recording is open on top, so the row still animates after coming back.
-  @Binding var height: CGFloat?
-  func body(content: Content) -> some View {
-    content
-      .fixedSize(horizontal: false, vertical: true)
-      .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { new in
-        withAnimation(height == nil || reduce ? nil : Motion.panel) { height = new }
-      }
-      .modifier(Stepped(height: height))
-  }
-
-  private struct Stepped: ViewModifier, Animatable {
-    var height: CGFloat?
-    var animatableData: CGFloat {
-      get { height ?? 0 }
-      set { if height != nil { height = newValue } }
-    }
-    func body(content: Content) -> some View { content.frame(height: height, alignment: .top) }
-  }
-}
-
 private struct SearchKey: Hashable {
   var query: String
   var revision: Int
-}
-
-// MARK: Find
-
-/// One thing worth a few seconds: what was said, who said it and when. The words are always the
-/// recording's own, so a mishearing shows as one.
-struct FindCard: View {
-  @Environment(Store.self) private var store
-  let find: Find
-  let open: () -> Void
-  let remind: () -> Void
-  let dismiss: () -> Void
-  @State private var pressed = false
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: Space.s) {
-      HStack(alignment: .firstTextBaseline) {
-        Text(heading).font(Typeface.label).foregroundStyle(Palette.secondary)
-          .accessibilityAddTraits(.isHeader)
-        Spacer(minLength: Space.s)
-        Button(action: dismiss) {
-          Image(systemName: "xmark").font(.footnote.weight(.semibold)).foregroundStyle(Palette.secondary)
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .frame(width: 44, height: 44).contentShape(Rectangle())
-        }
-        .buttonStyle(.press)
-        .accessibilityLabel("Dismiss")
-        .padding(.trailing, -14).padding(.vertical, -14)
-      }
-      Button(action: open) {
-        VStack(alignment: .leading, spacing: Space.xs) {
-          Text("“\(find.text)”").font(.title3).foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true)
-          if let context = find.context {
-            Text("Just before: “\(context)”").font(Typeface.callout).foregroundStyle(Palette.secondary)
-              .fixedSize(horizontal: false, vertical: true)
-          }
-          if let day { Text(day).font(Typeface.callout.weight(.medium)).foregroundStyle(Palette.ink) }
-          HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
-            Text(source).font(Typeface.meta).foregroundStyle(Palette.secondary)
-            Spacer(minLength: Space.xs)
-            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Palette.tertiary).accessibilityHidden(true)
-          }
-        }
-        .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-      }
-      .buttonStyle(PressReport(pressed: $pressed))
-      .accessibilityHint("Opens the moment it was said")
-      Button("Remind me", action: remind).buttonStyle(.chip)
-    }
-    .block()
-    .modifier(Pressable(pressed: pressed))
-  }
-
-  private var heading: String {
-    let named = find.speaker.flatMap { Segmenter.isAnonymous($0) || store.isOwner($0) ? nil : $0 }
-    switch find.kind {
-    case .asked: return find.sure ? "\(named ?? "Someone") asked you" : "\(named ?? "Someone") may have asked you"
-    case .promised: return find.sure ? "You said you’d do this" : "You may have said you’d do this"
-    case .reminder: return "You asked to be reminded"
-    case .date: return find.speaker.map(store.isOwner) == true ? "You mentioned a date" : "\(named ?? "Someone") mentioned a date"
-    }
-  }
-
-  private var day: String? {
-    guard let full = find.dayText, find.dayClear, let date = find.day else { return find.dayText }
-    if Calendar.current.isDateInToday(date) { return "Today, " + full }
-    if Calendar.current.isDateInTomorrow(date) { return "Tomorrow, " + full }
-    return full
-  }
-
-  private var source: String {
-    let title = store.entry(find.recording).map(store.title(of:)) ?? "Recording"
-    guard let heard = find.heard else { return title + " · recording date unknown" }
-    return title + " · recorded " + heard.relative.lowercasedFirstWord
-  }
-}
-
-private extension String {
-  /// "Yesterday" reads as "yesterday" mid-sentence; weekday and month names keep their capital.
-  var lowercasedFirstWord: String { self == "Yesterday" ? "yesterday" : self }
 }
 
 // MARK: Composer
