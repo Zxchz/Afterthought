@@ -33,12 +33,15 @@ extension Store {
   /// connection so asking never stalls the interface. `question` scopes dates ("today's class").
   /// When the words used find little and a model may answer, it is asked once for other words
   /// people might have said, and the search runs again.
-  func retrieve(_ query: String, budget: Int, question: String? = nil, rephrase: Bool = false) async -> Evidence.Found {
+  func retrieve(_ query: String, budget: Int, question: String? = nil, rephrase: Bool = false,
+                priority: TaskPriority = .userInitiated, joining: Bool = true) async -> Evidence.Found {
+    // Asked before the warm-up finished: join it, which also speeds it up, rather than repeat it.
+    if joining, let warming { await warming.value }
     guard let dir = vault?.dir else { return Evidence.Found(contexts: [], computed: [:], solid: false) }
     let library = shelf, noticed = found.mapValues(\.finds)
     func gather(_ extra: [String]) async -> Evidence.Found {
       let cache = vectors
-      let result = await Task.detached(priority: .userInitiated) {
+      let result = await Task.detached(priority: priority) {
         Evidence.gather(library, directory: dir, query: query, budget: budget, question: question, vectors: cache, extra: extra,
                         finds: { noticed[$0.id] ?? library.finds(in: $0) })
       }.value
@@ -55,6 +58,16 @@ extension Store {
       vectors = vectors.filter { keep.contains($0.key) }
     }
     return out
+  }
+
+  /// Works out quietly, just after opening, what the first question would otherwise wait for.
+  /// Local only.
+  func warmSearch() async {
+    guard canProcess, vectors.isEmpty, warming == nil else { return }
+    let work = Task(priority: .utility) { _ = await retrieve("recordings", budget: 1_000, priority: .utility, joining: false) }
+    warming = work
+    await work.value
+    warming = nil
   }
 
   /// Words a model suggests for a search that came up thin. Only the question is sent.

@@ -17,47 +17,39 @@ struct HomeView: View {
   /// The reminder made on this visit. It confirms in the find’s place.
   @State private var reminder: String?
   @FocusState private var focused: Bool
+  @State private var slotHeight: CGFloat?
+  @State private var searching = false
+  @State private var looking = false
+  /// Set while an answer slides over a search, so the page beneath doesn't change on its way out.
+  @State private var leaving = false
 
   private var query: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+  /// Whether the page shows a search instead of the recordings. The recordings stay up until the
+  /// first results are ready, so the page is never empty in between.
+  private var shouldLook: Bool { leaving || (query.isEmpty ? focused && !recentQuestions.isEmpty : !searched.isEmpty) }
   private var empty: Bool { store.launched && store.libraryDays.isEmpty && store.batch == nil }
 
   var body: some View {
-    List {
-      if query.isEmpty { quietTop } else if !Finds.words(query).isEmpty { askRow }
-      if query.isEmpty {
-        ForEach(store.libraryDays) { day in
-          Section {
-            ForEach(day.entries) { e in row(e) { LibraryRow(e: e) } }
-          } header: {
-            Text(heading(day)).font(Typeface.label).foregroundStyle(Palette.secondary).pinnedHeader()
-          }
-        }
-      } else {
-        // While a newer search runs, the previous results stay up instead of flashing empty.
-        ForEach(results) { hit in row(hit.entry, at: hit.line) { LibraryRow(e: hit.entry, hit: hit, query: searched) } }
-        if results.isEmpty, searched == query {
-          Text("Nobody said “\(query)” in so many words. Asking also finds other ways of saying it.")
-            .font(Typeface.callout).foregroundStyle(Palette.secondary)
-            .listRowBackground(Color.clear).listRowSeparator(.hidden)
-        }
-      }
+    ZStack {
+      // Stays in place behind a search, so coming back finds it as it was left.
+      library
+        .opacity(store.launched && !looking ? 1 : 0)
+        .allowsHitTesting(!looking)
+        .accessibilityHidden(looking)
+      if looking { lookup.transition(.opacity) }
     }
-    .plainRows()
-    .scrollEdgeEffectStyle(.hard, for: .bottom)
-    .scrollDismissesKeyboard(.interactively)
-    .refreshable {
-      await store.syncFolder()
-      if store.plaudID != nil { await store.syncPlaud() }
-    }
+    // Focus changes switch animation off, so the change is made here instead of read directly.
+    .onChange(of: shouldLook) { _, now in withAnimation(Motion.fade) { looking = now } }
+    .animation(Motion.fade, value: store.launched)
     .overlay { if empty && query.isEmpty { welcome } }
     .safeAreaBar(edge: .bottom, spacing: 0) {
-      Composer(text: $text, focused: $focused, prompt: "Search or ask", send: ask) {
+      Composer(text: $text, focused: $focused, prompt: "Search or ask", cancel: looking && !leaving ? { text = ""; focused = false } : nil, send: ask) {
         Button("Record on this iPhone", systemImage: "mic") { Task { await store.record() } }.disabled(store.busy)
         Button("Import audio", systemImage: "square.and.arrow.down") { importing = true }
         Button("Write a note", systemImage: "note.text") { writing = true }
       }
     }
-    .task(id: SearchKey(query: query, revision: store.revision)) { await search() }
+    .onChange(of: SearchKey(query: query, revision: store.revision), initial: true) { if !searching { Task { await search() } } }
     .task(id: store.revision) { await store.refreshFinds() }
     .onChange(of: phase) { _, now in
       if now == .background { dismissed = nil; reminder = nil }
@@ -71,16 +63,61 @@ struct HomeView: View {
       }
     }
     .onAppear { store.dropDrafts() }
+    .onDisappear { leaving = false }
     .audioImporter($importing)
     .sheet(isPresented: $writing) { NoteSheet() }
     .confirmationDialog(
       "Delete this \(pendingDelete?.kind == .note ? "note" : "recording")?",
       isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }), titleVisibility: .visible
     ) {
-      Button("Delete", role: .destructive) { if let e = pendingDelete { store.delete(e) } }
+      Button("Delete", role: .destructive) { if let e = pendingDelete { withAnimation(Motion.panel) { store.delete(e) } } }
     } message: {
       Text("Removes it with its transcript, conversations and memories that came only from it. Anything already sent to other apps stays there.")
     }
+  }
+
+  /// Recordings by day, with at most one find above them.
+  private var library: some View {
+    List {
+      quietTop
+      ForEach(store.libraryDays) { day in
+        Section {
+          ForEach(day.entries) { e in row(e) { LibraryRow(e: e) } }
+        } header: {
+          Text(heading(day)).font(Typeface.label).foregroundStyle(Palette.secondary).pinnedHeader()
+        }
+      }
+    }
+    // A find that turns up during a visit opens its own space instead of knocking the rows down.
+    .animation(Motion.panel, value: store.find?.id)
+    .plainRows()
+    .scrollEdgeEffectStyle(.hard, for: .bottom)
+    .scrollDismissesKeyboard(.interactively)
+    .refreshable {
+      await store.syncFolder()
+      if store.plaudID != nil { await store.syncPlaud() }
+    }
+  }
+
+  /// Earlier questions while the field is empty, then what matches as it fills.
+  private var lookup: some View {
+    List {
+      if searched.isEmpty {
+        recents
+      } else {
+        if !Finds.words(query).isEmpty { askRow }
+        // While a newer search runs, the previous results stay up instead of flashing empty.
+        ForEach(results) { hit in row(hit.entry, at: hit.line) { LibraryRow(e: hit.entry, hit: hit, query: searched) } }
+        if results.isEmpty, searched == query {
+          Text("Nobody said “\(query)” in so many words. Asking also finds other ways of saying it.")
+            .font(Typeface.callout).foregroundStyle(Palette.secondary)
+            .listRowBackground(Color.clear).listRowSeparator(.hidden)
+        }
+      }
+    }
+    .plainRows()
+    .scrollEdgeEffectStyle(.hard, for: .bottom)
+    .scrollDismissesKeyboard(.interactively)
   }
 
   private func row(_ e: Entry, at line: Entry? = nil, @ViewBuilder _ content: () -> some View) -> some View {
@@ -105,7 +142,55 @@ struct HomeView: View {
       NavigationLink(value: problem.route) { Status(text: problem.text, symbol: "exclamationmark.circle", tone: .caution).padding(.vertical, Space.xs) }
         .listRowBackground(Color.clear).listRowSeparator(.hidden)
     }
-    if focused, !recentQuestions.isEmpty {
+    if hasSlot { slot.listRowInsets(EdgeInsets(top: Space.xs, leading: Space.m, bottom: Space.xs, trailing: Space.m)).listRowBackground(Color.clear).listRowSeparator(.hidden) }
+  }
+
+  private var made: Entry? {
+    store.entry(reminder).flatMap { [.review, .declined, .blocked].contains($0.state) ? nil : $0 }
+  }
+  private var hasSlot: Bool { dismissed != nil || made != nil || store.find != nil }
+
+  /// The find and whatever became of it share one row, so dealing with it reads as one thing
+  /// changing: the card leaves, the space closes, and what happened takes its place.
+  private var slot: some View {
+    ZStack(alignment: .topLeading) {
+      if let f = dismissed {
+        HStack {
+          Text("You won’t see that again.").font(Typeface.callout).foregroundStyle(Palette.secondary)
+          Spacer(minLength: Space.s)
+          Button("Undo") { withAnimation(Motion.panel) { store.restore(f); dismissed = nil } }.buttonStyle(.chip)
+        }
+        .transition(Self.handover)
+      } else if let made {
+        Button { open(.action(made.id)) } label: {
+          Status(text: made.state == .verified ? "Added to Reminders" : "Adding to Reminders", symbol: made.state == .verified ? "checkmark.circle" : "clock", tone: .neutral)
+            .contentTransition(.opacity)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
+        }
+        .buttonStyle(.press)
+        .transition(Self.handover)
+      } else if let f = store.find {
+        FindCard(find: f, open: { open(.moment(f.recording, f.offset)) }, remind: {
+          if let draft = store.reminder(from: f) { reminder = draft.id; open(.action(draft.id)) }
+        }, dismiss: {
+          withAnimation(Motion.panel) { store.dismiss(f); dismissed = f }
+          AccessibilityNotification.Announcement("Dismissed").post()
+        })
+        .zoomSource(.moment(f.recording, f.offset))
+        .onAppear { store.markShown(f) }
+        .transition(Self.handover)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .topLeading)
+    .modifier(RowHeight(height: $slotHeight))
+  }
+
+  /// The old content is gone before the new shows, so two sets of words never overlap.
+  private static let handover = AnyTransition.asymmetric(
+    insertion: .opacity.animation(.easeOut(duration: 0.2).delay(0.12)),
+    removal: .opacity.animation(.easeOut(duration: 0.12)))
+
+  private var recents: some View {
       Section {
         ForEach(recentQuestions) { c in
           Button { open(.chat(c.id)) } label: {
@@ -122,31 +207,6 @@ struct HomeView: View {
       } header: {
         Text("Asked before").font(Typeface.label).foregroundStyle(Palette.secondary).pinnedHeader()
       }
-    } else if let f = dismissed {
-      HStack {
-        Text("You won’t see that again.").font(Typeface.callout).foregroundStyle(Palette.secondary)
-        Spacer(minLength: Space.s)
-        Button("Undo") { withAnimation(Motion.panel) { store.restore(f); dismissed = nil } }.buttonStyle(.chip)
-      }
-      .listRowBackground(Color.clear).listRowSeparator(.hidden)
-    } else if let made = store.entry(reminder), made.state != .review, made.state != .declined {
-      if made.state != .blocked {
-        NavigationLink(value: Route.action(made.id)) {
-          Status(text: made.state == .verified ? "Added to Reminders" : "Adding to Reminders", symbol: made.state == .verified ? "checkmark.circle" : "clock", tone: .neutral)
-        }
-        .listRowBackground(Color.clear).listRowSeparator(.hidden)
-      }
-    } else if let f = store.find {
-      FindCard(find: f, open: { open(.passage(f.recording, f.offset)) }, remind: {
-        if let draft = store.reminder(from: f) { reminder = draft.id; open(.action(draft.id)) }
-      }, dismiss: {
-        withAnimation(Motion.panel) { store.dismiss(f); dismissed = f }
-        AccessibilityNotification.Announcement("Dismissed").post()
-      })
-      .listRowInsets(EdgeInsets(top: Space.xs, leading: Space.m, bottom: Space.xs, trailing: Space.m))
-      .listRowBackground(Color.clear).listRowSeparator(.hidden)
-      .onAppear { store.markShown(f) }
-    }
   }
 
   private var recentQuestions: [Conversation] { Array(store.chats.prefix(4)) }
@@ -182,21 +242,57 @@ struct HomeView: View {
   private func ask() {
     guard !query.isEmpty, store.thinking == nil else { return }
     let question = query
+    leaving = looking
     text = ""
     focused = false
     open(.chat(store.send(question, in: nil)))
   }
 
+  /// One search at a time. A search under way finishes and shows before the newest words are looked
+  /// up, so results keep pace with fast typing instead of waiting for a pause.
   private func search() async {
-    guard !query.isEmpty else { results = []; searched = ""; return }
-    // Typing replaces this task; the pause skips searches for letters typed in quick succession.
-    if searched != query { try? await Task.sleep(for: .milliseconds(120)) }
-    guard !Task.isCancelled else { return }
-    let wanted = query
-    let found = await store.librarySearch(wanted)
-    guard !Task.isCancelled else { return }
-    results = found
-    searched = wanted
+    searching = true
+    defer { searching = false }
+    var done: SearchKey?
+    while true {
+      let wanted = SearchKey(query: query, revision: store.revision)
+      if wanted == done { return }
+      if wanted.query.isEmpty {
+        // Cleared once the page has faded back, so it doesn't empty on the way out.
+        while leaving { try? await Task.sleep(for: .milliseconds(100)) }
+        if !searched.isEmpty { try? await Task.sleep(for: .milliseconds(250)) }
+        if query.isEmpty { results = []; searched = "" }
+      } else {
+        let found = await store.librarySearch(wanted.query)
+        if !query.isEmpty { results = found; searched = wanted.query }
+      }
+      done = wanted
+    }
+  }
+}
+
+/// A list gives a row its new height at once. Stepping through the heights lets the rows below
+/// follow, so the space closes instead of vanishing.
+private struct RowHeight: ViewModifier {
+  @Environment(\.accessibilityReduceMotion) private var reduce
+  /// Kept while a recording is open on top, so the row still animates after coming back.
+  @Binding var height: CGFloat?
+  func body(content: Content) -> some View {
+    content
+      .fixedSize(horizontal: false, vertical: true)
+      .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { new in
+        withAnimation(height == nil || reduce ? nil : Motion.panel) { height = new }
+      }
+      .modifier(Stepped(height: height))
+  }
+
+  private struct Stepped: ViewModifier, Animatable {
+    var height: CGFloat?
+    var animatableData: CGFloat {
+      get { height ?? 0 }
+      set { if height != nil { height = newValue } }
+    }
+    func body(content: Content) -> some View { content.frame(height: height, alignment: .top) }
   }
 }
 
@@ -215,6 +311,7 @@ struct FindCard: View {
   let open: () -> Void
   let remind: () -> Void
   let dismiss: () -> Void
+  @State private var pressed = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: Space.s) {
@@ -250,11 +347,12 @@ struct FindCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
       }
-      .buttonStyle(.press)
+      .buttonStyle(PressReport(pressed: $pressed))
       .accessibilityHint("Opens the moment it was said")
       Button("Remind me", action: remind).buttonStyle(.chip)
     }
     .block()
+    .modifier(Pressable(pressed: pressed))
   }
 
   private var heading: String {
@@ -294,10 +392,18 @@ struct Composer<Add: View>: View {
   @Binding var text: String
   var focused: FocusState<Bool>.Binding
   let prompt: String
+  /// Leaves a search. While there is one, this takes the place of the add menu.
+  var cancel: (() -> Void)? = nil
   let send: () -> Void
   @ViewBuilder var add: Add
+  @Environment(\.accessibilityReduceMotion) private var reduce
 
+  private var swap: AnyTransition { reduce ? .opacity : .scale(scale: 0.6).combined(with: .opacity) }
   private var blank: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+  private func glyph(_ name: String) -> some View {
+    Image(systemName: name).font(.body.weight(.medium)).dynamicTypeSize(...DynamicTypeSize.accessibility1).frame(minWidth: 44, minHeight: 44).frame(maxHeight: 60).contentShape(Circle())
+  }
 
   var body: some View {
     VStack(spacing: Space.xs) {
@@ -314,10 +420,14 @@ struct Composer<Add: View>: View {
       } else {
         HStack(alignment: text.contains("\n") ? .bottom : .center, spacing: 0) {
           if Add.self != EmptyView.self {
-            Menu { add } label: {
-              Image(systemName: "plus").font(.body.weight(.medium)).dynamicTypeSize(...DynamicTypeSize.accessibility1).frame(minWidth: 44, minHeight: 44).frame(maxHeight: 60).contentShape(Circle())
+            ZStack {
+              if let cancel {
+                Button(action: cancel) { glyph("xmark") }.accessibilityLabel("Cancel search").buttonStyle(.press).transition(swap)
+              } else {
+                Menu { add } label: { glyph("plus") }.accessibilityLabel("Add").transition(swap)
+              }
             }
-            .accessibilityLabel("Add")
+            .animation(Motion.snap, value: cancel == nil)
           }
           TextField(prompt, text: $text, axis: .vertical)
             .lineLimit(1...5)
@@ -335,19 +445,22 @@ struct Composer<Add: View>: View {
               text = String(new.dropLast())
               send()
             }
-          if store.thinking != nil {
-            Button { store.cancelReply() } label: { Image(systemName: "stop.fill").frame(width: 44, height: 44) }
-              .accessibilityLabel("Stop").buttonStyle(.press)
-          } else if !blank {
-            Button(action: send) {
-              Image(systemName: "arrow.up").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.canvas)
-                .frame(width: 34, height: 34).background(Palette.ember, in: Circle())
-                .frame(width: 44, height: 44).contentShape(Rectangle())
+          ZStack {
+            if store.thinking != nil {
+              Button { store.cancelReply() } label: { Image(systemName: "stop.fill").frame(width: 44, height: 44) }
+                .accessibilityLabel("Stop").buttonStyle(.press).transition(swap)
+            } else if !blank {
+              Button(action: send) {
+                Image(systemName: "arrow.up").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.canvas)
+                  .frame(width: 34, height: 34).background(Palette.ember, in: Circle())
+                  .frame(width: 44, height: 44).contentShape(Rectangle())
+              }
+              .accessibilityLabel("Ask").buttonStyle(.press).transition(swap)
             }
-            .accessibilityLabel("Ask").buttonStyle(.press)
-          } else {
-            Color.clear.frame(width: 12, height: 44)
           }
+          .frame(width: 44, height: 44)
+          .animation(Motion.snap, value: blank)
+          .animation(Motion.snap, value: store.thinking != nil)
         }
         .padding(.horizontal, 3).padding(.vertical, 3)
         .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 25))
@@ -365,6 +478,10 @@ struct Composer<Add: View>: View {
 private struct ImportLine: View {
   @Environment(Store.self) private var store
   var body: some View {
+    ZStack { content }.animation(Motion.fade, value: store.importLine == nil)
+  }
+
+  @ViewBuilder private var content: some View {
     if let line = store.importLine {
       NavigationLink(value: Route.recorder) {
         Status(text: line, symbol: store.batchPaused ? "pause.circle" : "arrow.down.circle", tone: store.batchPaused ? .caution : .live)

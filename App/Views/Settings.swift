@@ -264,7 +264,7 @@ struct IntelligenceView: View {
           }
           .buttonStyle(.press)
         }
-        Button(advanced ? "Hide other providers" : "Choose another provider") { advanced.toggle() }
+        Button(advanced ? "Hide other providers" : "Choose another provider") { withAnimation(Motion.panel) { advanced.toggle() } }
       } footer: {
         Text("Claude, Gemini and Copilot subscriptions don’t work here; use an API key.")
       }
@@ -332,6 +332,9 @@ struct IntelligenceView: View {
       }
     }
     .formStyle()
+    // Picking another service opens and closes its settings in place.
+    .animation(Motion.panel, value: config.kind)
+    .animation(Motion.panel, value: plan?.planUsage)
     .alert("You’re using your ChatGPT plan", isPresented: $welcome) {
       Button("Got it") {}
     } message: {

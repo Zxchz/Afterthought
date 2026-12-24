@@ -127,6 +127,7 @@ import SwiftUI
   /// Survives the import button’s view being rebuilt, which was cancelling the download.
   @ObservationIgnored var plaudJob: Task<Void, Never>?
   @ObservationIgnored var vectors = [String: (input: String, value: [Double])]()
+  @ObservationIgnored var warming: Task<Void, Never>?
   @ObservationIgnored var startTask: Task<Void, Never>?
   @ObservationIgnored var monitoring = false
   /// `PRAGMA data_version` when memory last matched the store, on the owner's connection.
@@ -210,6 +211,8 @@ import SwiftUI
     }
     Perf.end(interval)
     guard canProcess, vault != nil else { return }
+    if !launched { await findsFirst() }
+    guard canProcess, vault != nil else { return }
     launched = true
     #if DEBUG && targetEnvironment(simulator)
     if ProcessInfo.processInfo.environment["AFTERTHOUGHT_FIXTURE_INBOX"] == "1", folderName == nil {
@@ -232,7 +235,7 @@ import SwiftUI
     scheduleBackup(onOpen: true)
     // Let the first usable frame and the first tap through before optional work starts.
     await Task.yield()
-    Task { await refreshFinds() }
+    Task { await refreshFinds(); await warmSearch() }
     #if DEBUG
     Task { await speakerReportIfRequested() }
     Task { await answerReportIfRequested() }

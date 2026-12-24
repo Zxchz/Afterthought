@@ -13,8 +13,10 @@ Brief: `prompts/usefulness-pass.md`. Role: `prompts/direction.md`. Branch: `usef
 
 - Fresh review one found three serious problems: "coming up" missed a dated signing, a date showed no basis, and answer cards buried the line. All three fixed. The second found one, an exam date stated too surely, also fixed.
 - Library written by the old code opens in the new code and in the app, with every record kept.
+- Motion pass: eight fixes plus a way out of search, checked from recordings (`research/2026-12-23-fluid-motion.md`).
 
 ## Learned
+- Screenshots hide bad motion. Record the screen, read the frames, and interrupt every movement.
 - The same question could give different moments after a relaunch: a dictionary's order decided it. Found only by running the same eval several times.
 - Cards of one line either side lose about one answer in seven. Six lines lose almost none and are half as tall.
 - Tuning-set scores near 100% meant little. Two banks scored before tuning gave 62% each. Always write a fresh bank before believing a rule.

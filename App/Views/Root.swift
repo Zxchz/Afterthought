@@ -213,20 +213,46 @@ enum Route: Hashable {
   case memory, apps, activity, settings, voices, recorder, intelligence, people, chats
   case chat(String)
   case passage(String, Double)
+  /// The same place as `passage`, opened from a card that quotes it: the card grows into the page.
+  case moment(String, Double)
   case topic(String), person(String), chatSource(String)
   case recording(String), note(String), fact(String), connection(String), action(String)
+}
+
+extension EnvironmentValues {
+  /// Where cards that open into a page register themselves.
+  @Entry var cards: Namespace.ID?
+}
+
+private struct ZoomSource: ViewModifier {
+  @Environment(\.cards) private var cards
+  let route: Route
+  func body(content: Content) -> some View {
+    if case .moment = route, let cards {
+      content.matchedTransitionSource(id: route, in: cards) { $0.clipShape(.rect(cornerRadius: Radius.block, style: .continuous)) }
+    } else {
+      content
+    }
+  }
+}
+
+extension View {
+  /// Marks the card a `.moment` opens from, and returns to.
+  func zoomSource(_ route: Route) -> some View { modifier(ZoomSource(route: route)) }
 }
 
 /// One screen and one stack. Everything else opens from where it is mentioned, or from Settings.
 struct Root: View {
   @Environment(Store.self) private var store
   @State private var path = [Route]()
+  @Namespace private var cards
 
   var body: some View {
     NavigationStack(path: $path) {
       HomeView { path.append($0) }
         .navigationDestination(for: Route.self) { destination($0) }
     }
+    .environment(\.cards, cards)
     .safeAreaInset(edge: .top, spacing: 0) {
       if store.recording && !path.isEmpty { LiveBanner() }
     }
@@ -240,6 +266,7 @@ struct Root: View {
     case .recorder: RecorderView()
     case .intelligence: IntelligenceView()
     case .passage(let id, let offset): RecordingView(id: id, focusOffset: offset)
+    case .moment(let id, let offset): RecordingView(id: id, focusOffset: offset).navigationTransition(.zoom(sourceID: r, in: cards))
     case .memory: MemoryView()
     case .apps: AppsView()
     case .activity: ActivityView()

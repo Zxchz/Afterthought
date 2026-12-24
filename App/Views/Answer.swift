@@ -9,7 +9,24 @@ struct AnswerView: View {
   let id: String
   @State private var text = ""
   @State private var confirmDelete = false
+  /// The height left for reading, so the newest question can always sit at the top of the page.
+  @State private var page: CGFloat = 0
   @FocusState private var focused: Bool
+
+  /// A question with everything found for it.
+  private struct Exchange: Identifiable {
+    let id: String
+    var rows: [(index: Int, message: Message)]
+  }
+
+  private func exchanges(_ rows: [Message]) -> [Exchange] {
+    var out = [Exchange]()
+    for (i, m) in rows.enumerated() {
+      if m.role == .user || out.isEmpty { out.append(Exchange(id: m.id, rows: [])) }
+      out[out.count - 1].rows.append((i, m))
+    }
+    return out
+  }
 
   private var thread: [Message] {
     var t = store.thread(id)
@@ -27,24 +44,34 @@ struct AnswerView: View {
 
   var body: some View {
     let rows = thread
+    let asked = exchanges(rows)
     ScrollViewReader { proxy in
       ScrollView {
         LazyVStack(alignment: .leading, spacing: Space.l) {
-          ForEach(Array(rows.enumerated()), id: \.element.id) { i, m in
-            if m.role == .user {
-              Question(text: m.text, sentTo: sentTo(rows, at: i), first: i == 0)
-            } else {
-              Reply(message: m).id(m.id).transition(reduce ? .opacity : .rise)
+          ForEach(asked) { exchange in
+            VStack(alignment: .leading, spacing: Space.l) {
+              ForEach(exchange.rows, id: \.message.id) { i, m in
+                if m.role == .user {
+                  Question(text: m.text, sentTo: sentTo(rows, at: i), first: i == 0)
+                } else {
+                  Reply(message: m)
+                }
+              }
             }
+            .frame(minHeight: asked.count > 1 && exchange.id == asked.last?.id ? page : nil, alignment: .top)
+            .id(exchange.id)
           }
-          Color.clear.frame(height: 1).id("end")
         }
         .padding(.horizontal, Space.page)
         .padding(.vertical, Space.m)
       }
       .scrollDismissesKeyboard(.interactively)
-      // A first answer reads from the top. Later ones scroll to the newest question.
-      .onChange(of: rows.count) { _, n in if n > 2 { withAnimation(reduce ? nil : Motion.panel) { proxy.scrollTo("end", anchor: .bottom) } } }
+      .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.height - $0.contentInsets.top - $0.contentInsets.bottom - Space.m * 2 } action: { _, now in page = max(0, now) }
+      // A new question moves to the top of the page, and its answer fills in below it.
+      .onChange(of: asked.count) { old, now in
+        guard now > old, old > 0, let newest = asked.last?.id else { return }
+        withAnimation(reduce ? nil : Motion.panel) { proxy.scrollTo(newest, anchor: .top) }
+      }
     }
     .overlay {
       if rows.isEmpty && store.launched {
@@ -95,7 +122,7 @@ struct ChatsView: View {
       ForEach(store.chats) { c in
         NavigationLink(value: Route.chat(c.id)) { Row(c.title, detail: c.updated.relative) }
           .listRowBackground(Color.clear).listRowSeparatorTint(Palette.hairline)
-          .swipeActions { Button("Delete", systemImage: "trash", role: .destructive) { store.deleteConversation(c.id) } }
+          .swipeActions { Button("Delete", systemImage: "trash", role: .destructive) { withAnimation(Motion.panel) { store.deleteConversation(c.id) } } }
       }
     }
     .plainRows()
@@ -127,29 +154,48 @@ private struct Question: View {
 
 private struct Reply: View {
   @Environment(Store.self) private var store
+  @Environment(\.accessibilityReduceMotion) private var reduce
   let message: Message
 
   var body: some View {
     // Only the reply being written reads the live draft, so each streamed word redraws one view.
     let streaming = store.thinking == message.id
     let body = streaming ? (store.drafts[message.id] ?? message.text) : message.text
+    let waiting = streaming && body.isEmpty
+    let arrival: AnyTransition = reduce ? .opacity : .rise
     VStack(alignment: .leading, spacing: Space.m) {
-      if streaming && body.isEmpty {
-        HStack(spacing: Space.xs) {
-          MemoMark(size: 9, active: true)
-          Text("Looking through your recordings").font(Typeface.callout).foregroundStyle(Palette.secondary)
-        }
-        .accessibilityElement(children: .combine)
+      if waiting {
+        Looking()
+          .transition(.asymmetric(insertion: .identity, removal: .opacity.animation(.easeOut(duration: 0.1))))
       } else if !body.isEmpty {
-        Prose(text: body)
+        Prose(text: body).transition(arrival)
       }
       if message.failed {
         Button("Try again") { store.retry(message) }.buttonStyle(.chip).disabled(store.thinking != nil)
       }
-      ForEach(message.actions, id: \.self) { ActionCard(id: $0) }
-      if !message.citations.isEmpty { Sources(citations: message.citations, quoted: !body.contains("[1]")) }
+      ForEach(message.actions, id: \.self) { ActionCard(id: $0).transition(arrival) }
+      if !message.citations.isEmpty { Sources(citations: message.citations, quoted: !body.contains("[1]")).transition(arrival) }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
+    .animation(Motion.arrive, value: waiting)
+    .animation(Motion.arrive, value: message.citations.count)
+  }
+}
+
+/// Shown only once a wait is long enough to notice, so a quick answer doesn't flash it first.
+private struct Looking: View {
+  @State private var shown = false
+  var body: some View {
+    HStack(spacing: Space.xs) {
+      MemoMark(size: 9, active: true)
+      Text("Looking through your recordings").font(Typeface.callout).foregroundStyle(Palette.secondary)
+    }
+    .accessibilityElement(children: .combine)
+    .opacity(shown ? 1 : 0)
+    .task {
+      try? await Task.sleep(for: .milliseconds(350))
+      withAnimation(Motion.fade) { shown = true }
+    }
   }
 }
 
@@ -165,7 +211,7 @@ private struct Sources: View {
     let shown = quoted || open ? citations : Array(citations.prefix(1))
     VStack(alignment: .leading, spacing: Space.xs) {
       ForEach(Array(shown.enumerated()), id: \.element.id) { i, c in
-        NavigationLink(value: route(c)) { quote(c, number: quoted ? nil : i + 1) }.buttonStyle(.press)
+        NavigationLink(value: route(c)) { quote(c, number: quoted ? nil : i + 1) }.buttonStyle(.press).zoomSource(route(c))
       }
       if shown.count < citations.count {
         Button(citations.count == 2 ? "1 more source" : "\(citations.count - 1) more sources") { withAnimation(Motion.snap) { open = true } }
@@ -221,7 +267,7 @@ private struct Sources: View {
     if let e = store.entry(c.id) {
       if e.kind == .recording { return .recording(e.id) }
       if e.kind == .note { return .note(e.id) }
-      if let src = e.source { return .passage(src, e.offset) }
+      if let src = e.source { return .moment(src, e.offset) }
     }
     return .settings
   }

@@ -21,6 +21,8 @@ Brief: `prompts/usefulness-pass.md`. Role: `prompts/direction.md`. Scores: `eval
 | Fresh reviewers (Sonnet; brief, role page and screenshots only) | The first found three serious problems and the second found one. All four were fixed. No third review was run after the last fix. |
 | iOS 27.3 Simulator, 44 invented recordings | One question, nothing in mind, two weeks away, first run, dismissal and Undo, a reminder added to the Simulator's Reminders, Plaud needing sign-in, light, dark and the largest text. The first screen is complete about 1.6 seconds after opening. |
 
+**Motion (later on 23 Dec).** Screens no longer swap, drop in or scroll away without showing where things went. Causes, fixes and what is still unwatched: `research/2026-12-23-fluid-motion.md`. All 21 suites and both builds passed again. Checked from Simulator recordings only.
+
 **Not verified.** Nothing ran on the iPhone, on real recordings, or against Plaud, ChatGPT or any other account. Model results come from a stand-in, not from the model you'd use. No release gate advanced.
 
 ---

@@ -95,8 +95,10 @@ enum Typeface {
 enum Motion {
   /// Small swaps: icons, toggles, status.
   static let snap = Animation.spring(duration: 0.2, bounce: 0)
-  /// Panels, expanding sections, sheets of content.
-  static let panel = Animation.spring(duration: 0.28, bounce: 0)
+  /// Things that move: panels, expanding sections, rows closing a gap.
+  static let panel = Animation.spring(duration: 0.35, bounce: 0)
+  /// Content taking the place of a wait.
+  static let arrive = Animation.easeOut(duration: 0.3)
   static let fade = Animation.easeOut(duration: 0.2)
   static let press = Animation.easeOut(duration: 0.15)
 }
@@ -154,6 +156,26 @@ struct Secondary: ButtonStyle {
       .opacity(enabled ? (configuration.isPressed && reduce ? 0.6 : 1) : 0.4)
       .contentShape(Capsule())
       .animation(Motion.press, value: configuration.isPressed)
+  }
+}
+
+/// For a button that is most of a larger card: the card answers the press, not just the words in it.
+struct PressReport: ButtonStyle {
+  @Binding var pressed: Bool
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label.onChange(of: configuration.isPressed) { _, now in pressed = now }
+  }
+}
+
+/// The press itself, for a surface whose button reports with `PressReport`.
+struct Pressable: ViewModifier {
+  let pressed: Bool
+  @Environment(\.accessibilityReduceMotion) private var reduce
+  func body(content: Content) -> some View {
+    content
+      .scaleEffect(pressed && !reduce ? 0.98 : 1)
+      .opacity(pressed && reduce ? 0.6 : 1)
+      .animation(Motion.press, value: pressed)
   }
 }
 

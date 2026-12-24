@@ -160,7 +160,7 @@ struct RecordingView: View {
             HStack {
               Text("Reorganized").font(Typeface.callout)
               Spacer()
-              Button("Undo") { store.undoOrganize() }.buttonStyle(.chip)
+              Button("Undo") { withAnimation(Motion.panel) { store.undoOrganize() } }.buttonStyle(.chip)
             }
           }
           conversationsSection(current: current, parts: parts)
@@ -174,7 +174,7 @@ struct RecordingView: View {
                 Status(text: "Mostly unclear background audio", symbol: "waveform.slash", tone: .caution)
                 if !store.isIgnored(e) {
                   Spacer(minLength: Space.s)
-                  Button("Ignore") { store.setIgnored(e, true) }
+                  Button("Ignore") { withAnimation(Motion.panel) { store.setIgnored(e, true) } }
                     .buttonStyle(.chip).frame(minHeight: 44)
                     .accessibilityHint("Afterthought stops using this recording")
                 }

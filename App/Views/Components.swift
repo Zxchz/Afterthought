@@ -117,7 +117,7 @@ struct ActionCard: View {
         Button(approveLabel(e)) { store.approve(e) }
           .buttonStyle(Secondary(compact: true))
           .disabled(!e.hasMeaningfulTitle || (e.kind == .task && Access.read() == nil))
-        Button { store.decline(e) } label: { Text("Decline").frame(minHeight: 44) }.buttonStyle(.press).font(Typeface.callout).foregroundStyle(Palette.secondary)
+        Button { withAnimation(Motion.panel) { store.decline(e) } } label: { Text("Decline").frame(minHeight: 44) }.buttonStyle(.press).font(Typeface.callout).foregroundStyle(Palette.secondary)
           .padding(.horizontal, Space.xs)
         Spacer()
         NavigationLink(value: Route.action(e.id)) {

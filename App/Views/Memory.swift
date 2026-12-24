@@ -107,7 +107,7 @@ struct MemoryView: View {
     .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search memory")
     .navigationTitle("Memory")
     .confirmationDialog("Forget this memory?", isPresented: Binding(get: { forgetting != nil }, set: { if !$0 { forgetting = nil } }), titleVisibility: .visible, presenting: forgetting) { m in
-      Button("Forget", role: .destructive) { store.remove(Memory.self, m.id) }
+      Button("Forget", role: .destructive) { withAnimation(Motion.panel) { _ = store.remove(Memory.self, m.id) } }
       Button("Cancel", role: .cancel) {}
     } message: { _ in
       Text("Afterthought stops using it, and answers that cited it are redacted. This can’t be undone.")
@@ -400,7 +400,7 @@ struct VoicesView: View {
     .navigationTitle("Voices")
     .navigationBarTitleDisplayMode(.inline)
     .confirmationDialog("Delete this voice profile?", isPresented: Binding(get: { deletingVoice != nil }, set: { if !$0 { deletingVoice = nil } }), titleVisibility: .visible, presenting: deletingVoice) { v in
-      Button("Delete", role: .destructive) { store.remove(Voice.self, v.id) }
+      Button("Delete", role: .destructive) { withAnimation(Motion.panel) { _ = store.remove(Voice.self, v.id) } }
       Button("Cancel", role: .cancel) {}
     } message: { v in
       Text("Afterthought stops recognising \(v.name) by voice.")

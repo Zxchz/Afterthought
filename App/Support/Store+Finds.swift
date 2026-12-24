@@ -25,13 +25,19 @@ extension Store {
 
   /// Reads what changed since last time, then settles which finds are current. Safe to call often.
   func refreshFinds(now: Date = .now) async {
-    guard canProcess, launched else { return }
+    guard canProcess else { return }
     let ready = recordings.filter { $0.state == .ready && !ignoredRecordings.contains($0.id) }
     let keys = Dictionary(ready.map { ($0.id, readingKey($0)) }, uniquingKeysWith: { a, _ in a })
     let stale = ready.filter { found[$0.id]?.key != keys[$0.id] }
     if !stale.isEmpty {
       let library = shelf
-      let fresh = await Task.detached(priority: .utility) { stale.map { ($0.id, library.finds(in: $0)) } }.value
+      // While the app is opening, the first screen waits briefly for this (`findsFirst`).
+      let fresh = await Task.detached(priority: launched ? .utility : .userInitiated) {
+        await withTaskGroup(of: (String, [Find]).self) { group in
+          for recording in stale { group.addTask { (recording.id, library.finds(in: recording)) } }
+          return await group.reduce(into: [(String, [Find])]()) { $0.append($1) }
+        }
+      }.value
       guard canProcess else { return }
       for (id, finds) in fresh { if let key = keys[id] { found[id] = (key, finds) } }
     }
@@ -40,6 +46,17 @@ extension Store {
     settleFinds(now: now)
     if !stale.isEmpty { await refreshMentions() }
     reviewFinds(now: now)
+  }
+
+  /// Reads for finds before the first screen shows, so it arrives whole instead of a find pushing
+  /// the recordings down a moment later. A long read doesn't hold the screen up.
+  func findsFirst() async {
+    await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+      var waiting: CheckedContinuation<Void, Never>? = done
+      func go() { waiting?.resume(); waiting = nil }
+      Task { await refreshFinds(); go() }
+      Task { try? await Task.sleep(for: .milliseconds(300)); go() }
+    }
   }
 
   /// Asks the model the owner allowed to read recordings which moments are worth showing. It can
