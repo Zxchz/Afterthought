@@ -21,15 +21,18 @@ extension Store {
     scanning = recording.id
     stage = "Transcribing again"
     progress = 0
+    beginBackground()
     defer {
       busy = false
       scanning = nil
+      hearing = nil
       stage = ""
       progress = 0
       workFinished()
     }
     let recognizer = RecordingRecognizer()
     var engine = RecordingSpeech.preferred
+    hearing = engine
     var fresh = [Entry]()
     var finalOffset = 0.0
     do {
@@ -37,8 +40,11 @@ extension Store {
         (fresh, finalOffset) = try await transcribeWhole(url, engine: engine, recognizer: recognizer, duration: recording.duration)
       } catch {
         guard engine != .apple, canProcess, !Task.isCancelled, !(error is CancellationError) else { throw error }
-        notice = "Parakeet couldn’t finish this recording. Continuing with Apple Speech."
+        // Off screen, iOS may have refused the chip the model runs on. The old transcript stays.
+        if waitsForScreen() { throw error }
+        notice = "\(engine.title) couldn’t finish this recording. Continuing with Apple Speech."
         engine = .apple
+        hearing = engine
         (fresh, finalOffset) = try await transcribeWhole(url, engine: engine, recognizer: recognizer, duration: recording.duration)
       }
     } catch {
@@ -46,6 +52,7 @@ extension Store {
       return false
     }
     await recognizer.reset()
+    hearing = nil
     guard canProcess, !Task.isCancelled, !restoring, !fresh.isEmpty, entry(recording.id) != nil else { return false }
     for i in fresh.indices {
       fresh[i].source = recording.id
@@ -158,6 +165,7 @@ extension Store {
       guard canProcess, !Task.isCancelled else { throw CancellationError() }
       all += parts
       progress = duration.map { min(next / max($0, 1), 1) } ?? 0
+      reportBackgroundProgress()
       if done { return (all, next) }
       guard next > offset else { throw Issue.audio }
       offset = next
@@ -170,7 +178,10 @@ extension Store {
     let queue = recordings.filter { $0.state == .ready }.sorted { ($0.captured ?? $0.created) < ($1.captured ?? $1.created) }
     guard !queue.isEmpty, reprocessing == nil else { return }
     reprocessing = (0, queue.count)
-    defer { reprocessing = nil }
+    defer {
+      reprocessing = nil
+      settleBackground()
+    }
     var skipped = 0
     var redone = 0
     for (i, item) in queue.enumerated() {
@@ -179,7 +190,13 @@ extension Store {
       guard canProcess, !Task.isCancelled else { break }
       // Read the latest copy: it may have changed, or been deleted, since the list was made.
       guard let latest = entry(item.id) else { skipped += 1; continue }
-      if await reprocess(latest) { redone += 1 } else { skipped += 1 }
+      var ok = await reprocess(latest)
+      if !ok, needsScreen {
+        settleBackground(waiting: true)
+        while needsScreen || busy, canProcess, !Task.isCancelled { try? await Task.sleep(for: .seconds(1)) }
+        if let again = entry(item.id) { ok = await reprocess(again) }
+      }
+      if ok { redone += 1 } else { skipped += 1 }
     }
     guard canProcess, !Task.isCancelled else { return }
     notice = skipped == 0 ? "Reprocessed \(redone) recordings."

@@ -118,6 +118,11 @@ import SwiftUI
   @ObservationIgnored var meter: Timer?
   @ObservationIgnored var bgTask: BGContinuedProcessingTask?
   @ObservationIgnored var bgRequested = false
+  /// The speech model refused to run while Afterthought wasn't on screen. Cleared on return.
+  @ObservationIgnored var needsScreen = false
+  let speech = SpeechModels()
+  /// The recognizer at work right now, so its model can't be deleted under it.
+  var hearing: RecordingSpeech?
   @ObservationIgnored var workerTask: Task<Void, Never>?
   @ObservationIgnored var workerTick = 0
   /// Increments on every request. The worker restarts after a cancellation when this moved.
@@ -142,6 +147,7 @@ import SwiftUI
   func start() {
     guard !restoring, UIApplication.shared.isProtectedDataAvailable else { return }
     canProcess = true
+    if UIApplication.shared.applicationState != .background { needsScreen = false }
     BackgroundImport.store = self
     guard startTask == nil else {
       Task { await resumeInterrupted() }
@@ -643,26 +649,32 @@ import SwiftUI
     scanning = initial.id
     stage = "Transcribing"
     progress = initial.duration.map { initial.offset / max($0, 1) } ?? 0
+    beginBackground()
     defer {
       busy = false
       scanning = nil
+      hearing = nil
       stage = ""
       workFinished()
     }
     var item = initial
-    var engine = item.speechEngine.flatMap(RecordingSpeech.init(rawValue:))
-      ?? (item.offset > 0 ? .apple : RecordingSpeech.preferred)
+    var engine = RecordingSpeech.resuming(item)
     let recognizer = RecordingRecognizer()
     do {
       while item.finished == nil {
         let result: ([Entry], Double, Bool)
+        hearing = engine
         do {
           result = try await recognizer.scan(url, start: item.offset, engine: engine, vocabulary: vocabulary)
         } catch {
           guard engine != .apple, canProcess, !Task.isCancelled, !(error is CancellationError),
                 !batchHolds(item.id) else { throw error }
-          notice = "Parakeet couldn’t finish this recording. Continuing with Apple Speech."
+          // Off screen, iOS may have refused the chip the model runs on. The checkpoint waits for
+          // the owner to come back, rather than finishing with a less accurate recognizer.
+          if waitsForScreen() { return }
+          notice = "\(engine.title) couldn’t finish this recording. Continuing with Apple Speech."
           engine = .apple
+          hearing = engine
           result = try await recognizer.scan(url, start: item.offset, engine: engine, vocabulary: vocabulary)
         }
         let (parts, next, done) = result
@@ -684,6 +696,7 @@ import SwiftUI
         if done { break }
       }
       await recognizer.reset()
+      hearing = nil
       await afterTranscript(item)
     } catch {
       // An interruption is not a failure: the recording resumes from its checkpoint.
@@ -700,8 +713,10 @@ import SwiftUI
           let item = entry(recordingID), item.state == .ready, let url = file(item),
           engine.installed else { throw Issue.unavailable }
     busy = true
+    hearing = engine
     defer {
       busy = false
+      hearing = nil
       workFinished()
     }
     let (lines, _, _) = try await RecordingRecognizer().scan(

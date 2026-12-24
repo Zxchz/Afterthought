@@ -31,7 +31,11 @@ Brief: `prompts/usefulness-pass.md`. Role: `prompts/direction.md`. Branch: `usef
 - Most wrong answers come from search missing the passage, not from the model.
 - "One find per visit" still felt like a queue when the app was opened twice, so it is one a day.
 
+- Deleting a Core ML model leaves a prepared copy in the app's cache that can be larger than the download. Clear both.
+- A model that fails off screen has often only been refused the chip. Wait for the owner rather than finishing with a worse one.
+
 ## Next
+- On the iPhone: does Nano keep going in the background, and how fast and warm is it?
 - Watch titles, summaries and suggestions from a real cloud model on the real library.
 - Retake the README's picture of Home.
 - Try it on the real library with the owner's approval: Plaud sign-in and import, then a week of finds.

@@ -12,7 +12,7 @@ Afterthought is where you look on iPhone when you half-remember something someon
 
 A short, mostly skippable introduction leads to three tabs: Home (recordings), People and Insights. Recordings arrive from Plaud (official MCP), a chosen folder, Files or recording on the iPhone. Confirm participant consent. Do not infer recording time from an export date.
 
-Connect through a dedicated sheet. Settings › Apps and the + menu list what is connected and what can be added (`App/Connections/Catalog.swift`), including any MCP server by address. AI model, transcription, speaker recognition and Backups are in Settings.
+Connect through a dedicated sheet. Settings › Apps and the + menu list what is connected and what can be added (`App/Connections/Catalog.swift`), including any MCP server by address. AI model, transcription, speaker recognition and Backups are in Settings. Transcription offers Nano (most accurate, slower), Parakeet and Apple Speech; downloaded models can be deleted there. Transcribing continues in other apps while iOS allows, and pauses when the iPhone is locked.
 
 ## Examples
 

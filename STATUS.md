@@ -1,3 +1,26 @@
+# Afterthought · Nano transcription, deletable models, background work · 24 December 2026
+
+The owner wants fewer mistakes in long, messy recordings and doesn't want to keep Parakeet. Why Nano: `research/2026-12-24-better-than-parakeet.md`. Branch `usefulness-pass`, not pushed. No stored data or export format change.
+
+- **Nano** (Cohere Transcribe 2 Nano, Apache 2.0) is a choice in Settings › Transcription beside Parakeet and Apple Speech. Downloaded on request (585 MB) at revision `98f452ae`, the last one before a decoder FluidAudio 0.18.7 can't load. Needs nothing from Parakeet.
+- **No lost words.** Audio is cut at quiet moments, about a minute per checkpoint and at most 20 seconds per window. A window that hits the model's output limit is heard again in shorter pieces. Words the model leaves untimed get estimated times.
+- **Delete** next to each downloaded model, with a confirmation. It also clears the prepared copy Core ML keeps, which was larger than the download. Transcripts stay. The best model left takes over; an unfinished recording continues with it. A model in use can't be deleted.
+- **Background.** Any transcription that starts while the app is open now asks iOS for continued processing; before, only import batches did. No part of Nano uses the GPU, which iOS refuses in the background. If a model fails off screen, the recording waits at its checkpoint instead of switching to Apple Speech.
+- **Locking the iPhone still pauses it**, because audio files are encrypted while the phone is locked. Changing that is the owner's decision.
+
+| Check | Observed |
+| --- | --- |
+| README suites | All 21 passed (Mac, synthetic data), with new checks for cutting and word times. |
+| Builds | Debug and Release for the iOS Simulator succeeded. |
+| Real Nano, iOS 27.3 Simulator | Only Nano installed. Computer voice, wrong words: clear 0.5%, twice as fast 0.7%, added noise 1.7%, 5.6 minutes interrupted twice 0.5%. One easy voice says little about real rooms. |
+| Off screen, Simulator | Checkpoints kept being saved with another app in front. The Simulator doesn't suspend this app, so this proves the app's side only. |
+| Download, cancel, delete | Worked. Cancel left no model files; delete freed about 1.5 GB in the Simulator. |
+| Appearance | Light, dark and the largest text. |
+
+**Not verified.** Anything on the iPhone: whether iOS lets Nano use the Neural Engine in the background (published reports disagree), speed, heat, battery and real recordings. Parakeet was not downloaded again in this pass.
+
+---
+
 # Afterthought · Insights from understanding, not word rules · 23 December 2026
 
 The owner used the previous build with a cloud model and got pointless, wrong suggestions. Causes and sources: `research/2026-12-23-understanding-not-rules.md`. Branch `usefulness-pass`, not pushed. New fields are optional, so older rows and backups decode. No table or export format change.

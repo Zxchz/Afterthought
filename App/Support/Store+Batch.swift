@@ -4,8 +4,8 @@ import UIKit
 
 /// Saving is separate from transcription. Imports commit each recording as soon as its protected
 /// copy is verified. One worker then transcribes saved recordings, one at a time, from their
-/// last five-minute checkpoint. An import the owner started is tied to one continued-processing
-/// task, so it keeps going after switching apps while iOS allows.
+/// last checkpoint. Transcription that starts while Afterthought is open is tied to one
+/// continued-processing task, so it keeps going after switching apps while iOS allows.
 extension Store {
   static let backgroundIdentifier = "org.afterthought.memo.transcribe"
 
@@ -103,7 +103,8 @@ extension Store {
     reportBackgroundProgress()
     if b.finished {
       batch = nil
-      finishBackground(success: true)
+      // The worker may have other recordings left, and settles this itself when it ends.
+      if workerTask == nil { settleBackground() }
     }
   }
 
@@ -127,25 +128,25 @@ extension Store {
       let restart = ImportResume.restart(
         requested: workerRequest != seen, canProcess: canProcess, paused: batchPaused)
       guard workerTick == tick else { return }
-      workerTask = nil
       settleBatch()
+      workerTask = nil
       if restart {
         requestProcessing()
-      } else if batch == nil || batchPaused || !canProcess {
-        finishBackground(success: batch == nil)
+      } else {
+        settleBackground()
       }
     }
   }
 
   private func drainQueue() async {
     var skipped = Set<String>()
-    while canProcess, !restoring, !recording, !busy, !Task.isCancelled {
+    while canProcess, !needsScreen, !restoring, !recording, !busy, !Task.isCancelled {
       guard let next = ImportQueue.next(recordings.filter { !skipped.contains($0.id) }, batch: batch, held: held) else { return }
       let before = next.offset
       let state = next.state
       await scan(next)
       settleBatch()
-      guard canProcess, !Task.isCancelled else { return }
+      guard canProcess, !Task.isCancelled, !needsScreen else { return }
       // One recording that cannot move (speech unavailable, missing audio) must not freeze the rest.
       if let now = entry(next.id), now.state == state, now.offset == before { skipped.insert(next.id) }
     }
@@ -160,14 +161,23 @@ extension Store {
 
   // MARK: Continued processing
 
-  /// One request per batch. If iOS queues it, the handler attaches to the worker that is already
+  /// Something is being transcribed, or an import the owner started has more to do.
+  private var hasBackgroundWork: Bool {
+    batch != nil && !batchPaused || scanning != nil || reprocessing != nil
+  }
+
+  private var backgroundTitle: String { batch == nil ? "Transcribing" : "Importing recordings" }
+
+  /// One request at a time. If iOS queues it, the handler attaches to the worker that is already
   /// running. If submission fails, work continues while the app is open and says so.
   func beginBackground() {
-    guard batch != nil, !bgRequested, bgTask == nil else { return }
+    guard hasBackgroundWork, !bgRequested, bgTask == nil else { return }
+    // iOS only accepts the request from an app that is open.
+    guard UIApplication.shared.applicationState != .background else { return }
     let id = Store.backgroundIdentifier
     guard BackgroundImport.registered else { backgroundLimited = true; return }
     let request = BGContinuedProcessingTaskRequest(
-      identifier: id, title: "Importing recordings", subtitle: "Saving and transcribing on this iPhone")
+      identifier: id, title: backgroundTitle, subtitle: "On this iPhone")
     request.strategy = .queue
     do {
       try BGTaskScheduler.shared.submit(request)
@@ -177,6 +187,20 @@ extension Store {
       bgRequested = false
       backgroundLimited = true
     }
+  }
+
+  /// True when a model failed while Afterthought was off screen, so the work should wait.
+  func waitsForScreen() -> Bool {
+    guard UIApplication.shared.applicationState == .background else { return false }
+    needsScreen = true
+    return true
+  }
+
+  /// Ends the continued-processing task once there is nothing it could still do.
+  func settleBackground(waiting: Bool = false) {
+    guard waiting || !busy && reprocessing == nil else { return }
+    let importing = batch != nil && !batchPaused && canProcess && !needsScreen
+    if !importing { finishBackground(success: batch == nil && !needsScreen) }
   }
 
   /// iOS ended the continued-processing task. Finish that task once. Keep transcribing if
@@ -192,8 +216,10 @@ extension Store {
   }
 
   func receiveBackground(_ task: BGContinuedProcessingTask) {
-    guard batch != nil, !batchPaused, UIApplication.shared.isProtectedDataAvailable else {
-      task.setTaskCompleted(success: false)
+    guard hasBackgroundWork, UIApplication.shared.isProtectedDataAvailable else {
+      // It arrived after the work was done, or while the iPhone was locked.
+      bgRequested = false
+      task.setTaskCompleted(success: !hasBackgroundWork)
       return
     }
     bgTask = task
@@ -208,7 +234,9 @@ extension Store {
   }
 
   func finishBackground(success: Bool) {
+    let waiting = bgRequested && bgTask == nil
     bgRequested = false
+    if waiting { BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Store.backgroundIdentifier) }
     guard let task = bgTask else { return }
     bgTask = nil
     task.progress.completedUnitCount = task.progress.totalUnitCount
@@ -217,12 +245,24 @@ extension Store {
 
   /// Committed progress only, with counts and no names.
   func reportBackgroundProgress() {
-    guard let task = bgTask, let b = batch else { return }
+    guard let task = bgTask else { return }
+    guard let b = batch else {
+      var fraction = progress
+      var line = "\(Int(progress * 100))% of this recording"
+      if let r = reprocessing {
+        fraction = (Double(r.done) + progress) / Double(max(r.total, 1))
+        line = "\(r.done) of \(r.total) recordings done"
+      }
+      // Never backwards: iOS ends tasks that seem stuck.
+      task.progress.completedUnitCount = max(task.progress.completedUnitCount, Int64(min(99, fraction * 100)))
+      task.updateTitle(backgroundTitle, subtitle: line)
+      return
+    }
     let total = max(b.saved, b.transcribed + b.pending.count, 1)
     let current = scanning != nil && b.pending.contains(scanning ?? "") ? progress : 0
     let fraction = (Double(b.transcribed) + current) / Double(total)
     task.progress.completedUnitCount = Int64(min(99, fraction * 100))
-    task.updateTitle("Importing recordings", subtitle: "\(b.transcribed) of \(total) transcribed")
+    task.updateTitle(backgroundTitle, subtitle: "\(b.transcribed) of \(total) transcribed")
   }
 }
 

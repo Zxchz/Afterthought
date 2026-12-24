@@ -9,7 +9,34 @@ import Foundation
     if !ok { print("FAIL: " + what); exit(1) }
   }
 
+  /// Every sample lands in exactly one piece, cuts fall in silence, and no word is ever dropped.
+  static func pieces() {
+    let rate = SpeechPieces.rate
+    // Forty-five seconds of sound with short pauses at 9, 17.5 and 33 seconds.
+    var audio = (0..<45 * rate).map { Float(sin(Double($0) * 0.2)) * 0.5 }
+    let pauses = [9.0, 17.5, 33.0]
+    for p in pauses { for i in Int(p * Double(rate))..<Int((p + 0.3) * Double(rate)) { audio[i] = 0 } }
+    let split = SpeechPieces.split(audio, limit: 20 * rate)
+    check(split.first?.lowerBound == 0 && split.last?.upperBound == audio.count
+      && zip(split, split.dropFirst()).allSatisfy { $0.upperBound == $1.lowerBound }, "pieces cover the audio once")
+    check(split.allSatisfy { !$0.isEmpty && $0.count <= 20 * rate }, "no piece is longer than the limit")
+    check(split.dropLast().allSatisfy { r in audio[r.upperBound] == 0 }, "cuts fall in the pauses")
+    check(SpeechPieces.split(Array(audio[..<rate]), limit: 20 * rate) == [0..<rate], "short audio stays whole")
+    check(SpeechPieces.split([], limit: rate).isEmpty, "nothing in, nothing out")
+    check(SpeechPieces.split(Array(repeating: 0.4, count: 9 * rate), limit: 4 * rate).allSatisfy { $0.count <= 4 * rate },
+          "steady noise is still cut")
+
+    let known = [SpeechPieces.Word(text: "Hello", start: 0.2, end: 0.5), .init(text: "there.", start: 0.6, end: 99)]
+    check(SpeechPieces.timed("Hello there.", timings: known, duration: 3).map(\.end) == [0.5, 3], "times are kept inside the piece")
+    let spread = SpeechPieces.timed("One two three four", timings: known, duration: 4)
+    check(spread.map(\.text) == ["One", "two", "three", "four"] && spread[3].start == 3, "untimed words are spread, never lost")
+    check(SpeechPieces.timed("Well - yes", timings: [.init(text: "Well", start: 0, end: 1), .init(text: "yes", start: 1, end: 2)],
+                             duration: 2).count == 2, "a lone dash needs no time")
+    check(SpeechPieces.timed(" ", timings: [], duration: 2).isEmpty, "silence stays empty")
+  }
+
   static func main() throws {
+    pieces()
     // Clarity.
     for noise in ["the uh so then he goes yeah yeah no the", "and Marcus said the and the and"] {
       check(!Clarity.isClear(text: noise, confidence: nil), "word salad is unclear: \(noise)")

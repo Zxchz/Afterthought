@@ -26,7 +26,7 @@ struct SettingsView: View {
           SettingRow("Plaud and imports", symbol: "waveform.badge.plus", value: importState.0, warning: importState.1)
         }
         NavigationLink { TranscriptionView() } label: {
-          SettingRow("Transcription", symbol: "text.word.spacing", value: speechEngine.title)
+          SettingRow("Transcription", symbol: "text.word.spacing", value: (store.speech.installed.contains(speechEngine) ? speechEngine : .apple).title)
         }
         NavigationLink(value: Route.voices) {
           SettingRow("Speaker recognition", symbol: "person.wave.2", value: voices ? "On" : "Off")
@@ -706,75 +706,138 @@ struct RecorderView: View {
 struct TranscriptionView: View {
   @Environment(Store.self) private var store
   @AppStorage(RecordingSpeech.preferenceKey) private var engine = RecordingSpeech.apple
-  @State private var downloading: RecordingSpeech?
-  @State private var error: String?
+  @State private var deleting: RecordingSpeech?
   @State private var appleStatus: String?
+  private var models: SpeechModels { store.speech }
+  /// What new recordings really use: the choice, unless its model isn't here.
+  private var current: RecordingSpeech { models.installed.contains(engine) ? engine : .apple }
 
   var body: some View {
     Form {
       Section {
-        ForEach(RecordingSpeech.allCases) { option in
-          Button {
-            choose(option)
-          } label: {
-            HStack {
-              VStack(alignment: .leading, spacing: 4) {
-                Text(option.title)
-                Text(detail(option)).font(Typeface.caption).foregroundStyle(Palette.secondary)
-              }
-              Spacer()
-              if downloading == option {
-                ProgressView().accessibilityLabel("Downloading speech model")
-              } else if engine == option {
-                Image(systemName: "checkmark").accessibilityHidden(true)
-              } else if !option.installed {
-                Image(systemName: "arrow.down.circle").accessibilityHidden(true)
-              }
-            }
-          }
-          .accessibilityAddTraits(engine == option ? .isSelected : [])
-          .disabled(downloading != nil || !store.canProcess)
-        }
-        if let error { Text(error).font(Typeface.callout) }
+        ForEach(RecordingSpeech.allCases) { row($0) }
+        if let error = models.error { Text(error).font(Typeface.callout) }
       } header: {
         Text("Speech recognizer")
       } footer: {
-        Text("Both run on this iPhone. Your choice applies to new transcripts.")
+        Text("All of them run on this iPhone, in English. Your choice applies to new transcripts.")
+      }
+
+      Section {
+        Text("Transcribing continues when you switch to another app, for as long as iOS allows. Locking the iPhone pauses it, and it picks up where it stopped when you’re back in Afterthought.")
+          .font(Typeface.callout)
+      } header: {
+        Text("In the background")
       }
 
       Section {
         LabeledContent("Apple Speech model", value: appleStatus ?? "Checking…")
-        if engine != .apple {
-          Link("Parakeet model and license", destination: URL(string: "https://huggingface.co/FluidInference/parakeet-tdt-0.6b-v2-coreml")!)
+        ForEach(RecordingSpeech.allCases.filter { models.installed.contains($0) && $0.source != nil }) { model in
+          Link("\(model.title) model and license", destination: model.source!)
         }
       } footer: {
-        Text("If Parakeet fails mid-recording, Apple Speech finishes it.")
+        Text("If a downloaded model fails on a recording, Apple Speech finishes it. Nano is Cohere Transcribe 2 Nano.")
       }
     }
     .formStyle()
     .navigationTitle("Transcription")
     .navigationBarTitleDisplayMode(.inline)
     .task { appleStatus = await Audio.modelStatus() }
+    .task { await models.refresh() }
   }
 
-  private func detail(_ option: RecordingSpeech) -> String {
-    if option == .apple || option.installed { return option.purpose }
-    return option.purpose + " · Large download"
-  }
+  private func row(_ model: RecordingSpeech) -> some View {
+    let ready = models.installed.contains(model)
+    return VStack(alignment: .leading, spacing: Space.s) {
+      if ready {
+        Button { engine = model } label: { name(model, chosen: current == model) }
+          .buttonStyle(.plain)
+          .accessibilityAddTraits(current == model ? .isSelected : [])
+      } else {
+        name(model, chosen: false).accessibilityElement(children: .combine)
+      }
 
-  private func choose(_ option: RecordingSpeech) {
-    error = nil
-    if option.installed { engine = option; return }
-    downloading = option
-    Task {
-      defer { downloading = nil }
-      do {
-        try await option.install()
-        guard store.canProcess else { return }
-        engine = option
-      } catch {
-        self.error = "Couldn’t download the speech model. Check your connection and free storage, then try again."
+      if models.downloading == model {
+        HStack(spacing: Space.s) {
+          // Parakeet's download reports no overall progress.
+          if models.progress > 0 { ProgressView(value: models.progress) } else { ProgressView(); Spacer(minLength: 0) }
+          Button("Cancel") { models.cancel() }.buttonStyle(.chip).fixedSize()
+        }
+        Text("Keep Afterthought open while it downloads.").font(Typeface.caption).foregroundStyle(Palette.secondary)
+      } else if model != .apple {
+        // Side by side, or stacked when the text is large.
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: Space.s) { status(model, ready: ready); Spacer(minLength: 0); actions(model, ready: ready) }
+          VStack(alignment: .leading, spacing: Space.s) { status(model, ready: ready); actions(model, ready: ready) }
+        }
       }
     }
+    .padding(.vertical, 2)
+  }
+
+  private func status(_ model: RecordingSpeech, ready: Bool) -> some View {
+    Text(size(model, ready: ready)).font(Typeface.caption).foregroundStyle(Palette.secondary)
+  }
+
+  @ViewBuilder private func actions(_ model: RecordingSpeech, ready: Bool) -> some View {
+    if ready || partial(model) != nil {
+      Button("Delete", role: .destructive) { deleting = model }
+        .buttonStyle(.chip)
+        .fixedSize()
+        .disabled(store.hearing == model)
+        .accessibilityLabel("Delete \(model.title)")
+        .accessibilityHint(store.hearing == model ? "In use. Available when this transcription finishes." : "")
+        .confirmationDialog(
+          "Delete \(model.title)?",
+          isPresented: Binding(get: { deleting == model }, set: { if !$0 { deleting = nil } }),
+          titleVisibility: .visible
+        ) {
+          Button("Delete \(model.title)", role: .destructive) {
+            Task { await models.delete(model, idle: store.hearing == nil) }
+          }
+        } message: {
+          Text(deleteMessage(model))
+        }
+    }
+    if !ready {
+      Button("Download") { models.download(model) }
+        .buttonStyle(.chip)
+        .fixedSize()
+        .disabled(models.downloading != nil || !store.canProcess)
+        .accessibilityLabel("Download \(model.title)")
+    }
+  }
+
+  private func name(_ model: RecordingSpeech, chosen: Bool) -> some View {
+    HStack(spacing: Space.s) {
+      VStack(alignment: .leading, spacing: 4) {
+        Text(model.title)
+        Text(model.purpose).font(Typeface.caption).foregroundStyle(Palette.secondary)
+      }
+      Spacer(minLength: 0)
+      if chosen { Image(systemName: "checkmark").accessibilityHidden(true) }
+    }
+    .contentShape(.rect)
+  }
+
+  /// Left over from a download that failed. Downloading again continues from here.
+  private func partial(_ model: RecordingSpeech) -> Int64? {
+    guard !models.installed.contains(model), let bytes = models.sizes[model], bytes > 1_000_000 else { return nil }
+    return bytes
+  }
+
+  private func size(_ model: RecordingSpeech, ready: Bool) -> String {
+    if let partial = partial(model) { return "Partly downloaded · " + partial.formatted(.byteCount(style: .file)) }
+    guard ready else { return "About \(model.downloadBytes.formatted(.byteCount(style: .file)))" }
+    if store.hearing == model { return "Transcribing now" }
+    let bytes = models.sizes[model] ?? model.downloadBytes
+    return "On this iPhone · " + bytes.formatted(.byteCount(style: .file))
+  }
+
+  private func deleteMessage(_ model: RecordingSpeech) -> String {
+    let bytes = (models.sizes[model] ?? model.downloadBytes).formatted(.byteCount(style: .file))
+    var text = "This frees at least \(bytes). Your transcripts stay, and you can download it again."
+    if current == model { text += " New recordings will use \(models.successor(of: model).title)." }
+    return text
   }
 }

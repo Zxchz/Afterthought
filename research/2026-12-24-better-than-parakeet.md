@@ -2,6 +2,8 @@
 
 24 December 2026. Web research only: nothing was downloaded, run or changed in the app. The app uses Parakeet TDT 0.6B v2 through FluidAudio 0.18.7. The target phone is an iPhone 15 Pro.
 
+**Update, same day:** the owner chose Nano and it is now in the app. Results are at the top of `STATUS.md`.
+
 ## Finding
 
 **Cohere Transcribe 2 Nano** (7 December 2026, 450M parameters, Apache 2.0) is the best candidate. It is more accurate than Parakeet in most noisy and far-field tests, about the same size, and runs on the Neural Engine through the library the app already has. It takes longer. Nobody has published battery figures for either.

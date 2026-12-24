@@ -319,8 +319,7 @@ struct RecordingView: View {
                 Button("Resume") { Task { await store.resumeRecording(e) } }.buttonStyle(.chip).disabled(store.busy)
               }
               .padding(.top, Space.xxs)
-              if (e.speechEngine.flatMap(RecordingSpeech.init(rawValue:))
-                  ?? (e.offset > 0 ? .apple : RecordingSpeech.preferred)) != .apple {
+              if RecordingSpeech.resuming(e) != .apple {
                 Button("Resume with Apple Speech") {
                   Task { await store.resumeRecording(e, usingApple: true) }
                 }
@@ -393,7 +392,7 @@ struct RecordingView: View {
 
   private func previewMenu(for e: Entry, current: Topic?) -> some View {
     Menu("Preview transcript", systemImage: "text.magnifyingglass") {
-      ForEach(RecordingSpeech.allCases.filter(\.installed)) { engine in
+      ForEach(RecordingSpeech.allCases.filter(store.speech.installed.contains)) { engine in
         Button(engine.title) {
           let floor: Double = max(player.time, current?.start ?? 0)
           let ceiling: Double = (e.duration ?? .infinity) - 1

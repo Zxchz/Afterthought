@@ -108,7 +108,7 @@ Debug builds offer test switches, all compiled out of Release:
 | Folder | What's inside |
 |---|---|
 | `App/Core` | Pure logic: finds, search, answers, policy, the outbox, storage. Tested on the Mac. |
-| `App/Support` | The app's store: import, transcription, chat, memory, backups. |
+| `App/Support` | The app's store: import, transcription, speech models, chat, memory, backups. |
 | `App/Views` | SwiftUI screens. |
 | `App/Intelligence` | Model providers: Apple, ChatGPT plan, your computer, API keys. |
 | `App/Connections` | Plaud, Reminders, Calendar, TickTick and MCP apps. |
