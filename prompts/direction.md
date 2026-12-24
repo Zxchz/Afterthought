@@ -32,7 +32,7 @@ The week: about ten recordings. Three are noise, most speakers are unlabelled, s
 - No suggested memories or "Who is Sam?" quizzes. It remembers what you tell it. Suggestions already stored are kept, out of the way.
 - Requests heard in recordings no longer wait for approval in a list. You act on a find, or you don't.
 - The drawer goes. People, memory, connections and history move into Settings or open from where they're mentioned.
-- Connections it depends on: **Plaud**, **Apple Reminders and Calendar**, and **the model you choose**. Anything else already connected keeps working under "Other apps". The app directory goes.
+- Connections it depends on: **Plaud**, **Apple Reminders and Calendar**, and **the model you choose**. Others can be added under Apps (the directory was removed at first, and came back when the owner looked for it).
 
 ## The strongest argument against it
 

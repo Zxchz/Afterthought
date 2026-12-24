@@ -47,6 +47,8 @@ struct HomeView: View {
         Button("Record on this iPhone", systemImage: "mic") { Task { await store.record() } }.disabled(store.busy)
         Button("Import audio", systemImage: "square.and.arrow.down") { importing = true }
         Button("Write a note", systemImage: "note.text") { writing = true }
+        Divider()
+        Button("Connect an app", systemImage: "square.grid.2x2") { open(.apps) }
       }
     }
     .onChange(of: SearchKey(query: query, revision: store.revision), initial: true) { if !searching { Task { await search() } } }

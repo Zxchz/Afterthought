@@ -1,22 +1,88 @@
 import AuthenticationServices
 import SwiftUI
 
-/// Apps connected in an earlier version. They keep working; nothing new is offered here.
+/// What's connected, and what could be.
 struct AppsView: View {
   @Environment(Store.self) private var store
+  @State private var adding: CatalogItem?
+
+  private var available: [CatalogItem] {
+    let taken = Set(store.linked.flatMap { [$0.catalog, $0.name] }.compactMap { $0 })
+    return Catalog.items.filter { item in
+      if item.setup == .google && GoogleCalendarAccess.client == nil { return false }
+      return !taken.contains(item.id) && !taken.contains(item.name)
+    }
+  }
+
+  /// Questions only reach apps through a cloud model that may see app context.
+  private var unreachable: Bool {
+    store.linked.contains { $0.kind != .apple && !$0.isPlaud } && !(store.provider.kind.leavesDevice && store.provider.shareContext)
+  }
+
   var body: some View {
+    ScrollViewReader { proxy in
     List {
-      ForEach(store.otherApps) { c in
-        NavigationLink(value: Route.connection(c.id)) { ConnectionRow(connection: c) }
-          .listRowBackground(Color.clear)
+      if !store.linked.isEmpty {
+        Section {
+          ForEach(store.linked) { c in
+            NavigationLink(value: c.isPlaud ? Route.recorder : Route.connection(c.id)) { ConnectionRow(connection: c) }
+              .listRowBackground(Color.clear)
+          }
+          if unreachable {
+            NavigationLink(value: Route.intelligence) {
+              Row("Choose a cloud AI model", detail: "Questions can’t reach these apps with the one you have now.") {}
+            }
+            .listRowBackground(Color.clear)
+          }
+        } header: { header("Connected") }
+      }
+      Section {
+        ForEach(available) { item in
+          Button { adding = item } label: { AddRow(name: item.name, detail: item.summary, symbol: item.symbol) }
+            .buttonStyle(.press)
+            .listRowBackground(Color.clear)
+        }
+        Button { adding = Catalog.custom } label: {
+          AddRow(name: "Another app", detail: "Add it by its web address.", symbol: Catalog.custom.symbol)
+        }
+        .buttonStyle(.press)
+        .listRowBackground(Color.clear)
+      } header: { header("Add an app") } footer: {
+        Text("Name an app in your question to use it, like “Check Notion for the trip plan.” You approve each request first.")
+          .font(Typeface.meta).foregroundStyle(Palette.secondary).pinnedHeader()
       }
     }
     .plainRows()
-    .overlay {
-      if store.otherApps.isEmpty { Quiet(title: "No other apps").padding(.horizontal, Space.page) }
+    .animation(Motion.panel, value: store.linked.map(\.id))
+    // A newly connected app is listed at the top, so that's where the page returns.
+    .onChange(of: store.linked.count) { old, new in
+      if new > old, let c = store.linked.last { withAnimation(Motion.panel) { proxy.scrollTo(c.id, anchor: .center) } }
     }
-    .navigationTitle("Other apps")
+    }
+    .navigationTitle("Apps")
     .navigationBarTitleDisplayMode(.inline)
+    .sheet(item: $adding) { ConnectSheet(item: $0) }
+  }
+
+  private func header(_ s: String) -> some View {
+    Text(s).font(Typeface.label).foregroundStyle(Palette.secondary).textCase(nil).pinnedHeader()
+  }
+}
+
+private struct AddRow: View {
+  let name: String
+  let detail: String
+  let symbol: String
+  @ScaledMetric(relativeTo: .body) private var width: CGFloat = 26
+  @Environment(\.dynamicTypeSize) private var size
+  var body: some View {
+    HStack(spacing: Space.s) {
+      if !size.isAccessibilitySize {
+        Image(systemName: symbol).foregroundStyle(Palette.secondary).frame(width: width).accessibilityHidden(true)
+      }
+      Row(name, detail: detail) { Image(systemName: "plus").foregroundStyle(Palette.ember).accessibilityHidden(true) }
+    }
+    .contentShape(Rectangle())
   }
 }
 
@@ -45,20 +111,20 @@ struct ConnectSheet: View {
   @State private var working = false
   @State private var failure: String?
   @State private var connected: String?
-  @State private var projects = [Project]()
-  @State private var project: Project?
+  @State private var name = ""
+  @State private var address = ""
 
   var body: some View {
     NavigationStack {
       Group {
         if let id = connected {
-          ToolsReview(id: id, intro: "Every change asks first.")
+          ToolsReview(id: id, intro: "Connected. Name it in a question to use it. Each request asks you first.")
         } else {
           form
         }
       }
       .canvas()
-      .navigationTitle(connected != nil ? "Permissions" : item.name)
+      .navigationTitle(connected != nil ? "Permissions" : item.name.isEmpty ? "Another app" : item.name)
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         if connected != nil {
@@ -97,23 +163,14 @@ struct ConnectSheet: View {
         } footer: {
           Text("Separate from Apple Calendar. Requests go to Google.")
         }
-      case .ticktick:
+      case .address:
         Section {
-          SecureField("Personal API token", text: $token).textContentType(.password).autocorrectionDisabled()
-          if !projects.isEmpty {
-            Picker("List", selection: $project) {
-              Text("Choose a list").tag(Project?.none)
-              ForEach(projects) { Text($0.name).tag(Project?.some($0)) }
-            }
-          }
-        } footer: {
-          Text("Find it on TickTick’s website under Settings › Account & Security › API Token.")
+          TextField("Name", text: $name).textInputAutocapitalization(.words)
+          TextField("https://", text: $address).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+            .accessibilityLabel("Web address")
+          SecureField("Token, if it needs one", text: $token).textContentType(.password).autocorrectionDisabled()
         }
-        Section {
-          Button(projects.isEmpty ? "Find my lists" : "Connect") { Task { await ticktick() } }
-            .disabled(working || token.isEmpty || (!projects.isEmpty && project == nil))
-            .buttonStyle(.primary).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-        }
+        connectButton
       case .oauth:
         connectButton
       }
@@ -131,24 +188,30 @@ struct ConnectSheet: View {
       } label: {
         HStack(spacing: Space.s) {
           if working { ProgressView().tint(Palette.canvas) }
-          Text(working ? "Connecting…" : "Sign in to \(item.name)")
+          Text(working ? "Connecting…" : item.setup == .address ? "Connect" : "Sign in to \(item.name)")
         }
       }
-      .disabled(working)
+      .disabled(working || (item.setup == .address && (trimmed(name).isEmpty || trimmed(address).isEmpty)))
       .buttonStyle(.primary)
       .listRowInsets(EdgeInsets())
       .listRowBackground(Color.clear)
     } footer: {
-      Text("You’ll sign in on \(item.name)’s own page.")
+      Text(item.setup == .address ? "If it needs you to sign in, its own page opens next." : "You’ll sign in on \(item.name)’s own page.")
     }
   }
+
+  private func trimmed(_ s: String) -> String { s.trimmingCharacters(in: .whitespacesAndNewlines) }
 
   private func connect() async {
     working = true
     failure = nil
     defer { working = false }
-    guard case .oauth(let endpoint) = item.setup else { return }
-    var result = await store.connect(name: item.name, endpoint: endpoint, catalog: item.id)
+    var result: Store.ConnectResult
+    switch item.setup {
+    case .oauth(let endpoint): result = await store.connect(name: item.name, endpoint: endpoint, catalog: item.id)
+    case .address: result = await store.connect(name: trimmed(name), endpoint: trimmed(address), catalog: nil, token: trimmed(token).isEmpty ? nil : trimmed(token))
+    case .apple, .google: return
+    }
     if case .needsSignIn(let pending, let conn) = result {
       do {
         let callback = try await webAuth.authenticate(
@@ -162,7 +225,8 @@ struct ConnectSheet: View {
       }
     }
     switch result {
-    case .connected: dismiss()
+    case .connected(let c):
+      if c.isPlaud { dismiss() } else { withAnimation(Motion.panel) { connected = c.id } }
     case .failed(let message): failure = message
     case .needsSignIn: failure = "The service asked to sign in again. Try once more."
     }
@@ -193,23 +257,6 @@ struct ConnectSheet: View {
       dismiss()
     } else {
       failure = "Access wasn’t allowed. You can change this in Settings › Privacy & Security."
-    }
-  }
-
-  private func ticktick() async {
-    working = true
-    failure = nil
-    defer { working = false }
-    if let project {
-      store.connectTickTick(Access(token: token, project: project))
-      if store.connections.contains(where: { $0.kind == .ticktick }) { withAnimation(Motion.panel) { connected = "ticktick" } }
-      return
-    }
-    do {
-      projects = try await TickTick(token).projects()
-      if projects.isEmpty { failure = "TickTick returned no lists. Create a private list in the same account and try again." }
-    } catch {
-      failure = "TickTick didn’t accept this token."
     }
   }
 }

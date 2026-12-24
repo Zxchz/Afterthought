@@ -12,7 +12,6 @@ struct SettingsView: View {
   @State private var confirmErase = false
   @State private var confirmReprocess = false
   @State private var exportURL: URL?
-  @State private var connecting = false
 
   var body: some View {
     Form {
@@ -38,21 +37,12 @@ struct SettingsView: View {
         NavigationLink(value: Route.intelligence) {
           SettingRow("AI model", symbol: "sparkle", value: store.provider.kind.name)
         }
-        if let apple = store.connections.first(where: { $0.kind == .apple && $0.enabled }) {
-          NavigationLink(value: Route.connection(apple.id)) {
-            SettingRow("Calendar and Reminders", symbol: "calendar", value: store.health(apple).short, warning: store.health(apple).needsOwner)
-          }
-        } else {
-          Button { connecting = true } label: { SettingRow("Calendar and Reminders", symbol: "calendar", value: "Off") }
-        }
-        if !store.otherApps.isEmpty {
-          let trouble = store.otherApps.contains { store.health($0).needsOwner }
-          NavigationLink(value: Route.apps) {
-            SettingRow("Other apps", symbol: "square.grid.2x2", value: "\(store.otherApps.count)", warning: trouble)
-          }
+        NavigationLink(value: Route.apps) {
+          SettingRow("Apps", symbol: "square.grid.2x2", value: store.linked.isEmpty ? "Add" : "\(store.linked.count) connected",
+                     warning: store.linked.contains { store.health($0).needsOwner })
         }
       } header: {
-        Text("Answers and reminders")
+        Text("AI and apps")
       } footer: {
         Text("Nothing is added anywhere until you approve it.")
       }
@@ -112,7 +102,6 @@ struct SettingsView: View {
       }
     }
     .formStyle()
-    .sheet(isPresented: $connecting) { ConnectSheet(item: Catalog.apple) }
     .navigationTitle("Settings")
     .onDisappear { store.scheduleBackup() }
     .navigationBarTitleDisplayMode(.inline)
@@ -753,15 +742,13 @@ struct TranscriptionView: View {
       } header: {
         Text("Speech recognizer")
       } footer: {
-        Text("All three run on this iPhone. Your choice applies to new transcripts.")
+        Text("Both run on this iPhone. Your choice applies to new transcripts.")
       }
 
       Section {
         LabeledContent("Apple Speech model", value: appleStatus ?? "Checking…")
         if engine != .apple {
-          Link("Parakeet model and license", destination: engine == .parakeetEnglish
-            ? URL(string: "https://huggingface.co/FluidInference/parakeet-tdt-0.6b-v2-coreml")!
-            : URL(string: "https://huggingface.co/FluidInference/parakeet-tdt-0.6b-v3-coreml")!)
+          Link("Parakeet model and license", destination: URL(string: "https://huggingface.co/FluidInference/parakeet-tdt-0.6b-v2-coreml")!)
         }
       } footer: {
         Text("If Parakeet fails mid-recording, Apple Speech finishes it.")

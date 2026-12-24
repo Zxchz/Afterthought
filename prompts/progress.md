@@ -14,6 +14,7 @@ Brief: `prompts/usefulness-pass.md`. Role: `prompts/direction.md`. Branch: `usef
 - Fresh review one found three serious problems: "coming up" missed a dated signing, a date showed no basis, and answer cards buried the line. All three fixed. The second found one, an exam date stated too surely, also fixed.
 - Library written by the old code opens in the new code and in the app, with every record kept.
 - Motion pass: eight fixes plus a way out of search, checked from recordings (`research/2026-12-23-fluid-motion.md`).
+- Apps can be added again, from Settings and the + menu; Parakeet Multilingual removed (`research/2026-12-23-finding-your-way.md`).
 
 ## Learned
 - Screenshots hide bad motion. Record the screen, read the frames, and interrupt every movement.
@@ -26,6 +27,7 @@ Brief: `prompts/usefulness-pass.md`. Role: `prompts/direction.md`. Branch: `usef
 - "One find per visit" still felt like a queue when the app was opened twice, so it is one a day.
 
 ## Next
+- Owner is choosing where people, past questions and saved facts go, and which features return.
 - Try it on the real library with the owner's approval: Plaud sign-in and import, then a week of finds.
 - Answers without a cloud model are the weakest part.
 - Models on your own computer through stock Ollama cut long prompts to about 2,000 tokens. Known since 19 Dec, not fixed.

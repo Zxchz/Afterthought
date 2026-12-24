@@ -17,6 +17,7 @@ import UniformTypeIdentifiers
 
   init() {
     RecordingSpeech.configureRegistry()
+    RecordingSpeech.retireMultilingual()
     BackgroundImport.register()
   }
 

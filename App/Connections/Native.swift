@@ -300,9 +300,6 @@ nonisolated final class TickTick: Sendable {
     }
     return data
   }
-  func projects() async throws -> [Project] {
-    try JSONDecoder().decode([Project].self, from: await call("project"))
-  }
   func perform(_ item: Entry, create: Bool) async throws -> Remote {
     guard let id = item.project, id.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" }) else {
       throw Issue.network

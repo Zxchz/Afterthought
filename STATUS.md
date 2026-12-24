@@ -23,7 +23,9 @@ Brief: `prompts/usefulness-pass.md`. Role: `prompts/direction.md`. Scores: `eval
 
 **Motion (later on 23 Dec).** Screens no longer swap, drop in or scroll away without showing where things went. Causes, fixes and what is still unwatched: `research/2026-12-23-fluid-motion.md`. All 21 suites and both builds passed again. Checked from Simulator recordings only.
 
-**Not verified.** Nothing ran on the iPhone, on real recordings, or against Plaud, ChatGPT or any other account. Model results come from a stand-in, not from the model you'd use. No release gate advanced.
+**Apps and speech (later on 23 Dec).** The Apps page lists connected apps and ones to add, from Settings and the + menu; the first pass had removed the way to add any. Parakeet Multilingual is gone: its download is deleted at launch and anyone using it moves to Parakeet English if installed, otherwise Apple Speech. Old transcripts stay. Checked in the Simulator: adding, a rejected token, relaunch and disconnecting against a pretend local service, dark, and the largest text. No real service sign-in was tried. All 21 suites and both builds passed. Research: `research/2026-12-23-finding-your-way.md`.
+
+**Not verified.** An earlier build was installed on the iPhone, but nothing was checked there. Nothing ran on real recordings, or against Plaud, ChatGPT or any other account. Model results come from a stand-in, not from the model you'd use. No release gate advanced.
 
 ---
 

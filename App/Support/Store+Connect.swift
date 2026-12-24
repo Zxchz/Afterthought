@@ -64,17 +64,28 @@ extension Store {
     return trouble[c.id] ?? .ready
   }
 
-  /// Connections from earlier versions that this app no longer sets up.
-  var otherApps: [Connection] { connections.filter { $0.kind != .apple && !$0.isPlaud } }
+  /// Every app the owner connected. Calendar and Reminders is always stored, so it counts once it's on.
+  var linked: [Connection] { connections.filter { $0.kind != .apple || $0.enabled } }
 
   /// Creates a connection and loads its tools. Returns `.needsSignIn` when the service asks for
   /// OAuth, so the view can open the browser sheet.
   enum ConnectResult { case connected(Connection), needsSignIn(PendingAuth, Connection), failed(String) }
 
   /// Signing in again reuses the connection, so imports carry on where they stopped.
-  func connect(name: String, endpoint: String, catalog: String) async -> ConnectResult {
-    if let old = connections.first(where: { $0.endpoint == endpoint && $0.kind == .mcp }) { return await load(old) }
-    var c = Connection(kind: .mcp, name: name, endpoint: endpoint, catalog: catalog)
+  func connect(name: String, endpoint: String, catalog: String?, token: String? = nil) async -> ConnectResult {
+    do { _ = try MCPClient.validate(endpoint) } catch { return .failed(error.localizedDescription) }
+    let old = connections.first { $0.endpoint == endpoint && $0.kind == .mcp }
+    var c = old ?? Connection(kind: .mcp, name: name, endpoint: endpoint, catalog: catalog)
+    if let token {
+      let key = "conn." + c.id + ".token", before = Secrets.get(key)
+      c.auth = .bearer
+      guard Secrets.set(key, token) else { return .failed(Issue.storage.rawValue) }
+      let result = await load(c)
+      // A token that didn't work isn't kept, and doesn't replace one that did.
+      if case .connected = result {} else { Secrets.set(key, before); clients[c.id] = nil }
+      return result
+    }
+    if old != nil { return await load(c) }
     // Plaud's recordings are already here once imported, so questions never go through it.
     if c.isPlaud { c.useInChat = false }
     return await load(c)
@@ -209,17 +220,6 @@ extension Store {
     if case .needsSignIn = result { return .failed("Google Calendar rejected the sign-in. Check that the OAuth client is marked for AI agents.") }
     if case .failed = result, connections.first(where: { $0.id == c.id }) == nil { Secrets.set("conn." + c.id + ".oauth", nil) }
     return result
-  }
-
-  func connectTickTick(_ access: Access) {
-    do {
-      try access.store()
-      var c = connections.first(where: { $0.kind == .ticktick })
-        ?? Connection(id: "ticktick", kind: .ticktick, name: "TickTick", catalog: "ticktick", auth: .token, tools: TickTickTools.all)
-      c.endpoint = access.project.name
-      c.checked = Date()
-      put(c)
-    } catch { self.error = error.localizedDescription }
   }
 
   // MARK: Voices

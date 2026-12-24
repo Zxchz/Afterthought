@@ -337,6 +337,8 @@ struct Row<Trailing: View>: View {
   var detail: String?
   var lines = 2
   @ViewBuilder var trailing: Trailing
+  /// The largest text needs more lines before anything is cut off.
+  @Environment(\.dynamicTypeSize) private var size
   init(_ title: String, detail: String? = nil, lines: Int = 2, @ViewBuilder trailing: () -> Trailing) {
     self.title = title
     self.detail = detail
@@ -346,9 +348,9 @@ struct Row<Trailing: View>: View {
   var body: some View {
     HStack(alignment: .firstTextBaseline, spacing: Space.s) {
       VStack(alignment: .leading, spacing: 3) {
-        Text(title).font(Typeface.body).foregroundStyle(Palette.ink).lineLimit(lines)
+        Text(title).font(Typeface.body).foregroundStyle(Palette.ink).lineLimit(size.isAccessibilitySize ? max(lines, 5) : lines)
         if let detail, !detail.isEmpty {
-          Text(detail).font(Typeface.meta).foregroundStyle(Palette.secondary).lineLimit(2)
+          Text(detail).font(Typeface.meta).foregroundStyle(Palette.secondary).lineLimit(size.isAccessibilitySize ? 6 : 2)
         }
       }
       Spacer(minLength: 0)

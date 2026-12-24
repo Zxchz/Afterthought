@@ -12,7 +12,7 @@ Afterthought is where you look on iPhone when you half-remember something someon
 
 A short, mostly skippable introduction leads to one screen: a field to search or ask, at most one find, and recordings by day. Recordings arrive from Plaud (official MCP), a chosen folder, Files or recording on the iPhone. Confirm participant consent. Do not infer recording time from an export date.
 
-Connect through a dedicated sheet. Apart from Plaud, the connections offered are Apple Calendar and Reminders, Google Calendar and TickTick. People and voices, AI model, Calendar and Reminders, Questions, Things you told it, History and Backups are in Settings. Connections made in an earlier version keep working under Settings > Other apps; new ones can't be added.
+Connect through a dedicated sheet. Settings › Apps and the + menu list what is connected and what can be added (`App/Connections/Catalog.swift`), including any MCP server by address. People and voices, AI model, Questions, Things you told it, History and Backups are in Settings.
 
 ## Examples
 
