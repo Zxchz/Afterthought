@@ -55,6 +55,10 @@ import SwiftUI
   var scanning: String?
   /// Progress of the hidden "Reprocess all recordings" run. See Store+Reprocess.swift.
   var reprocessing: (done: Int, total: Int)?
+  /// What is left of "Reprocess all". Survives a locked phone and a closed app.
+  var reprocessRun = ReprocessRun.load(.standard) { didSet { ReprocessRun.store(reprocessRun, in: .standard) } }
+  /// Getting audio back from Plaud for it right now.
+  var refetching = false
   @ObservationIgnored var reprocessTask: Task<Void, Never>?
   var checkingLibraryVoices = false
   var voiceQueue = UserDefaults.standard.stringArray(forKey: "voices.queue") ?? [] {
@@ -731,6 +735,7 @@ import SwiftUI
     settleBatch()
     if batch != nil && !batchPaused { beginBackground() }
     requestProcessing()
+    resumeReprocess()
   }
 
   /// True when the owner paused the batch this recording belongs to, or stopped it.
@@ -1179,6 +1184,7 @@ import SwiftUI
     skippedQuestions = []
     ignoredRecordings = []
     workerTask?.cancel()
+    stopReprocessing()
     finishBackground(success: false)
     batch = nil
     held = []

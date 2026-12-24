@@ -6,7 +6,7 @@ struct SettingsView: View {
   @AppStorage("name") private var name = ""
   @AppStorage("appearance") private var appearance = Appearance.system.rawValue
   @AppStorage("lock") private var lock = false
-  @AppStorage(Store.keepAudioKey) private var keepAudio = false
+  @AppStorage(AudioKeeping.key) private var keepDays = AudioKeeping.days(.standard)
   @AppStorage("voices.enabled") private var voices = false
   @AppStorage(RecordingSpeech.preferenceKey) private var speechEngine = RecordingSpeech.apple
   @State private var confirmErase = false
@@ -54,10 +54,18 @@ struct SettingsView: View {
         Toggle(isOn: $lock) {
           Label("Require Face ID", systemImage: "faceid").labelStyle(SettingLabel())
         }
+        Picker(selection: $keepDays) {
+          Text("Until transcribed").tag(0)
+          Text("7 days").tag(7)
+          Text("30 days").tag(30)
+          Text("Always").tag(AudioKeeping.always)
+        } label: {
+          Label("Keep Plaud audio", systemImage: "waveform").labelStyle(SettingLabel())
+        }
       } header: {
         Text("Privacy and data")
       } footer: {
-        Text(keepAudio ? "Audio stays on this iPhone until you delete it." : "Audio from Plaud is removed once it’s transcribed. Plaud keeps the original.")
+        Text(keepFooter)
       }
 
       Section("Appearance") {
@@ -74,10 +82,9 @@ struct SettingsView: View {
         Button("Export readable copy") { export() }
         Button("Erase everything", role: .destructive) { confirmErase = true }
         DisclosureGroup("Advanced") {
-          Toggle("Keep audio after transcribing", isOn: $keepAudio)
-          if let run = store.reprocessing {
+          if let run = store.reprocessRun {
             HStack {
-              Text("Reprocessing \(min(run.done + 1, run.total)) of \(run.total)").monospacedDigit()
+              Text(store.reprocessing == nil ? "Paused · \(run.done) of \(run.total)" : store.importLine ?? "Transcribing again").monospacedDigit()
               Spacer()
               Button("Stop") { store.stopReprocessing() }
             }
@@ -105,13 +112,33 @@ struct SettingsView: View {
     .confirmationDialog("Reprocess all recordings?", isPresented: $confirmReprocess, titleVisibility: .visible) {
       Button("Reprocess") { store.startReprocessAll() }
     } message: {
-      Text("Transcribes every recording again with the current settings. Names you gave people, edited titles, requests and memories stay. This can take a long time.")
+      Text(reprocessMessage)
     }
     .confirmationDialog("Erase everything?", isPresented: $confirmErase, titleVisibility: .visible) {
       Button("Erase everything", role: .destructive) { store.eraseEverything() }
     } message: {
       Text("Deletes all your data and keys from this iPhone. This can’t be undone, and backups and other apps keep their copies.")
     }
+  }
+
+  private var keepFooter: String {
+    let more = " About 14 MB for each hour. Plaud keeps the original, and audio you record here always stays."
+    switch keepDays {
+    case 0: return "Audio from Plaud is removed once it’s transcribed." + more
+    case AudioKeeping.always: return "Audio from Plaud stays on this iPhone." + more
+    default: return "Audio from Plaud is removed when the recording is \(keepDays) days old." + more
+    }
+  }
+
+  private var reprocessMessage: String {
+    let speech = store.speech.installed.contains(speechEngine) ? speechEngine : .apple
+    let missing = store.recordings.filter { $0.state == .ready && $0.evidence == nil && AudioReturn.isFromPlaud($0) }
+    var text = "Transcribes every recording again with \(speech.title)."
+    if !missing.isEmpty {
+      let bytes = Int64(missing.compactMap(\.duration).reduce(0, +) * AudioKeeping.bytesPerSecond)
+      text += " Audio for \(missing.count) of them comes from Plaud again, about \(bytes.formatted(.byteCount(style: .file)))."
+    }
+    return text + " Names, titles, requests and memories stay. It can take a while, and continues where it stopped."
   }
 
   private var version: String {
@@ -582,6 +609,13 @@ struct RecorderView: View {
           if let status = store.plaudStatus, status != store.importLine {
             Text(status).font(Typeface.meta).foregroundStyle(Palette.secondary)
           }
+        }
+      }
+      if let run = store.reprocessRun {
+        Section("Transcribing again") {
+          Text(store.reprocessing == nil ? "Paused · \(run.done) of \(run.total)" : store.importLine ?? "Transcribing again")
+            .font(Typeface.callout).monospacedDigit()
+          Button("Stop", role: .destructive) { store.stopReprocessing() }
         }
       }
       plaud

@@ -1,3 +1,25 @@
+# Afterthought · Reprocessing downloads audio again, audio kept seven days · 24 December 2026
+
+"Reprocess all recordings" skipped every recording whose audio had been removed, which was nearly all of them. Branch `usefulness-pass`, not pushed. No stored data or export format change.
+
+- **Missing audio comes back from Plaud** through the existing connection, one recording at a time, newest first. A recording older than the keeping time loses its audio again once transcribed, so space stays small.
+- **Matching.** By the reference saved at import, with the same audio or length. Recordings imported before references existed are matched only by identical audio, among Plaud files no other recording owns. Anything unmatched keeps its old transcript, and the closing notice counts it.
+- **Interruptions.** Progress is saved. A locked phone, a closed app or a lost connection pauses the run, and it continues when the app opens. Stop is in Settings › Advanced and Plaud and imports.
+- **Reprocessing also refreshes** the summary, notes, song marks and kept voices, which came from the old transcript.
+- **Seven days.** Plaud audio stays until the recording is seven days old (owner decision). Settings › Keep Plaud audio offers Until transcribed, 7 days, 30 days and Always. The old "keep" switch counts as Always. Audio recorded in Afterthought always stays. NotePin audio is about 14 MB an hour.
+
+| Check | Observed |
+| --- | --- |
+| README suites | All 21 passed (Mac, synthetic data), with new checks for matching, keeping time and saved progress. |
+| Builds | Debug and Release for the iOS Simulator succeeded. |
+| Reprocess, iOS 27.3 Simulator | Pretend Plaud folder with real Nano. One recording matched by reference and one by audio; an unrelated file was ignored. A 2-day-old recording kept its audio and a 20-day-old one didn't. A forced quit resumed without repeating finished work. |
+| Plaud not connected | The run waited, said why, and changed no transcript. |
+| Appearance | Light, dark and the largest text for the new setting. |
+
+**Not verified.** Live Plaud downloads for this path, whether Plaud still serves identical audio for the oldest imports, a real dropped connection, and anything on the iPhone.
+
+---
+
 # Afterthought · Nano transcription, deletable models, background work · 24 December 2026
 
 The owner wants fewer mistakes in long, messy recordings and doesn't want to keep Parakeet. Why Nano: `research/2026-12-24-better-than-parakeet.md`. Branch `usefulness-pass`, not pushed. No stored data or export format change.

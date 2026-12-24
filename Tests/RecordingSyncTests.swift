@@ -1,6 +1,54 @@
 import Foundation
 
 @main struct RecordingSync {
+  /// Reprocessing brings audio back from Plaud only to the recording it belongs to, and saved
+  /// progress survives an interruption.
+  static func audioReturn() {
+    func recording(_ key: String?, digest: String, duration: Double = 60, origin: String? = "Plaud") -> Entry {
+      var e = Entry(kind: .recording, text: "Synthetic", digest: digest)
+      e.importKey = key.map(InboxFile.fingerprint)
+      e.duration = duration
+      e.origin = origin
+      return e
+    }
+    let known = recording("a", digest: "A"), old = recording(nil, digest: "B"), here = recording("c", digest: "C")
+    let deleted = recording("z", digest: "Z")
+    let items = ["a", "b", "c", "d"].map { PlaudItem(id: $0) }
+    let plan = AudioReturn.plan([known, old, deleted], library: [known, old, here, deleted], items: items)
+    precondition(plan.known.mapValues(\.id) == [known.id: "a"], "found by its saved reference")
+    precondition(plan.unclaimed.map(\.id) == ["b", "d"], "never downloads what another recording owns")
+    precondition(AudioReturn.matches(old, digest: "B", duration: nil, sameReference: false))
+    precondition(!AudioReturn.matches(old, digest: "X", duration: 60, sameReference: false), "the same length isn't proof")
+    precondition(AudioReturn.matches(known, digest: "X", duration: 60.4, sameReference: true))
+    precondition(!AudioReturn.matches(known, digest: "X", duration: 80, sameReference: true))
+    var blank = known; blank.digest = nil; blank.duration = nil
+    precondition(!AudioReturn.matches(blank, digest: nil, duration: nil, sameReference: true))
+    precondition(AudioReturn.isFromPlaud(old) && !AudioReturn.isFromPlaud(recording(nil, digest: "", origin: "Imported")))
+
+    let defaults = UserDefaults(suiteName: "Afterthought-Return-\(UUID().uuidString)")!
+    precondition(AudioKeeping.days(defaults) == 7, "a week unless changed")
+    defaults.set(true, forKey: "audio.keepAfterTranscript")
+    precondition(AudioKeeping.days(defaults) == AudioKeeping.always, "the old switch still counts")
+    defaults.set(0, forKey: AudioKeeping.key)
+    precondition(AudioKeeping.days(defaults) == 0)
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    var aged = known
+    aged.created = now
+    aged.captured = now.addingTimeInterval(-8 * 86_400)
+    precondition(AudioKeeping.expired(aged, days: 7, now: now), "history imported today is still old")
+    precondition(!AudioKeeping.expired(aged, days: 30, now: now) && !AudioKeeping.expired(aged, days: AudioKeeping.always, now: now))
+    aged.captured = now.addingTimeInterval(-6 * 86_400)
+    precondition(!AudioKeeping.expired(aged, days: 7, now: now) && AudioKeeping.expired(aged, days: 0, now: now))
+
+    var run = ReprocessRun(["1", "2", "3"])
+    run.finish("2", .redone)
+    run.finish("2", .redone)
+    ReprocessRun.store(run, in: defaults)
+    precondition(ReprocessRun.load(defaults) == run && run.pending == ["1", "3"] && run.done == 1 && run.redone == 1)
+    ReprocessRun.store(nil, in: defaults)
+    precondition(ReprocessRun.load(defaults) == nil)
+  }
+
   static func main() {
     let suite = UUID().uuidString
     let defaults = UserDefaults(suiteName: suite)!
@@ -41,6 +89,7 @@ import Foundation
     }
     precondition(SpeakerOverlap.recheckIDs(library) == expected)
     print("Voice queue includes anonymous and unlabelled recordings and preserves explicit labels")
+    audioReturn()
     print("History migration, retry, repeat, new item and overlap checks passed")
   }
 }

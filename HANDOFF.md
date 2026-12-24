@@ -2,7 +2,7 @@
 
 Design targets only. See [implementation status and verification](STATUS.md) for current behavior.
 
-The [0.4 backup decision](BACKUP.md) supersedes the proposed seven-day expiry. Keep audio until the owner explicitly removes it after a matching export or deletes the source. Device and live-account gates remain open.
+The [0.4 backup decision](BACKUP.md) covers audio with no other copy: keep it until the owner removes it. Audio that Plaud or another source still has expires after seven days (owner decision, 24 December 2026). Device and live-account gates remain open.
 
 This revision governs scope and automatic execution. Keep the [product vision](SPEC.md), [architecture](ARCHITECTURE.md) and [milestones](PLAN.md) together.
 
@@ -43,7 +43,7 @@ Initial limits are one task per invocation, five per day and a 30-minute maximum
 | Universal integrations and external assistant access | Bring a read-only MCP trial into phase 2 after direct capture. Use [one client and an optional catalog](research/2026-12-12-technical-afterthought/connections.md). Broader Google scopes, writes and outbound MCP wait for privacy and verification tests. |
 | Continuous background work and computer offload | Foreground and checkpoint recovery first. Use a single phone executor. Defer LAN pairing, desktop compute, automated polling and optional encrypted sync until measurements justify each. No always-on server dependency. |
 | No API bills and existing subscriptions | Local default. Optional eligible ChatGPT and personal provider routes only under current terms. No shared subscription bridge. Budget metering grows with paid routes. |
-| Audio retention and privacy | Seven days proposed after processing, adjustable through indefinite. Local deletion and export first. Cloud reuse only when recoverable. Add Face ID before storing sensitive daily material. |
+| Audio retention and privacy | Seven days from the recording date (owner decision, 24 December 2026), adjustable from none to always. Audio recorded in Afterthought always stays. Local deletion and export first. Cloud reuse only when recoverable. Add Face ID before storing sensitive daily material. |
 | Proactive research, journals, summaries, insights, commitments and generated audio highlights | Separate opt-ins after trustworthy recall. Preserve manual notes, search and clips. Avoid speculative spending and notification noise. |
 | Other wearables, personal services and public distribution | Files and iPhone capture before device drivers. Apple, Notion, Obsidian, fitness and music via existing capabilities where feasible. Feather needs valid signing. Store distribution optional. Widgets, voice replies and flashcards remain low priority. |
 

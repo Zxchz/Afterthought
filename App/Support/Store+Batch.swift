@@ -19,6 +19,9 @@ extension Store {
         scanning: scanning != nil, stage: stage, progress: progress,
         backgroundLimited: backgroundLimited, detail: plaudStatus)
     }
+    if let run = reprocessing {
+      return (refetching ? "Getting audio from Plaud" : "Transcribing again") + " · \(min(run.done + 1, run.total)) of \(run.total)"
+    }
     return copying ? "Saving recording" : nil
   }
 

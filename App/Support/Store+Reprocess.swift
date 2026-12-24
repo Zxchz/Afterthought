@@ -1,7 +1,7 @@
 import Foundation
 
-/// Hidden maintenance: transcribe existing recordings again with the current engine and speaker
-/// settings. Nothing the owner decided is lost. The new transcript is built in memory and swaps in
+/// Transcribe existing recordings again with the current engine and speaker
+/// settings, fetching audio that is no longer here from Plaud. Nothing the owner decided is lost. The new transcript is built in memory and swaps in
 /// with the old one in a single transaction, so an interruption leaves the old transcript intact.
 ///
 /// Kept as is: titles and dates, requests, memories, bookmarks (they hold a recording and a time,
@@ -72,6 +72,11 @@ extension Store {
       }
       guard canProcess, !Task.isCancelled, !restoring, entry(recording.id) != nil else { return false }
     }
+    // Sung lines are marked now, while the audio is here.
+    if let windows = try? await MusicFinder.windows(url) {
+      for i in Music.songs(Segmenter.lines(fresh).map { ($0.start, $0.end) }, in: windows) where fresh.indices.contains(i) { fresh[i].music = true }
+    }
+    guard canProcess, !Task.isCancelled, !restoring, entry(recording.id) != nil else { return false }
     let end = recording.duration ?? (fresh.last.map { $0.until ?? $0.offset + 8 } ?? 0)
     var ends = [Double]()
     for (i, s) in fresh.enumerated() {
@@ -150,6 +155,11 @@ extension Store {
     if let saved = entry(recording.id) {
       await organize(saved, force: true)
       refreshPeople(in: saved.id)
+      if UserDefaults.standard.bool(forKey: "voices.enabled") {
+        keepVoiceprints(Dictionary(uniqueKeysWithValues: await measureVoices(in: saved, url: url).map { ($0.speaker, $0.vector) }), for: saved.id)
+      }
+      // The summary and notes described the old transcript.
+      if let latest = entry(saved.id) { await enrich(latest) }
       await refreshFinds()
     }
     return true
@@ -172,46 +182,185 @@ extension Store {
     }
   }
 
-  /// Every ready recording, oldest first, one at a time. Stops cleanly when processing is no
-  /// longer allowed; recordings already finished stay finished.
-  func reprocessAll() async {
-    let queue = recordings.filter { $0.state == .ready }.sorted { ($0.captured ?? $0.created) < ($1.captured ?? $1.created) }
-    guard !queue.isEmpty, reprocessing == nil else { return }
-    reprocessing = (0, queue.count)
-    defer {
-      reprocessing = nil
-      settleBackground()
-    }
-    var skipped = 0
-    var redone = 0
-    for (i, item) in queue.enumerated() {
-      reprocessing = (i, queue.count)
-      while busy, canProcess, !Task.isCancelled { try? await Task.sleep(for: .seconds(1)) }
-      guard canProcess, !Task.isCancelled else { break }
-      // Read the latest copy: it may have changed, or been deleted, since the list was made.
-      guard let latest = entry(item.id) else { skipped += 1; continue }
-      var ok = await reprocess(latest)
-      if !ok, needsScreen {
-        settleBackground(waiting: true)
-        while needsScreen || busy, canProcess, !Task.isCancelled { try? await Task.sleep(for: .seconds(1)) }
-        if let again = entry(item.id) { ok = await reprocess(again) }
-      }
-      if ok { redone += 1 } else { skipped += 1 }
-    }
-    guard canProcess, !Task.isCancelled else { return }
-    notice = skipped == 0 ? "Reprocessed \(redone) recordings."
-      : "Reprocessed \(redone) recordings. \(skipped) skipped: audio removed or not ready."
-  }
+  // MARK: All recordings
 
   func startReprocessAll() {
-    guard reprocessTask == nil, reprocessing == nil else { return }
+    guard reprocessTask == nil, reprocessRun == nil else { return }
+    let ids = recordings.filter { $0.state == .ready }.map(\.id)
+    guard !ids.isEmpty else { return }
+    reprocessRun = ReprocessRun(ids)
+    resumeReprocess(asked: true)
+  }
+
+  /// Continues after a locked phone, a closed app or a lost connection.
+  func resumeReprocess(asked: Bool = false) {
+    guard reprocessTask == nil, reprocessRun != nil, canProcess else { return }
     reprocessTask = Task {
-      await reprocessAll()
+      await reprocessAll(asked: asked)
+      let interrupted = Task.isCancelled
       reprocessTask = nil
+      // Unlocked again before the cancelled pass had finished.
+      if interrupted, canProcess { resumeReprocess() }
     }
   }
 
   func stopReprocessing() {
+    reprocessRun = nil
     reprocessTask?.cancel()
+  }
+
+  /// One at a time, newest first: recordings whose audio is here, then the ones whose audio has to
+  /// come back from Plaud. Finished recordings stay finished whatever interrupts the rest.
+  private func reprocessAll(asked: Bool) async {
+    guard reprocessing == nil, let run = reprocessRun else { return }
+    reprocessing = (run.done, run.total)
+    beginBackground()
+    defer {
+      reprocessing = nil
+      refetching = false
+      settleBackground()
+      releaseTranscribedAudio()
+    }
+    // Recordings deleted since.
+    for id in run.pending where entry(id) == nil { reprocessRun?.finish(id, .gone) }
+    let waiting = run.pending.compactMap { entry($0) }.sorted { ($0.captured ?? $0.created) > ($1.captured ?? $1.created) }
+    for e in waiting where hasAudio(e) { guard await redo(e.id) else { return } }
+
+    let missing = waiting.filter { !hasAudio($0) }
+    for e in missing where !AudioReturn.isFromPlaud(e) { reprocessRun?.finish(e.id, .gone) }
+    let lost = missing.filter(AudioReturn.isFromPlaud)
+    if !lost.isEmpty {
+      do { guard try await redoFromPlaud(lost) else { return } } catch {
+        guard canProcess, !Task.isCancelled, let left = reprocessRun?.pending.count else { return }
+        if asked { notice = "\(left) recordings are waiting for their audio. " + ((error as? PlaudAway)?.text ?? Self.plaoudFailure(error)) + " Afterthought will continue when it can." }
+        return
+      }
+    }
+    guard let done = reprocessRun, done.pending.isEmpty else { return }
+    reprocessRun = nil
+    notice = done.summary
+  }
+
+  private func hasAudio(_ e: Entry) -> Bool {
+    file(e).map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+  }
+
+  /// Transcribes one again and records how it went. False when the whole run has to pause.
+  private func redo(_ id: String) async -> Bool {
+    while busy || recording, canProcess, !Task.isCancelled { try? await Task.sleep(for: .seconds(1)) }
+    guard canProcess, !Task.isCancelled, reprocessRun != nil else { return false }
+    // Read the latest copy: it may have changed, or been deleted, since the list was made.
+    var ok = false
+    if let latest = entry(id) { ok = await reprocess(latest) }
+    if !ok, needsScreen {
+      settleBackground(waiting: true)
+      while needsScreen || busy, canProcess, !Task.isCancelled { try? await Task.sleep(for: .seconds(1)) }
+      if let again = entry(id) { ok = await reprocess(again) }
+    }
+    if !ok { guard canProcess, !Task.isCancelled, !needsScreen else { return false } }
+    reprocessRun?.finish(id, ok ? .redone : .failed)
+    if let run = reprocessRun { reprocessing = (run.done, run.total) }
+    // Old audio leaves as soon as it has been used, so a long history never piles up.
+    if let e = entry(id) { release(e) }
+    return true
+  }
+
+  /// False when the run has to pause. Throws when Plaud can't be reached or needs the owner.
+  private func redoFromPlaud(_ lost: [Entry]) async throws -> Bool {
+    refetching = true
+    let plaud = try plaudAudio()
+    let items = try await plaud.list()
+    guard canProcess, !Task.isCancelled else { return false }
+    let plan = AudioReturn.plan(lost, library: recordings, items: items)
+    for e in lost {
+      guard let item = plan.known[e.id] else { continue }
+      if try await fetch(item, from: plaud, for: { _, _ in e.id }, sameReference: true) == nil {
+        guard canProcess, !Task.isCancelled else { return false }
+        reprocessRun?.finish(e.id, .failed)
+      } else {
+        guard await redo(e.id) else { return false }
+      }
+    }
+    // Imported before references were saved: only the audio itself can say which is which.
+    var left = lost.filter { plan.known[$0.id] == nil }
+    for item in plan.unclaimed where !left.isEmpty {
+      let candidates = left
+      let found = try await fetch(item, from: plaud, for: { digest, duration in
+        candidates.first { AudioReturn.matches($0, digest: digest, duration: duration, sameReference: false) }?.id
+      }, sameReference: false)
+      guard canProcess, !Task.isCancelled else { return false }
+      guard let found else { continue }
+      left.removeAll { $0.id == found }
+      guard await redo(found) else { return false }
+    }
+    for e in left { reprocessRun?.finish(e.id, .gone) }
+    return true
+  }
+
+  /// Downloads one Plaud recording and gives its audio back to the library recording it belongs to.
+  /// Returns that recording, or nil when it belongs to none or can't be read.
+  private func fetch(_ item: PlaudItem, from plaud: PlaudAudioSource, for owner: (String?, Double?) -> String?,
+                     sameReference: Bool) async throws -> String? {
+    guard canProcess, !Task.isCancelled, reprocessRun != nil else { return nil }
+    refetching = true
+    defer { refetching = false }
+    let url: URL
+    do { url = try await plaud.download(item) } catch {
+      if error is CancellationError || Task.isCancelled { return nil }
+      if error is MCPError || error is URLError { throw error }
+      return nil  // One bad file doesn't stop the rest.
+    }
+    defer { try? FileManager.default.removeItem(at: url) }
+    guard let copy = try? await Audio.ingest(url, dir: dir) else { return nil }
+    var keep = false
+    defer { if !keep, let u = file(copy) { try? FileManager.default.removeItem(at: u) } }
+    guard canProcess, !Task.isCancelled, !restoring, let id = owner(copy.digest, copy.duration), var e = entry(id),
+          AudioReturn.matches(e, digest: copy.digest, duration: copy.duration, sameReference: sameReference) else { return nil }
+    if hasAudio(e) { return id }
+    e.evidence = copy.evidence
+    e.digest = copy.digest
+    e.audioReleased = nil
+    e.importKey = InboxFile.fingerprint(item.id)
+    e.captured = e.captured ?? item.recorded
+    guard commit([e]) else { return nil }
+    keep = true
+    return id
+  }
+}
+
+/// Plaud can't be asked until the owner does something.
+struct PlaudAway: Error { var text: String }
+
+/// Where lost audio comes back from: the owner's Plaud account, or synthetic files in the Simulator.
+struct PlaudAudioSource {
+  var list: () async throws -> [PlaudItem]
+  var download: (PlaudItem) async throws -> URL
+}
+
+extension Store {
+  func plaudAudio() throws -> PlaudAudioSource {
+    #if DEBUG && targetEnvironment(simulator)
+    if let path = ProcessInfo.processInfo.environment["AFTERTHOUGHT_FIXTURE_PLAUD"] {
+      let folder = URL(fileURLWithPath: path)
+      return PlaudAudioSource(
+        list: { try FileManager.default.contentsOfDirectory(atPath: path).sorted().map { PlaudItem(id: $0) } },
+        download: { item in
+          try await Task.sleep(for: .seconds(2))
+          let copy = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString + "-" + item.id)
+          try FileManager.default.copyItem(at: folder.appending(path: item.id), to: copy)
+          return copy
+        })
+    }
+    #endif
+    guard let c = plaudConnection else { throw PlaudAway(text: plaudLink.map { "Plaud: " + health($0).text + "." } ?? "Connect Plaud in Apps first.") }
+    return PlaudAudioSource(
+      list: { try await self.using(c) { try await $0.plaudList() } },
+      download: { item in
+        do { return try await self.using(c) { try await $0.plaudDownload(item.id) } } catch let e as URLError where e.code != .cancelled {
+          // A connection that dropped for a moment shouldn't end a long run.
+          try await Task.sleep(for: .seconds(3))
+          return try await self.using(c) { try await $0.plaudDownload(item.id) }
+        }
+      })
   }
 }

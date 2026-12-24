@@ -34,6 +34,8 @@ Brief: `prompts/usefulness-pass.md`. Role: `prompts/direction.md`. Branch: `usef
 - Deleting a Core ML model leaves a prepared copy in the app's cache that can be larger than the download. Clear both.
 - A model that fails off screen has often only been refused the chip. Wait for the owner rather than finishing with a worse one.
 
+- Reprocess all fetches missing audio from Plaud and resumes after interruptions. Plaud audio stays seven days. A maintenance action that skips nearly everything is broken, even when each skip is correct.
+
 ## Next
 - On the iPhone: does Nano keep going in the background, and how fast and warm is it?
 - Watch titles, summaries and suggestions from a real cloud model on the real library.
