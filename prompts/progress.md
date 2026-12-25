@@ -1,6 +1,6 @@
 # Usefulness pass · progress
 
-Brief: `prompts/usefulness-pass.md`. Role: `prompts/direction.md`. Branch: `usefulness-pass`, local only. Re-read both after compaction.
+Brief: `prompts/usefulness-pass.md`. Role: `prompts/direction.md`. Branch: `usefulness-pass`, published to `main` on 25 December. Re-read both after compaction.
 
 ## Done (23 Dec)
 - Role chosen and written. Prompt-audit edits to AGENTS.md and HANDOFF.md committed first, on their own.
@@ -41,7 +41,6 @@ Brief: `prompts/usefulness-pass.md`. Role: `prompts/direction.md`. Branch: `usef
 ## Next
 - On the iPhone: does Nano keep going in the background, and how fast and warm is it?
 - Watch titles, summaries and suggestions from a real cloud model on the real library.
-- Retake the README's picture of Home.
 - Try it on the real library with the owner's approval: Plaud sign-in and import, then a week of finds.
 - Answers without a cloud model are the weakest part.
 - Models on your own computer through stock Ollama cut long prompts to about 2,000 tokens. Known since 19 Dec, not fixed.

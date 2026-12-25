@@ -1,56 +1,114 @@
 <div align="center">
 
-<img src="assets/logo.png" width="128" height="128" alt="Afterthought app icon">
+<img src="assets/logo.png" width="112" height="112" alt="Afterthought app icon">
 
 # Afterthought
 
 **Where you look when you half-remember something someone said.**
 
-Afterthought searches everything your Plaud NotePin heard and takes you to the moment. When you happen to open it, it may show one thing worth a few seconds. Usually it shows nothing, and it never acts until you say so.
+An iPhone app that transcribes what your Plaud NotePin hears, answers questions about it,<br>and shows you the exact moment each answer came from.
 
 ![iOS 26+](https://img.shields.io/badge/iOS-26%2B-0b0d12?style=flat-square&logo=apple)
 ![Swift](https://img.shields.io/badge/Swift-6-f05138?style=flat-square&logo=swift&logoColor=white)
-![Local first](https://img.shields.io/badge/local-first-8c9cff?style=flat-square)
+![Transcribed on device](https://img.shields.io/badge/transcription-on--device-8c9cff?style=flat-square)
 ![License: MIT](https://img.shields.io/badge/license-MIT-4c5566?style=flat-square)
 
-<img src="assets/home.png" width="250" alt="An earlier version of Home, with recordings by day">&nbsp;&nbsp;
-<img src="assets/recording.png" width="250" alt="A transcript with speakers and timestamps">&nbsp;&nbsp;
-<img src="assets/chat.png" width="250" alt="An answer with the moment it came from">
+[Features](#features) · [Privacy](#privacy) · [Get started](#get-started) · [Build and test](#build-and-test) · [Documentation](#documentation)
+
+<br>
+
+<table>
+<tr>
+<td width="25%"><img src="assets/home.png" alt="Home: recordings by day, each with a title and a one-sentence summary"></td>
+<td width="25%"><img src="assets/answer.png" alt="An answer about an exam, with the quoted moment it came from"></td>
+<td width="25%"><img src="assets/person.png" alt="A person's page, with what to know about them and shared conversations"></td>
+<td width="25%"><img src="assets/insights.png" alt="Insights: two suggestions, each with a reason and a quote"></td>
+</tr>
+<tr>
+<td align="center"><b>Home</b><br><sub>Every recording, named</sub></td>
+<td align="center"><b>Ask</b><br><sub>Answers with their source</sub></td>
+<td align="center"><b>People</b><br><sub>A page for each person</sub></td>
+<td align="center"><b>Insights</b><br><sub>Only what's worth it</sub></td>
+</tr>
+</table>
+
+<sub>Real screens from the iOS Simulator. The people, recordings and AI wording are made up.</sub>
 
 </div>
 
----
+## Why it exists
 
-## What it does
+A wearable recorder hears everything, and most of it never matters again. Afterthought doesn't turn that into a feed, a to-do list or a daily briefing. It waits until you want to recall something, then takes you to it. You can ignore it for two weeks and come back to nothing overdue.
 
-- 🔎 **Finds what was said.** Type a few words to search, or ask a question: "What does the exam cover?" Every answer opens the moment it came from. If it can't find something, it says so.
-- 🎙️ **Keeps your recordings.** They come from your NotePin through Plaud, from Files, or from the built-in recorder, and are transcribed on your iPhone. Home lists them by day, each with a title and one sentence about it.
-- 👥 **Has a page for each person.** Write down what it should know about them, find your conversations together, and ask about them.
-- 💡 **Speaks up only when it's worth it.** Insights holds at most three things, each with its reason and the moment it came from. Often it's empty. One tap dismisses one for good.
-- 🎵 **Knows music from talk.** Song lyrics are labelled and ignored.
-- 🗣️ **Remembers voices.** Name a speaker once and it can recognize them in later recordings, all on your iPhone.
-- ✅ **Does things when you ask.** "Add my new assignments to TickTick" prepares each one, and nothing is added until you approve it. This needs a cloud model or one on your own computer.
-- 💤 **Leaves nothing to catch up on.** No briefing, badges or review queue.
+## Features
 
-## Private by design
+### Find and ask
 
-| | |
+- **Search or ask in your own words.** "What does the exam cover?" searches every conversation at once.
+- **Every answer shows its source.** Tap it to open that moment in the transcript. If Afterthought can't find something, it says so.
+- **People have their own pages.** Add what's worth knowing about someone, see your conversations together, and ask about them.
+- **Insights are rare on purpose.** At most three at a time, each with a reason and a quote. Often there are none. Dismiss one and it stays gone.
+
+### Record and transcribe
+
+- **Recordings arrive from Plaud** when you open the app. You can also import files, watch a folder, or record in the app.
+- **Transcription runs on your iPhone,** with a choice of English speech models. Download the ones you want and delete the ones you don't.
+- **Switch apps while it works.** Transcription continues for as long as iOS allows. Locking the phone pauses it, and it picks up where it stopped.
+- **Voices and music.** With speaker recognition on, name a voice once and later recordings can recognize it. Song lyrics are labelled and kept out of summaries.
+
+| Speech model | Best for |
 |---|---|
-| **On your iPhone** | Transcripts, memories and chats stay in a local database protected by iOS file encryption. There's no Afterthought account, no server and no analytics. |
-| **Audio** | After transcribing, audio from Plaud is made about three times smaller and kept, so you can replay it or transcribe it again. Settings › Audio shows which recordings have audio here, downloads what's missing and sets how long it stays. Audio you record in Afterthought is never changed. |
-| **AI** | On-device Apple Intelligence by default. You can switch to your ChatGPT plan, a model on your own computer, or an API key. Choosing a cloud model lets it read your recordings' text, and you can turn that off. Audio is never sent to it. |
-| **Without AI** | Import, transcription, search, review and approvals all work without any model. |
-| **Backups** | Encrypted backups go to a folder you choose, under a recovery key only you hold. See [backup and recovery](BACKUP.md). |
+| **Nano** (Cohere Transcribe 2 Nano) | Long or messy recordings. Fewer mistakes, but slower. 585 MB download. |
+| **Parakeet** | Speed. Optional download. |
+| **Apple Speech** | Starting right away, using Apple's own speech model. |
+
+### Keep the audio, not the bulk
+
+- **About three times smaller.** Once a recording from Plaud is transcribed, its audio is compressed from about 14 MB an hour to about 5. You can still replay it or transcribe it again.
+- **See what's on your phone.** Settings › Audio separates recordings with audio from those with only a transcript, and downloads missing audio from Plaud.
+- **Redo everything.** After switching to a better model, transcribe your whole library again. Missing audio is downloaded first.
+- **Originals stay safe.** Audio recorded in Afterthought is the only copy, so it's never compressed or cleaned up.
+
+### Act, with your approval
+
+- **Ask for changes in plain words.** "Add my new assignments to TickTick" prepares each task for you to check. Nothing is sent until you approve it.
+- **Connect the apps you use:** Apple Reminders and Calendar, Todoist, TickTick, Notion, Linear, Jira and Confluence, Zapier, or any service with an MCP server.
+- **Recordings never act on their own.** Nothing said near the microphone can trigger a change.
+
+## Privacy
+
+There's no Afterthought account, server or analytics.
+
+| | What happens |
+|---|---|
+| **Your library** | Transcripts, chats and what you tell it stay on your iPhone, protected by iOS file encryption. |
+| **Audio** | Transcribed on the iPhone and never sent to an AI model. |
+| **AI** | Apple's on-device model by default. You can choose your ChatGPT plan, a model on your own computer, or your own API key instead. |
+| **Cloud models** | Choosing one lets it read your recordings' text, and the app says so first. You can turn that off. |
+| **Without AI** | Importing, transcribing, searching and approving all still work. |
+| **Backups** | Optional and encrypted, in a folder you choose, with a key only you hold. [How backups work](BACKUP.md) |
+
+```mermaid
+flowchart LR
+  A[Plaud, files or<br>built-in recorder] --> B[Transcribed<br>on iPhone]
+  B --> C[(Private library<br>on iPhone)]
+  C --> D[Search, answers,<br>people, insights]
+  D <-. text only,<br>if you allow it .-> E[Cloud model]
+  D --> F{You approve}
+  F --> G[Reminders, Calendar<br>and other apps]
+```
 
 ## Get started
 
-1. Open `Afterthought.xcodeproj` in **Xcode 27** and follow the [setup guide](SETUP.md) to sign it for your iPhone.
-2. On the first screen, tap **Bring in recordings** and choose Plaud, a file or a folder. Later it’s under **Settings › Plaud and imports**. Plaud then keeps importing whenever you open the app.
-3. Ask something you half-remember. On the iPhone alone you get the moments it heard. A cloud model, if you allow one, writes the answer from them.
-4. Optional: in a recording, tap your own speaker label and choose **Me**, so it knows which lines are yours. Choose a stronger model in **Settings › AI model**.
+Afterthought isn't on the App Store. You build it yourself with Xcode and a free or paid Apple developer account.
 
-> [!NOTE]
-> This is a personal evaluation build. Insights are few and can still be wrong, and all scores so far come from synthetic recordings. Read [what's been checked](STATUS.md) before relying on it for deadlines or sensitive recordings. Get consent before recording people.
+1. Open `Afterthought.xcodeproj` in **Xcode 27.1 or later**, choose your signing team, and run it on your iPhone. The [setup guide](SETUP.md) has the details.
+2. Tap **Bring in recordings** and choose Plaud, a file or a folder. Plaud needs its Cloud Sync turned on.
+3. Pick a speech model in **Settings › Transcription**.
+4. Ask something you half-remember. For written answers, titles and better insights, choose a model in **Settings › AI model**. On the iPhone alone, you see the matching moments instead.
+
+> [!IMPORTANT]
+> Afterthought is an early, personal project. Transcripts, answers and insights can be wrong, and accuracy has been scored only on synthetic recordings. Check the original moment before relying on anything important, and get consent before recording people. See [what's been tested](STATUS.md).
 
 ## Build and test
 
@@ -107,15 +165,25 @@ Debug builds offer test switches, all compiled out of Release:
 
 | Folder | What's inside |
 |---|---|
-| `App/Core` | Pure logic: finds, search, answers, policy, the outbox, storage. Tested on the Mac. |
-| `App/Support` | The app's store: import, transcription, speech models, chat, memory, backups. |
+| `App/Core` | Search, answers, insights, approvals and storage. No interface code, and tested on the Mac. |
+| `App/Audio` | Transcription, speaker recognition, music detection and audio compression. |
+| `App/Support` | The app's state: imports, reprocessing, speech models, chat and backups. |
 | `App/Views` | SwiftUI screens. |
-| `App/Intelligence` | Model providers: Apple, ChatGPT plan, your computer, API keys. |
-| `App/Connections` | Plaud, Reminders, Calendar, TickTick and MCP apps. |
-| `Tests` | Standalone test programs and fixtures. |
+| `App/Intelligence` | AI model providers. |
+| `App/Connections` | Plaud, Apple Reminders and Calendar, and apps connected through MCP. |
+| `Tests` | Standalone test programs and made-up recordings. |
 
-**More reading:** [Status](STATUS.md) · [Product spec](SPEC.md) · [Architecture](ARCHITECTURE.md) · [Plan and gates](PLAN.md) · [Priorities](HANDOFF.md) · [Backups](BACKUP.md) · [Research](research/2026-12-12-technical-afterthought.md) · [Agent instructions](AGENTS.md)
+## Documentation
+
+| | |
+|---|---|
+| **Using it** | [Setup guide](SETUP.md) · [Backups and recovery](BACKUP.md) |
+| **How it's built** | [Architecture](ARCHITECTURE.md) · [Product spec](SPEC.md) · [Direction](prompts/direction.md) |
+| **Evidence** | [Status and test results](STATUS.md) · [Accuracy scores](evals/messy/README.md) · [Speech model research](research/2026-12-24-better-than-parakeet.md) · [Audio compression](research/2026-12-24-small-audio.md) |
+| **Contributing** | [Plan](PLAN.md) · [Priorities](HANDOFF.md) · [Agent instructions](AGENTS.md) |
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Speech and speaker models run through [FluidAudio](https://github.com/FluidInference/FluidAudio) (Apache 2.0).
+
+<sub>Afterthought is an independent project. It isn't affiliated with or endorsed by Plaud, Apple, OpenAI or Cohere.</sub>

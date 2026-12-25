@@ -1,6 +1,8 @@
 # Afterthought · Smaller audio, and which recordings have it · 24 December 2026
 
-The owner wants to replay and reprocess recordings without large files, and to bring all audio back from Plaud. This replaces the seven-day default below, which never reached the iPhone. Branch `usefulness-pass`, not pushed. No stored data or export format change.
+**25 December:** published to `main` with a new README, setup guide and screenshots. The build before these document changes is installed on the owner's iPhone and opened with its library intact.
+
+The owner wants to replay and reprocess recordings without large files, and to bring all audio back from Plaud. This replaces the seven-day default below, which never reached the iPhone. Branch `usefulness-pass`. No stored data or export format change.
 
 - **Smaller copies.** Once a recording is transcribed, its audio is rewritten as 12 kbps Opus speech, about 5 MB an hour instead of 14.4. Why that rate: `research/2026-12-24-small-audio.md`. The original goes only after the copy has played through and been saved. Audio already on the iPhone is done when the app opens.
 - **Never touched:** audio recorded in Afterthought, because it is the only copy.
@@ -20,7 +22,7 @@ The owner wants to replay and reprocess recordings without large files, and to b
 
 # Afterthought · Reprocessing downloads audio again, audio kept seven days · 24 December 2026
 
-"Reprocess all recordings" skipped every recording whose audio had been removed, which was nearly all of them. Branch `usefulness-pass`, not pushed. No stored data or export format change.
+"Reprocess all recordings" skipped every recording whose audio had been removed, which was nearly all of them. Branch `usefulness-pass`. No stored data or export format change.
 
 - **Missing audio comes back from Plaud** through the existing connection, one recording at a time, newest first. A recording older than the keeping time loses its audio again once transcribed, so space stays small.
 - **Matching.** By the reference saved at import, with the same audio or length. Recordings imported before references existed are matched only by identical audio, among Plaud files no other recording owns. Anything unmatched keeps its old transcript, and the closing notice counts it.
@@ -42,7 +44,7 @@ The owner wants to replay and reprocess recordings without large files, and to b
 
 # Afterthought · Nano transcription, deletable models, background work · 24 December 2026
 
-The owner wants fewer mistakes in long, messy recordings and doesn't want to keep Parakeet. Why Nano: `research/2026-12-24-better-than-parakeet.md`. Branch `usefulness-pass`, not pushed. No stored data or export format change.
+The owner wants fewer mistakes in long, messy recordings and doesn't want to keep Parakeet. Why Nano: `research/2026-12-24-better-than-parakeet.md`. Branch `usefulness-pass`. No stored data or export format change.
 
 - **Nano** (Cohere Transcribe 2 Nano, Apache 2.0) is a choice in Settings › Transcription beside Parakeet and Apple Speech. Downloaded on request (585 MB) at revision `98f452ae`, the last one before a decoder FluidAudio 0.18.7 can't load. Needs nothing from Parakeet.
 - **No lost words.** Audio is cut at quiet moments, about a minute per checkpoint and at most 20 seconds per window. A window that hits the model's output limit is heard again in shorter pieces. Words the model leaves untimed get estimated times.
@@ -65,7 +67,7 @@ The owner wants fewer mistakes in long, messy recordings and doesn't want to kee
 
 # Afterthought · Insights from understanding, not word rules · 23 December 2026
 
-The owner used the previous build with a cloud model and got pointless, wrong suggestions. Causes and sources: `research/2026-12-23-understanding-not-rules.md`. Branch `usefulness-pass`, not pushed. New fields are optional, so older rows and backups decode. No table or export format change.
+The owner used the previous build with a cloud model and got pointless, wrong suggestions. Causes and sources: `research/2026-12-23-understanding-not-rules.md`. Branch `usefulness-pass`. New fields are optional, so older rows and backups decode. No table or export format change.
 
 - **Insights** (was Suggestions). With an allowed model, `Gist` reads each recent recording whole and takes notes; `Insight` weighs them against what the owner told the app, other recordings, and what was already shown or dismissed. At most two per round and three on screen. Code checks that the lines exist and no name was invented; it no longer picks candidates by wording. Without a model the old rules still run.
 - **Music.** Apple's on-device sound classifier marks sung lines. They stay readable, labelled Music, and are left out of titles, summaries and insights. Needs the audio, so already-transcribed recordings can't be marked.
@@ -89,7 +91,7 @@ The owner used the previous build with a cloud model and got pointless, wrong su
 
 # Afterthought · Tabs, people as projects, suggestions, requests that act · 23 December 2026
 
-The owner answered a questionnaire after using the one-screen build. Role: top of `prompts/direction.md`. Branch `usefulness-pass`, not pushed. New fields are optional, so older rows and backups decode. No table or export format change.
+The owner answered a questionnaire after using the one-screen build. Role: top of `prompts/direction.md`. Branch `usefulness-pass`. New fields are optional, so older rows and backups decode. No table or export format change.
 
 - **Tabs.** Home (recordings only), People, Suggestions, Saved. The owner chose three; Suggestions has its own tab because Home shows recordings only.
 - **Titles and summaries.** Every recording gets a title when it has none worth keeping, and one sentence. Existing recordings are filled in over time. The "often said" words are gone.
@@ -112,7 +114,7 @@ The owner answered a questionnaire after using the one-screen build. Role: top o
 
 # Afterthought · Look it up, plus one rare find · 23 December 2026
 
-Brief: `prompts/usefulness-pass.md`. Role: `prompts/direction.md`. Scores: `evals/messy/README.md`. Branch `usefulness-pass`, not pushed. No table or export format change; new fields are optional, so older rows and backups decode.
+Brief: `prompts/usefulness-pass.md`. Role: `prompts/direction.md`. Scores: `evals/messy/README.md`. Branch `usefulness-pass`. No table or export format change; new fields are optional, so older rows and backups decode.
 
 - **Role.** One screen: search or ask, recordings by day, and at most one find a day. The drawer, briefing, follow-ups, suggested questions, suggested memories, people quizzes, review queue and app directory are gone. Stored suggestions and memories are kept.
 - **Finds.** `App/Core/Finds.swift` replaces the old briefs. It asks who was addressed, whether it still matters after the conversation, whether it was taken back, and which day was meant. It stays quiet when unsure, and shows no date when the recording's own date is unknown. Dismissal is stored on the recording. An untouched find leaves after three days on screen.
@@ -303,7 +305,7 @@ Implements [the performance plan](plans/README.md) in its priority order, using 
 
 **14 December · One-time transcript review.** Existing transcripts run through local statement extraction on open. Each recording saves its version marker and suggestions in one SQLite transaction. No model calls, audio processing or action evaluation in this pass. Saved correction history and local dismissal fingerprints suppress known rejections. Earlier decisions without a stored record cannot be reconstructed. MemoryScanTests exercised rollback, reopen, deduplication, attribution and decisions using synthetic data. Conversations, Everyday and Recovery passed. Generic iPhone and simulator Debug builds passed with signing disabled for the commands only. No physical library was scanned during development.
 
-**14 December · Voice rechecks and memory review.** See [usage](README.md#voice-memory-and-people). Debug builds passed for generic iOS and iOS Simulator with command-only signing disabled. RecordingSyncTests, PeopleLookup, Conversations, Everyday, Recovery and Deterministic passed. A disposable iPhone 17 simulator showed the dark review list and light person detail. A temporary synthetic fixture invoked the answer handler and checked the resulting profile, two mentions and local “Who” reply. The fixture was removed before final builds. No real audio, voice enrollment, account, live writes or physical phone used in this pass. Physical voice matching, gesture interaction, VoiceOver and large-library latency remain unverified. Dismissal hashes and pending voice checks are local preferences cleared on restore and erase. No release gate advanced.
+**14 December · Voice rechecks and memory review.** See [usage](SETUP.md). Debug builds passed for generic iOS and iOS Simulator with command-only signing disabled. RecordingSyncTests, PeopleLookup, Conversations, Everyday, Recovery and Deterministic passed. A disposable iPhone 17 simulator showed the dark review list and light person detail. A temporary synthetic fixture invoked the answer handler and checked the resulting profile, two mentions and local “Who” reply. The fixture was removed before final builds. No real audio, voice enrollment, account, live writes or physical phone used in this pass. Physical voice matching, gesture interaction, VoiceOver and large-library latency remain unverified. Dismissal hashes and pending voice checks are local preferences cleared on restore and erase. No release gate advanced.
 
 **14 December · [Automatic Plaud ingestion](research/NOTEPIN-LIVE.md).** This later pass used live CLI and hosted MCP reads with existing recordings. Generic simulator and iPhone builds passed. The signed phone, new recording and minute-balance gates remain open. Earlier evidence below predates this work.
 
