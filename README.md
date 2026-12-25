@@ -37,7 +37,7 @@ Afterthought searches everything your Plaud NotePin heard and takes you to the m
 | | |
 |---|---|
 | **On your iPhone** | Transcripts, memories and chats stay in a local database protected by iOS file encryption. There's no Afterthought account, no server and no analytics. |
-| **Audio** | Audio from Plaud stays for seven days, then goes, because Plaud keeps the original. You can change how long. Transcribing everything again downloads what it needs. Audio you record in Afterthought stays. |
+| **Audio** | After transcribing, audio from Plaud is made about three times smaller and kept, so you can replay it or transcribe it again. Settings › Audio shows which recordings have audio here, downloads what's missing and sets how long it stays. Audio you record in Afterthought is never changed. |
 | **AI** | On-device Apple Intelligence by default. You can switch to your ChatGPT plan, a model on your own computer, or an API key. Choosing a cloud model lets it read your recordings' text, and you can turn that off. Audio is never sent to it. |
 | **Without AI** | Import, transcription, search, review and approvals all work without any model. |
 | **Backups** | Encrypted backups go to a folder you choose, under a recovery key only you hold. See [backup and recovery](BACKUP.md). |

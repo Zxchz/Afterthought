@@ -1,8 +1,7 @@
 import Foundation
 
 extension Store {
-  /// Owner choice, seven days unless changed (owner decision, 24 Dec 2026). Plaud keeps the
-  /// original. Audio recorded in Afterthought always stays.
+  /// Owner choice, always unless changed. Plaud keeps the original. Audio recorded in Afterthought always stays.
   var keepAudioDays: Int { AudioKeeping.days(.standard) }
 
   /// Removes the local audio of finished recordings whose original lives elsewhere, once they are

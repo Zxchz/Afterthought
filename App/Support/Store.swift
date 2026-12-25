@@ -259,6 +259,7 @@ import SwiftUI
       releaseTranscribedAudio()
       pruneVoiceprints()
       await resplit()
+      await shrinkAll()
     }
   }
 
@@ -766,6 +767,10 @@ import SwiftUI
     await enrich(recording)
     await refreshFinds()
     releaseTranscribedAudio()
+    if canProcess, entry(recording.id)?.evidence != nil {
+      stage = "Making the audio smaller"
+      await shrink(recording.id, owned: true)
+    }
   }
 
   func label(_ recording: Entry, url: URL, library: Bool = false) async {

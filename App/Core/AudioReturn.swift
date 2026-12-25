@@ -1,19 +1,18 @@
 import Foundation
 
 /// How long audio from Plaud and other outside sources stays on the iPhone after transcription.
-/// The recorder's own days count, not the day it arrived, so importing years of history doesn't
-/// fill the phone for a week. Audio recorded in Afterthought is the only copy and always stays.
+/// Always, unless the owner chooses otherwise: it is made much smaller first, so it can be played
+/// and transcribed again later (owner decision, 24 Dec 2026). A limit counts from the day of the
+/// recording. Audio recorded in Afterthought is the only copy and always stays.
 nonisolated enum AudioKeeping {
   static let key = "audio.keepDays"
   static let always = -1
-  static let usual = 7
+  static let usual = always
   /// Plaud's NotePin audio: 80 bytes every 20 milliseconds.
   static let bytesPerSecond = 4_000.0
 
   static func days(_ defaults: UserDefaults) -> Int {
-    if let days = defaults.object(forKey: key) as? Int { return days }
-    // The switch this replaced.
-    return defaults.bool(forKey: "audio.keepAfterTranscript") ? always : usual
+    defaults.object(forKey: key) as? Int ?? usual
   }
 
   static func expired(_ e: Entry, days: Int, now: Date = Date()) -> Bool {
@@ -27,13 +26,15 @@ nonisolated struct ReprocessRun: Codable, Equatable, Sendable {
   static let key = "reprocess.run"
   var pending: [String]
   var total: Int
+  /// Only bring the audio back. Transcripts stay as they are.
+  var audioOnly: Bool
   var redone = 0
   /// No matching audio here or in Plaud.
   var gone = 0
   /// The audio couldn't be read, or nothing could be heard in it.
   var failed = 0
 
-  init(_ ids: [String]) { pending = ids; total = ids.count }
+  init(_ ids: [String], audioOnly: Bool = false) { pending = ids; total = ids.count; self.audioOnly = audioOnly }
 
   enum Outcome { case redone, gone, failed }
 
@@ -50,6 +51,11 @@ nonisolated struct ReprocessRun: Codable, Equatable, Sendable {
   var done: Int { total - pending.count }
 
   var summary: String {
+    if audioOnly {
+      let missed = gone + failed
+      return "Downloaded audio for \(redone) recording\(redone == 1 ? "" : "s")."
+        + (missed > 0 ? " \(missed) couldn’t be found in Plaud. Their transcripts are unchanged." : "")
+    }
     var line = "Transcribed \(redone) recording\(redone == 1 ? "" : "s") again."
     if gone > 0 { line += " \(gone) kept the old transcript because the audio couldn’t be found." }
     if failed > 0 { line += " \(failed) kept the old transcript because the audio couldn’t be read or had no clear speech." }
@@ -87,5 +93,28 @@ nonisolated enum AudioReturn {
     if let digest, !digest.isEmpty, digest == e.digest { return true }
     guard sameReference, let a = e.duration, let b = duration else { return false }
     return abs(a - b) <= 1
+  }
+}
+
+/// Which recordings get a smaller copy, and what its file is called.
+nonisolated enum SmallAudio {
+  static let suffix = ".small.caf"
+  /// Bytes per second. Files already this small gain nothing from another pass.
+  static let smallEnough = 2_300.0
+  /// What speech usually takes afterwards, for estimates only.
+  static let usualBytesPerSecond = 1_450.0
+
+  /// Only audio with another copy somewhere, once it is transcribed and nothing from it is on its
+  /// way out. Audio recorded in Afterthought is the only copy, so it is never rewritten.
+  static func eligible(_ e: Entry, rows: [Entry]) -> Bool {
+    e.evidence?.hasSuffix(suffix) == false && e.mayReleaseAfterTranscript(rows: rows)
+  }
+
+  static func name(for original: String) -> String {
+    (original as NSString).deletingPathExtension + suffix
+  }
+
+  static func isReplaced(_ name: String, by small: Set<String>) -> Bool {
+    !name.hasSuffix(suffix) && !name.hasSuffix(".slice.caf") && small.contains(SmallAudio.name(for: name))
   }
 }

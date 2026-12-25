@@ -6,11 +6,9 @@ struct SettingsView: View {
   @AppStorage("name") private var name = ""
   @AppStorage("appearance") private var appearance = Appearance.system.rawValue
   @AppStorage("lock") private var lock = false
-  @AppStorage(AudioKeeping.key) private var keepDays = AudioKeeping.days(.standard)
   @AppStorage("voices.enabled") private var voices = false
   @AppStorage(RecordingSpeech.preferenceKey) private var speechEngine = RecordingSpeech.apple
   @State private var confirmErase = false
-  @State private var confirmReprocess = false
   @State private var exportURL: URL?
 
   var body: some View {
@@ -27,6 +25,9 @@ struct SettingsView: View {
         }
         NavigationLink { TranscriptionView() } label: {
           SettingRow("Transcription", symbol: "text.word.spacing", value: (store.speech.installed.contains(speechEngine) ? speechEngine : .apple).title)
+        }
+        NavigationLink(value: Route.audio) {
+          SettingRow("Audio", symbol: "waveform", value: audioState)
         }
         NavigationLink(value: Route.voices) {
           SettingRow("Speaker recognition", symbol: "person.wave.2", value: voices ? "On" : "Off")
@@ -54,18 +55,8 @@ struct SettingsView: View {
         Toggle(isOn: $lock) {
           Label("Require Face ID", systemImage: "faceid").labelStyle(SettingLabel())
         }
-        Picker(selection: $keepDays) {
-          Text("Until transcribed").tag(0)
-          Text("7 days").tag(7)
-          Text("30 days").tag(30)
-          Text("Always").tag(AudioKeeping.always)
-        } label: {
-          Label("Keep Plaud audio", systemImage: "waveform").labelStyle(SettingLabel())
-        }
       } header: {
         Text("Privacy and data")
-      } footer: {
-        Text(keepFooter)
       }
 
       Section("Appearance") {
@@ -81,17 +72,6 @@ struct SettingsView: View {
         Button("Replay introduction") { UserDefaults.standard.set(false, forKey: "onboarded") }
         Button("Export readable copy") { export() }
         Button("Erase everything", role: .destructive) { confirmErase = true }
-        DisclosureGroup("Advanced") {
-          if let run = store.reprocessRun {
-            HStack {
-              Text(store.reprocessing == nil ? "Paused · \(run.done) of \(run.total)" : store.importLine ?? "Transcribing again").monospacedDigit()
-              Spacer()
-              Button("Stop") { store.stopReprocessing() }
-            }
-          } else {
-            Button("Reprocess all recordings") { confirmReprocess = true }
-          }
-        }
       } footer: {
         Text("Unencrypted JSON of transcripts, notes, memories and chats, without audio or keys.")
       }
@@ -109,36 +89,11 @@ struct SettingsView: View {
     .sheet(item: Binding(get: { exportURL.map(Shared.init) }, set: { exportURL = $0?.url })) { s in
       ShareSheet(url: s.url)
     }
-    .confirmationDialog("Reprocess all recordings?", isPresented: $confirmReprocess, titleVisibility: .visible) {
-      Button("Reprocess") { store.startReprocessAll() }
-    } message: {
-      Text(reprocessMessage)
-    }
     .confirmationDialog("Erase everything?", isPresented: $confirmErase, titleVisibility: .visible) {
       Button("Erase everything", role: .destructive) { store.eraseEverything() }
     } message: {
       Text("Deletes all your data and keys from this iPhone. This can’t be undone, and backups and other apps keep their copies.")
     }
-  }
-
-  private var keepFooter: String {
-    let more = " About 14 MB for each hour. Plaud keeps the original, and audio you record here always stays."
-    switch keepDays {
-    case 0: return "Audio from Plaud is removed once it’s transcribed." + more
-    case AudioKeeping.always: return "Audio from Plaud stays on this iPhone." + more
-    default: return "Audio from Plaud is removed when the recording is \(keepDays) days old." + more
-    }
-  }
-
-  private var reprocessMessage: String {
-    let speech = store.speech.installed.contains(speechEngine) ? speechEngine : .apple
-    let missing = store.recordings.filter { $0.state == .ready && $0.evidence == nil && AudioReturn.isFromPlaud($0) }
-    var text = "Transcribes every recording again with \(speech.title)."
-    if !missing.isEmpty {
-      let bytes = Int64(missing.compactMap(\.duration).reduce(0, +) * AudioKeeping.bytesPerSecond)
-      text += " Audio for \(missing.count) of them comes from Plaud again, about \(bytes.formatted(.byteCount(style: .file)))."
-    }
-    return text + " Names, titles, requests and memories stay. It can take a while, and continues where it stopped."
   }
 
   private var version: String {
@@ -152,6 +107,12 @@ struct SettingsView: View {
     if let c = store.plaudLink { return (store.health(c).short, store.health(c).needsOwner) }
     if store.folderName != nil { return (store.folderPaused ? "Paused" : "Folder", store.folderProblem) }
     return ("Set up", false)
+  }
+
+  private var audioState: String {
+    let ready = store.recordings.filter { $0.state == .ready }
+    let here = ready.count { $0.evidence != nil }
+    return here == ready.count ? "All here" : "\(here) of \(ready.count) here"
   }
 
   private struct Shared: Identifiable {
@@ -612,9 +573,8 @@ struct RecorderView: View {
         }
       }
       if let run = store.reprocessRun {
-        Section("Transcribing again") {
-          Text(store.reprocessing == nil ? "Paused · \(run.done) of \(run.total)" : store.importLine ?? "Transcribing again")
-            .font(Typeface.callout).monospacedDigit()
+        Section("Audio") {
+          ReprocessStatus(run: run)
           Button("Stop", role: .destructive) { store.stopReprocessing() }
         }
       }

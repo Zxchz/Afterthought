@@ -14,8 +14,13 @@ struct AudioStorageRow: View {
     return !FileManager.default.fileExists(atPath: file.path)
   }
 
+  private var size: String {
+    guard let bytes = store.file(entry).flatMap({ try? $0.resourceValues(forKeys: [.fileSizeKey]).fileSize }) else { return "" }
+    return " · " + Int64(bytes).formatted(.byteCount(style: .file))
+  }
+
   var body: some View {
-    DisclosureGroup(missing ? (entry.audioReleased != nil ? AudioReturn.isFromPlaud(entry) ? "Audio removed · in Plaud" : "Audio removed after transcription" : "Audio offline · restore playback") : "Audio on this iPhone") {
+    DisclosureGroup(missing ? (entry.audioReleased != nil ? AudioReturn.isFromPlaud(entry) ? "Audio removed · in Plaud" : "Audio removed after transcription" : "Audio offline · restore playback") : "Audio on this iPhone" + size) {
       VStack(alignment: .leading, spacing: Space.s) {
         if let name = entry.sourceFilename { Text(name).textSelection(.enabled) }
         if let ref = entry.plaudReference { Text("Plaud · " + ref) }
@@ -26,8 +31,12 @@ struct AudioStorageRow: View {
           if let date = entry.audioReleased {
             Text("Removed from this iPhone on \(date.formatted(date: .abbreviated, time: .omitted)). The transcript stays, and the original stays where it came from.")
           }
+          if AudioReturn.isFromPlaud(entry) {
+            Button("Download from Plaud") { store.startDownload([entry.id]) }.buttonStyle(.chip)
+              .disabled(store.reprocessRun != nil)
+          }
           Text(
-            "To play it here, download the same file from Plaud and attach it. A re-encoded copy won’t match."
+            "To play it here from a file, download the same file from Plaud and attach it. A re-encoded copy won’t match."
           )
           Button("Attach matching audio") { choose = true }.buttonStyle(.chip)
         } else if entry.mayReleaseAudio(matching: entry.digest ?? "", rows: store.rows) {

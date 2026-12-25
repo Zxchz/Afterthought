@@ -26,9 +26,7 @@ import Foundation
     precondition(AudioReturn.isFromPlaud(old) && !AudioReturn.isFromPlaud(recording(nil, digest: "", origin: "Imported")))
 
     let defaults = UserDefaults(suiteName: "Afterthought-Return-\(UUID().uuidString)")!
-    precondition(AudioKeeping.days(defaults) == 7, "a week unless changed")
-    defaults.set(true, forKey: "audio.keepAfterTranscript")
-    precondition(AudioKeeping.days(defaults) == AudioKeeping.always, "the old switch still counts")
+    precondition(AudioKeeping.days(defaults) == AudioKeeping.always, "kept unless changed")
     defaults.set(0, forKey: AudioKeeping.key)
     precondition(AudioKeeping.days(defaults) == 0)
     let now = Date(timeIntervalSince1970: 1_800_000_000)
@@ -47,6 +45,27 @@ import Foundation
     precondition(ReprocessRun.load(defaults) == run && run.pending == ["1", "3"] && run.done == 1 && run.redone == 1)
     ReprocessRun.store(nil, in: defaults)
     precondition(ReprocessRun.load(defaults) == nil)
+    var download = ReprocessRun(["1", "2"], audioOnly: true)
+    download.finish("1", .redone)
+    download.finish("2", .gone)
+    precondition(download.summary == "Downloaded audio for 1 recording. 1 couldn’t be found in Plaud. Their transcripts are unchanged.")
+
+    // Smaller copies: only of finished audio that has another copy somewhere.
+    var done = known
+    done.state = .ready
+    done.finished = now
+    done.evidence = "abc.caf"
+    let line = Entry(kind: .span, text: "Hello.", source: done.id)
+    precondition(SmallAudio.eligible(done, rows: [done, line]))
+    precondition(!SmallAudio.eligible(done, rows: [done]), "not transcribed yet")
+    var mine = done
+    mine.origin = "Recorded here"
+    precondition(!SmallAudio.eligible(mine, rows: [mine, line]), "the only copy is never rewritten")
+    done.evidence = SmallAudio.name(for: "abc.caf")
+    precondition(done.evidence == "abc.small.caf" && !SmallAudio.eligible(done, rows: [done, line]), "once is enough")
+    let small: Set<String> = ["abc.small.caf"]
+    precondition(SmallAudio.isReplaced("abc.caf", by: small) && !SmallAudio.isReplaced("abc.small.caf", by: small))
+    precondition(!SmallAudio.isReplaced("other.caf", by: small) && !SmallAudio.isReplaced("abc.slice.caf", by: small))
   }
 
   static func main() {

@@ -20,7 +20,7 @@ extension Store {
         backgroundLimited: backgroundLimited, detail: plaudStatus)
     }
     if let run = reprocessing {
-      return (refetching ? "Getting audio from Plaud" : "Transcribing again") + " · \(min(run.done + 1, run.total)) of \(run.total)"
+      return (reprocessRun?.audioOnly == true ? "Downloading audio" : refetching ? "Getting audio from Plaud" : "Transcribing again") + " · \(min(run.done + 1, run.total)) of \(run.total)"
     }
     return copying ? "Saving recording" : nil
   }

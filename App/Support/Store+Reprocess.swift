@@ -184,11 +184,17 @@ extension Store {
 
   // MARK: All recordings
 
-  func startReprocessAll() {
-    guard reprocessTask == nil, reprocessRun == nil else { return }
-    let ids = recordings.filter { $0.state == .ready }.map(\.id)
-    guard !ids.isEmpty else { return }
-    reprocessRun = ReprocessRun(ids)
+  func startReprocessAll() { start(ReprocessRun(recordings.filter { $0.state == .ready }.map(\.id))) }
+
+  /// Recordings with a transcript whose audio Plaud may still have.
+  var missingAudio: [Entry] { recordings.filter { $0.state == .ready && $0.evidence == nil && AudioReturn.isFromPlaud($0) } }
+
+  /// Brings audio back without touching transcripts.
+  func startDownload(_ ids: [String]) { start(ReprocessRun(ids, audioOnly: true)) }
+
+  private func start(_ run: ReprocessRun) {
+    guard reprocessTask == nil, reprocessRun == nil, !run.pending.isEmpty else { return }
+    reprocessRun = run
     resumeReprocess(asked: true)
   }
 
@@ -241,27 +247,25 @@ extension Store {
     notice = done.summary
   }
 
-  private func hasAudio(_ e: Entry) -> Bool {
-    file(e).map { FileManager.default.fileExists(atPath: $0.path) } ?? false
-  }
-
-  /// Transcribes one again and records how it went. False when the whole run has to pause.
+  /// Transcribes one again, or only keeps its audio, and records how it went. False when the whole run has to pause.
   private func redo(_ id: String) async -> Bool {
     while busy || recording, canProcess, !Task.isCancelled { try? await Task.sleep(for: .seconds(1)) }
     guard canProcess, !Task.isCancelled, reprocessRun != nil else { return false }
     // Read the latest copy: it may have changed, or been deleted, since the list was made.
     var ok = false
-    if let latest = entry(id) { ok = await reprocess(latest) }
+    if reprocessRun?.audioOnly == true { ok = true }
+    else if let latest = entry(id) { ok = await reprocess(latest) }
     if !ok, needsScreen {
       settleBackground(waiting: true)
       while needsScreen || busy, canProcess, !Task.isCancelled { try? await Task.sleep(for: .seconds(1)) }
       if let again = entry(id) { ok = await reprocess(again) }
     }
     if !ok { guard canProcess, !Task.isCancelled, !needsScreen else { return false } }
+    // Smaller, or gone when the owner set a limit, before the next one arrives.
+    if let e = entry(id) { release(e) }
+    await shrink(id, owned: true)
     reprocessRun?.finish(id, ok ? .redone : .failed)
     if let run = reprocessRun { reprocessing = (run.done, run.total) }
-    // Old audio leaves as soon as it has been used, so a long history never piles up.
-    if let e = entry(id) { release(e) }
     return true
   }
 

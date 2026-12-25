@@ -211,7 +211,7 @@ import UniformTypeIdentifiers
 }
 
 enum Route: Hashable {
-  case memory, apps, activity, settings, voices, recorder, intelligence, people, chats, you
+  case memory, apps, activity, settings, voices, audio, recorder, intelligence, people, chats, you
   case chat(String)
   case passage(String, Double)
   /// The same place as `passage`, opened from a card that quotes it: the card grows into the page.
@@ -307,6 +307,7 @@ private struct Stack<Content: View>: View {
     case .chats: ChatsView()
     case .you: YouView()
     case .recorder: RecorderView()
+    case .audio: AudioLibraryView()
     case .intelligence: IntelligenceView()
     case .passage(let id, let offset): RecordingView(id: id, focusOffset: offset)
     case .moment(let id, let offset): RecordingView(id: id, focusOffset: offset).navigationTransition(.zoom(sourceID: r, in: cards))

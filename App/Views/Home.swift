@@ -42,6 +42,7 @@ struct HomeView: View {
         Button("Import audio", systemImage: "square.and.arrow.down") { importing = true }
         Button("Write a note", systemImage: "note.text") { writing = true }
         Divider()
+        if !store.missingAudio.isEmpty { Button("Get missing audio", systemImage: "arrow.down.circle") { open(.audio) } }
         Button("Connect an app", systemImage: "square.grid.2x2") { open(.apps) }
       }
     }

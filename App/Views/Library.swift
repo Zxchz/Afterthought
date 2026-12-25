@@ -228,7 +228,7 @@ struct RecordingView: View {
     .sheet(item: $transcriptPreview) { selection in
       TranscriptPreview(recordingID: e.id, selection: selection)
     }
-    .onChange(of: e.evidence) { player.stop(); player = Player() }
+    .onChange(of: e.evidence) { player.stop(); player = Player(); player.load(store.file(e)) }
     .onDisappear { player.stop() }
     .sheet(item: Binding(get: { identifying.map(Speaking.init) }, set: { identifying = $0?.id })) { s in
       SpeakerSheet(speaker: s.id, recording: e)

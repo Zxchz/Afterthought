@@ -282,7 +282,16 @@ struct LibraryRow: View {
         } else if let s = store.gist(of: e) {
           Text(s).font(Typeface.callout).foregroundStyle(Palette.secondary).lineLimit(size.isAccessibilitySize ? nil : 2)
         }
-        if !meta.isEmpty { Text(meta).font(Typeface.meta).foregroundStyle(Palette.tertiary) }
+        if !meta.isEmpty {
+          HStack(spacing: 5) {
+            Text(meta)
+            // Says at a glance which recordings can be played.
+            if e.state == .ready, e.evidence == nil {
+              Image(systemName: "text.quote").imageScale(.small).accessibilityLabel("Transcript only")
+            }
+          }
+          .font(Typeface.meta).foregroundStyle(Palette.tertiary)
+        }
       } else {
         Text("Note").font(Typeface.meta).foregroundStyle(Palette.tertiary)
       }

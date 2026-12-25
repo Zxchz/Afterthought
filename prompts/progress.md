@@ -36,6 +36,8 @@ Brief: `prompts/usefulness-pass.md`. Role: `prompts/direction.md`. Branch: `usef
 
 - Reprocess all fetches missing audio from Plaud and resumes after interruptions. Plaud audio stays seven days. A maintenance action that skips nearly everything is broken, even when each skip is correct.
 
+- Plaud audio is kept as a smaller copy instead of expiring after seven days. Settings › Audio separates recordings with audio from transcript only.
+
 ## Next
 - On the iPhone: does Nano keep going in the background, and how fast and warm is it?
 - Watch titles, summaries and suggestions from a real cloud model on the real library.

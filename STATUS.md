@@ -1,3 +1,23 @@
+# Afterthought · Smaller audio, and which recordings have it · 24 December 2026
+
+The owner wants to replay and reprocess recordings without large files, and to bring all audio back from Plaud. This replaces the seven-day default below, which never reached the iPhone. Branch `usefulness-pass`, not pushed. No stored data or export format change.
+
+- **Smaller copies.** Once a recording is transcribed, its audio is rewritten as 12 kbps Opus speech, about 5 MB an hour instead of 14.4. Why that rate: `research/2026-12-24-small-audio.md`. The original goes only after the copy has played through and been saved. Audio already on the iPhone is done when the app opens.
+- **Never touched:** audio recorded in Afterthought, because it is the only copy.
+- **Kept always by default.** 30 days, 7 days and Until transcribed remain choices.
+- **Settings › Audio** separates "Audio here" from "Transcript only", shows space used, downloads missing audio without changing transcripts, and transcribes everything again (moved from Advanced). The + menu has "Get missing audio" while some is missing. Recordings without audio carry a small mark on Home, and each can be downloaded from its own page.
+
+| Check | Observed |
+| --- | --- |
+| README suites | All 21 passed (Mac, synthetic data), with new checks for which audio may be rewritten or cleaned up. |
+| Builds | Debug and Release for the iOS Simulator succeeded. |
+| Accuracy, voices, timing | See the research note. |
+| iOS 27.3 Simulator | Existing audio was made smaller on opening, already small files were left alone, and a small copy played. Download with a pretend Plaud: two found, 16 not there, transcripts unchanged, resumed after a forced quit. Light, dark and the largest text. |
+
+**Not verified.** Live Plaud downloads, real voices and rooms after compression, and speed, heat and battery on the iPhone.
+
+---
+
 # Afterthought · Reprocessing downloads audio again, audio kept seven days · 24 December 2026
 
 "Reprocess all recordings" skipped every recording whose audio had been removed, which was nearly all of them. Branch `usefulness-pass`, not pushed. No stored data or export format change.
