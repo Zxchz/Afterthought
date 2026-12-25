@@ -89,13 +89,13 @@ There's no Afterthought account, server or analytics.
 | **Backups** | Optional and encrypted, in a folder you choose, with a key only you hold. [How backups work](BACKUP.md) |
 
 ```mermaid
-flowchart LR
-  A[Plaud, files or<br>built-in recorder] --> B[Transcribed<br>on iPhone]
-  B --> C[(Private library<br>on iPhone)]
-  C --> D[Search, answers,<br>people, insights]
-  D <-. text only,<br>if you allow it .-> E[Cloud model]
-  D --> F{You approve}
-  F --> G[Reminders, Calendar<br>and other apps]
+flowchart TB
+  A[Plaud, files or built-in recorder] --> B[Transcribed on iPhone]
+  B --> C[(Private library on iPhone)]
+  C --> D[Search, answers, people, insights]
+  D <-. text only, if you allow it .-> E[Cloud model]
+  D --> F[You approve a change]
+  F --> G[Reminders, Calendar and other apps]
 ```
 
 ## Get started
